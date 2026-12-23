@@ -33,7 +33,13 @@ from pathlib import Path
 
 import networkx as nx
 
-from backend.core.types.contracts import JsonObject, JsonValue, int_or_zero, objects_in, text_or_empty
+from backend.core.types.contracts import (
+    JsonObject,
+    JsonValue,
+    int_or_zero,
+    objects_in,
+    text_or_empty,
+)
 
 logger = logging.getLogger(__name__)
 

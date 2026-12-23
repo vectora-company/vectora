@@ -10,7 +10,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from backend.core.types.contracts import JsonObject, float_vector, int_or_zero, object_or_empty
+from backend.core.types.contracts import (
+    JsonObject,
+    float_vector,
+    int_or_zero,
+    object_or_empty,
+)
 
 if TYPE_CHECKING:
     import httpx

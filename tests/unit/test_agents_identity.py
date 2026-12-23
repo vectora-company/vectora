@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from backend.identity.agents._identity import VECTORA_IDENTITY, VECTORA_SUBAGENT_IDENTITY, detect_system_language
+from backend.identity.agents._identity import (
+    VECTORA_IDENTITY,
+    VECTORA_SUBAGENT_IDENTITY,
+    detect_system_language,
+)
 
 # ---------------------------------------------------------------------------
 # VECTORA_IDENTITY (constante)

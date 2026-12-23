@@ -42,9 +42,9 @@ from typing import Literal, get_args
 
 import httpx
 
-from backend.host.runtime.runtime_profile import resolve_runtime_home
-from backend.host.availability import require_services, services_enabled
 from backend.core.types.contracts import JsonObject, int_or_zero, text_or_empty
+from backend.host.availability import require_services, services_enabled
+from backend.host.runtime.runtime_profile import resolve_runtime_home
 
 logger = logging.getLogger(__name__)
 

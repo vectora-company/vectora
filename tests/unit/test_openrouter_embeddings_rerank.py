@@ -15,11 +15,14 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.models.embedding.openrouter.embeddings import OpenRouterEmbeddings
-from backend.models.rerank.openrouter.rerank import OpenRouterRerank
 from backend.core.types.contracts import JsonObject, JsonValue
 from backend.files.types.documents import Document
+from backend.models.embedding.openrouter.embeddings import OpenRouterEmbeddings
+from backend.models.rerank.openrouter.rerank import OpenRouterRerank
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:

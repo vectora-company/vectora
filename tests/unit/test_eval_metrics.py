@@ -3,7 +3,11 @@ from __future__ import annotations
 import pytest
 
 from backend.chat.loop.conversation_loop import _output_tokens_per_second
-from backend.core.evaluation.metrics import BenchmarkMetric, EvaluationRecorder, RunProvenance
+from backend.core.evaluation.metrics import (
+    BenchmarkMetric,
+    EvaluationRecorder,
+    RunProvenance,
+)
 
 
 def test_recorder_correlates_monotonic_stage_measurement() -> None:

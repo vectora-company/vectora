@@ -12,10 +12,16 @@ from unittest.mock import MagicMock, patch
 import pytest
 from git import Repo
 
-from backend.tools.context import ctx_from_config
-from backend.workbenches.git.tools.git import git_compare, git_discard, git_stage, git_stash, git_unstage
-from backend.tools.registry import TOOL_REGISTRY, ToolExtras
 from backend.core.types import Workspace
+from backend.tools.context import ctx_from_config
+from backend.tools.registry import TOOL_REGISTRY, ToolExtras
+from backend.workbenches.git.tools.git import (
+    git_compare,
+    git_discard,
+    git_stage,
+    git_stash,
+    git_unstage,
+)
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -444,7 +450,9 @@ class TestGitCommandNotFound:
         mock_repo.git.diff.side_effect = gitpy.GitCommandNotFound(
             "git", FileNotFoundError("git não encontrado")
         )
-        with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
+        with patch(
+            "backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo
+        ):
             from backend.workbenches.git.tools.git import git_diff
 
             result_raw = await git_diff(
@@ -464,7 +472,9 @@ class TestGitCommandNotFound:
         mock_repo.iter_commits.side_effect = gitpy.GitCommandNotFound(
             "git", FileNotFoundError("git não encontrado")
         )
-        with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
+        with patch(
+            "backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo
+        ):
             from backend.workbenches.git.tools.git import git_log
 
             result_raw = await git_log(

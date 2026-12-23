@@ -12,7 +12,12 @@ from __future__ import annotations
 from backend.sandbox.linux import SandboxResult
 from backend.sandbox.policy import SandboxPolicy, parse_policy, resolve_policy
 from backend.sandbox.runner import run_sandboxed
-from backend.sandbox.workspace_jail import JailedWorker, WorkerSpawnError, WorkspaceJailManager, jail_manager
+from backend.sandbox.workspace_jail import (
+    JailedWorker,
+    WorkerSpawnError,
+    WorkspaceJailManager,
+    jail_manager,
+)
 
 __all__ = [
     "JailedWorker",

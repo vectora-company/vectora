@@ -16,7 +16,12 @@ from typing import Literal, TypeVar
 
 import git
 
-from backend.workbenches.git.types.git import GitDiffSnapshot, GitLogSnapshot, GitOperationSnapshot, GitStatusSnapshot
+from backend.workbenches.git.types.git import (
+    GitDiffSnapshot,
+    GitLogSnapshot,
+    GitOperationSnapshot,
+    GitStatusSnapshot,
+)
 
 _T = TypeVar("_T")
 _REDACT_USERINFO = re.compile(r"(://)[^/@\s]+@")

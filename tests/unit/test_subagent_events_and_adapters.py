@@ -74,7 +74,10 @@ class TestSubagentOutputEventSchema:
         assert data["subagent_type"] == "coder"
 
     def test_no_stream_payload_union(self) -> None:
-        from backend.host.http.schemas import StreamChatEventPayload, SubagentOutputEvent
+        from backend.host.http.schemas import (
+            StreamChatEventPayload,
+            SubagentOutputEvent,
+        )
 
         e: StreamChatEventPayload = SubagentOutputEvent(subagent_type="coder")
         assert e is not None
@@ -87,8 +90,8 @@ class TestSubagentOutputEventSchema:
         e 'complete' (fim, com o resultado) — identidade do subagente pro
         card. Cobertura da emissão SSE em si (o registro na aba Tarefas é
         testado em ``test_adapters_subagent_delegation.py``)."""
-        from backend.host.http.native_stream import stream_engine_events
         from backend.chat.streaming.stream_events import SubagentOutput
+        from backend.host.http.native_stream import stream_engine_events
 
         async def run(on_event: EventSink) -> str:
             await on_event(
@@ -131,8 +134,8 @@ class TestSubagentOutputEventSchema:
         """Erro/borda: quando a delegação falha (``SubagentOutput`` final com
         status='error'), o evento sai com status='error' (não 'complete') —
         o card precisa distinguir falha de sucesso."""
-        from backend.host.http.native_stream import stream_engine_events
         from backend.chat.streaming.stream_events import SubagentOutput
+        from backend.host.http.native_stream import stream_engine_events
 
         async def run(on_event: EventSink) -> str:
             await on_event(

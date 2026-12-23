@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING, NotRequired, Protocol, TypedDict
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
-    from backend.storage.persistence.native.store import Item, SearchItem
     from backend.core.types.contracts import JsonObject
+    from backend.storage.persistence.native.store import Item, SearchItem
 
 
 class AgentStore(Protocol):

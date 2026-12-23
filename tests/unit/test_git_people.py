@@ -9,8 +9,8 @@ import pytest
 from git import Repo
 from starlette.requests import Request
 
-from backend.workbenches.git import git_people as gp
 from backend.core.types.contracts import JsonObject
+from backend.workbenches.git import git_people as gp
 
 SHORTLOG = (
     "    42\tAna Souza <ana@example.com>\n"

@@ -14,9 +14,9 @@ import asyncio
 import logging
 from typing import TYPE_CHECKING
 
-from backend.providers.openrouter.client import OpenRouterClient
 from backend.core.types.contracts import JsonObject, objects_in
 from backend.files.types.documents import Document
+from backend.providers.openrouter.client import OpenRouterClient
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

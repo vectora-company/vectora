@@ -80,9 +80,9 @@ class TestSessionWorkspace:
     def test_session_and_builtin_roots_use_the_configured_documents_directory(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        from backend.settings.safe_roots import _default_builtin_root
-        from backend.settings import settings
         from backend.files.workspace.workspace import _session_workspaces_root
+        from backend.settings import settings
+        from backend.settings.safe_roots import _default_builtin_root
 
         home = tmp_path / "home"
         config = tmp_path / "xdg-config"
@@ -301,7 +301,11 @@ class TestWorkspaceHandlers:
     async def test_create_then_list(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.files.http.handlers.workspaces import CreateWorkspaceRequest, create_workspace, list_workspaces
+        from backend.files.http.handlers.workspaces import (
+            CreateWorkspaceRequest,
+            create_workspace,
+            list_workspaces,
+        )
 
         body = CreateWorkspaceRequest(path=str(tmp_path), trust=True)
         created = await create_workspace(_req(), body)
@@ -318,7 +322,10 @@ class TestWorkspaceHandlers:
     async def test_create_nonexistent_path(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.files.http.handlers.workspaces import CreateWorkspaceRequest, create_workspace
+        from backend.files.http.handlers.workspaces import (
+            CreateWorkspaceRequest,
+            create_workspace,
+        )
 
         body = CreateWorkspaceRequest(path=str(tmp_path / "nao_existe"))
         result = await create_workspace(_req(), body)
@@ -336,7 +343,10 @@ class TestWorkspaceHandlers:
 
     @pytest.mark.asyncio
     async def test_set_active_unknown(self, reg: WorkspaceRegistry) -> None:
-        from backend.files.http.handlers.workspaces import SetActiveRequest, set_active_workspace
+        from backend.files.http.handlers.workspaces import (
+            SetActiveRequest,
+            set_active_workspace,
+        )
 
         result = await set_active_workspace(
             _req(), SetActiveRequest(workspace_id="naoexiste")
@@ -440,7 +450,9 @@ class TestWorkspaceHandlers:
             def is_under_safe_root(self, _path: str) -> None:
                 return None
 
-        monkeypatch.setattr("backend.settings.safe_roots.get_safe_root_registry", Registry)
+        monkeypatch.setattr(
+            "backend.settings.safe_roots.get_safe_root_registry", Registry
+        )
         fake_request = SimpleNamespace(
             state=SimpleNamespace(user=SimpleNamespace(id="member", role="member"))
         )
@@ -769,7 +781,10 @@ class TestWorkspaceOwnership:
     async def test_set_active_workspace_forbidden_for_other_user(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.files.http.handlers.workspaces import SetActiveRequest, set_active_workspace
+        from backend.files.http.handlers.workspaces import (
+            SetActiveRequest,
+            set_active_workspace,
+        )
 
         ws = reg.create(str(tmp_path), user_id="alice")
         req = _req(SimpleNamespace(id="bob", role="member"))

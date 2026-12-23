@@ -42,7 +42,8 @@ class TestVectoraContext:
                 }
 
         monkeypatch.setattr(
-            "backend.settings.workspace.runtime_settings.runtime_settings", Preferences()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            Preferences(),
         )
         ctx = ctx_from_config(
             {
@@ -219,39 +220,39 @@ class TestFilesystemPermission:
 class TestMemoryToolsNamespace:
     def test_user_id_from_ctx_authenticated(self) -> None:
         """user_id autenticado deve ser retornado limpo."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import _user_id_from_ctx
+        from backend.tools.context import ToolContext
 
         ctx = ToolContext(user_id="abc123")
         assert _user_id_from_ctx(ctx) == "abc123"
 
     def test_user_id_from_ctx_workspace(self) -> None:
         """workspace_id usado quando não há user_id."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import _user_id_from_ctx
+        from backend.tools.context import ToolContext
 
         ctx = ToolContext(workspace_id="ws1")
         assert _user_id_from_ctx(ctx) == "workspace_ws1"
 
     def test_user_id_from_ctx_thread_fallback(self) -> None:
         """thread_id como fallback."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import _user_id_from_ctx
+        from backend.tools.context import ToolContext
 
         ctx = ToolContext(thread_id="t42")
         assert _user_id_from_ctx(ctx) == "session_t42"
 
     def test_user_id_from_ctx_bare(self) -> None:
         """ctx sem nenhum identificador retorna 'local'."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import _user_id_from_ctx
+        from backend.tools.context import ToolContext
 
         assert _user_id_from_ctx(ToolContext()) == "local"
 
     def test_memory_namespace_structure(self) -> None:
         """Namespace deve ser tupla 3-uple."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import _memory_namespace
+        from backend.tools.context import ToolContext
 
         ctx = ToolContext(user_id="u1")
         ns = _memory_namespace(ctx)

@@ -17,8 +17,8 @@ import aiohttp
 import pytest
 from aiohttp import ClientTimeout, WSMsgType
 
-from backend.integrations.gateway import GatewayMessage, GatewayRequestItem, _ForwardJob
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.integrations.gateway import GatewayMessage, GatewayRequestItem, _ForwardJob
 from tests.json_values import as_str
 
 if TYPE_CHECKING:
@@ -1110,7 +1110,11 @@ class TestGatewayClientConcurrency:
         consumindo uma fila do mesmo tamanho, nunca mais que esse número
         de requests HTTP locais roda ao mesmo tempo, e a fila em si nunca
         cresce além do teto (o `put` de itens extras bloqueia)."""
-        from backend.integrations.gateway import _MAX_CONCURRENT_FORWARDS, _STOP_WORKER, GatewayClient
+        from backend.integrations.gateway import (
+            _MAX_CONCURRENT_FORWARDS,
+            _STOP_WORKER,
+            GatewayClient,
+        )
 
         client = GatewayClient(
             gateway_url="wss://gateway.vectora.chat",

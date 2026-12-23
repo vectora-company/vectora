@@ -50,9 +50,9 @@ from typing import (
 from backend.core.types.contracts import JsonObject, as_int
 
 if TYPE_CHECKING:
-    from backend.tools.context import ToolContext
     from backend.files.workspace.workspace import Workspace
     from backend.files.workspace.workspace_config import HookRule
+    from backend.tools.context import ToolContext
 
 logger = logging.getLogger(__name__)
 
@@ -382,8 +382,8 @@ async def run_hooks(
     if not rules:
         return []
 
-    from backend.sandbox.policy import resolve_policy
     from backend.files.workspace.workspace_config import hooks_approval_valid
+    from backend.sandbox.policy import resolve_policy
 
     sandboxed = resolve_policy(root).enabled
     granted = bool(getattr(workspace, "hooks_approved", False))

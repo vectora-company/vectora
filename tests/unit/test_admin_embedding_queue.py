@@ -12,8 +12,8 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.host.http.handlers import admin
 from backend.core.types.contracts import JsonObject
+from backend.host.http.handlers import admin
 
 
 class FakeQueue:
@@ -64,7 +64,9 @@ def queue(monkeypatch: pytest.MonkeyPatch) -> FakeQueue:
     async def _get(_dsn: str | None) -> FakeQueue:
         return fake
 
-    monkeypatch.setattr("backend.models.embedding.queue.get_configured_embedding_queue", _get)
+    monkeypatch.setattr(
+        "backend.models.embedding.queue.get_configured_embedding_queue", _get
+    )
     return fake
 
 
@@ -109,7 +111,9 @@ async def test_unavailable_queue_returns_503(monkeypatch: pytest.MonkeyPatch) ->
     async def _boom(_dsn: str | None) -> NoReturn:
         raise RuntimeError("sem postgres")
 
-    monkeypatch.setattr("backend.models.embedding.queue.get_configured_embedding_queue", _boom)
+    monkeypatch.setattr(
+        "backend.models.embedding.queue.get_configured_embedding_queue", _boom
+    )
 
     with pytest.raises(HTTPException) as excinfo:
         await admin.get_embedding_queue_state(_request(), 5)

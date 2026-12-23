@@ -27,13 +27,17 @@ from zoneinfo import ZoneInfo
 
 from croniter import croniter
 
-from backend.chat.loop.conversation_loop import LoopConfig, resume_conversation, run_conversation
-from backend.chat.loop.goal_mode import resume_goal, run_goal
 from backend.chat.hitl.hitl import should_require_approval
-from backend.providers.fallback_chat_client import FallbackChatClient
+from backend.chat.loop.conversation_loop import (
+    LoopConfig,
+    resume_conversation,
+    run_conversation,
+)
+from backend.chat.loop.goal_mode import resume_goal, run_goal
 from backend.chat.types.context import ctx_from_config
-from backend.core.types.contracts import JsonObject
 from backend.conversations.types.message import MessageRole, text_message
+from backend.core.types.contracts import JsonObject
+from backend.providers.fallback_chat_client import FallbackChatClient
 from backend.storage.types.sql import SqlRow, SqlValue, optional_text
 
 if TYPE_CHECKING:
@@ -43,9 +47,9 @@ if TYPE_CHECKING:
     from backend.chat.hitl.hitl import ApprovalGate
     from backend.providers.base import ChatClient
     from backend.storage.persistence.native.session_store import SessionStore
+    from backend.storage.types.persistence import PendingApprovalRecord
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolRegistry
-    from backend.storage.types.persistence import PendingApprovalRecord
 
 logger = logging.getLogger(__name__)
 
@@ -1018,8 +1022,8 @@ async def _worktree_workspace_id(workspace_id: str, task_id: str) -> str:
     duas runs mexendo em arquivo ao mesmo tempo, só acontece em segundo
     plano — é aqui que o isolamento é necessário.
     """
-    from backend.scheduling.delegate import create_task_worktree
     from backend.files.workspace.workspace import workspace_registry
+    from backend.scheduling.delegate import create_task_worktree
 
     worktree_path = await create_task_worktree(workspace_id, task_id)
     ws = workspace_registry.get_or_create(worktree_path)
@@ -1064,7 +1068,10 @@ async def run_task(  # noqa: PLR0911
     o `run_thread_id` em sucesso, ou None em erro.
     """
     if task.trigger_config.get("dag_execution_id"):
-        from backend.scheduling.dag_runner import cancel_stage_from_task, execution_cancelling_for_task
+        from backend.scheduling.dag_runner import (
+            cancel_stage_from_task,
+            execution_cancelling_for_task,
+        )
 
         if await execution_cancelling_for_task(task.trigger_config):
             await cancel_stage_from_task(
@@ -1279,7 +1286,10 @@ async def run_task(  # noqa: PLR0911
             stopped_reason = result.stopped_reason
             final_message = result.final_message
 
-        from backend.conversations.http.handlers.threads import _increment_message_count, _upsert_session
+        from backend.conversations.http.handlers.threads import (
+            _increment_message_count,
+            _upsert_session,
+        )
 
         if task.kind == "goal":
             label = "Objetivo"
@@ -1662,7 +1672,10 @@ async def resume_background_run(  # noqa: PLR0911
     if task is None or not run_thread_id:
         return None
     if task.trigger_config.get("dag_execution_id"):
-        from backend.scheduling.dag_runner import cancel_stage_from_task, execution_cancelling_for_task
+        from backend.scheduling.dag_runner import (
+            cancel_stage_from_task,
+            execution_cancelling_for_task,
+        )
 
         if await execution_cancelling_for_task(task.trigger_config):
             await _finish_run(

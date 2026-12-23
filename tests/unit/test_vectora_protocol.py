@@ -8,8 +8,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from backend.core.http.handlers.protocol import router
 from backend.core.contracts.protocol_v1 import Capabilities, EngineContracts
+from backend.core.http.handlers.protocol import router
 
 ROOT = Path(__file__).resolve().parents[2]
 

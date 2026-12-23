@@ -10,8 +10,8 @@ from types import TracebackType
 import aiosqlite
 import pytest
 
-from backend.tools import tool_usage
 from backend.core.types.contracts import JsonObject
+from backend.tools import tool_usage
 
 
 @pytest.fixture

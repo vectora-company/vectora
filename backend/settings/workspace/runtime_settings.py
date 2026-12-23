@@ -36,8 +36,8 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from backend.host.runtime.runtime_profile import resolve_runtime_home
 from backend.core.types.contracts import JsonObject, JsonValue, as_int
+from backend.host.runtime.runtime_profile import resolve_runtime_home
 from backend.integrations.types.services import RagSettings, ServiceStartup
 
 logger = logging.getLogger(__name__)
@@ -721,8 +721,8 @@ runtime_settings = RuntimeSettings()
 
 def apply_model_change(provider: str, model: str) -> None:
     """Aplica troca de provider/model: SQLite + os.environ + Settings em memória + singletons LLM."""
-    from backend.settings.settings import PROVIDER_MODEL_ENV
     from backend.settings import settings
+    from backend.settings.settings import PROVIDER_MODEL_ENV
 
     # 1. Persiste no SQLite (app_settings)
     runtime_settings.set_active_model(provider, model)

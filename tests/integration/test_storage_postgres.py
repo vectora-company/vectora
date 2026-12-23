@@ -73,7 +73,10 @@ class TestPostgresMigrationRunner:
         self, pg_conn: PoolConnectionProxy
     ) -> None:
         """status() retorna um único MigrationStatus refletindo o banco."""
-        from backend.storage.migrations.postgres_runner import MigrationStatus, PostgresMigrationRunner
+        from backend.storage.migrations.postgres_runner import (
+            MigrationStatus,
+            PostgresMigrationRunner,
+        )
 
         runner = PostgresMigrationRunner(pg_conn)
 

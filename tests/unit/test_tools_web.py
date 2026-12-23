@@ -77,7 +77,9 @@ class TestWebSearchFallback:
                 return_value=type("TavilyBackend", (), {"name": "tavily"})(),
             ),
             patch("backend.tools.web._tavily_client", return_value=mock_client),
-            patch("backend.workbenches.browser.search_fallback.search_fallback") as mock_fallback,
+            patch(
+                "backend.workbenches.browser.search_fallback.search_fallback"
+            ) as mock_fallback,
         ):
             result = await web_search(query="python")
 
@@ -94,7 +96,10 @@ class TestFetchUrlFallback:
             patch(
                 "backend.tools.web._check_egress_url", new=AsyncMock(return_value=None)
             ),
-            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch(
+                "backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe",
+                return_value=True,
+            ),
             patch(
                 "backend.workbenches.browser.search_fallback.fetch_fallback",
                 return_value="conteúdo extraído",
@@ -127,7 +132,10 @@ class TestFetchUrlFallback:
             patch(
                 "backend.tools.web._check_egress_url", new=AsyncMock(return_value=None)
             ) as preflight,
-            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch(
+                "backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe",
+                return_value=True,
+            ),
             patch("backend.tools.web._get_extract_tool", return_value=backend),
             patch(
                 "backend.workbenches.browser.search_fallback.fetch_fallback",
@@ -175,7 +183,10 @@ class TestFetchUrlFallback:
             patch(
                 "backend.tools.web._check_egress_url", new=AsyncMock(return_value=None)
             ),
-            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch(
+                "backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe",
+                return_value=True,
+            ),
             patch(
                 "backend.workbenches.browser.search_fallback.fetch_fallback",
                 side_effect=RuntimeError("chromium ausente"),
@@ -197,9 +208,14 @@ class TestFetchUrlSsrfGuard:
     ) -> None:
         with (
             patch("backend.tools.web.settings") as ms,
-            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=False),
+            patch(
+                "backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe",
+                return_value=False,
+            ),
             patch("backend.tools.web._get_extract_tool") as mock_extract,
-            patch("backend.workbenches.browser.search_fallback.fetch_fallback") as mock_fallback,
+            patch(
+                "backend.workbenches.browser.search_fallback.fetch_fallback"
+            ) as mock_fallback,
         ):
             ms.tavily_api_key = "real-key"
             result = await fetch_url(url="http://169.254.169.254/latest/")
@@ -215,7 +231,10 @@ class TestFetchUrlSsrfGuard:
             patch(
                 "backend.tools.web._check_egress_url", new=AsyncMock(return_value=None)
             ),
-            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch(
+                "backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe",
+                return_value=True,
+            ),
             patch("backend.tools.web._get_extract_tool", return_value=mock_client),
             patch(
                 "backend.tools.web._invoke_backend",
@@ -234,7 +253,10 @@ class TestFetchUrlSsrfGuard:
         backend = MagicMock(name="tavily")
         with (
             patch("backend.tools.web.settings") as ms,
-            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch(
+                "backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe",
+                return_value=True,
+            ),
             patch("backend.tools.web._get_extract_tool", return_value=backend),
             patch(
                 "backend.tools.web._invoke_backend",

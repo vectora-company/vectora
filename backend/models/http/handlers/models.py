@@ -27,7 +27,11 @@ async def get_model_catalog(
     capability: str | None = None, refresh: bool = False
 ) -> dict[str, list[str] | list[ModelEntry]]:
     """Catálogo multi-provider com capabilities e proveniência da detecção."""
-    from backend.providers.model_catalog import MODEL_CAPABILITIES, invalidate_model_catalog, list_model_catalog
+    from backend.providers.model_catalog import (
+        MODEL_CAPABILITIES,
+        invalidate_model_catalog,
+        list_model_catalog,
+    )
 
     if refresh:
         invalidate_model_catalog()
@@ -45,9 +49,18 @@ async def get_model_catalog(
 async def get_configured_providers() -> JsonObject:
     """Providers de LLM com credencial configurada + modelos dinâmicos."""
     from backend.chat.http.handlers.chat import _model_supports_vision
-    from backend.providers.http.handlers.provider_routing import list_registered_llamacpp_models, list_registered_nine_router_models, list_registered_ollama_models, list_registered_openrouter_models, ollama_runtime_status
-    from backend.settings.settings import AVAILABLE_MODELS, TOOL_CALLING_INCOMPATIBLE_MODELS
+    from backend.providers.http.handlers.provider_routing import (
+        list_registered_llamacpp_models,
+        list_registered_nine_router_models,
+        list_registered_ollama_models,
+        list_registered_openrouter_models,
+        ollama_runtime_status,
+    )
     from backend.settings import settings
+    from backend.settings.settings import (
+        AVAILABLE_MODELS,
+        TOOL_CALLING_INCOMPATIBLE_MODELS,
+    )
 
     dynamic_models: list[JsonValue] = []
     configured_providers = set(settings.configured_llm_providers())

@@ -12,9 +12,9 @@ from starlette.requests import Request
 from starlette.responses import StreamingResponse
 
 from backend.chat.http.handlers.chat import ResumeStreamRequest, resume_stream
+from backend.core.types.contracts import JsonObject
 from backend.host.http.schemas import DoneEvent, ThreadEvent, TokenEvent, encode_event
 from backend.host.http.sse_sequence import RunEventLog
-from backend.core.types.contracts import JsonObject
 
 
 def _request(headers: list[tuple[bytes, bytes]] | None = None) -> Request:
@@ -43,7 +43,10 @@ async def _body(response: StreamingResponse) -> list[JsonObject]:
 
 @pytest.fixture(autouse=True)
 def _owns_thread() -> Iterator[None]:
-    with patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()):
+    with patch(
+        "backend.conversations.http.handlers.threads._assert_owns_thread",
+        new=AsyncMock(),
+    ):
         yield
 
 

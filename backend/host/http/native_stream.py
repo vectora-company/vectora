@@ -23,14 +23,31 @@ import uuid
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from backend.host.http.adapters import _mark_thread_has_content, _pre_approved, _record_turn_checkpoint, classify_stream_error
-from backend.host.http.schemas import DoneEvent, ErrorEvent, TerminalLineEvent, ThreadEvent, TurnFilesChangedEvent, encode_event
-from backend.host.http.sse_sequence import RunEventLog, sequence_stream
-from backend.chat.streaming.sse_adapter import to_sse_line
 from backend.chat.steering.steering import discard_steers
-from backend.chat.streaming.stream_events import ErrorSignal, HitlRequested, MessageChunk, SubagentOutput
-from backend.core.types.contracts import JsonObject
+from backend.chat.streaming.sse_adapter import to_sse_line
+from backend.chat.streaming.stream_events import (
+    ErrorSignal,
+    HitlRequested,
+    MessageChunk,
+    SubagentOutput,
+)
 from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.core.types.contracts import JsonObject
+from backend.host.http.adapters import (
+    _mark_thread_has_content,
+    _pre_approved,
+    _record_turn_checkpoint,
+    classify_stream_error,
+)
+from backend.host.http.schemas import (
+    DoneEvent,
+    ErrorEvent,
+    TerminalLineEvent,
+    ThreadEvent,
+    TurnFilesChangedEvent,
+    encode_event,
+)
+from backend.host.http.sse_sequence import RunEventLog, sequence_stream
 
 if TYPE_CHECKING:
     from backend.chat.http.turn_files import TurnFileChange, TurnWorkspaceSnapshot
@@ -259,8 +276,11 @@ async def _persist_terminal_outcome(
     if not run_id:
         return
     try:
-        from backend.storage.persistence.native.ledger import LedgerEventType, make_run_failed_key
         from backend.chat import agent_factory
+        from backend.storage.persistence.native.ledger import (
+            LedgerEventType,
+            make_run_failed_key,
+        )
 
         store = await agent_factory.get_session_store()
         terminal_writer = getattr(store, "append_terminal_outcome", None)
@@ -519,7 +539,9 @@ def stream_engine_events(
                             provider_model=provider_model,
                         )
                     if hasattr(store, "upsert_agent_run"):
-                        from backend.storage.persistence.native.agent_run import AgentRun
+                        from backend.storage.persistence.native.agent_run import (
+                            AgentRun,
+                        )
 
                         prov, _, mod = (provider_model or "").partition(":")
                         await store.upsert_agent_run(
@@ -674,7 +696,10 @@ def stream_engine_events(
             with contextlib.suppress(Exception):
                 term_queue.put_nowait(line)
 
-        from backend.workbenches.terminal.terminal_stream import register_terminal_output_callback, unregister_terminal_output_callback
+        from backend.workbenches.terminal.terminal_stream import (
+            register_terminal_output_callback,
+            unregister_terminal_output_callback,
+        )
 
         register_terminal_output_callback(_on_terminal_line)
 

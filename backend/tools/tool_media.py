@@ -14,13 +14,13 @@ from typing import (
     TYPE_CHECKING,
 )
 
-from backend.models.media.media_types import MediaInfo, sniff_mime
 from backend.conversations.types.message import ContentBlock
+from backend.models.media.media_types import MediaInfo, sniff_mime
 
 if TYPE_CHECKING:
-    from backend.tools.context import ToolContext
     from backend.core.types.contracts import JsonValue
     from backend.integrations.types.services import SavedToolImage
+    from backend.tools.context import ToolContext
 
 #: Chave do JSON do resultado que pede o envio da imagem ao modelo.
 MODEL_IMAGE_KEY = "model_image"

@@ -7,7 +7,6 @@ from pathlib import Path
 import networkx as nx
 
 from backend.core.types.contracts import JsonObject
-
 from backend.memory.context_graph.build import edge_data
 
 # Builtin/mock names that can appear as annotation-derived nodes in pre-existing
@@ -236,7 +235,12 @@ def _is_concept_node(G: nx.Graph, node_id: str) -> bool:
     return "." not in source.split("/")[-1]
 
 
-from backend.memory.context_graph.detect import CODE_EXTENSIONS, DOC_EXTENSIONS, IMAGE_EXTENSIONS, PAPER_EXTENSIONS
+from backend.memory.context_graph.detect import (
+    CODE_EXTENSIONS,
+    DOC_EXTENSIONS,
+    IMAGE_EXTENSIONS,
+    PAPER_EXTENSIONS,
+)
 
 
 def _file_category(path: str) -> str:

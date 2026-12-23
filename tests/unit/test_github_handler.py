@@ -9,8 +9,8 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 
-from backend.integrations.http.handlers import github
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.integrations.http.handlers import github
 from tests.fake_requests import fake_request
 
 

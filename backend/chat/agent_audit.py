@@ -17,9 +17,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
-from backend.tools.registry import ToolSpec
-from backend.core.types.contracts import JsonObject, JsonValue
 from backend.conversations.types.message import VMessage
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.tools.registry import ToolSpec
 
 _SECRET = {"token", "secret", "password", "authorization", "api_key", "private_key"}
 logger = logging.getLogger(__name__)

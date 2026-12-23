@@ -26,19 +26,25 @@ from typing import TYPE_CHECKING, Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from backend.host.http.schemas import CreateInviteRequest, CreateInviteResponse, InviteInfo, InviteListResponse, RevokeInviteResponse
 from backend.auth.rbac.auth import User
 from backend.auth.rbac.permissions import can_manage_users, has_min_role
-from backend.settings import settings
-from backend.host.types.api import SystemInfo
 from backend.core.types.contracts import JsonObject, JsonValue
-from backend.settings.types.safe_root import SafeRoot
+from backend.host.http.schemas import (
+    CreateInviteRequest,
+    CreateInviteResponse,
+    InviteInfo,
+    InviteListResponse,
+    RevokeInviteResponse,
+)
+from backend.host.types.api import SystemInfo
 from backend.integrations.types.services import LimitSetting, SttSettings
+from backend.settings import settings
+from backend.settings.types.safe_root import SafeRoot
 from backend.storage.types.storage import StorageHealthEntry
 
 if TYPE_CHECKING:
-    from backend.models.embedding.queue import EmbeddingQueue, PostgresQueueDB
     from backend.auth.types.auth import Principal
+    from backend.models.embedding.queue import EmbeddingQueue, PostgresQueueDB
 
 logger = logging.getLogger(__name__)
 
@@ -281,8 +287,8 @@ async def get_user_tools(request: Request, user_id: str) -> JsonObject:
     """Política de tools de um usuário (override ABAC)."""
     user = _get_user(request)
     require_admin(user)
-    from backend.tools.nodes.tools import ALL_TOOL_NAMES
     from backend.tools import tool_policy
+    from backend.tools.nodes.tools import ALL_TOOL_NAMES
 
     return {
         "disabled": [*tool_policy.get_disabled(user_id)],
@@ -297,8 +303,8 @@ async def set_user_tools(
     """Define as tools desabilitadas de um usuário (admin override)."""
     user = _get_user(request)
     require_admin(user)
-    from backend.tools.nodes.tools import ALL_TOOL_NAMES
     from backend.tools import tool_policy
+    from backend.tools.nodes.tools import ALL_TOOL_NAMES
 
     valid = ALL_TOOL_NAMES
     unknown = [n for n in body.disabled if n not in valid]
@@ -402,8 +408,8 @@ async def list_tools_admin(request: Request) -> JsonObject:
     require_admin(user)
 
     try:
-        from backend.tools.nodes.tools import ALL_TOOL_SPECS
         from backend.tools import tool_policy
+        from backend.tools.nodes.tools import ALL_TOOL_SPECS
 
         disabled_global = set(tool_policy.get_disabled(tool_policy.GLOBAL_SCOPE))
         tools: list[JsonValue] = [
@@ -435,8 +441,8 @@ def _json_roles(roles: list[str] | None) -> list[JsonValue] | None:
 async def get_tool_access(request: Request) -> JsonObject:
     """Acesso por role de cada tool (RBAC): quem pode usar o quê."""
     require_admin(_get_user(request))
-    from backend.tools.nodes.tools import ALL_TOOL_SPECS
     from backend.tools import tool_policy
+    from backend.tools.nodes.tools import ALL_TOOL_SPECS
 
     access = tool_policy.get_role_access()
     disabled_global = set(tool_policy.get_disabled(tool_policy.GLOBAL_SCOPE))
@@ -463,8 +469,8 @@ async def get_tool_access(request: Request) -> JsonObject:
 async def put_tool_access(request: Request, body: ToolAccessBody) -> JsonObject:
     """Grava o acesso por role. Só admin/root; tools e roles são validados."""
     require_admin(_get_user(request))
-    from backend.tools.nodes.tools import ALL_TOOL_NAMES
     from backend.tools import tool_policy
+    from backend.tools.nodes.tools import ALL_TOOL_NAMES
 
     unknown = sorted(set(body.access) - set(ALL_TOOL_NAMES))
     if unknown:
@@ -554,8 +560,8 @@ async def toggle_tool(
     user = _get_user(request)
     require_admin(user)
 
-    from backend.tools.nodes.tools import ALL_TOOL_NAMES
     from backend.tools import tool_policy
+    from backend.tools.nodes.tools import ALL_TOOL_NAMES
 
     valid = ALL_TOOL_NAMES
     if tool_name not in valid:
@@ -675,9 +681,9 @@ async def get_server_config(request: Request) -> JsonObject:
     require_admin(user)
 
     try:
-        from backend.settings.config.server_file import read_server_config
         from backend.onboarding.license import CONFIG_PATH
         from backend.settings import settings
+        from backend.settings.config.server_file import read_server_config
 
         server = read_server_config(CONFIG_PATH)
 
@@ -747,7 +753,10 @@ async def patch_server_config(request: Request, body: PatchConfigBody) -> JsonOb
             # Persiste em ~/.vectora/config.toml na seção [license] para
             # que o próximo boot do binário aplique sem o operador
             # precisar exportar a env var manualmente.
-            from backend.onboarding.license import clear_license_cache, write_token_to_config
+            from backend.onboarding.license import (
+                clear_license_cache,
+                write_token_to_config,
+            )
 
             write_token_to_config(token)
             # Cache antigo refletia o token anterior — descarta para a
@@ -801,7 +810,10 @@ async def validate_image_fallback_model(
 ) -> JsonObject:
     """Valida a capacidade do provider sem alterar a configuração."""
     require_admin(_get_user(request))
-    from backend.chat.http.handlers.chat import _coerce_capability_state, _model_supports_vision
+    from backend.chat.http.handlers.chat import (
+        _coerce_capability_state,
+        _model_supports_vision,
+    )
     from backend.settings.settings import CapabilityState
 
     model = body.model.strip()
@@ -853,8 +865,14 @@ async def patch_transcription_settings(
 ) -> SttSettings:
     """Grava a configuração da transcrição local e devolve o estado efetivo."""
     require_admin(_get_user(request))
+    from backend.models.transcription.speech_to_text import (
+        LOCAL_MODEL_SIZES,
+        stt_settings,
+        validate_language,
+        validate_system_command,
+        validate_system_model,
+    )
     from backend.settings.config.registry import get_field
-    from backend.models.transcription.speech_to_text import LOCAL_MODEL_SIZES, stt_settings, validate_language, validate_system_command, validate_system_model
 
     updates: dict[str, str] = {}
     try:
@@ -905,8 +923,12 @@ async def patch_media_limits(
 ) -> dict[str, LimitSetting]:
     """Grava os limites informados e devolve o estado efetivo."""
     require_admin(_get_user(request))
+    from backend.models.media.media_limits import (
+        LIMIT_FIELDS,
+        limits_settings,
+        validate_limit,
+    )
     from backend.settings.config.registry import get_field
-    from backend.models.media.media_limits import LIMIT_FIELDS, limits_settings, validate_limit
 
     updates: dict[str, str] = {}
     try:
@@ -1051,7 +1073,10 @@ async def list_safe_roots_admin(request: Request) -> JsonObject:
     """Lista as raízes confiáveis configuradas (admin)."""
     user = _get_user(request)
     require_admin(user)
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     registry = get_safe_root_registry()
     try:
@@ -1068,7 +1093,10 @@ async def create_safe_root(request: Request, body: CreateSafeRootBody) -> JsonOb
     require_admin(user)
     from pathlib import Path as _Path
 
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     target = _Path(body.path).expanduser()
     try:
@@ -1106,7 +1134,10 @@ async def update_safe_root(
     """Renomeia uma raiz confiável (label). Builtin aceita rename."""
     user = _get_user(request)
     require_admin(user)
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     registry = get_safe_root_registry()
     try:
@@ -1123,7 +1154,10 @@ async def delete_safe_root(request: Request, root_id: str) -> JsonObject:
     """Remove uma raiz confiável. Recusa se for builtin."""
     user = _get_user(request)
     require_admin(user)
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     registry = get_safe_root_registry()
     try:
@@ -1151,7 +1185,10 @@ async def restore_safe_root(
 ) -> SafeRootActionResponse:
     """Restaura uma raiz arquivada sem alterar seu ID ou histórico."""
     require_admin(user)
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     try:
         restored = await asyncio.to_thread(get_safe_root_registry().restore, root_id)
@@ -1288,10 +1325,10 @@ async def test_api_key(request: Request, body: TestApiKeyBody) -> JsonObject:
 
     async def _test_google() -> tuple[bool, str]:
         try:
+            from backend.conversations.types.message import MessageRole, text_message
             from backend.providers.google.chat_client import GoogleChatClient
             from backend.providers.google.client import GoogleGenAIClient
             from backend.settings import settings as _s
-            from backend.conversations.types.message import MessageRole, text_message
 
             llm = GoogleChatClient(
                 model=_s.google_model,

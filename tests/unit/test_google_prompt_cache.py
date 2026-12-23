@@ -6,9 +6,9 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from backend.models.cache.google import prompt_cache as pc
 from backend.core.types import VMessage
 from backend.core.types.contracts import JsonObject
+from backend.models.cache.google import prompt_cache as pc
 from tests.json_values import dig
 
 

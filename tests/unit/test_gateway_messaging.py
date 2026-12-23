@@ -12,7 +12,11 @@ from typing import NoReturn
 
 import pytest
 
-from backend.integrations.gateway.messaging import IncomingMessage, handle_incoming_message, resolve_thread_id
+from backend.integrations.gateway.messaging import (
+    IncomingMessage,
+    handle_incoming_message,
+    resolve_thread_id,
+)
 
 
 def _incoming(

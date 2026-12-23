@@ -26,7 +26,11 @@ import socket
 
 import pytest
 
-from backend.files.http.handlers.workspaces import _is_port_open, _wait_port_open, _wait_port_open_or_exit
+from backend.files.http.handlers.workspaces import (
+    _is_port_open,
+    _wait_port_open,
+    _wait_port_open_or_exit,
+)
 
 
 def _free_port() -> int:

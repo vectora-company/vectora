@@ -34,14 +34,18 @@ import git
 
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.workbenches.git.types.git import GitDiffSnapshot, GitLogSnapshot, GitStatusSnapshot
+from backend.workbenches.git.types.git import (
+    GitDiffSnapshot,
+    GitLogSnapshot,
+    GitStatusSnapshot,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from backend.core.types.contracts import JsonObject, JsonValue
-    from backend.tools.types.tools import GitInfo
     from backend.files.workspace.workspace import Workspace
+    from backend.tools.types.tools import GitInfo
 
     type GitOutcome = JsonObject | BaseModel
 

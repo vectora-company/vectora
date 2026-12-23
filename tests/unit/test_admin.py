@@ -252,7 +252,9 @@ class TestApiKeysEndpoints:
 
         with (
             patch("backend.host.cli.keys.upsert_env_key") as mock_upsert,
-            patch("backend.host.http.handlers.admin._env_file", return_value=MagicMock()),
+            patch(
+                "backend.host.http.handlers.admin._env_file", return_value=MagicMock()
+            ),
         ):
             body = PatchApiKeysBody(
                 google_api_key="AIzaSyNEW", cohere_api_key=None, tavily_api_key=None
@@ -326,8 +328,8 @@ class TestCreateInvite:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
         from backend.auth.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
 
         expires_at = "2026-11-12T00:00:00+00:00"
         create_invite_mock = AsyncMock(return_value=("invite-token", expires_at))
@@ -351,8 +353,8 @@ class TestCreateInvite:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
         from backend.auth.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
 
         create_invite_mock = AsyncMock()
         monkeypatch.setattr(auth_svc, "create_invite", create_invite_mock)
@@ -387,8 +389,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
         from backend.auth.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
 
         monkeypatch.delenv("VECTORA_FRONTEND_URL", raising=False)
         monkeypatch.setattr(
@@ -405,8 +407,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
         from backend.auth.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
 
         monkeypatch.setenv("VECTORA_FRONTEND_URL", "http://localhost:3000/")
         monkeypatch.setattr(
@@ -433,8 +435,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
         from backend.auth.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
 
         create_mock = AsyncMock()
         monkeypatch.setattr(auth_svc, "create_invite", create_mock)
@@ -451,8 +453,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.host.http.handlers.admin import list_invites
         from backend.auth.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import list_invites
 
         row = {
             "token_hash": "h1",
@@ -476,8 +478,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.host.http.handlers.admin import list_invites, revoke_invite
         from backend.auth.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import list_invites, revoke_invite
 
         list_mock = AsyncMock(return_value=[])
         revoke_mock = AsyncMock(return_value=True)
@@ -499,8 +501,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.host.http.handlers.admin import revoke_invite
         from backend.auth.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import revoke_invite
 
         monkeypatch.setattr(auth_svc, "revoke_invite", AsyncMock(return_value=True))
         result = await revoke_invite(self._admin_request(), "h1")
@@ -545,7 +547,11 @@ class TestToggleToolGlobal:
 
     @pytest.mark.asyncio
     async def test_toggle_off_persists_and_reflects_in_list(self) -> None:
-        from backend.host.http.handlers.admin import ToolToggleBody, list_tools_admin, toggle_tool
+        from backend.host.http.handlers.admin import (
+            ToolToggleBody,
+            list_tools_admin,
+            toggle_tool,
+        )
         from backend.tools.nodes.tools import ALL_TOOLS
 
         target = ALL_TOOLS[0].name
@@ -565,8 +571,8 @@ class TestToggleToolGlobal:
     async def test_toggle_persists_via_tool_policy_global_scope(self) -> None:
         """A persistência real é tool_policy — não um dict/atributo local do handler."""
         from backend.host.http.handlers.admin import ToolToggleBody, toggle_tool
-        from backend.tools.nodes.tools import ALL_TOOLS
         from backend.tools import tool_policy
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         target = ALL_TOOLS[0].name
         await toggle_tool(self._admin_request(), target, ToolToggleBody(enabled=False))
@@ -577,8 +583,8 @@ class TestToggleToolGlobal:
     @pytest.mark.asyncio
     async def test_toggle_back_on_reenables(self) -> None:
         from backend.host.http.handlers.admin import ToolToggleBody, toggle_tool
-        from backend.tools.nodes.tools import ALL_TOOLS
         from backend.tools import tool_policy
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         target = ALL_TOOLS[0].name
         await toggle_tool(self._admin_request(), target, ToolToggleBody(enabled=False))
@@ -837,8 +843,8 @@ class TestTracerAdministration:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.host.http.handlers import admin
         from backend.core.observability.tracer import tracer
+        from backend.host.http.handlers import admin
 
         spans = [
             {
@@ -881,8 +887,8 @@ class TestTracerAdministration:
 
         from fastapi import HTTPException
 
-        from backend.host.http.handlers import admin
         from backend.core.observability.tracer import tracer
+        from backend.host.http.handlers import admin
 
         get_recent = AsyncMock()
         clear_all = AsyncMock()
@@ -915,8 +921,8 @@ class TestTracerAdministration:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.host.http.handlers import admin
         from backend.core.observability.tracer import tracer
+        from backend.host.http.handlers import admin
 
         clear_session = AsyncMock(return_value=3)
         clear_all = AsyncMock()
@@ -964,7 +970,11 @@ class TestToolAccessByRole:
 
     @pytest.mark.asyncio
     async def test_put_restringe_e_a_leitura_reflete(self) -> None:
-        from backend.host.http.handlers.admin import ToolAccessBody, get_tool_access, put_tool_access
+        from backend.host.http.handlers.admin import (
+            ToolAccessBody,
+            get_tool_access,
+            put_tool_access,
+        )
         from backend.tools.nodes.tools import ALL_TOOLS
 
         target = ALL_TOOLS[0].name
@@ -983,7 +993,11 @@ class TestToolAccessByRole:
     async def test_apenas_admin_pode_ler_e_gravar(self) -> None:
         from fastapi import HTTPException
 
-        from backend.host.http.handlers.admin import ToolAccessBody, get_tool_access, put_tool_access
+        from backend.host.http.handlers.admin import (
+            ToolAccessBody,
+            get_tool_access,
+            put_tool_access,
+        )
 
         with pytest.raises(HTTPException) as read_error:
             await get_tool_access(self._request("member"))

@@ -6,10 +6,14 @@ import hashlib
 import json
 from dataclasses import dataclass
 
-from backend.chat.context.context_compaction import _message_tokens, compact_messages, count_previews_for
+from backend.chat.context.context_compaction import (
+    _message_tokens,
+    compact_messages,
+    count_previews_for,
+)
 from backend.chat.context.context_manifest import ContextBlock, ContextManifest
-from backend.tools.policy_compiler import PolicySnapshot
 from backend.conversations.types.message import MessageRole, VMessage
+from backend.tools.policy_compiler import PolicySnapshot
 
 
 def compute_transcript_hash(messages: list[VMessage]) -> str:

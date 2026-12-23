@@ -16,8 +16,11 @@ import logging
 import time
 from dataclasses import dataclass
 
-from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
 from backend.core.types.contracts import JsonObject
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 
 logger = logging.getLogger(__name__)
 

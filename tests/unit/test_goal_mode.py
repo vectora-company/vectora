@@ -21,12 +21,17 @@ import pytest
 
 from backend.chat.loop import goal_mode
 from backend.chat.loop.conversation_loop import LoopConfig
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+)
 from backend.models.decision.systemone.harness import SystemOneHarness
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, VMessageChunk
 
 
 @pytest.fixture

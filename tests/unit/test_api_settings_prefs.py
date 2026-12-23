@@ -13,8 +13,8 @@ from typing import (
 import pytest
 from fastapi import Request
 
-from backend.settings.http.handlers.flags import get_prefs, update_prefs
 from backend.core.types.contracts import JsonValue
+from backend.settings.http.handlers.flags import get_prefs, update_prefs
 from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 

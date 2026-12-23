@@ -15,15 +15,24 @@ from typing import (
     TYPE_CHECKING,
 )
 
-from backend.storage.persistence.native.store import Item, SearchItem, _cosine_similarity, _matches_filter, _ns_from_str, _ns_to_str, get_text_at_path, is_store_value_expired
 from backend.core.observability.telemetry import telemetry
 from backend.core.types.contracts import JsonObject
+from backend.storage.persistence.native.store import (
+    Item,
+    SearchItem,
+    _cosine_similarity,
+    _matches_filter,
+    _ns_from_str,
+    _ns_to_str,
+    get_text_at_path,
+    is_store_value_expired,
+)
 
 if TYPE_CHECKING:
     import asyncpg
 
-    from backend.storage.protocols import HealthResult
     from backend.core.types.contracts import JsonObject
+    from backend.storage.protocols import HealthResult
     from backend.storage.types.store import EmbeddingIndex
 
 _SETUP_SQL = """

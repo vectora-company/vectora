@@ -77,7 +77,10 @@ async def _get_browser() -> Browser:
             return _browser
         from playwright.async_api import async_playwright
 
-        from backend.workbenches.browser.cdp import electron_cdp_endpoint, electron_cdp_headers
+        from backend.workbenches.browser.cdp import (
+            electron_cdp_endpoint,
+            electron_cdp_headers,
+        )
 
         if _playwright is not None:
             await _playwright.stop()

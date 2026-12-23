@@ -16,7 +16,9 @@ def _args(*extra: str) -> Namespace:
 @pytest.mark.asyncio
 async def test_cutover_requires_offline_flag(monkeypatch: pytest.MonkeyPatch) -> None:
     migrate = AsyncMock()
-    monkeypatch.setattr("backend.models.embedding.queue.resolve_embedding_queue", migrate)
+    monkeypatch.setattr(
+        "backend.models.embedding.queue.resolve_embedding_queue", migrate
+    )
     with pytest.raises(SystemExit) as exc:
         await _run_storage_async(_args())
     assert exc.value.code == 1
@@ -29,7 +31,9 @@ async def test_cutover_invokes_resolver_and_closes_pool(
 ) -> None:
     migrate = AsyncMock()
     close = AsyncMock()
-    monkeypatch.setattr("backend.models.embedding.queue.resolve_embedding_queue", migrate)
+    monkeypatch.setattr(
+        "backend.models.embedding.queue.resolve_embedding_queue", migrate
+    )
     monkeypatch.setattr("backend.storage.factory.close_pg_pool", close)
     await _run_storage_async(_args("--offline"))
     assert migrate.await_args is not None

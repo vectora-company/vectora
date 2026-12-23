@@ -8,20 +8,39 @@ from pathlib import Path
 import httpx
 import pytest
 
-from backend.chat.loop.conversation_loop import LoopConfig, _strip_reasoning_blocks, run_conversation
+from backend.chat.loop.conversation_loop import (
+    LoopConfig,
+    _strip_reasoning_blocks,
+    run_conversation,
+)
 from backend.chat.streaming.stream_events import EngineEvent, ReasoningChunk
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+    text_message,
+)
+from backend.core.types.contracts import JsonObject, as_int
+from backend.models.reasoning import (
+    gemini_thinking_config,
+    openai_reasoning,
+    reasoning_effort,
+    thinking_budget,
+)
 from backend.providers.anthropic.chat_client import AnthropicChatClient
 from backend.providers.anthropic.client import AnthropicClient
-from backend.providers.google.chat_client import GoogleChatClient, _parse_candidate_parts, _thought_text
+from backend.providers.google.chat_client import (
+    GoogleChatClient,
+    _parse_candidate_parts,
+    _thought_text,
+)
 from backend.providers.openai.chat_client import OpenAIChatClient
 from backend.providers.openai.client import OpenAIClient
-from backend.models.reasoning import gemini_thinking_config, openai_reasoning, reasoning_effort, thinking_budget
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.core.types.contracts import JsonObject, as_int
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, VMessageChunk, text_message
 from tests.json_values import dig
 
 

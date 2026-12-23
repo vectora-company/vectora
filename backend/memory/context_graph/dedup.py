@@ -493,8 +493,8 @@ def _llm_tiebreak(
     """Batch-resolve ambiguous pairs (score in [low, high)) via the Vectora LLM."""
     import asyncio
 
-    from backend.core.utils import load_native_llm
     from backend.conversations.types.message import MessageRole, text_message
+    from backend.core.utils import load_native_llm
 
     ambiguous: list[tuple[JsonObject, JsonObject, float]] = []
     for i, node in enumerate(candidates):

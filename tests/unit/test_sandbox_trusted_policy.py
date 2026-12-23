@@ -7,7 +7,15 @@ from pathlib import Path
 import pytest
 
 from backend.sandbox import policy as policy_module
-from backend.sandbox.policy import CredentialBinding, SandboxPolicy, parse_policy, policy_to_toml, resolve_policy, trusted_policy_path, write_trusted_policy
+from backend.sandbox.policy import (
+    CredentialBinding,
+    SandboxPolicy,
+    parse_policy,
+    policy_to_toml,
+    resolve_policy,
+    trusted_policy_path,
+    write_trusted_policy,
+)
 
 
 @pytest.fixture(autouse=True)

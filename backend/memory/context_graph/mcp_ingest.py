@@ -30,8 +30,8 @@ _MAX_BYTES = 1_048_576  # 1 MiB
 _MAX_SERVERS_PER_FILE = 200
 
 
-from backend.memory.types.context_graph import ExtractionResult
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.memory.types.context_graph import ExtractionResult
 
 
 def is_mcp_config_path(path: Path) -> bool:

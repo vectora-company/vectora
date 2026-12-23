@@ -15,14 +15,19 @@ from typing import NoReturn
 import pytest
 
 from backend.chat.http.handlers.chat import _build_user_vmessage
-from backend.host.http.schemas import Attachment, AttachmentKind
-from backend.storage.persistence.native.session_store import SessionStore
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+)
 from backend.files.assets import AssetStore
+from backend.host.http.schemas import Attachment, AttachmentKind
 from backend.models.media.media_hydration import hydrate_media_blocks
 from backend.settings import settings
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.registry import ToolSpec
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, VMessageChunk
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
 
@@ -151,9 +156,9 @@ async def test_loop_envia_a_imagem_do_historico_ao_chat_client(
     store: SessionStore, assets: AssetStore
 ) -> None:
     from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
+    from backend.conversations.types.message import VMessageChunk
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolRegistry
-    from backend.conversations.types.message import VMessageChunk
 
     thread_id = "thread-loop"
     await store.create_session(thread_id, user_id="alice", workspace_id="ws-1")
@@ -224,9 +229,9 @@ async def test_anexos_sobrevivem_tool_call_e_recarga_do_historico(
     from pydantic import create_model
 
     from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
+    from backend.conversations.types.message import ToolCallChunk, VMessageChunk
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolExtras, ToolRegistry, ToolSpec
-    from backend.conversations.types.message import ToolCallChunk, VMessageChunk
 
     thread_id = "thread-attachments-tool"
     await store.create_session(thread_id, user_id="alice", workspace_id="ws-1")

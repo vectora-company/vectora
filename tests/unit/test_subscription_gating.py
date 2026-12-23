@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from backend.onboarding import subscription as sub
 from backend.onboarding import license as lic
+from backend.onboarding import subscription as sub
 from backend.onboarding.license import get_effective_storage_mode
 
 

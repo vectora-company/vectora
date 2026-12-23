@@ -19,9 +19,9 @@ from unittest.mock import MagicMock
 import pytest
 from starlette.requests import Request
 
-from backend.onboarding.http.handlers import license as handler
-from backend.onboarding import license as lic
 from backend.core.types.contracts import JsonObject
+from backend.onboarding import license as lic
+from backend.onboarding.http.handlers import license as handler
 from tests.json_values import as_container
 
 

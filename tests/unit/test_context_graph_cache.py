@@ -164,7 +164,11 @@ class TestCachedFiles:
         assert isinstance(result, set)
 
     def test_includes_saved_hash(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.cache import cached_files, file_hash, save_cached
+        from backend.memory.context_graph.cache import (
+            cached_files,
+            file_hash,
+            save_cached,
+        )
 
         f = tmp_path / "f.py"
         f.write_text("x", encoding="utf-8")
@@ -175,7 +179,11 @@ class TestCachedFiles:
 
 class TestClearCache:
     def test_clear_removes_all_entries(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.cache import cached_files, clear_cache, save_cached
+        from backend.memory.context_graph.cache import (
+            cached_files,
+            clear_cache,
+            save_cached,
+        )
 
         f = tmp_path / "f.py"
         f.write_text("y", encoding="utf-8")
@@ -188,7 +196,10 @@ class TestClearCache:
 
 class TestRelativizeAndAbsolutize:
     def test_relativize_then_absolutize_roundtrip(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.cache import _absolutize_source_files_in, _relativize_source_files_in
+        from backend.memory.context_graph.cache import (
+            _absolutize_source_files_in,
+            _relativize_source_files_in,
+        )
 
         abs_path = str(tmp_path / "src" / "auth.py")
         payload: JsonObject = {

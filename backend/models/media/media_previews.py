@@ -25,7 +25,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
-from backend.models.media.media_limits import MAX_SIDE_RANGE, QUALITY_RANGE, clamp, media_limits
+from backend.models.media.media_limits import (
+    MAX_SIDE_RANGE,
+    QUALITY_RANGE,
+    clamp,
+    media_limits,
+)
 
 if TYPE_CHECKING:
     from PIL import Image

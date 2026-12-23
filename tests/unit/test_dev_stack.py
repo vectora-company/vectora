@@ -14,7 +14,15 @@ from pathlib import Path
 
 import pytest
 
-from backend.storage.dev_stack import DEFAULT_POSTGRES_DSN, DEFAULT_QDRANT_API_KEY, DEFAULT_QDRANT_URL, DEFAULT_REDIS_URL, SERVICES, connection_urls, docker_run_cmd
+from backend.storage.dev_stack import (
+    DEFAULT_POSTGRES_DSN,
+    DEFAULT_QDRANT_API_KEY,
+    DEFAULT_QDRANT_URL,
+    DEFAULT_REDIS_URL,
+    SERVICES,
+    connection_urls,
+    docker_run_cmd,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -383,8 +391,8 @@ def test_container_matches_spec_inspect_falha_recria(
 @pytest.fixture
 def _reset_singletons(_no_nats_sidecar: None) -> Iterator[None]:
     """Executa a operação reset singletons."""
-    from backend.storage.persistence.kv import reset_kv, reset_reachable_cache
     from backend.scheduling.mq import reset_mq
+    from backend.storage.persistence.kv import reset_kv, reset_reachable_cache
 
     reset_kv()
     reset_mq()
@@ -400,8 +408,8 @@ async def test_get_kv_cai_para_memoria_com_redis_inacessivel(
     monkeypatch: pytest.MonkeyPatch, _reset_singletons: None
 ) -> None:
     """Verifica o comportamento de get kv cai para memoria com redis inacessivel."""
-    from backend.storage.persistence.kv import MemoryKV, get_kv
     from backend.settings import settings
+    from backend.storage.persistence.kv import MemoryKV, get_kv
 
     # Porta 9 (discard) — nada escutando; probe deve falhar rápido.
     monkeypatch.setattr(settings, "redis_url", "redis://127.0.0.1:9/0")

@@ -19,8 +19,8 @@ import logging
 import posixpath
 import shlex
 
-from backend.sandbox.transport.base import DirEntry, RunResult
 from backend.core.types.contracts import JsonObject
+from backend.sandbox.transport.base import DirEntry, RunResult
 
 logger = logging.getLogger(__name__)
 

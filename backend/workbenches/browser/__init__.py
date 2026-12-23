@@ -5,6 +5,9 @@ persistente por workspace, navegação livre (`browser_navigate`) ou dev server 
 from __future__ import annotations
 
 from backend.workbenches.browser.dev_server import resolve_dev_server_url
-from backend.workbenches.browser.session import close_all_browser_sessions, get_browser_page
+from backend.workbenches.browser.session import (
+    close_all_browser_sessions,
+    get_browser_page,
+)
 
 __all__ = ["close_all_browser_sessions", "get_browser_page", "resolve_dev_server_url"]

@@ -17,8 +17,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from typing import Literal
 
-from backend.core.types.contracts import JsonObject
 from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.core.types.contracts import JsonObject
 
 MB = 1024 * 1024
 

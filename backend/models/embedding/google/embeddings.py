@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import asyncio
 
+from backend.core.types.contracts import float_vector
 from backend.providers.base import Embeddings
 from backend.providers.google.client import GoogleGenAIClient, GoogleGenAIResponseError
-from backend.core.types.contracts import float_vector
 
 
 class VectoraGoogleEmbeddings(Embeddings):

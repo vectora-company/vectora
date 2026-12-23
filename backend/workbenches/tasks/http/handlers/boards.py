@@ -21,9 +21,9 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from backend.scheduling.boards import Board
 from backend.scheduling.http.handlers.background import BoardOut as BackgroundBoardOut
 from backend.scheduling.http.handlers.background import TaskOut
-from backend.scheduling.boards import Board
 
 router = APIRouter(prefix="/boards", tags=["boards"])
 
@@ -163,10 +163,20 @@ async def get_board_view(request: Request, board_id: str) -> BackgroundBoardOut:
     fonte das tasks é `board_id`, não `session_id`. Reusa os batch
     helpers de `kanban.py` (progress/comentários/dependências), evitando
     reimplementar a agregação."""
-    from backend.scheduling.http.handlers.background import BoardColumnOut, _build_task_out
-    from backend.scheduling.http.handlers.background import BoardOut as BackgroundBoardOut
     from backend.scheduling.background_tasks import list_tasks_by_board
-    from backend.scheduling.kanban import KANBAN_STATUSES, get_comment_counts_batch, get_dependencies_batch, get_progress_batch
+    from backend.scheduling.http.handlers.background import (
+        BoardColumnOut,
+        _build_task_out,
+    )
+    from backend.scheduling.http.handlers.background import (
+        BoardOut as BackgroundBoardOut,
+    )
+    from backend.scheduling.kanban import (
+        KANBAN_STATUSES,
+        get_comment_counts_batch,
+        get_dependencies_batch,
+        get_progress_batch,
+    )
 
     uid = _user_id(request)
     await _require_own_board(board_id, uid)

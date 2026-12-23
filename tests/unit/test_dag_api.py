@@ -12,8 +12,8 @@ from aiosqlite import Connection
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.scheduling.http.handlers import dag
 from backend.scheduling.dag import DAGStage, DAGStore
+from backend.scheduling.http.handlers import dag
 
 
 @pytest.mark.asyncio

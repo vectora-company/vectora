@@ -30,10 +30,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "path",
-        "question"
-      ],
+      "required": ["path", "question"],
       "title": "analyze_videoArgs",
       "type": "object"
     }
@@ -58,9 +55,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "run_id"
-      ],
+      "required": ["run_id"],
       "title": "approve_task_actionArgs",
       "type": "object"
     }
@@ -85,9 +80,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "workspace_id"
-      ],
+      "required": ["workspace_id"],
       "title": "asana_list_projectsArgs",
       "type": "object"
     }
@@ -112,9 +105,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "project_id"
-      ],
+      "required": ["project_id"],
       "title": "asana_list_tasksArgs",
       "type": "object"
     }
@@ -162,9 +153,7 @@
           "type": "number"
         }
       },
-      "required": [
-        "prompt"
-      ],
+      "required": ["prompt"],
       "title": "ask_structured_questionArgs",
       "type": "object"
     }
@@ -182,9 +171,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "terminal_id"
-      ],
+      "required": ["terminal_id"],
       "title": "attach_terminalArgs",
       "type": "object"
     }
@@ -207,9 +194,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "audio_transcribeArgs",
       "type": "object"
     }
@@ -227,9 +212,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "encoded"
-      ],
+      "required": ["encoded"],
       "title": "base64_decodeArgs",
       "type": "object"
     }
@@ -247,9 +230,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "text"
-      ],
+      "required": ["text"],
       "title": "base64_encodeArgs",
       "type": "object"
     }
@@ -268,9 +249,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "artifact_path"
-      ],
+      "required": ["artifact_path"],
       "title": "browser_analyze_traceArgs",
       "type": "object"
     }
@@ -354,9 +333,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "tab_id"
-      ],
+      "required": ["tab_id"],
       "title": "browser_close_tabArgs",
       "type": "object"
     }
@@ -380,10 +357,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "before_path",
-        "after_path"
-      ],
+      "required": ["before_path", "after_path"],
       "title": "browser_compare_heap_snapshotsArgs",
       "type": "object"
     }
@@ -407,10 +381,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "source_selector",
-        "target_selector"
-      ],
+      "required": ["source_selector", "target_selector"],
       "title": "browser_dragArgs",
       "type": "object"
     }
@@ -533,9 +504,7 @@
           "title": "Tab Id"
         }
       },
-      "required": [
-        "script"
-      ],
+      "required": ["script"],
       "title": "browser_evaluateArgs",
       "type": "object"
     }
@@ -580,9 +549,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "value"
-      ],
+      "required": ["value"],
       "title": "browser_fillArgs",
       "type": "object"
     }
@@ -604,9 +571,7 @@
           "type": "object"
         }
       },
-      "required": [
-        "fields"
-      ],
+      "required": ["fields"],
       "title": "browser_fill_formArgs",
       "type": "object"
     }
@@ -638,9 +603,7 @@
           "title": "Tab Id"
         }
       },
-      "required": [
-        "request_id"
-      ],
+      "required": ["request_id"],
       "title": "browser_get_network_requestArgs",
       "type": "object"
     }
@@ -819,9 +782,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "browser_navigateArgs",
       "type": "object"
     }
@@ -1000,9 +961,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "tab_id"
-      ],
+      "required": ["tab_id"],
       "title": "browser_select_tabArgs",
       "type": "object"
     }
@@ -1047,9 +1006,7 @@
           "title": "Tab Id"
         }
       },
-      "required": [
-        "action"
-      ],
+      "required": ["action"],
       "title": "browser_set_dialog_policyArgs",
       "type": "object"
     }
@@ -1229,10 +1186,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "selector",
-        "file_path"
-      ],
+      "required": ["selector", "file_path"],
       "title": "browser_upload_fileArgs",
       "type": "object"
     }
@@ -1263,9 +1217,7 @@
           "type": "integer"
         }
       },
-      "required": [
-        "selector"
-      ],
+      "required": ["selector"],
       "title": "browser_wait_forArgs",
       "type": "object"
     }
@@ -1297,9 +1249,7 @@
           "title": "Workspace Id"
         }
       },
-      "required": [
-        "bucket"
-      ],
+      "required": ["bucket"],
       "title": "bucket_summaryArgs",
       "type": "object"
     }
@@ -1353,11 +1303,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "extension_id",
-        "tool_name",
-        "arguments"
-      ],
+      "required": ["extension_id", "tool_name", "arguments"],
       "title": "call_extension_toolArgs",
       "type": "object"
     }
@@ -1381,10 +1327,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "tool_name",
-        "arguments"
-      ],
+      "required": ["tool_name", "arguments"],
       "title": "call_mcp_toolArgs",
       "type": "object"
     }
@@ -1414,9 +1357,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "terminal_id"
-      ],
+      "required": ["terminal_id"],
       "title": "close_terminalArgs",
       "type": "object"
     }
@@ -1467,9 +1408,7 @@
           "title": "Y"
         }
       },
-      "required": [
-        "action"
-      ],
+      "required": ["action"],
       "title": "computer_useArgs",
       "type": "object"
     }
@@ -1498,11 +1437,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "artifact_type",
-        "title",
-        "content"
-      ],
+      "required": ["artifact_type", "title", "content"],
       "title": "create_artifactArgs",
       "type": "object"
     }
@@ -1594,12 +1529,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "name",
-        "instruction",
-        "kind",
-        "trigger_type"
-      ],
+      "required": ["name", "instruction", "kind", "trigger_type"],
       "title": "create_background_taskArgs",
       "type": "object"
     }
@@ -1618,9 +1548,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_id"
-      ],
+      "required": ["task_id"],
       "title": "delete_background_taskArgs",
       "type": "object"
     }
@@ -1639,9 +1567,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "key"
-      ],
+      "required": ["key"],
       "title": "delete_memoryArgs",
       "type": "object"
     }
@@ -1660,9 +1586,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "skill_id"
-      ],
+      "required": ["skill_id"],
       "title": "delete_skillArgs",
       "type": "object"
     }
@@ -1764,9 +1688,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "text"
-      ],
+      "required": ["text"],
       "title": "embeddingArgs",
       "type": "object"
     }
@@ -1785,9 +1707,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "extract_audioArgs",
       "type": "object"
     }
@@ -1811,10 +1731,7 @@
           "type": "number"
         }
       },
-      "required": [
-        "path",
-        "timestamp_s"
-      ],
+      "required": ["path", "timestamp_s"],
       "title": "extract_frameArgs",
       "type": "object"
     }
@@ -1833,9 +1750,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "fetch_urlArgs",
       "type": "object"
     }
@@ -1860,9 +1775,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_key"
-      ],
+      "required": ["file_key"],
       "title": "figma_read_fileArgs",
       "type": "object"
     }
@@ -1880,9 +1793,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "file_create_dirArgs",
       "type": "object"
     }
@@ -1905,9 +1816,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "file_deleteArgs",
       "type": "object"
     }
@@ -1942,11 +1851,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "file_path",
-        "old_text",
-        "new_text"
-      ],
+      "required": ["file_path", "old_text", "new_text"],
       "title": "file_editArgs",
       "type": "object"
     }
@@ -1968,10 +1873,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "from_path",
-        "to_path"
-      ],
+      "required": ["from_path", "to_path"],
       "title": "file_moveArgs",
       "type": "object"
     }
@@ -1990,9 +1892,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_path"
-      ],
+      "required": ["file_path"],
       "title": "file_readArgs",
       "type": "object"
     }
@@ -2015,9 +1915,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "title": "file_searchArgs",
       "type": "object"
     }
@@ -2041,10 +1939,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_path",
-        "content"
-      ],
+      "required": ["file_path", "content"],
       "title": "file_writeArgs",
       "type": "object"
     }
@@ -2075,9 +1970,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "prompt"
-      ],
+      "required": ["prompt"],
       "title": "generate_imageArgs",
       "type": "object"
     }
@@ -2096,9 +1989,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "prompt"
-      ],
+      "required": ["prompt"],
       "title": "generate_videoArgs",
       "type": "object"
     }
@@ -2156,9 +2047,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "run_id"
-      ],
+      "required": ["run_id"],
       "title": "get_task_resultArgs",
       "type": "object"
     }
@@ -2190,9 +2079,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_id"
-      ],
+      "required": ["task_id"],
       "title": "get_task_statusArgs",
       "type": "object"
     }
@@ -2217,9 +2104,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "get_transcriptArgs",
       "type": "object"
     }
@@ -3569,11 +3454,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "owner",
-        "repo",
-        "pr_number"
-      ],
+      "required": ["owner", "repo", "pr_number"],
       "title": "github_fetch_pr_diffArgs",
       "type": "object"
     }
@@ -3607,12 +3488,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "owner",
-        "repo",
-        "pr_number",
-        "body"
-      ],
+      "required": ["owner", "repo", "pr_number", "body"],
       "title": "github_post_pr_commentArgs",
       "type": "object"
     }
@@ -3656,9 +3532,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "message_id"
-      ],
+      "required": ["message_id"],
       "title": "gmail_readArgs",
       "type": "object"
     }
@@ -3696,9 +3570,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id"
-      ],
+      "required": ["file_id"],
       "title": "google_drive_readArgs",
       "type": "object"
     }
@@ -3723,9 +3595,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "title": "google_drive_searchArgs",
       "type": "object"
     }
@@ -3762,9 +3632,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "resource"
-      ],
+      "required": ["resource"],
       "title": "google_workspace_readArgs",
       "type": "object"
     }
@@ -3789,9 +3657,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "node_query"
-      ],
+      "required": ["node_query"],
       "title": "graph_affectedArgs",
       "type": "object"
     }
@@ -3834,9 +3700,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "node_id"
-      ],
+      "required": ["node_id"],
       "title": "graph_explainArgs",
       "type": "object"
     }
@@ -3860,10 +3724,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "source",
-        "target"
-      ],
+      "required": ["source", "target"],
       "title": "graph_pathArgs",
       "type": "object"
     }
@@ -3888,9 +3749,7 @@
           "type": "integer"
         }
       },
-      "required": [
-        "question"
-      ],
+      "required": ["question"],
       "title": "graph_queryArgs",
       "type": "object"
     }
@@ -3908,9 +3767,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "symbol"
-      ],
+      "required": ["symbol"],
       "title": "graph_resolve_symbolArgs",
       "type": "object"
     }
@@ -3954,9 +3811,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "pattern"
-      ],
+      "required": ["pattern"],
       "title": "grepArgs",
       "type": "object"
     }
@@ -4044,10 +3899,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "domain",
-        "service"
-      ],
+      "required": ["domain", "service"],
       "title": "ha_call_serviceArgs",
       "type": "object"
     }
@@ -4066,9 +3918,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "entity_id"
-      ],
+      "required": ["entity_id"],
       "title": "ha_get_stateArgs",
       "type": "object"
     }
@@ -4106,9 +3956,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "domain"
-      ],
+      "required": ["domain"],
       "title": "ha_list_servicesArgs",
       "type": "object"
     }
@@ -4131,9 +3979,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "text"
-      ],
+      "required": ["text"],
       "title": "hash_textArgs",
       "type": "object"
     }
@@ -4183,10 +4029,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "method",
-        "url"
-      ],
+      "required": ["method", "url"],
       "title": "http_requestArgs",
       "type": "object"
     }
@@ -4236,9 +4079,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "directory_path"
-      ],
+      "required": ["directory_path"],
       "title": "ingest_docsArgs",
       "type": "object"
     }
@@ -4257,9 +4098,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "connector_id"
-      ],
+      "required": ["connector_id"],
       "title": "install_mcp_from_registryArgs",
       "type": "object"
     }
@@ -4278,9 +4117,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "bucket_id"
-      ],
+      "required": ["bucket_id"],
       "title": "install_memory_bucketArgs",
       "type": "object"
     }
@@ -4299,9 +4136,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "skill_id"
-      ],
+      "required": ["skill_id"],
       "title": "install_skill_from_catalogArgs",
       "type": "object"
     }
@@ -4337,10 +4172,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "project_key",
-        "summary"
-      ],
+      "required": ["project_key", "summary"],
       "title": "jira_create_issueArgs",
       "type": "object"
     }
@@ -4389,10 +4221,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "issue_key",
-        "transition_name"
-      ],
+      "required": ["issue_key", "transition_name"],
       "title": "jira_transitionArgs",
       "type": "object"
     }
@@ -4414,10 +4243,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "json_str",
-        "path"
-      ],
+      "required": ["json_str", "path"],
       "title": "json_queryArgs",
       "type": "object"
     }
@@ -4440,9 +4266,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "token"
-      ],
+      "required": ["token"],
       "title": "jwt_decodeArgs",
       "type": "object"
     }
@@ -4485,10 +4309,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "name",
-        "instruction"
-      ],
+      "required": ["name", "instruction"],
       "title": "kanban_createArgs",
       "type": "object"
     }
@@ -4507,9 +4328,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_id"
-      ],
+      "required": ["task_id"],
       "title": "kanban_decomposeArgs",
       "type": "object"
     }
@@ -4598,10 +4417,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_id",
-        "status"
-      ],
+      "required": ["task_id", "status"],
       "title": "kanban_update_statusArgs",
       "type": "object"
     }
@@ -4637,10 +4453,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "title",
-        "team_key"
-      ],
+      "required": ["title", "team_key"],
       "title": "linear_create_issueArgs",
       "type": "object"
     }
@@ -4702,9 +4515,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "issue_id"
-      ],
+      "required": ["issue_id"],
       "title": "linear_update_issueArgs",
       "type": "object"
     }
@@ -4836,11 +4647,7 @@
     "schema": {
       "properties": {
         "action": {
-          "enum": [
-            "list",
-            "delete",
-            "purge"
-          ],
+          "enum": ["list", "delete", "purge"],
           "title": "Action",
           "type": "string"
         },
@@ -4864,9 +4671,7 @@
           "title": "Source"
         }
       },
-      "required": [
-        "action"
-      ],
+      "required": ["action"],
       "title": "manage_retrieverArgs",
       "type": "object"
     }
@@ -4885,9 +4690,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "item_id"
-      ],
+      "required": ["item_id"],
       "title": "microsoft_excel_readArgs",
       "type": "object"
     }
@@ -4902,21 +4705,12 @@
       "properties": {
         "resource": {
           "description": "Tipo de recurso a consultar.",
-          "enum": [
-            "mail",
-            "calendar",
-            "files",
-            "sites",
-            "tasklists",
-            "teams"
-          ],
+          "enum": ["mail", "calendar", "files", "sites", "tasklists", "teams"],
           "title": "Resource",
           "type": "string"
         }
       },
-      "required": [
-        "resource"
-      ],
+      "required": ["resource"],
       "title": "microsoft_graph_readArgs",
       "type": "object"
     }
@@ -4946,10 +4740,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "parent_id",
-        "title"
-      ],
+      "required": ["parent_id", "title"],
       "title": "notion_create_pageArgs",
       "type": "object"
     }
@@ -4968,9 +4759,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "page_id"
-      ],
+      "required": ["page_id"],
       "title": "notion_read_pageArgs",
       "type": "object"
     }
@@ -4995,9 +4784,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "title": "notion_searchArgs",
       "type": "object"
     }
@@ -5075,9 +4862,7 @@
           "type": "integer"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "pdf_to_imagesArgs",
       "type": "object"
     }
@@ -5096,9 +4881,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "probe_mediaArgs",
       "type": "object"
     }
@@ -5133,11 +4916,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "bucket_id",
-        "name",
-        "description"
-      ],
+      "required": ["bucket_id", "name", "description"],
       "title": "publish_memory_bucket_toolArgs",
       "type": "object"
     }
@@ -5172,9 +4951,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "terminal_id"
-      ],
+      "required": ["terminal_id"],
       "title": "read_terminalArgs",
       "type": "object"
     }
@@ -5196,10 +4973,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "pattern",
-        "text"
-      ],
+      "required": ["pattern", "text"],
       "title": "regex_testArgs",
       "type": "object"
     }
@@ -5218,9 +4992,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_id"
-      ],
+      "required": ["task_id"],
       "title": "run_background_task_nowArgs",
       "type": "object"
     }
@@ -5249,11 +5021,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "connector_id",
-        "key",
-        "value"
-      ],
+      "required": ["connector_id", "key", "value"],
       "title": "save_mcp_env_varArgs",
       "type": "object"
     }
@@ -5315,12 +5083,7 @@
         "category": {
           "anyOf": [
             {
-              "enum": [
-                "gotcha",
-                "decision",
-                "preference",
-                "rule"
-              ],
+              "enum": ["gotcha", "decision", "preference", "rule"],
               "type": "string"
             },
             {
@@ -5367,10 +5130,7 @@
           "title": "Ttl Days"
         }
       },
-      "required": [
-        "key",
-        "content"
-      ],
+      "required": ["key", "content"],
       "title": "save_memoryArgs",
       "type": "object"
     }
@@ -5412,11 +5172,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "subagent_type",
-        "description",
-        "when"
-      ],
+      "required": ["subagent_type", "description", "when"],
       "title": "schedule_subagent_taskArgs",
       "type": "object"
     }
@@ -5445,11 +5201,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "name",
-        "instruction",
-        "when"
-      ],
+      "required": ["name", "instruction", "when"],
       "title": "schedule_taskArgs",
       "type": "object"
     }
@@ -5474,9 +5226,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "title": "search_memoryArgs",
       "type": "object"
     }
@@ -5501,9 +5251,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "title": "search_sessionsArgs",
       "type": "object"
     }
@@ -5521,9 +5269,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "window_id"
-      ],
+      "required": ["window_id"],
       "title": "select_desktop_windowArgs",
       "type": "object"
     }
@@ -5603,11 +5349,7 @@
           "type": "integer"
         }
       },
-      "required": [
-        "thought",
-        "thought_number",
-        "total_thoughts"
-      ],
+      "required": ["thought", "thought_number", "total_thoughts"],
       "title": "sequential_thinkingArgs",
       "type": "object"
     }
@@ -5651,9 +5393,7 @@
           "type": "integer"
         }
       },
-      "required": [
-        "channel"
-      ],
+      "required": ["channel"],
       "title": "slack_readArgs",
       "type": "object"
     }
@@ -5677,10 +5417,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "channel",
-        "message"
-      ],
+      "required": ["channel", "message"],
       "title": "slack_sendArgs",
       "type": "object"
     }
@@ -5781,10 +5518,7 @@
           "description": "Dicionário estruturado contendo as evidências obrigatórias do pattern."
         }
       },
-      "required": [
-        "pattern_id",
-        "state"
-      ],
+      "required": ["pattern_id", "state"],
       "title": "systemone_evaluate_patternArgs",
       "type": "object"
     }
@@ -5821,9 +5555,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_id"
-      ],
+      "required": ["task_id"],
       "title": "systemone_propose_kanban_transitionArgs",
       "type": "object"
     }
@@ -5880,9 +5612,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "text"
-      ],
+      "required": ["text"],
       "title": "text_to_speechArgs",
       "type": "object"
     }
@@ -5926,9 +5656,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "date_string"
-      ],
+      "required": ["date_string"],
       "title": "time_parseArgs",
       "type": "object"
     }
@@ -5990,10 +5718,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_id",
-        "enabled"
-      ],
+      "required": ["task_id", "enabled"],
       "title": "toggle_background_taskArgs",
       "type": "object"
     }
@@ -6018,9 +5743,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "transcribe_localArgs",
       "type": "object"
     }
@@ -6039,9 +5762,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "connector_id"
-      ],
+      "required": ["connector_id"],
       "title": "uninstall_mcpArgs",
       "type": "object"
     }
@@ -6119,9 +5840,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "title": "vector_searchArgs",
       "type": "object"
     }
@@ -6140,9 +5859,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "skill_id"
-      ],
+      "required": ["skill_id"],
       "title": "verify_skillArgs",
       "type": "object"
     }
@@ -6203,9 +5920,7 @@
           "type": "integer"
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "title": "video_to_framesArgs",
       "type": "object"
     }
@@ -6249,9 +5964,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "web_crawlArgs",
       "type": "object"
     }
@@ -6276,9 +5989,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "web_mapArgs",
       "type": "object"
     }
@@ -6331,12 +6042,7 @@
         "time_range": {
           "anyOf": [
             {
-              "enum": [
-                "day",
-                "week",
-                "month",
-                "year"
-              ],
+              "enum": ["day", "week", "month", "year"],
               "type": "string"
             },
             {
@@ -6350,18 +6056,12 @@
         "topic": {
           "default": "general",
           "description": "\"general\" (padrão), \"news\" (notícias) ou \"finance\" (finanças)",
-          "enum": [
-            "general",
-            "news",
-            "finance"
-          ],
+          "enum": ["general", "news", "finance"],
           "title": "Topic",
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "title": "web_searchArgs",
       "type": "object"
     }
@@ -6431,10 +6131,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "terminal_id",
-        "input_data"
-      ],
+      "required": ["terminal_id", "input_data"],
       "title": "write_terminalArgs",
       "type": "object"
     }
@@ -6468,11 +6165,7 @@
               "title": "Quality Gate"
             },
             "status": {
-              "enum": [
-                "pending",
-                "in_progress",
-                "completed"
-              ],
+              "enum": ["pending", "in_progress", "completed"],
               "title": "Status",
               "type": "string"
             },
@@ -6490,10 +6183,7 @@
               "title": "Step Id"
             }
           },
-          "required": [
-            "content",
-            "status"
-          ],
+          "required": ["content", "status"],
           "title": "TodoItemArg",
           "type": "object"
         }
@@ -6508,9 +6198,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "todos"
-      ],
+      "required": ["todos"],
       "title": "write_todosArgs",
       "type": "object"
     }
@@ -6534,10 +6222,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url",
-        "timestamp_s"
-      ],
+      "required": ["url", "timestamp_s"],
       "title": "youtube_frame_atArgs",
       "type": "object"
     }

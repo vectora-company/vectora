@@ -10,7 +10,12 @@ from pathlib import Path
 import pytest
 from watchdog.events import FileSystemEvent
 
-from backend.files.workspace.fs_watch import IGNORED_DIR_NAMES, _OverflowWarningThrottle, create_observer, is_ignored_path
+from backend.files.workspace.fs_watch import (
+    IGNORED_DIR_NAMES,
+    _OverflowWarningThrottle,
+    create_observer,
+    is_ignored_path,
+)
 
 
 def test_ignora_componentes_abaixo_da_raiz_apenas(tmp_path: Path) -> None:

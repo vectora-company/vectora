@@ -9,9 +9,9 @@ from __future__ import annotations
 import asyncio
 import logging
 
+from backend.core.types.contracts import float_vector
 from backend.providers.base import Embeddings
 from backend.providers.ollama.client import OllamaClient, OllamaResponseError
-from backend.core.types.contracts import float_vector
 
 logger = logging.getLogger(__name__)
 

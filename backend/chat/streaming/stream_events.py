@@ -16,8 +16,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
-from backend.core.types.contracts import ChangedFile, ToolOption
 from backend.auth.types.permission import PermissionMode
+from backend.core.types.contracts import ChangedFile, ToolOption
 
 
 @dataclass(frozen=True, slots=True)

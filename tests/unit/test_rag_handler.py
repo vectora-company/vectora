@@ -11,8 +11,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import Request
 
-from backend.storage.vectorstore.base import VectorRow
 from backend.core.types.contracts import JsonObject
+from backend.storage.vectorstore.base import VectorRow
 
 
 @dataclass
@@ -246,7 +246,9 @@ class TestRagSearch:
                 ],
             }
         )
-        with patch("backend.memory.tools.rag.vector_search", AsyncMock(return_value=raw)):
+        with patch(
+            "backend.memory.tools.rag.vector_search", AsyncMock(return_value=raw)
+        ):
             out = await handler.search_rag(
                 _fake_request(),
                 RagSearchBody(query="oi", collection="articles", limit=5),

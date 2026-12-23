@@ -12,7 +12,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.integrations.github.tools.github import github_fetch_pr_diff, github_post_pr_comment
+from backend.integrations.github.tools.github import (
+    github_fetch_pr_diff,
+    github_post_pr_comment,
+)
 
 
 def _mock_httpx(response: MagicMock) -> AsyncMock:

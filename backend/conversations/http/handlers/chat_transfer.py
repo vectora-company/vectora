@@ -20,11 +20,19 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from backend.conversations.http.handlers import threads
 from backend.auth.rbac.permissions import require_min_role
-from backend.conversations.transfer.discovery import MAX_UPLOAD_BYTES, LocalSession, list_local_sessions, load_conversation
+from backend.conversations.http.handlers import threads
+from backend.conversations.transfer.discovery import (
+    MAX_UPLOAD_BYTES,
+    LocalSession,
+    list_local_sessions,
+    load_conversation,
+)
 from backend.conversations.transfer.exporters import ExportFormat, export_conversation
-from backend.conversations.transfer.importer import imported_thread_id, store_conversation
+from backend.conversations.transfer.importer import (
+    imported_thread_id,
+    store_conversation,
+)
 from backend.conversations.transfer.model import Conversation, TransferSource
 from backend.conversations.transfer.parsers import TranscriptError, parse_transcript
 

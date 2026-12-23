@@ -14,8 +14,8 @@ from fastapi import HTTPException
 from starlette.requests import Request
 
 from backend.conversations.http.handlers.threads import get_thread_history_paginated
-from backend.host.http.schemas import PagedHistoryResponse, Thread
 from backend.conversations.types.history import ThreadHistoryEntry
+from backend.host.http.schemas import PagedHistoryResponse, Thread
 
 
 def _request() -> Request:
@@ -57,7 +57,10 @@ async def _page(
         get_thread_summaries=AsyncMock(return_value=[]),
     )
     with (
-        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch(
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
+            new=AsyncMock(),
+        ),
         patch(
             "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=Thread(id="t1", created_at="", updated_at="")),
@@ -74,7 +77,9 @@ async def _page(
             "backend.chat.agent_factory.aget_thread_todos",
             new=todos or AsyncMock(return_value=[]),
         ),
-        patch("backend.storage.persistence.kv.get_kv", new=AsyncMock(side_effect=OSError)),
+        patch(
+            "backend.storage.persistence.kv.get_kv", new=AsyncMock(side_effect=OSError)
+        ),
     ):
         return await get_thread_history_paginated(
             "t1",

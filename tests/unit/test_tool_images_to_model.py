@@ -7,10 +7,19 @@ from collections.abc import AsyncIterator
 
 import pytest
 
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    VMessageChunk,
+)
+from backend.models.media.media_hydration import (
+    hydrate_media_blocks,
+    max_recent_tool_images,
+)
 from backend.models.media.media_parts import downgrade_to_text, has_native_media
-from backend.models.media.media_hydration import hydrate_media_blocks, max_recent_tool_images
 from backend.tools.registry import ToolSpec
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, VMessageChunk
 from tests.json_values import as_container, as_list, dig
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 16
@@ -152,9 +161,12 @@ async def test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(
     async def candidates[**P](*_args: P.args, **_kwargs: P.kwargs) -> list[str]:
         return ["openrouter:modelo"]
 
-    monkeypatch.setattr("backend.providers.fallback_chat_client._candidates", candidates)
     monkeypatch.setattr(
-        "backend.providers.fallback_chat_client.load_chat_client", lambda _mid: _Client()
+        "backend.providers.fallback_chat_client._candidates", candidates
+    )
+    monkeypatch.setattr(
+        "backend.providers.fallback_chat_client.load_chat_client",
+        lambda _mid: _Client(),
     )
     client = FallbackChatClient("openrouter:modelo")
     chunks = [c async for c in client.astream([_assistant("c1"), _tool("c1")])]

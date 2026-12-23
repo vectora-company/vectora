@@ -21,19 +21,19 @@ import pytest
 from aiosqlite import Connection
 
 import backend
+from backend.chat import agent_factory
+from backend.chat.agent_factory import NativeAgent
 from backend.chat.agents.souls import Soul
 from backend.chat.hitl.hitl import ApprovalGate
 from backend.chat.subagents.subagents import SubagentSpec
-from backend.storage.persistence.native.session_store import SessionStore
+from backend.conversations.types.message import VMessage, VMessageChunk
+from backend.core.types.contracts import JsonObject
 from backend.scheduling import background_tasks as bg
 from backend.scheduling.background_tasks import BackgroundTask
-from backend.chat import agent_factory
-from backend.chat.agent_factory import NativeAgent
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.core.types.contracts import JsonObject
-from backend.conversations.types.message import VMessage, VMessageChunk
 from tests.chat_fakes import (
     ScriptedChatClient,
     require_spec,
@@ -413,7 +413,8 @@ def test_next_run_usa_timezone_do_usuario_nao_utc(
         user_timezone = "Marte/Olympus_Mons"
 
     monkeypatch.setattr(
-        "backend.settings.workspace.runtime_settings.runtime_settings", _BrokenSettings()
+        "backend.settings.workspace.runtime_settings.runtime_settings",
+        _BrokenSettings(),
     )
     fallback = bg._next_run("0 9 * * *")
     assert fallback is not None
@@ -425,7 +426,9 @@ def test_next_run_sem_timezone_configurado_usa_local_do_so(
     class _NoTz:
         user_timezone = ""
 
-    monkeypatch.setattr("backend.settings.workspace.runtime_settings.runtime_settings", _NoTz())
+    monkeypatch.setattr(
+        "backend.settings.workspace.runtime_settings.runtime_settings", _NoTz()
+    )
     assert bg._next_run("0 9 * * *") is not None
 
     # Erro/borda: cron inválido continua retornando None — o timezone não
@@ -529,7 +532,9 @@ async def test_run_task_invokes_agent_registers_session_and_records_run(
             {"thread_id": thread_id, "title": title, "workspace_id": workspace_id}
         )
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _fake_upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _fake_upsert
+    )
 
     task = await bg.create_task(
         session_id="sess-run",
@@ -576,7 +581,9 @@ async def test_run_task_watchdog_cancela_ao_final_sem_deixar_task_pendente(
     patch_native_engine(
         monkeypatch, module=bg, session_store=native_session_store, chat_client=client
     )
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", AsyncMock())
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", AsyncMock()
+    )
 
     task = await bg.create_task(
         session_id="sess-watchdog",
@@ -639,7 +646,9 @@ async def test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_long
         session_store=native_session_store,
         chat_client=_SlowChatClient(),
     )
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", AsyncMock())
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", AsyncMock()
+    )
     # Watchdog dispara bem mais rápido que o real (60s) — só pra caber num
     # teste de segundos sem mockar o event loop inteiro.
     monkeypatch.setattr(bg_mod, "_HEARTBEAT_INTERVAL_S", 0.05)
@@ -686,7 +695,9 @@ async def test_run_task_com_requires_review_termina_em_review_nao_done(
     patch_native_engine(
         monkeypatch, module=bg, session_store=native_session_store, chat_client=client
     )
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", AsyncMock())
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", AsyncMock()
+    )
 
     task = await bg.create_task(
         session_id="sess-review",
@@ -715,7 +726,9 @@ async def test_run_task_sem_requires_review_termina_em_done_como_antes(
     patch_native_engine(
         monkeypatch, module=bg, session_store=native_session_store, chat_client=client
     )
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", AsyncMock())
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", AsyncMock()
+    )
 
     task = await bg.create_task(
         session_id="sess-no-review",
@@ -855,7 +868,9 @@ async def test_run_task_error_path_records_error_and_skips_session(
     async def _fake_upsert(*a: str, **k: str | None) -> None:
         called.append((a, k))
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _fake_upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _fake_upsert
+    )
 
     task = await bg.create_task(
         session_id="sess-err",
@@ -911,9 +926,12 @@ async def test_run_task_incrementa_message_count_da_thread(
     async def _fake_increment(thread_id: str) -> None:
         increments.append(thread_id)
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _fake_upsert)
     monkeypatch.setattr(
-        "backend.conversations.http.handlers.threads._increment_message_count", _fake_increment
+        "backend.conversations.http.handlers.threads._upsert_session", _fake_upsert
+    )
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._increment_message_count",
+        _fake_increment,
     )
 
     task = await bg.create_task(
@@ -978,8 +996,12 @@ async def test_run_task_reporta_conclusao_na_sessao_mae(
     async def _noop(*a: str, **k: str | None) -> None:
         return None
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _noop)
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._increment_message_count", _noop)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _noop
+    )
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._increment_message_count", _noop
+    )
 
     task = await bg.create_task(
         session_id="parent-sess",
@@ -1133,7 +1155,9 @@ async def test_run_task_interrupt_marks_awaiting_and_resume_completes(
     ) -> None:
         return None
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _fake_upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _fake_upsert
+    )
 
     task = await bg.create_task(
         session_id="sess-hitl",
@@ -1338,7 +1362,9 @@ async def test_resume_background_run_rejects_unknown_or_finished_run(
     async def _fake_upsert(*a: str, **k: str | None) -> None:
         return None
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _fake_upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _fake_upsert
+    )
 
     # Run inexistente.
     assert await bg.resume_background_run("nao-existe", "approve") is None
@@ -1412,7 +1438,9 @@ async def _run_task_ate_pausar(
     async def _fake_upsert[**P](*_a: P.args, **_k: P.kwargs) -> None:
         return None
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _fake_upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _fake_upsert
+    )
 
     task = await bg.create_task(
         session_id=session_id,
@@ -1755,7 +1783,11 @@ async def test_orchestrator_tools_list_status_result(
     tipado, não exceção (§11)."""
     import json as _json
 
-    from backend.tools.background import get_task_result, get_task_status, list_background_tasks
+    from backend.tools.background import (
+        get_task_result,
+        get_task_status,
+        list_background_tasks,
+    )
     from backend.tools.context import ToolContext
 
     task = await bg.create_task(
@@ -2624,7 +2656,9 @@ async def test_run_task_recorrente_volta_pra_ready_ao_concluir(
     async def _noop_upsert(*_a: str, **_k: str | None) -> None:
         return None
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _noop_upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _noop_upsert
+    )
 
     task = await bg.create_task(
         session_id="s1",
@@ -2658,7 +2692,9 @@ async def test_run_task_unica_vira_done_ao_concluir(
     async def _noop_upsert(*_a: str, **_k: str | None) -> None:
         return None
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _noop_upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _noop_upsert
+    )
 
     task = await bg.create_task(
         session_id="s1",
@@ -2725,7 +2761,9 @@ async def test_run_task_nao_duplica_quando_claim_ja_foi_tomado(
     async def _noop_upsert[**P](*_a: P.args, **_k: P.kwargs) -> None:
         return None
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _noop_upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _noop_upsert
+    )
 
     task = await bg.create_task(
         session_id="s1",
@@ -2829,7 +2867,9 @@ class TestRunTaskComPerfilDeAgente:
         async def _noop(*a: str, **k: str | None) -> None:
             return None
 
-        monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _noop)
+        monkeypatch.setattr(
+            "backend.conversations.http.handlers.threads._upsert_session", _noop
+        )
 
         task = await bg.create_task(
             session_id="sess-perfil",
@@ -2866,7 +2906,9 @@ class TestRunTaskComPerfilDeAgente:
         async def _noop(*a: str, **k: str | None) -> None:
             return None
 
-        monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _noop)
+        monkeypatch.setattr(
+            "backend.conversations.http.handlers.threads._upsert_session", _noop
+        )
 
         task = await bg.create_task(
             session_id="sess-sem-perfil",
@@ -2912,7 +2954,9 @@ class TestRunTaskComPerfilDeAgente:
         async def _noop(*a: str, **k: str | None) -> None:
             return None
 
-        monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _noop)
+        monkeypatch.setattr(
+            "backend.conversations.http.handlers.threads._upsert_session", _noop
+        )
 
         task = await bg.create_task(
             session_id="sess-perfil-sumiu",

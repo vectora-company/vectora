@@ -12,13 +12,18 @@ from pydantic import ValidationError
 from starlette.requests import Request
 
 import backend.mcp.extensions.host as host_module
-from backend.mcp.http.handlers import extensions as api
-from backend.mcp.extensions.host import ExtensionHost, GrantsUpdate, InstallRequest, compute_bundle_digest
+from backend.core.types.contracts import JsonObject
+from backend.mcp.extensions.host import (
+    ExtensionHost,
+    GrantsUpdate,
+    InstallRequest,
+    compute_bundle_digest,
+)
 from backend.mcp.extensions.models import Contribution, ExtensionRelease
 from backend.mcp.extensions.store import ExtensionStore
-from backend.tools.context import ToolContext
 from backend.mcp.extensions.tools import call_extension_tool
-from backend.core.types.contracts import JsonObject
+from backend.mcp.http.handlers import extensions as api
+from backend.tools.context import ToolContext
 
 
 class _Client:

@@ -18,11 +18,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import HTTPException
 
-from backend.host.http.schemas import ChatConfig, ResumeChatRequest, StreamChatRequest
-from backend.chat.loop.conversation_loop import LoopResult
 from backend.chat.agent_factory import NativeAgent
-from backend.tools.registry import ToolRegistry
+from backend.chat.loop.conversation_loop import LoopResult
 from backend.core.types.contracts import JsonObject
+from backend.host.http.schemas import ChatConfig, ResumeChatRequest, StreamChatRequest
+from backend.tools.registry import ToolRegistry
 
 
 def test_usage_token_count_excludes_non_integer_values() -> None:

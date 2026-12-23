@@ -16,13 +16,18 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-from backend.models.media import media_limits
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.files.assets import AssetStore
-from backend.models.media.media_previews import frame_timestamps, image_options, pdf_page_count, render_pdf_pages
+from backend.models.media import media_limits
+from backend.models.media.media_previews import (
+    frame_timestamps,
+    image_options,
+    pdf_page_count,
+    render_pdf_pages,
+)
 from backend.settings import settings
 from backend.tools.context import ToolContext
 from backend.tools.media_native import pdf_to_images, video_to_frames
-from backend.core.types.contracts import JsonObject, JsonValue
 
 requires_ffmpeg = pytest.mark.skipif(
     shutil.which("ffmpeg") is None, reason="ffmpeg necessário"
@@ -173,7 +178,9 @@ class TestFerramentaPdfToImages:
     ) -> _ToolResult:
         pdf = home / "doc.pdf"
         pdf.write_bytes(pdf_bytes)
-        with patch("backend.workbenches.files.tools.fs._confine", return_value=(pdf, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(pdf, "")
+        ):
             return json.loads(await pdf_to_images(ctx=_ctx(), path="doc.pdf", **kwargs))
 
     async def test_padrao_vem_da_configuracao(
@@ -219,7 +226,9 @@ class TestFerramentaVideoToFrames:
     async def _run(self, home: Path, seconds: int = 3, **kwargs: int) -> _ToolResult:
         video = home / "clip.mp4"
         _make_video(video, seconds)
-        with patch("backend.workbenches.files.tools.fs._confine", return_value=(video, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(video, "")
+        ):
             return json.loads(
                 await video_to_frames(ctx=_ctx(), path="clip.mp4", **kwargs)
             )

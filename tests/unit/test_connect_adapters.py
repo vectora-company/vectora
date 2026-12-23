@@ -17,13 +17,13 @@ from typing import NoReturn
 
 import pytest
 
+from backend.integrations.connect import manager
 from backend.integrations.discord.connect import discord
 from backend.integrations.email.connect import email
-from backend.integrations.connect import manager
-from backend.integrations.slack.connect import slack
-from backend.integrations.telegram.connect import telegram
 from backend.integrations.email.connect.email import EmailConfig
 from backend.integrations.gateway.messaging import IncomingMessage
+from backend.integrations.slack.connect import slack
+from backend.integrations.telegram.connect import telegram
 from backend.integrations.types.connect import ConnectHandle
 from backend.settings.workspace.runtime_settings import RuntimeSettings
 
@@ -293,7 +293,9 @@ def test_configured_platforms_vazio_sem_tier_pro(
     for var in ("SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "EMAIL_IMAP_HOST"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.delenv("VECTORA_LICENSE_BYPASS", raising=False)
-    monkeypatch.setattr("backend.onboarding.subscription.read_cached_status", lambda: None)
+    monkeypatch.setattr(
+        "backend.onboarding.subscription.read_cached_status", lambda: None
+    )
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:abc")
     monkeypatch.setenv("DISCORD_BOT_TOKEN", "abc")
 
@@ -336,7 +338,9 @@ async def test_sync_adapters_desliga_tudo_no_downgrade_de_tier(
     assert manager.running_platforms() == {"telegram"}
 
     monkeypatch.setenv("VECTORA_LICENSE_BYPASS", "0")
-    monkeypatch.setattr("backend.onboarding.subscription.read_cached_status", lambda: None)
+    monkeypatch.setattr(
+        "backend.onboarding.subscription.read_cached_status", lambda: None
+    )
     status = await manager.sync_adapters()
     assert status["telegram"] == "stopped"
     assert manager.running_platforms() == set()
