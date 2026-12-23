@@ -7,18 +7,18 @@ from typing import TypedDict
 
 import pytest
 
-from backend.engine.conversation_loop import LoopConfig
-from backend.engine.hitl import ApprovalGate
-from backend.engine.stream_events import EventSink
-from backend.engine.subagents import SubagentSpec
-from backend.llm.base import ChatClient
-from backend.persistence.native.session_store import SessionStore
-from backend.services import agent_factory
-from backend.services.agent_factory import NativeAgent
-from backend.services.policy_compiler import PolicySnapshot
+from backend.chat.loop.conversation_loop import LoopConfig
+from backend.chat.hitl.hitl import ApprovalGate
+from backend.chat.streaming.stream_events import EventSink
+from backend.chat.subagents.subagents import SubagentSpec
+from backend.providers.base import ChatClient
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.chat import agent_factory
+from backend.chat.agent_factory import NativeAgent
+from backend.tools.policy_compiler import PolicySnapshot
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry
-from backend.vtypes.engine import ApprovalPredicate
+from backend.chat.types.engine import ApprovalPredicate
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
 
 

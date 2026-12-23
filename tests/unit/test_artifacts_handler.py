@@ -56,8 +56,8 @@ class TestListArtifacts:
     async def test_lists_markdown_plans_from_the_owned_local_workspace(
         self, fake_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.artifacts import get_artifact, list_artifacts
-        from backend.workspace.workspace import workspace_registry
+        from backend.files.http.handlers.artifacts import get_artifact, list_artifacts
+        from backend.files.workspace.workspace import workspace_registry
 
         workspace_root = tmp_path / "teste"
         plans_dir = workspace_root / ".vectora" / "plans"
@@ -110,16 +110,16 @@ class TestListArtifacts:
             id="workspace-1", cwd=str(workspace_root), transport="local"
         )
         monkeypatch.setattr(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             get_session_store,
         )
         monkeypatch.setattr(
-            "backend.api.handlers.threads._assert_existing_thread_ownership",
+            "backend.conversations.http.handlers.threads._assert_existing_thread_ownership",
             AsyncMock(),
         )
         monkeypatch.setattr(workspace_registry, "get", lambda workspace_id: workspace)
         monkeypatch.setattr(
-            "backend.api.handlers.workspaces.require_workspace_access",
+            "backend.files.http.handlers.workspaces.require_workspace_access",
             lambda workspace_id, request: workspace,
         )
 
@@ -157,7 +157,7 @@ class TestListArtifacts:
             raise HTTPException(status_code=403, detail="Sem acesso")
 
         monkeypatch.setattr(
-            "backend.api.handlers.workspaces.require_workspace_access",
+            "backend.files.http.handlers.workspaces.require_workspace_access",
             deny_workspace_access,
         )
         with pytest.raises(HTTPException) as exc_info:
@@ -168,8 +168,8 @@ class TestListArtifacts:
     async def test_does_not_list_local_plans_for_remote_workspaces(
         self, fake_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.artifacts import list_artifacts
-        from backend.workspace.workspace import workspace_registry
+        from backend.files.http.handlers.artifacts import list_artifacts
+        from backend.files.workspace.workspace import workspace_registry
 
         workspace_root = tmp_path / "remote-mount"
         plans_dir = workspace_root / ".vectora" / "plans"
@@ -203,16 +203,16 @@ class TestListArtifacts:
             id="workspace-remote", cwd=str(workspace_root), transport="ssh"
         )
         monkeypatch.setattr(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             get_session_store,
         )
         monkeypatch.setattr(
-            "backend.api.handlers.threads._assert_existing_thread_ownership",
+            "backend.conversations.http.handlers.threads._assert_existing_thread_ownership",
             AsyncMock(),
         )
         monkeypatch.setattr(workspace_registry, "get", lambda workspace_id: workspace)
         monkeypatch.setattr(
-            "backend.api.handlers.workspaces.require_workspace_access",
+            "backend.files.http.handlers.workspaces.require_workspace_access",
             lambda workspace_id, request: workspace,
         )
 
@@ -228,7 +228,7 @@ class TestListArtifacts:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         configured = fake_home / "artifacts" / "unreadable-session"
         original_stat = Path.stat
@@ -251,7 +251,7 @@ class TestListArtifacts:
     async def test_merges_configured_and_legacy_artifacts_for_same_session(
         self, fake_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.artifacts import get_artifact, list_artifacts
+        from backend.files.http.handlers.artifacts import get_artifact, list_artifacts
 
         legacy_home = tmp_path / "legacy-home"
         monkeypatch.setattr(Path, "home", lambda: legacy_home)
@@ -288,7 +288,7 @@ class TestListArtifacts:
     async def test_reads_legacy_artifact_directory_when_profile_home_changed(
         self, fake_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         legacy_home = tmp_path / "legacy-home"
         monkeypatch.setattr(Path, "home", lambda: legacy_home)
@@ -307,7 +307,7 @@ class TestListArtifacts:
     @pytest.mark.asyncio
     async def test_empty_for_unknown_session(self, fake_home: Path) -> None:
         """Verifica o comportamento de empty for unknown session."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         resp = await list_artifacts(session_id="never-existed")
         assert resp.artifacts == []
@@ -315,7 +315,7 @@ class TestListArtifacts:
     @pytest.mark.asyncio
     async def test_empty_for_blank_session_id(self, fake_home: Path) -> None:
         """Verifica o comportamento de empty for blank session id."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         resp = await list_artifacts(session_id="")
         assert resp.artifacts == []
@@ -323,7 +323,7 @@ class TestListArtifacts:
     @pytest.mark.asyncio
     async def test_lists_existing_artifacts(self, fake_home: Path) -> None:
         """Verifica o comportamento de lists existing artifacts."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         _write_artifact(fake_home, "sess1", "plano-x", "# Plano X\n\ncorpo")
         _write_artifact(fake_home, "sess1", "spec-y", "# Spec Y\n\ndetalhe")
@@ -336,7 +336,7 @@ class TestListArtifacts:
     @pytest.mark.asyncio
     async def test_orders_by_mtime_desc(self, fake_home: Path) -> None:
         """Mais recentes primeiro — o usuário vê o último plano no topo."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         a = _write_artifact(fake_home, "ord", "antigo", "velho")
         # Garante mtimes diferentes (tolerância de 1s em sistemas com mtime granular)
@@ -352,7 +352,7 @@ class TestListArtifacts:
     @pytest.mark.asyncio
     async def test_content_preview_truncated_to_200(self, fake_home: Path) -> None:
         """O preview no list é limitado — não devolve markdown gigante."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         big = "X" * 1000
         _write_artifact(fake_home, "prev", "huge", big)
@@ -363,7 +363,7 @@ class TestListArtifacts:
     @pytest.mark.asyncio
     async def test_exposes_artifact_type_from_sidecar(self, fake_home: Path) -> None:
         """Verifica o comportamento de exposes artifact type from sidecar."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         path = _write_artifact(fake_home, "typed", "plano-x", "conteudo")
         path.with_suffix(".artifact_type").write_text("plan", encoding="utf-8")
@@ -373,7 +373,7 @@ class TestListArtifacts:
 
     async def test_exposes_integrity_metadata(self, fake_home: Path) -> None:
         """Verifica o comportamento de exposes integrity metadata."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         path = _write_artifact(fake_home, "integrity-1", "plan", "conteúdo verificável")
         path.with_suffix(".artifact.json").write_text(
@@ -399,7 +399,7 @@ class TestListArtifacts:
     ) -> None:
         """Erro/borda: artifact criado antes do campo existir (sem sidecar)
         não quebra a listagem — cai num default sensato."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         _write_artifact(fake_home, "legacy", "plano-antigo", "conteudo")
 
@@ -409,7 +409,7 @@ class TestListArtifacts:
     @pytest.mark.asyncio
     async def test_session_id_traversal_is_stripped(self, fake_home: Path) -> None:
         """`..` e barras no session_id são removidos — não foge da pasta."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         # Cria artifact numa sessão legítima.
         _write_artifact(fake_home, "legit", "plano", "ok")
@@ -430,7 +430,7 @@ class TestListArtifacts:
         self, fake_home: Path
     ) -> None:
         """Verifica o comportamento de authenticated owner can list artifacts."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         _write_artifact(fake_home, "owned", "plan", "conteudo")
         request = cast(
@@ -438,7 +438,7 @@ class TestListArtifacts:
             SimpleNamespace(state=SimpleNamespace(user=SimpleNamespace(id="owner"))),
         )
         with patch(
-            "backend.api.handlers.threads._assert_existing_thread_ownership",
+            "backend.conversations.http.handlers.threads._assert_existing_thread_ownership",
             new=AsyncMock(),
         ) as ownership:
             response = await list_artifacts(session_id="owned", request=request)
@@ -451,7 +451,7 @@ class TestListArtifacts:
         self, fake_home: Path
     ) -> None:
         """Verifica o comportamento de unauthenticated artifact request is rejected."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         request = cast("Request", SimpleNamespace(state=SimpleNamespace(user=None)))
         with pytest.raises(HTTPException) as exc_info:
@@ -464,14 +464,14 @@ class TestListArtifacts:
         self, fake_home: Path
     ) -> None:
         """Verifica o comportamento de different authenticated user cannot list artifacts."""
-        from backend.api.handlers.artifacts import list_artifacts
+        from backend.files.http.handlers.artifacts import list_artifacts
 
         request = cast(
             "Request",
             SimpleNamespace(state=SimpleNamespace(user=SimpleNamespace(id="other"))),
         )
         with patch(
-            "backend.api.handlers.threads._assert_existing_thread_ownership",
+            "backend.conversations.http.handlers.threads._assert_existing_thread_ownership",
             new=AsyncMock(
                 side_effect=HTTPException(
                     status_code=404, detail="Thread não encontrada"
@@ -496,7 +496,7 @@ class TestGetArtifact:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.artifacts import get_artifact
+        from backend.files.http.handlers.artifacts import get_artifact
 
         path = _write_artifact(fake_home, "unreadable", "plan", "# Existing plan")
         original_read_text = Path.read_text
@@ -522,7 +522,7 @@ class TestGetArtifact:
     @pytest.mark.asyncio
     async def test_returns_content(self, fake_home: Path) -> None:
         """Verifica o comportamento de returns content."""
-        from backend.api.handlers.artifacts import get_artifact
+        from backend.files.http.handlers.artifacts import get_artifact
 
         _write_artifact(fake_home, "g1", "meu-plano", "# Conteúdo\n\nlinha")
         resp = await get_artifact("meu-plano", session_id="g1")
@@ -534,7 +534,7 @@ class TestGetArtifact:
     @pytest.mark.asyncio
     async def test_returns_artifact_type_from_sidecar(self, fake_home: Path) -> None:
         """Verifica o comportamento de returns artifact type from sidecar."""
-        from backend.api.handlers.artifacts import get_artifact
+        from backend.files.http.handlers.artifacts import get_artifact
 
         path = _write_artifact(fake_home, "g2", "spec-y", "detalhe")
         path.with_suffix(".artifact_type").write_text("spec", encoding="utf-8")
@@ -545,7 +545,7 @@ class TestGetArtifact:
     @pytest.mark.asyncio
     async def test_returns_empty_for_missing(self, fake_home: Path) -> None:
         """Verifica o comportamento de returns empty for missing."""
-        from backend.api.handlers.artifacts import get_artifact
+        from backend.files.http.handlers.artifacts import get_artifact
 
         resp = await get_artifact("nao-existe", session_id="g1")
         assert resp.content == ""
@@ -553,7 +553,7 @@ class TestGetArtifact:
     @pytest.mark.asyncio
     async def test_slug_traversal_is_stripped(self, fake_home: Path) -> None:
         """Slug com `..` e barras não consegue ler arquivos fora da pasta."""
-        from backend.api.handlers.artifacts import get_artifact
+        from backend.files.http.handlers.artifacts import get_artifact
 
         # Cria um arquivo "real" na pasta da sessão e outro fora.
         _write_artifact(fake_home, "safe", "ok", "interno")
@@ -571,7 +571,7 @@ class TestGetArtifact:
         self, fake_home: Path
     ) -> None:
         """Verifica o comportamento de session id traversal is stripped in get."""
-        from backend.api.handlers.artifacts import get_artifact
+        from backend.files.http.handlers.artifacts import get_artifact
 
         # Cria o "secreto" fora da pasta esperada.
         bad = fake_home / ".vectora" / "artifacts" / "boom" / "secreto.md"
@@ -594,7 +594,7 @@ class TestMediaNaListagem:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """Verifica o comportamento de media aparece junto dos documentos."""
-        from backend.api.handlers import artifacts as mod
+        from backend.files.http.handlers import artifacts as mod
 
         base = tmp_path / "sessao-1"
         (base / "media").mkdir(parents=True)
@@ -626,7 +626,7 @@ class TestMediaNaListagem:
     ) -> None:
         """Erro/borda: a esmagadora maioria das sessões nunca gera mídia — a
         ausência da pasta é o caso comum, não um erro."""
-        from backend.api.handlers import artifacts as mod
+        from backend.files.http.handlers import artifacts as mod
 
         base = tmp_path / "sessao-2"
         base.mkdir(parents=True)
@@ -643,7 +643,7 @@ class TestMediaNaListagem:
     ) -> None:
         """Erro/borda: `iterdir` estourando (permissão, disco) não pode fazer a
         aba inteira sumir — os documentos continuam listados."""
-        from backend.api.handlers import artifacts as mod
+        from backend.files.http.handlers import artifacts as mod
 
         base = tmp_path / "sessao-3"
         (base / "media").mkdir(parents=True)
@@ -672,7 +672,7 @@ class TestGetMediaArtifact:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """Verifica o comportamento de serve arquivo existente."""
-        from backend.api.handlers import artifacts as mod
+        from backend.files.http.handlers import artifacts as mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -695,7 +695,7 @@ class TestGetMediaArtifact:
         anti-traversal já usada em `_artifacts_dir`/`get_artifact`."""
         from fastapi import HTTPException
 
-        from backend.api.handlers import artifacts as mod
+        from backend.files.http.handlers import artifacts as mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)

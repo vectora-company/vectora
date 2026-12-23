@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncGenerator
 
-from backend.api.schemas import DoneEvent, ThreadEvent, TokenEvent, encode_event
-from backend.api.sse_sequence import RunEventLog, sequence_stream, stamp_event
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.host.http.schemas import DoneEvent, ThreadEvent, TokenEvent, encode_event
+from backend.host.http.sse_sequence import RunEventLog, sequence_stream, stamp_event
+from backend.core.types.contracts import JsonObject, JsonValue
 
 
 def _payload(chunk: str) -> JsonObject:
@@ -110,7 +110,7 @@ def _thread(run_id: str = "run-r") -> str:
 
 
 async def test_replay_entrega_so_o_que_veio_depois_do_cursor() -> None:
-    from backend.api.sse_sequence import RunEventLog
+    from backend.host.http.sse_sequence import RunEventLog
 
     log = RunEventLog("t1")
     await _alimenta(
@@ -131,7 +131,7 @@ async def test_replay_entrega_so_o_que_veio_depois_do_cursor() -> None:
 async def test_replay_acompanha_o_run_em_andamento_ate_o_fim() -> None:
     import asyncio
 
-    from backend.api.sse_sequence import RunEventLog
+    from backend.host.http.sse_sequence import RunEventLog
 
     log = RunEventLog("t1")
     log.add(_thread("run-b"))
@@ -153,8 +153,8 @@ async def test_replay_acompanha_o_run_em_andamento_ate_o_fim() -> None:
 async def test_replay_recusa_cursor_fora_do_log() -> None:
     import pytest
 
-    from backend.api import sse_sequence
-    from backend.api.sse_sequence import ReplayUnavailableError, RunEventLog
+    from backend.host.http import sse_sequence
+    from backend.host.http.sse_sequence import ReplayUnavailableError, RunEventLog
 
     log = RunEventLog("t1")
     log.add(_thread("run-c"))
@@ -178,7 +178,7 @@ async def test_replay_recusa_cursor_fora_do_log() -> None:
 
 
 async def test_log_fica_registrado_por_run_e_cursor_e_validado() -> None:
-    from backend.api.sse_sequence import RunEventLog, get_run_log, parse_event_id
+    from backend.host.http.sse_sequence import RunEventLog, get_run_log, parse_event_id
 
     log = RunEventLog("t1")
     log.add(_thread("run-e"))
@@ -193,7 +193,7 @@ async def test_log_fica_registrado_por_run_e_cursor_e_validado() -> None:
 def test_cursores_correspondem_aos_exemplos_do_protocolo() -> None:
     from pathlib import Path
 
-    from backend.contracts.protocol_v1 import StreamCursor
+    from backend.core.contracts.protocol_v1 import StreamCursor
 
     fixture = (
         Path(__file__).resolve().parents[2]

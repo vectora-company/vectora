@@ -81,12 +81,8 @@ _project_root = Path(__file__).parent.parent
 if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
-from backend.runtime_profile import (
-    normalize_runtime_home,
-    runtime_home_for_profile,
-    sanitize_runtime_profile,
-)
-from backend.services.log_setup import setup_logging
+from backend.host.runtime.runtime_profile import normalize_runtime_home, runtime_home_for_profile, sanitize_runtime_profile
+from backend.core.observability.log_setup import setup_logging
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -227,7 +223,7 @@ def _install_terminal_signals(
         deadline = threading.Timer(_SHUTDOWN_DEADLINE_S, _force_exit)
         deadline.daemon = True
         deadline.start()
-        from backend.services.log_setup import mark_shutdown_requested
+        from backend.core.observability.log_setup import mark_shutdown_requested
 
         mark_shutdown_requested()
         logger.info(
@@ -275,7 +271,7 @@ def _disable_uvicorn_signal_capture(server: _StoppableServer) -> None:
 
 def _build_parser() -> argparse.ArgumentParser:
     """Executa a operação build parser."""
-    from backend.version import __version__
+    from backend.core.version import __version__
 
     parser = argparse.ArgumentParser(
         prog="vectora",
@@ -1007,10 +1003,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     # sidecar (NATS) — não do bootstrap síncrono da CLI. Mantém `vectora
     # start` leve pra quem só quer a API REST: o processo ASGI decide
     # sozinho, no seu próprio startup, se faz sentido subir uma janela.
-    from backend.services.electron_sidecar import (
-        desktop_build_missing,
-        should_spawn_electron,
-    )
+    from backend.host.desktop.electron_sidecar import desktop_build_missing, should_spawn_electron
 
     dev_electron = should_spawn_electron()
     if (
@@ -1055,7 +1048,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     else:
         os.environ["VECTORA_HOME"] = str(runtime_home_for_profile(runtime_profile))
 
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     # TLS opcional — CLI tem prioridade; settings (env SSL_CERTFILE/SSL_KEYFILE
     # ou ~/.vectora/.env) é o fallback. Com cert+key o uvicorn serve https://,
@@ -1095,7 +1088,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         sock_dir.mkdir(parents=True, exist_ok=True)
         uds_path = str(sock_dir / "vectora.sock")
 
-    from backend.version import __version__
+    from backend.core.version import __version__
 
     # The desktop transport is the named pipe (Windows) bridging to this
     # listener; it must stay on loopback and never be reachable from the LAN.
@@ -1107,9 +1100,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     app = create_app()
     scheme = "https" if use_tls else "http"
     if uds_path:
-        from backend.services.desktop_terminal_bridge import (
-            DesktopTerminalWebSocketGate,
-        )
+        from backend.workbenches.terminal.desktop_terminal_bridge import DesktopTerminalWebSocketGate
 
         logger.info(
             "Iniciando a Vectora v%s via unix socket %s e WebSocket local do terminal",
@@ -1153,16 +1144,12 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     # criação de Config, fora dos handlers da raiz instalados pelo backend.
     # Anexa o filtro após essa configuração para cancelar sem traceback as
     # requisições interrompidas pelo shutdown gracioso.
-    from backend.services.log_setup import install_uvicorn_shutdown_filter
+    from backend.core.observability.log_setup import install_uvicorn_shutdown_filter
 
     install_uvicorn_shutdown_filter()
 
     def run_with_runtime_lock(action: Callable[[], None]) -> None:
-        from backend.runtime_lock import (
-            RuntimeHomeAlreadyRunningError,
-            lock_runtime_home,
-            unix_socket_is_active,
-        )
+        from backend.host.runtime.runtime_lock import RuntimeHomeAlreadyRunningError, lock_runtime_home, unix_socket_is_active
 
         runtime_home = Path(os.environ["VECTORA_HOME"])
         try:
@@ -1191,14 +1178,14 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         _disable_uvicorn_signal_capture(server)
 
     if os.environ.get("VECTORA_SPAWN_ELECTRON"):
-        from backend.services.electron_sidecar import set_backend_shutdown_callback
+        from backend.host.desktop.electron_sidecar import set_backend_shutdown_callback
 
         def _shutdown_from_electron() -> None:
             """Executa a operação shutdown from electron."""
             logger.info("Vectora: Electron encerrou — iniciando shutdown coordenado")
             # Sem a marca, o filtro de logs trata o CancelledError das respostas
             # streaming cortadas como erro real e imprime o traceback.
-            from backend.services.log_setup import mark_shutdown_requested
+            from backend.core.observability.log_setup import mark_shutdown_requested
 
             mark_shutdown_requested()
             server.should_exit = True
@@ -1217,7 +1204,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         and os.environ.get("VECTORA_DESKTOP")
         and not rust_bridge
     ):
-        from backend.services.ipc_pipe_win import PIPE_ENV_VAR, pipe_name, serve_pipe
+        from backend.host.desktop.ipc_pipe_win import PIPE_ENV_VAR, pipe_name, serve_pipe
 
         _pipe = pipe_name()
         os.environ[PIPE_ENV_VAR] = _pipe
@@ -1277,15 +1264,13 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         # Sem display (VPS/Docker) ou sem pystray, degrada para servidor puro.
         # A bandeja bloqueia a main thread até "Sair"; o servidor roda em
         # thread de fundo.
-        from backend.services.tray import run_server_with_tray
+        from backend.host.desktop.tray import run_server_with_tray
 
         def _run_server_with_tray() -> None:
             sockets: list[socket.socket] | None = None
             try:
                 if uds_path:
-                    from backend.services.desktop_terminal_bridge import (
-                        create_desktop_sockets,
-                    )
+                    from backend.workbenches.terminal.desktop_terminal_bridge import create_desktop_sockets
 
                     sockets = create_desktop_sockets(uds_path, port)
                 run_server_with_tray(
@@ -1314,7 +1299,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
 
 def _exit_status() -> int:
     """1 quando o app desktop não abriu a janela; 0 num shutdown normal."""
-    from backend.services.electron_sidecar import startup_failed
+    from backend.host.desktop.electron_sidecar import startup_failed
 
     return 1 if startup_failed() else 0
 
@@ -1326,68 +1311,62 @@ def _exit_status() -> int:
 
 def _run_config_command(args: argparse.Namespace) -> None:
     """Executa a operação run config command."""
-    from backend.cli.config import run_config
+    from backend.host.cli.config import run_config
 
     run_config(args)
 
 
 def _run_sessions_command(_args: argparse.Namespace) -> None:
     """Executa a operação run sessions command."""
-    from backend.cli.sessions import run_sessions
+    from backend.host.cli.sessions import run_sessions
 
     run_sessions()
 
 
 def _run_transfer_command(args: argparse.Namespace) -> None:
-    from backend.cli.transfer import run_transfer
+    from backend.host.cli.transfer import run_transfer
 
     run_transfer(args)
 
 
 def _run_storage_command(args: argparse.Namespace) -> None:
     """Executa a operação run storage command."""
-    from backend.cli.storage import run_storage
+    from backend.host.cli.storage import run_storage
 
     run_storage(args)
 
 
 def _run_doctor_command(args: argparse.Namespace) -> None:
     """Executa a operação run doctor command."""
-    from backend.cli.doctor import run_doctor
+    from backend.host.cli.doctor import run_doctor
 
     run_doctor(args)
 
 
 def _run_marketplace_command(args: argparse.Namespace) -> None:
     """Executa a operação run marketplace command."""
-    from backend.cli.marketplace import run_marketplace
+    from backend.host.cli.marketplace import run_marketplace
 
     run_marketplace(args)
 
 
 def _run_media_command(args: argparse.Namespace) -> None:
     """Executa a operação run media command."""
-    from backend.cli.media import run_media
+    from backend.host.cli.media import run_media
 
     run_media(args)
 
 
 def _run_hooks_command(args: argparse.Namespace) -> None:
     """Executa ``vectora hooks``."""
-    from backend.cli.hooks import run_hooks
+    from backend.host.cli.hooks import run_hooks
 
     run_hooks(args)
 
 
 def _run_auth_command(args: argparse.Namespace) -> None:
     """Executa a operação run auth command."""
-    from backend.auth import (
-        cmd_login,
-        cmd_logout,
-        cmd_refresh,
-        cmd_signup,
-        cmd_whoami,
-    )
+    from backend.auth.auth import cmd_login, cmd_logout, cmd_refresh, cmd_signup, cmd_whoami
 
     action = getattr(args, "action", None)
     handlers = {
@@ -1410,7 +1389,7 @@ def _run_auth_command(args: argparse.Namespace) -> None:
 
 def _run_eval_command(args: argparse.Namespace) -> None:
     """Executa a operação run eval command."""
-    from backend.cli.eval import handle_eval
+    from backend.host.cli.eval import handle_eval
 
     sys.exit(handle_eval(args))
 
@@ -1440,7 +1419,7 @@ def run() -> None:
     args = parser.parse_args()
 
     if args.tests:
-        from backend.cli.runtime_tests import run_installed_runtime_tests
+        from backend.host.cli.runtime_tests import run_installed_runtime_tests
 
         raise SystemExit(run_installed_runtime_tests())
 

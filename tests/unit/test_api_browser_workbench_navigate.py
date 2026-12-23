@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from backend.api.handlers import browser_workbench
+from backend.workbenches.browser.http.handlers import browser_workbench
 
 
 @pytest.mark.asyncio

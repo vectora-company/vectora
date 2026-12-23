@@ -18,7 +18,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pandas as pd
 import pytest
 
-from backend.embedding.curator import _sample_recent_docs
+from backend.models.embedding.curator import _sample_recent_docs
 
 
 @pytest.fixture

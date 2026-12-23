@@ -7,21 +7,10 @@ from collections.abc import Callable
 import httpx
 import pytest
 
-from backend.llm.systemone.api_adapters import OpenRouterDecisionAdapter
-from backend.llm.systemone.errors import (
-    SystemOneAuthenticationError,
-    SystemOneCapabilityError,
-)
-from backend.llm.systemone.types import (
-    ChoiceAnswer,
-    ChoiceQuestion,
-    NoulAnswer,
-    NoulQuestion,
-    ScoreAnswer,
-    ScoreQuestion,
-    SystemOneRequest,
-)
-from backend.vtypes.contracts import JsonObject
+from backend.models.decision.systemone.api_adapters import OpenRouterDecisionAdapter
+from backend.models.decision.systemone.errors import SystemOneAuthenticationError, SystemOneCapabilityError
+from backend.models.decision.systemone.types import ChoiceAnswer, ChoiceQuestion, NoulAnswer, NoulQuestion, ScoreAnswer, ScoreQuestion, SystemOneRequest
+from backend.core.types.contracts import JsonObject
 from tests.json_values import as_container
 
 

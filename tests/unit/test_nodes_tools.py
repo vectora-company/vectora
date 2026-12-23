@@ -2,14 +2,7 @@
 
 from __future__ import annotations
 
-from backend.nodes.tools import (
-    ALL_TOOL_NAMES,
-    ALL_TOOL_SPECS,
-    ALL_TOOLS,
-    FS_TOOLS,
-    MEMORY_TOOLS,
-    SEARCH_TOOLS,
-)
+from backend.tools.nodes.tools import ALL_TOOL_NAMES, ALL_TOOL_SPECS, ALL_TOOLS, FS_TOOLS, MEMORY_TOOLS, SEARCH_TOOLS
 from backend.tools.groups import resolve_tool_group
 from backend.tools.registry import TOOL_REGISTRY
 
@@ -95,8 +88,8 @@ def test_node_catalog_covers_every_non_subagent_tool() -> None:
 
 def test_every_tool_group_resolves_to_registered_tools() -> None:
     """Grupos não podem apontar para nomes ausentes no registry nativo."""
-    import backend.agents.souls  # registra AITL antes de resolver
-    import backend.nodes.tools  # registra todos os módulos
+    import backend.chat.agents.souls  # registra AITL antes de resolver
+    import backend.tools.nodes.tools  # registra todos os módulos
     from backend.tools.groups import TOOL_GROUPS
 
     registered = {tool.name for tool in TOOL_REGISTRY.all()}
@@ -240,7 +233,7 @@ def test_native_tools_registered() -> None:
 
 def test_native_tools_registered_in_chat_mode() -> None:
     """Verifica o comportamento de native tools registered in chat mode."""
-    from backend.nodes.tools import CHAT_TOOLS
+    from backend.tools.nodes.tools import CHAT_TOOLS
 
     names = {t.name for t in CHAT_TOOLS}
     assert "time_now" in names

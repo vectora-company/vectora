@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.context_graph import ExtractionResult
+from backend.memory.types.context_graph import ExtractionResult
 
 
 class TestGetExtractor:
     def test_python_file_returns_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.extract import _get_extractor
 
         f = tmp_path / "app.py"
         f.touch()
@@ -26,7 +26,7 @@ class TestGetExtractor:
         assert callable(extractor)
 
     def test_typescript_file_returns_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.extract import _get_extractor
 
         f = tmp_path / "app.ts"
         f.touch()
@@ -34,7 +34,7 @@ class TestGetExtractor:
         assert extractor is not None
 
     def test_tsx_file_returns_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.extract import _get_extractor
 
         f = tmp_path / "Component.tsx"
         f.touch()
@@ -42,7 +42,7 @@ class TestGetExtractor:
         assert extractor is not None
 
     def test_go_file_returns_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.extract import _get_extractor
 
         f = tmp_path / "main.go"
         f.touch()
@@ -50,42 +50,38 @@ class TestGetExtractor:
         assert extractor is not None
 
     def test_unknown_extension_returns_none(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.extract import _get_extractor
 
         f = tmp_path / "data.xyz123abc"
         f.touch()
         assert _get_extractor(f) is None
 
     def test_mcp_json_routed_to_mcp_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
-        from backend.context_graph.mcp_ingest import extract_mcp_config
+        from backend.memory.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.mcp_ingest import extract_mcp_config
 
         f = tmp_path / ".mcp.json"
         f.touch()
         assert _get_extractor(f) is extract_mcp_config
 
     def test_pyproject_toml_routed_to_manifest(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         f = tmp_path / "pyproject.toml"
         f.touch()
         assert _get_extractor(f) is extract_package_manifest
 
     def test_pom_xml_routed_to_manifest(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         f = tmp_path / "pom.xml"
         f.touch()
         assert _get_extractor(f) is extract_package_manifest
 
     def test_blade_php_returns_blade_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.extract import _get_extractor
 
         f = tmp_path / "layout.blade.php"
         f.touch()
@@ -93,21 +89,21 @@ class TestGetExtractor:
         assert extractor is not None
 
     def test_json_non_mcp_returns_json_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor
+        from backend.memory.context_graph.extract import _get_extractor
 
         f = tmp_path / "schema.json"
         f.touch()
         extractor = _get_extractor(f)
         # json files go through generic dispatch (not None unless unsupported)
         # At minimum callable or None; we assert not mcp
-        from backend.context_graph.mcp_ingest import extract_mcp_config
+        from backend.memory.context_graph.mcp_ingest import extract_mcp_config
 
         assert extractor is not extract_mcp_config
 
 
 class TestSafeExtract:
     def test_returns_dict_on_success(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, _safe_extract
+        from backend.memory.context_graph.extract import _get_extractor, _safe_extract
 
         f = tmp_path / "file.py"
         f.write_text("x = 1\n", encoding="utf-8")
@@ -117,7 +113,7 @@ class TestSafeExtract:
         assert isinstance(result, dict)
 
     def test_returns_empty_on_exception(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _safe_extract
+        from backend.memory.context_graph.extract import _safe_extract
 
         class _RaisingExtractor:
             def __call__(self, path: Path) -> ExtractionResult:
@@ -132,24 +128,24 @@ class TestSafeExtract:
 
 class TestMakeId:
     def test_deterministic(self) -> None:
-        from backend.context_graph.extract import _make_id
+        from backend.memory.context_graph.extract import _make_id
 
         assert _make_id("module", "fn") == _make_id("module", "fn")
 
     def test_different_inputs_different_ids(self) -> None:
-        from backend.context_graph.extract import _make_id
+        from backend.memory.context_graph.extract import _make_id
 
         assert _make_id("module", "fn_a") != _make_id("module", "fn_b")
 
     def test_returns_string(self) -> None:
-        from backend.context_graph.extract import _make_id
+        from backend.memory.context_graph.extract import _make_id
 
         assert isinstance(_make_id("x"), str)
 
 
 class TestFileStem:
     def test_plain_stem_includes_parent(self) -> None:
-        from backend.context_graph.extract import _file_stem
+        from backend.memory.context_graph.extract import _file_stem
 
         # _file_stem qualifies with parent dir name to avoid ID collisions
         f = Path("/project/src/auth.py")
@@ -158,7 +154,7 @@ class TestFileStem:
         assert "src" in result
 
     def test_top_level_file_bare_stem(self) -> None:
-        from backend.context_graph.extract import _file_stem
+        from backend.memory.context_graph.extract import _file_stem
 
         # A file at root level (parent is ".") returns bare stem
         f = Path("./Makefile")
@@ -168,28 +164,28 @@ class TestFileStem:
 
 class TestSourceLocation:
     def test_integer_line(self) -> None:
-        from backend.context_graph.extract import _source_location
+        from backend.memory.context_graph.extract import _source_location
 
         result = _source_location(42)
         assert result is not None
         assert "42" in result
 
     def test_string_line(self) -> None:
-        from backend.context_graph.extract import _source_location
+        from backend.memory.context_graph.extract import _source_location
 
         result = _source_location("10")
         assert result is not None
         assert "10" in result
 
     def test_none_returns_none(self) -> None:
-        from backend.context_graph.extract import _source_location
+        from backend.memory.context_graph.extract import _source_location
 
         assert _source_location(None) is None
 
 
 class TestExtractPythonFile:
     def test_extracts_function(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, _safe_extract
+        from backend.memory.context_graph.extract import _get_extractor, _safe_extract
 
         f = tmp_path / "module.py"
         f.write_text("def authenticate(user): return True\n", encoding="utf-8")
@@ -200,7 +196,7 @@ class TestExtractPythonFile:
         assert any("authenticate" in lbl for lbl in node_labels)
 
     def test_extracts_class(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, _safe_extract
+        from backend.memory.context_graph.extract import _get_extractor, _safe_extract
 
         f = tmp_path / "service.py"
         f.write_text("class AuthService:\n    pass\n", encoding="utf-8")
@@ -211,7 +207,7 @@ class TestExtractPythonFile:
         assert any("AuthService" in lbl for lbl in node_labels)
 
     def test_empty_file_no_nodes(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, _safe_extract
+        from backend.memory.context_graph.extract import _get_extractor, _safe_extract
 
         f = tmp_path / "empty.py"
         f.write_text("", encoding="utf-8")
@@ -221,7 +217,7 @@ class TestExtractPythonFile:
         assert isinstance(result, dict)
 
     def test_syntax_error_graceful(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, _safe_extract
+        from backend.memory.context_graph.extract import _get_extractor, _safe_extract
 
         f = tmp_path / "bad.py"
         f.write_text("def (:\n    pass\n", encoding="utf-8")
@@ -233,7 +229,7 @@ class TestExtractPythonFile:
 
 class TestExtractTypeScriptFile:
     def test_tree_sitter_language_aliases_use_pack_names(self) -> None:
-        from backend.context_graph.extract import _load_tree_sitter_language
+        from backend.memory.context_graph.extract import _load_tree_sitter_language
 
         language = _load_tree_sitter_language("tree_sitter_c_sharp")
 
@@ -242,13 +238,13 @@ class TestExtractTypeScriptFile:
     def test_unsupported_tree_sitter_language_is_explicit(self) -> None:
         import pytest
 
-        from backend.context_graph.extract import _load_tree_sitter_language
+        from backend.memory.context_graph.extract import _load_tree_sitter_language
 
         with pytest.raises(ValueError, match="does not provide"):
             _load_tree_sitter_language("dm")
 
     def test_extracts_function_ts(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, _safe_extract
+        from backend.memory.context_graph.extract import _get_extractor, _safe_extract
 
         f = tmp_path / "utils.ts"
         f.write_text(
@@ -261,7 +257,7 @@ class TestExtractTypeScriptFile:
         assert isinstance(result.get("nodes"), list)
 
     def test_extracts_interface(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, _safe_extract
+        from backend.memory.context_graph.extract import _get_extractor, _safe_extract
 
         f = tmp_path / "types.ts"
         f.write_text(
@@ -275,7 +271,7 @@ class TestExtractTypeScriptFile:
     def test_tsx_uses_jsx_aware_tree_sitter_grammar(self, tmp_path: Path) -> None:
         from tree_sitter import Node
 
-        from backend.context_graph.extract import _parse_js_tree
+        from backend.memory.context_graph.extract import _parse_js_tree
 
         f = tmp_path / "component.tsx"
         f.write_text(
@@ -304,14 +300,14 @@ class TestExtractGdscriptFile:
     ainda mais raras (DreamMaker)."""
 
     def test_gd_routed_to_gdscript_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, extract_gdscript
+        from backend.memory.context_graph.extract import _get_extractor, extract_gdscript
 
         f = tmp_path / "player.gd"
         f.touch()
         assert _get_extractor(f) is extract_gdscript
 
     def test_extends_signal_function_and_calls(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import extract_gdscript
+        from backend.memory.context_graph.extract import extract_gdscript
 
         f = tmp_path / "player.gd"
         f.write_text(
@@ -345,7 +341,7 @@ class TestExtractGdscriptFile:
         """`extends "res://base.gd"` resolve pro arquivo real via
         project.godot (regra de resolução do próprio Godot), não vira
         referência solta como um builtin da engine."""
-        from backend.context_graph.extract import _make_id, extract_gdscript
+        from backend.memory.context_graph.extract import _make_id, extract_gdscript
 
         (tmp_path / "project.godot").write_text("", encoding="utf-8")
         base = tmp_path / "base.gd"
@@ -361,7 +357,7 @@ class TestExtractGdscriptFile:
         )
 
     def test_syntax_error_graceful(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import extract_gdscript
+        from backend.memory.context_graph.extract import extract_gdscript
 
         f = tmp_path / "broken.gd"
         f.write_text("func (:\n    pass\n", encoding="utf-8")
@@ -374,7 +370,7 @@ class TestExtractGdscriptFile:
     ) -> None:
         import sys
 
-        import backend.context_graph.extract as extract_mod
+        import backend.memory.context_graph.extract as extract_mod
 
         monkeypatch.setitem(sys.modules, "tree_sitter_language_pack", None)
         f = tmp_path / "player.gd"
@@ -393,14 +389,14 @@ class TestExtractGodotScene:
     `[ext_resource type="Script" ...]` + `script = ExtResource("id")`."""
 
     def test_tscn_routed_to_scene_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, extract_godot_scene
+        from backend.memory.context_graph.extract import _get_extractor, extract_godot_scene
 
         f = tmp_path / "level.tscn"
         f.touch()
         assert _get_extractor(f) is extract_godot_scene
 
     def test_tres_routed_to_scene_extractor(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import _get_extractor, extract_godot_scene
+        from backend.memory.context_graph.extract import _get_extractor, extract_godot_scene
 
         f = tmp_path / "theme.tres"
         f.touch()
@@ -409,7 +405,7 @@ class TestExtractGodotScene:
     def test_scene_attaching_script_emits_uses_edge_to_real_file(
         self, tmp_path: Path
     ) -> None:
-        from backend.context_graph.extract import _make_id, extract_godot_scene
+        from backend.memory.context_graph.extract import _make_id, extract_godot_scene
 
         (tmp_path / "project.godot").write_text("", encoding="utf-8")
         script = tmp_path / "player.gd"
@@ -432,7 +428,7 @@ class TestExtractGodotScene:
     def test_non_script_resource_produces_no_edge(self, tmp_path: Path) -> None:
         """Textura/malha anexada não é grafo-relevante — só Script gera
         aresta (erro/borda: resource de outro type não deve virar edge)."""
-        from backend.context_graph.extract import extract_godot_scene
+        from backend.memory.context_graph.extract import extract_godot_scene
 
         f = tmp_path / "sprite.tscn"
         f.write_text(
@@ -449,7 +445,7 @@ class TestExtractGodotScene:
         """Erro/borda: arquivo acima do teto de tamanho não trava nem
         lança — indexa só o cabeçalho de ext_resource, sem escanear os
         blocos [node ...] (podem ter megabytes de sub-recursos)."""
-        import backend.context_graph.extract as extract_mod
+        import backend.memory.context_graph.extract as extract_mod
 
         f = tmp_path / "huge.tscn"
         big_padding = "# padding\n" * 300_000
@@ -469,7 +465,7 @@ class TestExtractGodotScene:
     def test_scene_without_ext_resource_returns_only_file_node(
         self, tmp_path: Path
     ) -> None:
-        from backend.context_graph.extract import extract_godot_scene
+        from backend.memory.context_graph.extract import extract_godot_scene
 
         f = tmp_path / "empty.tscn"
         f.write_text("[gd_scene load_steps=1 format=3]\n", encoding="utf-8")
@@ -478,7 +474,7 @@ class TestExtractGodotScene:
         assert result["edges"] == []
 
     def test_missing_file_returns_error_not_exception(self, tmp_path: Path) -> None:
-        from backend.context_graph.extract import extract_godot_scene
+        from backend.memory.context_graph.extract import extract_godot_scene
 
         result = extract_godot_scene(tmp_path / "does-not-exist.tscn")
         assert isinstance(result, dict)
@@ -487,7 +483,7 @@ class TestExtractGodotScene:
 
 class TestStripJsonc:
     def test_removes_line_comments(self) -> None:
-        from backend.context_graph.extract import _strip_jsonc
+        from backend.memory.context_graph.extract import _strip_jsonc
 
         code = '{\n  "key": "value" // comment\n}'
         result = _strip_jsonc(code)
@@ -495,14 +491,14 @@ class TestStripJsonc:
         assert "value" in result
 
     def test_removes_block_comments(self) -> None:
-        from backend.context_graph.extract import _strip_jsonc
+        from backend.memory.context_graph.extract import _strip_jsonc
 
         code = '{ /* block comment */ "key": 1 }'
         result = _strip_jsonc(code)
         assert "/*" not in result
 
     def test_preserves_urls(self) -> None:
-        from backend.context_graph.extract import _strip_jsonc
+        from backend.memory.context_graph.extract import _strip_jsonc
 
         code = '{ "url": "https://example.com" }'
         result = _strip_jsonc(code)
@@ -510,7 +506,7 @@ class TestStripJsonc:
 
 
 def test_utf16_project_keeps_valid_input_and_rejects_entities(tmp_path: Path) -> None:
-    from backend.context_graph.extract import extract_csproj
+    from backend.memory.context_graph.extract import extract_csproj
 
     path = tmp_path / "project.csproj"
     path.write_bytes(

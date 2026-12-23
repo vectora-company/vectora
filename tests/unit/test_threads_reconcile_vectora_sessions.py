@@ -22,11 +22,11 @@ from unittest.mock import MagicMock
 import aiosqlite
 import pytest
 
-from backend.api.handlers import threads as th
-from backend.api.schemas import DeleteThreadRequest
-from backend.persistence.native.session_store import SessionStore
+from backend.conversations.http.handlers import threads as th
+from backend.host.http.schemas import DeleteThreadRequest
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.vtypes.message import MessageRole, text_message
+from backend.conversations.types.message import MessageRole, text_message
 
 
 @pytest.fixture

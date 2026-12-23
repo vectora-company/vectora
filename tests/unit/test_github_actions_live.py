@@ -25,8 +25,8 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers import github
-from backend.vtypes.git import GhResult
+from backend.integrations.http.handlers import github
+from backend.workbenches.git.types.git import GhResult
 from tests.fake_requests import fake_request
 
 pytestmark = [pytest.mark.live, pytest.mark.asyncio]

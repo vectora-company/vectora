@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.embedding.queue import PostgresQueueDB
+from backend.models.embedding.queue import PostgresQueueDB
 
 
 class _ConnectionContext:

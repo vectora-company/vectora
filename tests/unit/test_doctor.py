@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.cli import doctor
+from backend.host.cli import doctor
 
 
 def _run(stdout: str, returncode: int = 0) -> MagicMock:

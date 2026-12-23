@@ -16,12 +16,7 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.ollama.web_search import (
-    OLLAMA_CLOUD_URL,
-    ollama_web_fetch,
-    ollama_web_search,
-    web_search_available,
-)
+from backend.models.search.ollama.web_search import OLLAMA_CLOUD_URL, ollama_web_fetch, ollama_web_search, web_search_available
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> httpx.AsyncClient:

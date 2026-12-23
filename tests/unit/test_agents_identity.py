@@ -4,11 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.agents._identity import (
-    VECTORA_IDENTITY,
-    VECTORA_SUBAGENT_IDENTITY,
-    detect_system_language,
-)
+from backend.identity.agents._identity import VECTORA_IDENTITY, VECTORA_SUBAGENT_IDENTITY, detect_system_language
 
 # ---------------------------------------------------------------------------
 # VECTORA_IDENTITY (constante)
@@ -21,7 +17,7 @@ def test_identity_is_string() -> None:
 
 
 def test_soul_identity_uses_compact_prompt_without_losing_safety_rules() -> None:
-    from backend.agents.souls import SOUL_CATALOG
+    from backend.chat.agents.souls import SOUL_CATALOG
 
     coder_prompt = SOUL_CATALOG["coder"].system_prompt
     assert VECTORA_SUBAGENT_IDENTITY in coder_prompt
@@ -111,7 +107,7 @@ class TestDetectSystemLanguage:
         clean_locale_env.setenv("LC_ALL", "C")
         # Sem fallback do SO, deve devolver vazio. Mocka getdefaultlocale para
         # garantir resposta vazia mesmo num ambiente que tenha locale do SO.
-        import backend.agents._identity as identity_mod
+        import backend.identity.agents._identity as identity_mod
 
         clean_locale_env.setattr(
             identity_mod, "__name__", identity_mod.__name__

@@ -31,15 +31,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.services.desktop_windows import (
-    DesktopWindowRegistry,
-    WindowInfo,
-    _Selection,
-)
-from backend.tools import computer_use as cu
+from backend.host.desktop.desktop_windows import DesktopWindowRegistry, WindowInfo, _Selection
+from backend.integrations.computer_use.tools import computer_use as cu
 from backend.tools.context import ToolContext
-from backend.vtypes.context import VectoraContext
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.chat.types.context import VectoraContext
+from backend.core.types.contracts import JsonObject, JsonValue
 
 
 def _ctx(workspace_id: str = "ws1") -> ToolContext:
@@ -257,7 +253,7 @@ class TestAprovacaoSempreObrigatoria:
         """Invariante de maior risco do plano: nenhuma tool além desta
         ignora o `permission_mode` da sessão — `bypass`/`auto` normalmente
         nunca pausam, mas `computer_use` sempre pausa."""
-        from backend.engine.hitl import _mode_should_interrupt
+        from backend.chat.hitl.hitl import _mode_should_interrupt
 
         for modo in ("bypass", "auto", "ask", "accept_edits", "plan"):
             assert _mode_should_interrupt(modo, "computer_use", []) is True
@@ -265,14 +261,14 @@ class TestAprovacaoSempreObrigatoria:
             assert _mode_should_interrupt(modo, "focus_desktop_window", []) is True
 
     def test_esta_em_require_approval(self) -> None:
-        from backend.engine.hitl import REQUIRE_APPROVAL
+        from backend.chat.hitl.hitl import REQUIRE_APPROVAL
 
         assert "computer_use" in REQUIRE_APPROVAL
         assert "select_desktop_window" in REQUIRE_APPROVAL
         assert "focus_desktop_window" in REQUIRE_APPROVAL
 
     def test_registrada_em_all_tools(self) -> None:
-        from backend.nodes.tools import ALL_TOOLS
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         assert "computer_use" in {t.name for t in ALL_TOOLS}
 

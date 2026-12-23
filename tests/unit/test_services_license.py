@@ -10,8 +10,8 @@ from types import TracebackType
 
 import pytest
 
-from backend.services import license as lic
-from backend.vtypes.contracts import JsonObject
+from backend.onboarding import license as lic
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)

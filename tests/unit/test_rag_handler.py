@@ -12,7 +12,7 @@ import pytest
 from fastapi import Request
 
 from backend.storage.vectorstore.base import VectorRow
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 @dataclass
@@ -79,7 +79,7 @@ def _bypass_workspace_ownership() -> Iterator[None]:
     não o gate de dono do workspace (coberto em test_workspaces_view.py) —
     mantém o mock local só pra não travar em request/workspace reais."""
     with patch(
-        "backend.api.handlers.workspaces.require_workspace_access",
+        "backend.files.http.handlers.workspaces.require_workspace_access",
         return_value=None,
     ):
         yield
@@ -88,12 +88,12 @@ def _bypass_workspace_ownership() -> Iterator[None]:
 class TestRagSettingsEndpoints:
     @pytest.mark.asyncio
     async def test_get_returns_runtime_settings(self, tmp_path: Path) -> None:
-        from backend.api.handlers import rag as handler
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.memory.http.handlers import rag as handler
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         rs = RuntimeSettings(path=tmp_path / "settings.json")
         # O handler importa runtime_settings localmente; patcha o módulo origem.
-        with patch("backend.workspace.runtime_settings.runtime_settings", rs):
+        with patch("backend.settings.workspace.runtime_settings.runtime_settings", rs):
             out = await handler.get_rag_settings()
         assert out["reranker_enabled"] is True
         assert out["reranker_top_k"] == 5
@@ -106,12 +106,12 @@ class TestRagSettingsEndpoints:
     @pytest.mark.asyncio
     @pytest.mark.asyncio
     async def test_patch_updates_and_returns(self, tmp_path: Path) -> None:
-        from backend.api.handlers import rag as handler
-        from backend.api.handlers.rag import RagSettingsBody
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.memory.http.handlers import rag as handler
+        from backend.memory.http.handlers.rag import RagSettingsBody
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         rs = RuntimeSettings(path=tmp_path / "settings.json")
-        with patch("backend.workspace.runtime_settings.runtime_settings", rs):
+        with patch("backend.settings.workspace.runtime_settings.runtime_settings", rs):
             out = await handler.patch_rag_settings(
                 RagSettingsBody(reranker_enabled=False, reranker_top_k=9)
             )
@@ -122,7 +122,7 @@ class TestRagSettingsEndpoints:
 class TestRagCollections:
     @pytest.mark.asyncio
     async def test_list_empty_when_backend_has_no_collections(self) -> None:
-        from backend.api.handlers import rag as handler
+        from backend.memory.http.handlers import rag as handler
 
         fake = _FakeVectorStoreBackend()
         with patch(
@@ -136,7 +136,7 @@ class TestRagCollections:
     async def test_delete_raises_404_when_collection_missing(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers import rag as handler
+        from backend.memory.http.handlers import rag as handler
 
         fake = _FakeVectorStoreBackend()
         with patch(
@@ -158,7 +158,7 @@ class TestWorkspaceRagSummary:
 
     @pytest.mark.asyncio
     async def test_empty_when_no_collections(self) -> None:
-        from backend.api.handlers import rag as handler
+        from backend.memory.http.handlers import rag as handler
 
         fake = _FakeVectorStoreBackend()
         with patch(
@@ -170,7 +170,7 @@ class TestWorkspaceRagSummary:
 
     @pytest.mark.asyncio
     async def test_counts_only_rows_matching_workspace_id(self) -> None:
-        from backend.api.handlers import rag as handler
+        from backend.memory.http.handlers import rag as handler
 
         fake = _FakeVectorStoreBackend(
             rows_by_collection={
@@ -191,7 +191,7 @@ class TestWorkspaceRagSummary:
 
     @pytest.mark.asyncio
     async def test_omits_collections_with_zero_matches(self) -> None:
-        from backend.api.handlers import rag as handler
+        from backend.memory.http.handlers import rag as handler
 
         fake = _FakeVectorStoreBackend(
             rows_by_collection={"web_cache": [_row("1", {"workspace_id": "ws-other"})]}
@@ -209,7 +209,7 @@ class TestWorkspaceRagSummary:
         self,
     ) -> None:
         """Edge — uma coleção corrompida/sem schema não deve derrubar as demais."""
-        from backend.api.handlers import rag as handler
+        from backend.memory.http.handlers import rag as handler
 
         fake = _FakeVectorStoreBackend(
             rows_by_collection={
@@ -234,8 +234,8 @@ class TestRagSearch:
     async def test_search_with_explicit_collection_returns_sorted_results(self) -> None:
         import json
 
-        from backend.api.handlers import rag as handler
-        from backend.api.handlers.rag import RagSearchBody
+        from backend.memory.http.handlers import rag as handler
+        from backend.memory.http.handlers.rag import RagSearchBody
 
         raw = json.dumps(
             {
@@ -246,7 +246,7 @@ class TestRagSearch:
                 ],
             }
         )
-        with patch("backend.tools.rag.vector_search", AsyncMock(return_value=raw)):
+        with patch("backend.memory.tools.rag.vector_search", AsyncMock(return_value=raw)):
             out = await handler.search_rag(
                 _fake_request(),
                 RagSearchBody(query="oi", collection="articles", limit=5),
@@ -260,11 +260,11 @@ class TestRagSearch:
     async def test_search_without_collection_or_workspace_falls_back_to_articles(
         self,
     ) -> None:
-        from backend.api.handlers import rag as handler
-        from backend.api.handlers.rag import RagSearchBody
+        from backend.memory.http.handlers import rag as handler
+        from backend.memory.http.handlers.rag import RagSearchBody
 
         mocked = AsyncMock(return_value='{"status": "no_results", "results": []}')
-        with patch("backend.tools.rag.vector_search", mocked):
+        with patch("backend.memory.tools.rag.vector_search", mocked):
             out = await handler.search_rag(_fake_request(), RagSearchBody(query="oi"))
 
         mocked.assert_awaited_once()
@@ -279,8 +279,8 @@ class TestRagSearch:
         self,
     ) -> None:
         """Edge — workspace sem nenhuma coleção indexada não deve chamar vector_search."""
-        from backend.api.handlers import rag as handler
-        from backend.api.handlers.rag import RagSearchBody
+        from backend.memory.http.handlers import rag as handler
+        from backend.memory.http.handlers.rag import RagSearchBody
 
         with (
             patch.object(
@@ -288,7 +288,7 @@ class TestRagSearch:
                 "get_workspace_rag_summary",
                 AsyncMock(return_value={"collections": []}),
             ),
-            patch("backend.tools.rag.vector_search", AsyncMock()) as mocked,
+            patch("backend.memory.tools.rag.vector_search", AsyncMock()) as mocked,
         ):
             out = await handler.search_rag(
                 _fake_request(), RagSearchBody(query="oi", workspace_id="ws-vazio")
@@ -334,7 +334,7 @@ class TestRagCollectionsRealLanceDB:
         from backend.storage import factory
 
         monkeypatch.setattr(
-            "backend.services.license.get_effective_storage_mode", lambda: "lite"
+            "backend.onboarding.license.get_effective_storage_mode", lambda: "lite"
         )
         factory._reset_singletons()
         yield
@@ -345,7 +345,7 @@ class TestRagCollectionsRealLanceDB:
         import lancedb
         import pyarrow as pa
 
-        from backend.api.handlers import rag as handler
+        from backend.memory.http.handlers import rag as handler
         from backend.settings import settings
 
         db = await lancedb.connect_async(str(tmp_path))
@@ -378,7 +378,7 @@ class TestRagCollectionsRealLanceDB:
         import lancedb
         import pyarrow as pa
 
-        from backend.api.handlers import rag as handler
+        from backend.memory.http.handlers import rag as handler
         from backend.settings import settings
 
         db = await lancedb.connect_async(str(tmp_path))

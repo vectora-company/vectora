@@ -17,14 +17,7 @@ import git
 import pytest
 from aiosqlite import Connection
 
-from backend.api.handlers.threads import (
-    CheckpointsResponse,
-    RewindRequest,
-    RewindResponse,
-    _ensure_schema,
-    list_thread_checkpoints,
-    rewind_thread,
-)
+from backend.conversations.http.handlers.threads import CheckpointsResponse, RewindRequest, RewindResponse, _ensure_schema, list_thread_checkpoints, rewind_thread
 
 # ---------------------------------------------------------------------------
 # Fixture — banco SQLite em memória / tmp_path
@@ -45,7 +38,7 @@ async def mem_db() -> Connection:
 def patch_get_db(mem_db: Connection) -> Iterator[Connection]:
     """Substitui _get_db() pelo banco em memória em todos os testes."""
     with patch(
-        "backend.api.handlers.threads._get_db", new=AsyncMock(return_value=mem_db)
+        "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=mem_db)
     ):
         yield mem_db
 
@@ -183,7 +176,7 @@ async def test_rewind_ok_on_git_repo(tmp_path: Path, mem_db: Connection) -> None
     repo.index.commit("init")
 
     # Cria checkpoint
-    from backend.persistence.checkpoint import create_git_checkpoint
+    from backend.storage.persistence.checkpoint import create_git_checkpoint
 
     ckpt = create_git_checkpoint(repo, "thread-1", "estado A")
     assert ckpt["status"] == "ok"
@@ -207,8 +200,8 @@ async def test_rewind_ok_on_git_repo(tmp_path: Path, mem_db: Connection) -> None
     await mem_db.commit()
 
     # Registra workspace no registry
-    from backend.vtypes import Workspace
-    from backend.workspace.workspace import workspace_registry
+    from backend.core.types import Workspace
+    from backend.files.workspace.workspace import workspace_registry
 
     ws = Workspace(
         id="ws-test", name="test", cwd=str(tmp_path), created_at=now, trusted=True
@@ -234,10 +227,10 @@ async def test_rewind_com_message_checkpoint_id_trunca_a_conversa(
     from datetime import UTC, datetime
     from unittest.mock import AsyncMock, patch
 
-    from backend.persistence.native.session_store import SessionStore
-    from backend.services import agent_factory as af
+    from backend.storage.persistence.native.session_store import SessionStore
+    from backend.chat import agent_factory as af
     from backend.storage.sqlite.pool import AsyncConnectionPool
-    from backend.vtypes.message import MessageRole, text_message
+    from backend.conversations.types.message import MessageRole, text_message
 
     repo = git.Repo.init(tmp_path)
     repo.config_writer().set_value("user", "name", "T").release()
@@ -246,7 +239,7 @@ async def test_rewind_com_message_checkpoint_id_trunca_a_conversa(
     repo.index.add(["a.txt"])
     repo.index.commit("init")
 
-    from backend.persistence.checkpoint import create_git_checkpoint
+    from backend.storage.persistence.checkpoint import create_git_checkpoint
 
     ckpt = create_git_checkpoint(repo, "thread-1", "estado A")
     assert ckpt["status"] == "ok"
@@ -265,8 +258,8 @@ async def test_rewind_com_message_checkpoint_id_trunca_a_conversa(
     )
     await mem_db.commit()
 
-    from backend.vtypes import Workspace
-    from backend.workspace.workspace import workspace_registry
+    from backend.core.types import Workspace
+    from backend.files.workspace.workspace import workspace_registry
 
     ws = Workspace(
         id="ws-test", name="test", cwd=str(tmp_path), created_at=now, trusted=True

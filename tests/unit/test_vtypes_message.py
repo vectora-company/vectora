@@ -2,15 +2,7 @@
 
 from __future__ import annotations
 
-from backend.vtypes.message import (
-    ContentBlock,
-    MessageRole,
-    ToolCall,
-    ToolCallChunk,
-    VMessage,
-    VMessageChunk,
-    text_message,
-)
+from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, ToolCallChunk, VMessage, VMessageChunk, text_message
 
 
 class TestVMessageText:

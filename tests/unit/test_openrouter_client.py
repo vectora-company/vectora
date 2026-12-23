@@ -13,14 +13,7 @@ from collections.abc import AsyncIterator, Callable
 import httpx
 import pytest
 
-from backend.llm.openrouter.client import (
-    OpenRouterAuthError,
-    OpenRouterClient,
-    OpenRouterCreditError,
-    OpenRouterRateLimitError,
-    OpenRouterResponseError,
-    OpenRouterServerError,
-)
+from backend.providers.openrouter.client import OpenRouterAuthError, OpenRouterClient, OpenRouterCreditError, OpenRouterRateLimitError, OpenRouterResponseError, OpenRouterServerError
 from tests.json_values import dig
 
 

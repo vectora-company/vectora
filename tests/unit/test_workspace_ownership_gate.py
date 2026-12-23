@@ -32,8 +32,8 @@ from fastapi import Request
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 
-from backend.rbac.auth import Role, User
-from backend.vtypes import Workspace
+from backend.auth.rbac.auth import Role, User
+from backend.core.types import Workspace
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def gate_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     subsistema de auth (já coberto em test_api_middleware_auth.py)."""
     os.environ["VECTORA_AUTH_REQUIRED"] = "true"
 
-    import backend.api.middleware.auth as auth_mw
+    import backend.host.http.middleware.auth as auth_mw
 
     async def _fake_extract_user(request: Request) -> User | None:
         uid = request.headers.get("X-Test-User-Id")
@@ -64,7 +64,7 @@ def gate_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
 
     from fastapi.testclient import TestClient
 
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     client = TestClient(app, raise_server_exceptions=False)
@@ -83,8 +83,8 @@ def _register_workspace(
     owner_id: str | None,
     tmp_path: Path,
 ) -> Workspace:
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     workspace_path = tmp_path / workspace_id
     workspace_path.mkdir()
@@ -147,7 +147,7 @@ class TestWorkspaceOwnershipGate:
         """A dependency só barra 403 de dono errado — 404 de workspace
         inexistente continua sendo decisão de cada handler (aqui,
         `workspace_sandbox_init`, que já levanta 404 explícito)."""
-        from backend.workspace import workspace as ws_mod
+        from backend.files.workspace import workspace as ws_mod
 
         monkeypatch.setattr(ws_mod.workspace_registry, "get", lambda wid: None)
 

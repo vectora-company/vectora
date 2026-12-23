@@ -32,8 +32,8 @@ logger = logging.getLogger(__name__)
 if TYPE_CHECKING:
     from google import genai
 
-    from backend.services.media_quota import QuotaReservation, QuotaState
-    from backend.vtypes.contracts import JsonValue
+    from backend.models.media.media_quota import QuotaReservation, QuotaState
+    from backend.core.types.contracts import JsonValue
 
 
 def _session_id(ctx: ToolContext) -> str:
@@ -53,7 +53,7 @@ def _active_provider(ctx: ToolContext) -> str:
     if ":" in ctx.model:
         return ctx.model.split(":", 1)[0]
     try:
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         return runtime_settings.active_provider
     except Exception:
@@ -88,12 +88,8 @@ async def _reserve_media(
     """
     if getattr(ctx, "_extra", {}).get("media_billing_source") == "byok":
         return None, None
-    from backend.persistence.telemetry import telemetry
-    from backend.services.media_quota import (
-        media_estimate_record,
-        media_quota,
-        new_idempotency_key,
-    )
+    from backend.core.observability.telemetry import telemetry
+    from backend.models.media.media_quota import media_estimate_record, media_quota, new_idempotency_key
 
     # A cobrança precisa estar vinculada a uma identidade estável do ciclo de
     # tool. Sem ela não há como distinguir retry de uma nova operação; falhar
@@ -183,8 +179,8 @@ async def _finalize_media(
 ) -> None:
     if reservation is None:
         return
-    from backend.persistence.telemetry import telemetry
-    from backend.services.media_quota import media_quota
+    from backend.core.observability.telemetry import telemetry
+    from backend.models.media.media_quota import media_quota
 
     await media_quota.finalize(reservation, state=state)
     telemetry.record_media_quota(
@@ -261,7 +257,8 @@ def _generate_image_bytes(
 ) -> bytes:
     """Chama o SDK do provider ativo. Cada provider expõe geração de imagem
     de um jeito diferente — o mapeamento fica aqui, isolado da tool."""
-    from backend.settings import configured_gateway_model, settings
+    from backend.settings.settings import configured_gateway_model
+    from backend.settings import settings
 
     if provider == "openai":
         from openai import OpenAI
@@ -295,8 +292,8 @@ def _generate_image_bytes(
     if provider == "openrouter":
         import asyncio
 
-        from backend.llm.openrouter.client import OpenRouterClient
-        from backend.llm.openrouter.media import generate_image_bytes
+        from backend.providers.openrouter.client import OpenRouterClient
+        from backend.models.media.openrouter.media import generate_image_bytes
 
         client = OpenRouterClient(api_key=api_key or settings.openrouter_api_key or "")
         return asyncio.run(generate_image_bytes(client, model=model, prompt=prompt))
@@ -310,7 +307,8 @@ def _generate_image_bytes(
 def _synthesize_speech_bytes(
     provider: str, text: str, voice: str, api_key: str | None = None
 ) -> bytes:
-    from backend.settings import configured_gateway_model, settings
+    from backend.settings.settings import configured_gateway_model
+    from backend.settings import settings
 
     if provider == "openai":
         from openai import OpenAI
@@ -342,11 +340,8 @@ def _synthesize_speech_bytes(
     if provider == "openrouter":
         import asyncio
 
-        from backend.llm.openrouter.client import OpenRouterClient
-        from backend.llm.openrouter.media import (
-            default_speech_voice,
-            synthesize_speech_bytes,
-        )
+        from backend.providers.openrouter.client import OpenRouterClient
+        from backend.models.media.openrouter.media import default_speech_voice, synthesize_speech_bytes
 
         client = OpenRouterClient(api_key=api_key or settings.openrouter_api_key or "")
 
@@ -398,7 +393,7 @@ async def generate_image(ctx: ToolContext, prompt: str) -> str:
     reservation = None
     submitted = False
     try:
-        from backend.settings import configured_gateway_model, provider_supports
+        from backend.settings.settings import configured_gateway_model, provider_supports
 
         if not provider_supports(provider, "image"):
             return _unsupported(
@@ -483,7 +478,7 @@ async def text_to_speech(ctx: ToolContext, text: str, voice: str = "") -> str:
     reservation = None
     submitted = False
     try:
-        from backend.settings import configured_gateway_model, provider_supports
+        from backend.settings.settings import configured_gateway_model, provider_supports
 
         if not provider_supports(provider, "tts"):
             return _unsupported(
@@ -633,7 +628,8 @@ def _bytes_do_output_openrouter(output: JsonValue) -> bytes:
 async def _generate_video_bytes(
     provider: str, prompt: str, api_key: str | None = None
 ) -> bytes:
-    from backend.settings import configured_gateway_model, settings
+    from backend.settings.settings import configured_gateway_model
+    from backend.settings import settings
 
     if provider == "google-genai":
         from google import genai
@@ -646,8 +642,8 @@ async def _generate_video_bytes(
     model = configured_gateway_model(provider, "video")
 
     if provider == "openrouter":
-        from backend.llm.openrouter.client import OpenRouterClient
-        from backend.llm.openrouter.video import VideoTimeoutError, generate_video
+        from backend.providers.openrouter.client import OpenRouterClient
+        from backend.models.media.openrouter.video import VideoTimeoutError, generate_video
 
         client = OpenRouterClient(api_key=api_key or settings.openrouter_api_key or "")
         try:
@@ -712,7 +708,7 @@ async def generate_video(ctx: ToolContext, prompt: str) -> str:
     reservation = None
     submitted = False
     try:
-        from backend.settings import provider_supports
+        from backend.settings.settings import provider_supports
 
         if not provider_supports(provider, "video"):
             return _unsupported(
@@ -791,7 +787,7 @@ async def analyze_video(ctx: ToolContext, path: str, question: str) -> str:
     """
     provider = _active_provider(ctx)
     try:
-        from backend.settings import VIDEO_INPUT_PROVIDERS
+        from backend.settings.settings import VIDEO_INPUT_PROVIDERS
 
         if provider not in VIDEO_INPUT_PROVIDERS:
             return _unsupported(
@@ -858,8 +854,8 @@ async def audio_transcribe(ctx: ToolContext, path: str, language: str = "") -> s
     """Transcreve um arquivo do workspace com o provider ativo."""
     provider = _active_provider(ctx)
     try:
-        from backend.settings import configured_gateway_model, provider_supports
-        from backend.tools.fs import _confine
+        from backend.settings.settings import configured_gateway_model, provider_supports
+        from backend.workbenches.files.tools.fs import _confine
 
         stt_model = configured_gateway_model(provider, "stt")
         if provider in {"openai", "openai-api"}:
@@ -892,7 +888,7 @@ async def audio_transcribe(ctx: ToolContext, path: str, language: str = "") -> s
             ".webm": "audio/webm",
             ".ogg": "audio/ogg",
         }[resolved.suffix.lower()]
-        from backend.llm.transcription import transcribe_audio
+        from backend.models.transcription.transcription import transcribe_audio
 
         text = await transcribe_audio(
             data,

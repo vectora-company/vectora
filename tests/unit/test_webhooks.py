@@ -23,18 +23,8 @@ import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
-from backend.api.handlers.webhooks import (
-    CHANNEL_SSE,
-    _emit_sse_event,
-    _sse_queues,
-    _verify_github,
-    _verify_gitlab,
-    _verify_linear,
-    _verify_mailgun,
-    on_remote_sse_event,
-    router,
-)
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.integrations.http.handlers.webhooks import CHANNEL_SSE, _emit_sse_event, _sse_queues, _verify_github, _verify_gitlab, _verify_linear, _verify_mailgun, on_remote_sse_event, router
+from backend.core.types.contracts import JsonObject, JsonValue
 from tests.json_values import dig
 
 # ---------------------------------------------------------------------------
@@ -145,7 +135,7 @@ class TestWebhookEndpoint:
         sig = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
         return body, sig
 
-    @patch("backend.api.handlers.webhooks._persist_event", new_callable=AsyncMock)
+    @patch("backend.integrations.http.handlers.webhooks._persist_event", new_callable=AsyncMock)
     def test_github_assinatura_valida(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
@@ -168,7 +158,7 @@ class TestWebhookEndpoint:
         assert resp.status_code == 200
         mock_persist.assert_awaited_once()
 
-    @patch("backend.api.handlers.webhooks._persist_event", new_callable=AsyncMock)
+    @patch("backend.integrations.http.handlers.webhooks._persist_event", new_callable=AsyncMock)
     def test_github_assinatura_invalida(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
@@ -185,7 +175,7 @@ class TestWebhookEndpoint:
         assert resp.status_code == 401
         mock_persist.assert_not_awaited()
 
-    @patch("backend.api.handlers.webhooks._persist_event", new_callable=AsyncMock)
+    @patch("backend.integrations.http.handlers.webhooks._persist_event", new_callable=AsyncMock)
     def test_sem_secret_configurado_rejeita(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
@@ -198,7 +188,7 @@ class TestWebhookEndpoint:
         assert resp.status_code == 503
         mock_persist.assert_not_awaited()
 
-    @patch("backend.api.handlers.webhooks._persist_event", new_callable=AsyncMock)
+    @patch("backend.integrations.http.handlers.webhooks._persist_event", new_callable=AsyncMock)
     def test_payload_malformado(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
@@ -219,7 +209,7 @@ class TestWebhookEndpoint:
             )
         assert resp.status_code == 400
 
-    @patch("backend.api.handlers.webhooks._persist_event", new_callable=AsyncMock)
+    @patch("backend.integrations.http.handlers.webhooks._persist_event", new_callable=AsyncMock)
     def test_provider_sem_verificador_rejeita(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
@@ -228,7 +218,7 @@ class TestWebhookEndpoint:
         assert resp.status_code == 503
         mock_persist.assert_not_awaited()
 
-    @patch("backend.api.handlers.webhooks._persist_event", new_callable=AsyncMock)
+    @patch("backend.integrations.http.handlers.webhooks._persist_event", new_callable=AsyncMock)
     def test_provider_nao_suportado_e_rejeitado_antes_de_persistir(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
@@ -249,7 +239,7 @@ class TestSSEBridge:
     depois juntas de ponta a ponta via um MemoryKV real."""
 
     def test_emit_sse_event_publica_no_canal_kv(self) -> None:
-        with patch("backend.persistence.kv.publish_soon") as mock_publish:
+        with patch("backend.storage.persistence.kv.publish_soon") as mock_publish:
             _emit_sse_event("github", "push", {"ref": "main"})
 
         assert mock_publish.call_count == 1
@@ -306,7 +296,7 @@ class TestSSEBridge:
         só que cada metade foi chamada com os argumentos certos."""
         import asyncio
 
-        from backend.persistence import kv as kv_module
+        from backend.storage.persistence import kv as kv_module
 
         kv_module.reset_kv()
         try:
@@ -340,7 +330,7 @@ class TestGitHubHandlers:
     async def test_handle_github_workflow_run(self) -> None:
         from unittest.mock import patch as p
 
-        from backend.api.handlers.webhooks import _handle_github
+        from backend.integrations.http.handlers.webhooks import _handle_github
 
         payload = {
             "action": "completed",
@@ -360,7 +350,7 @@ class TestGitHubHandlers:
                 {"provider": provider, "event_type": event_type, "data": data}
             )
 
-        with p("backend.api.handlers.webhooks._emit_sse_event", fake_emit):
+        with p("backend.integrations.http.handlers.webhooks._emit_sse_event", fake_emit):
             await _handle_github("workflow_run", payload, MagicMock())
 
         assert len(emitted) == 1
@@ -371,7 +361,7 @@ class TestGitHubHandlers:
     async def test_handle_github_pull_request(self) -> None:
         from unittest.mock import patch as p
 
-        from backend.api.handlers.webhooks import _handle_github
+        from backend.integrations.http.handlers.webhooks import _handle_github
 
         payload = {
             "action": "opened",
@@ -387,7 +377,7 @@ class TestGitHubHandlers:
         emitted: list[JsonValue] = []
 
         with p(
-            "backend.api.handlers.webhooks._emit_sse_event",
+            "backend.integrations.http.handlers.webhooks._emit_sse_event",
             lambda *a, **kw: emitted.append(
                 kw or {"provider": a[0], "event_type": a[1], "data": a[2]}
             ),
@@ -400,7 +390,7 @@ class TestGitHubHandlers:
     async def test_handle_github_push(self) -> None:
         from unittest.mock import patch as p
 
-        from backend.api.handlers.webhooks import _handle_github
+        from backend.integrations.http.handlers.webhooks import _handle_github
 
         payload = {
             "ref": "refs/heads/main",
@@ -414,7 +404,7 @@ class TestGitHubHandlers:
         def fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
             emitted.append({"event_type": event_type, "data": data})
 
-        with p("backend.api.handlers.webhooks._emit_sse_event", fake_emit):
+        with p("backend.integrations.http.handlers.webhooks._emit_sse_event", fake_emit):
             await _handle_github("push", payload, MagicMock())
 
         assert dig(emitted, 0, "event_type") == "push"
@@ -424,7 +414,7 @@ class TestGitHubHandlers:
     async def test_handle_github_issues(self) -> None:
         from unittest.mock import patch as p
 
-        from backend.api.handlers.webhooks import _handle_github
+        from backend.integrations.http.handlers.webhooks import _handle_github
 
         payload = {
             "action": "opened",
@@ -442,7 +432,7 @@ class TestGitHubHandlers:
             emitted.append({"event_type": event_type, "data": data})
 
         with (
-            p("backend.api.handlers.webhooks._emit_sse_event", fake_emit),
+            p("backend.integrations.http.handlers.webhooks._emit_sse_event", fake_emit),
             p(
                 "backend.scheduling.background_tasks.sync_github_issue_to_kanban",
                 AsyncMock(return_value=None),
@@ -459,10 +449,10 @@ class TestGitHubHandlers:
         """Payload sem `action`/`issue`/`repository` não derruba o handler."""
         from unittest.mock import patch as p
 
-        from backend.api.handlers.webhooks import _handle_github
+        from backend.integrations.http.handlers.webhooks import _handle_github
 
         with (
-            p("backend.api.handlers.webhooks._emit_sse_event", lambda *a, **kw: None),
+            p("backend.integrations.http.handlers.webhooks._emit_sse_event", lambda *a, **kw: None),
             p(
                 "backend.scheduling.background_tasks.sync_github_issue_to_kanban",
                 AsyncMock(return_value=None),
@@ -479,7 +469,7 @@ class TestGitHubHandlers:
         """Erro dentro do sync do Kanban é logado, não propaga pro dispatcher."""
         from unittest.mock import patch as p
 
-        from backend.api.handlers.webhooks import _handle_github
+        from backend.integrations.http.handlers.webhooks import _handle_github
 
         payload = {
             "action": "opened",
@@ -488,7 +478,7 @@ class TestGitHubHandlers:
         }
 
         with (
-            p("backend.api.handlers.webhooks._emit_sse_event", lambda *a, **kw: None),
+            p("backend.integrations.http.handlers.webhooks._emit_sse_event", lambda *a, **kw: None),
             p(
                 "backend.scheduling.background_tasks.sync_github_issue_to_kanban",
                 AsyncMock(side_effect=RuntimeError("db indisponível")),
@@ -557,7 +547,7 @@ class TestObservabilityWebhookEndpoint:
         with (
             patch.dict("os.environ", {"OBSERVABILITY_WEBHOOK_SECRET": "correto"}),
             patch(
-                "backend.api.handlers.webhooks._persist_event",
+                "backend.integrations.http.handlers.webhooks._persist_event",
                 new_callable=AsyncMock,
             ) as mock_persist,
         ):
@@ -582,7 +572,7 @@ class TestObservabilityWebhookEndpoint:
             resp = self._post(client, {"title": "x", "external_id": "1"})
         assert resp.status_code == 401
 
-    @patch("backend.api.handlers.webhooks._persist_event", new_callable=AsyncMock)
+    @patch("backend.integrations.http.handlers.webhooks._persist_event", new_callable=AsyncMock)
     def test_payload_sem_title_retorna_400(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
@@ -591,7 +581,7 @@ class TestObservabilityWebhookEndpoint:
         assert resp.status_code == 400
         mock_persist.assert_not_awaited()
 
-    @patch("backend.api.handlers.webhooks._persist_event", new_callable=AsyncMock)
+    @patch("backend.integrations.http.handlers.webhooks._persist_event", new_callable=AsyncMock)
     def test_payload_sem_external_id_retorna_400(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:

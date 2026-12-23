@@ -9,18 +9,7 @@ from pathlib import Path
 
 import networkx as nx
 
-from backend.context_graph.affected import (
-    DEFAULT_AFFECTED_RELATIONS,
-    AffectedHit,
-    _bare_name,
-    _format_location,
-    _node_label,
-    _normalize_label,
-    affected_nodes,
-    format_affected,
-    load_graph,
-    resolve_seed,
-)
+from backend.memory.context_graph.affected import DEFAULT_AFFECTED_RELATIONS, AffectedHit, _bare_name, _format_location, _node_label, _normalize_label, affected_nodes, format_affected, load_graph, resolve_seed
 
 
 def _make_graph() -> nx.DiGraph:

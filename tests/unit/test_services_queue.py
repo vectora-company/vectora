@@ -6,8 +6,8 @@ from collections.abc import Iterator
 
 import pytest
 
-import backend.embedding.queue as _queue_mod
-from backend.embedding.queue import EmbeddingQueue, get_embedding_queue
+import backend.models.embedding.queue as _queue_mod
+from backend.models.embedding.queue import EmbeddingQueue, get_embedding_queue
 
 _DSN = "sqlite+aiosqlite:///:memory:"
 

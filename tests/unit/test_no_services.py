@@ -20,7 +20,7 @@ def test_cli_accepts_no_services(command: str) -> None:
 async def test_no_services_never_validates_or_overwrites_license(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import license
+    from backend.onboarding import license
 
     monkeypatch.setenv("VECTORA_NO_SERVICES", "1")
     monkeypatch.delenv("VECTORA_LICENSE_BYPASS", raising=False)
@@ -39,7 +39,7 @@ async def test_no_services_never_validates_or_overwrites_license(
 def test_gateway_does_not_schedule_connection(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from backend.services.gateway import GatewayClient
+    from backend.integrations.gateway import GatewayClient
 
     monkeypatch.setenv("VECTORA_NO_SERVICES", "1")
     client = GatewayClient("wss://example.invalid", token_path=tmp_path / "token")
@@ -51,7 +51,7 @@ def test_gateway_does_not_schedule_connection(
 async def test_hosted_catalogs_do_not_construct_http_client(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import registry_client
+    from backend.mcp import registry_client
 
     monkeypatch.setenv("VECTORA_NO_SERVICES", "1")
     monkeypatch.setattr(registry_client, "_read_cache", lambda kind: None)
@@ -69,7 +69,7 @@ async def test_hosted_catalogs_do_not_construct_http_client(
 def test_oauth_broker_is_disabled_despite_configured_credentials(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import oauth
+    from backend.auth.http.handlers import oauth
 
     monkeypatch.setenv("VECTORA_NO_SERVICES", "1")
     monkeypatch.setenv("VECTORA_OAUTH_BROKER_URL", "https://example.invalid")

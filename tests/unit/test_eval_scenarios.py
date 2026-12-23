@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.cli import eval as eval_cli
-from backend.evaluation.scenarios import assess_scenario_readiness, load_scenarios
+from backend.host.cli import eval as eval_cli
+from backend.core.evaluation.scenarios import assess_scenario_readiness, load_scenarios
 
 _CATALOG = Path(__file__).parents[2] / "backend/evaluation/scenarios/v1/catalog.json"
 

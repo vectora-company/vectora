@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.settings import Settings
+from backend.settings.settings import Settings
 
 # ---------------------------------------------------------------------------
 # Smoke tests (existentes)
@@ -418,7 +418,7 @@ class TestLlmKeyPrecedence:
         # da sessão pra exercitar o caminho que quer testar.
         monkeypatch.delenv("VECTORA_HOME", raising=False)
 
-        with caplog.at_level(logging.DEBUG, logger="backend.settings"):
+        with caplog.at_level(logging.DEBUG, logger="backend.settings.settings"):
             Settings()
 
         assert os.environ["GOOGLE_API_KEY"] == "user-real-paid-key"
@@ -450,7 +450,7 @@ class TestLlmKeyPrecedence:
         # da sessão pra exercitar o caminho que quer testar.
         monkeypatch.delenv("VECTORA_HOME", raising=False)
 
-        with caplog.at_level(logging.DEBUG, logger="backend.settings"):
+        with caplog.at_level(logging.DEBUG, logger="backend.settings.settings"):
             Settings()
 
         assert os.environ["GOOGLE_API_KEY"] == "same-key"

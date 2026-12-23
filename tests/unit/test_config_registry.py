@@ -16,22 +16,11 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.config import registry as registry_mod
-from backend.config.adapters import (
-    ConfigTomlAdapter,
-    EnvAdapter,
-    RuntimeSettingsAdapter,
-)
-from backend.config.registry import (
-    DuplicateSettingFieldError,
-    fields_for_category,
-    get_field,
-    get_value,
-    set_value,
-    setting_field,
-)
-from backend.settings import Settings
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.settings.config import registry as registry_mod
+from backend.settings.config.adapters import ConfigTomlAdapter, EnvAdapter, RuntimeSettingsAdapter
+from backend.settings.config.registry import DuplicateSettingFieldError, fields_for_category, get_field, get_value, set_value, setting_field
+from backend.settings.settings import Settings
+from backend.core.types.contracts import JsonObject, JsonValue
 
 # ---------------------------------------------------------------------------
 # registry.py
@@ -170,7 +159,7 @@ class TestFieldsRealmenteRegistrados:
     reais definidos em fields.py — não é só uma API vazia."""
 
     def test_categorias_esperadas_existem(self) -> None:
-        from backend.config import all_categories
+        from backend.settings.config import all_categories
 
         cats = all_categories()
         assert "integrations" in cats
@@ -215,7 +204,7 @@ class TestEnvAdapter:
         monkeypatch.setenv("GOOGLE_API_KEY", "placeholder")
 
         adapter = EnvAdapter("GOOGLE_API_KEY")
-        with patch("backend.cli.keys.upsert_env_key") as mock_upsert:
+        with patch("backend.host.cli.keys.upsert_env_key") as mock_upsert:
             adapter.set("google_api_key", "AIza-nova")
 
         mock_upsert.assert_called_once()
@@ -238,8 +227,8 @@ class TestRuntimeSettingsAdapter:
     def test_get_set_isolado_por_tmp_path(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.workspace.runtime_settings as rs_mod
-        from backend.workspace.runtime_settings import RuntimeSettings
+        import backend.settings.workspace.runtime_settings as rs_mod
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         isolated = RuntimeSettings(path=tmp_path / "checkpoints.db")
         monkeypatch.setattr(rs_mod, "runtime_settings", isolated)
@@ -253,8 +242,8 @@ class TestRuntimeSettingsAdapter:
     def test_settings_key_diferente_da_chave_publica(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.workspace.runtime_settings as rs_mod
-        from backend.workspace.runtime_settings import RuntimeSettings
+        import backend.settings.workspace.runtime_settings as rs_mod
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         isolated = RuntimeSettings(path=tmp_path / "checkpoints.db")
         monkeypatch.setattr(rs_mod, "runtime_settings", isolated)
@@ -275,7 +264,7 @@ class TestConfigTomlAdapter:
             calls.append((section, values))
 
         monkeypatch.setattr(
-            "backend.services.license.write_config_section", _fake_write
+            "backend.onboarding.license.write_config_section", _fake_write
         )
 
         adapter = ConfigTomlAdapter("server")
@@ -317,9 +306,9 @@ class TestCliCategoryCommand:
         monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str],
     ) -> None:
-        import backend.workspace.runtime_settings as rs_mod
-        from backend.cli.config import run_config
-        from backend.workspace.runtime_settings import RuntimeSettings
+        import backend.settings.workspace.runtime_settings as rs_mod
+        from backend.host.cli.config import run_config
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         isolated = RuntimeSettings(path=tmp_path / "checkpoints.db")
         monkeypatch.setattr(rs_mod, "runtime_settings", isolated)
@@ -335,7 +324,7 @@ class TestCliCategoryCommand:
     def test_get_chave_de_outra_categoria_da_erro(
         self, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        from backend.cli.config import run_config
+        from backend.host.cli.config import run_config
 
         with pytest.raises(SystemExit) as exc:
             run_config(
@@ -346,7 +335,7 @@ class TestCliCategoryCommand:
         assert "não existe na categoria" in out
 
     def test_set_formato_invalido_da_erro(self) -> None:
-        from backend.cli.config import run_config
+        from backend.host.cli.config import run_config
 
         with pytest.raises(SystemExit) as exc:
             run_config(self._ns(config_action="preferences", set_values=["sem-igual"]))
@@ -355,7 +344,7 @@ class TestCliCategoryCommand:
     def test_sem_get_nem_set_lista_campos_da_categoria(
         self, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        from backend.cli.config import run_config
+        from backend.host.cli.config import run_config
 
         run_config(self._ns(config_action="integrations"))
         out = capsys.readouterr().out
@@ -367,14 +356,14 @@ class TestCliCategoryCommand:
         monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str],
     ) -> None:
-        from backend.cli.config import run_config
+        from backend.host.cli.config import run_config
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path / ".vectora")
         monkeypatch.setenv("GOOGLE_API_KEY", "placeholder")
         original = settings.google_api_key
         try:
-            with patch("backend.cli.keys.upsert_env_key"):
+            with patch("backend.host.cli.keys.upsert_env_key"):
                 run_config(
                     self._ns(
                         config_action="integrations",
@@ -408,7 +397,7 @@ class TestCliCollectionCommand:
         return argparse.Namespace(**base)
 
     def test_sem_list_flag_da_erro(self, capsys: pytest.CaptureFixture[str]) -> None:
-        from backend.cli.config import run_config
+        from backend.host.cli.config import run_config
 
         with pytest.raises(SystemExit) as exc:
             run_config(self._ns(config_action="provider-routing"))
@@ -419,8 +408,8 @@ class TestCliCollectionCommand:
     def test_provider_routing_lista_modelos_registrados(
         self, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.cli.config import run_config
-        from backend.config.adapters import RegisteredModelsTableAdapter
+        from backend.host.cli.config import run_config
+        from backend.settings.config.adapters import RegisteredModelsTableAdapter
 
         async def _fake_list(
             self: RegisteredModelsTableAdapter,
@@ -437,8 +426,8 @@ class TestCliCollectionCommand:
     def test_provider_routing_sem_itens_nao_quebra(
         self, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.cli.config import run_config
-        from backend.config.adapters import RegisteredModelsTableAdapter
+        from backend.host.cli.config import run_config
+        from backend.settings.config.adapters import RegisteredModelsTableAdapter
 
         async def _fake_list(self: RegisteredModelsTableAdapter) -> list[JsonObject]:
             return []
@@ -452,8 +441,8 @@ class TestCliCollectionCommand:
     def test_memory_usa_user_id_local_por_default(
         self, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.cli.config import run_config
-        from backend.config.adapters import MemoryAdapter
+        from backend.host.cli.config import run_config
+        from backend.settings.config.adapters import MemoryAdapter
 
         seen_user_ids = []
 
@@ -471,8 +460,8 @@ class TestCliCollectionCommand:
     def test_account_respeita_user_id_explicito(
         self, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.cli.config import run_config
-        from backend.config.adapters import UserProfileAdapter
+        from backend.host.cli.config import run_config
+        from backend.settings.config.adapters import UserProfileAdapter
 
         seen_user_ids = []
 

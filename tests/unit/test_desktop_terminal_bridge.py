@@ -7,10 +7,7 @@ from pathlib import Path
 import pytest
 from starlette.types import Message, Receive, Scope, Send
 
-from backend.services.desktop_terminal_bridge import (
-    DesktopTerminalWebSocketGate,
-    create_desktop_sockets,
-)
+from backend.workbenches.terminal.desktop_terminal_bridge import DesktopTerminalWebSocketGate, create_desktop_sockets
 
 
 def test_desktop_sockets_bind_uds_and_loopback_only(tmp_path: Path) -> None:

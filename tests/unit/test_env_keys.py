@@ -14,8 +14,8 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.services import env_keys
-from backend.settings import Settings
+from backend.auth import env_keys
+from backend.settings.settings import Settings
 
 
 class TestKnownLlmEnvKeys:
@@ -74,7 +74,7 @@ class TestApplyLlmEnvKey:
         env_file = tmp_path / ".env"
         monkeypatch.setenv("GOOGLE_API_KEY", "placeholder")  # monkeypatch "adota" a key
 
-        with patch("backend.cli.keys.upsert_env_key") as mock_upsert:
+        with patch("backend.host.cli.keys.upsert_env_key") as mock_upsert:
             env_keys.apply_llm_env_key(env_file, "GOOGLE_API_KEY", "AIza-nova-key")
 
         mock_upsert.assert_called_once_with(env_file, "GOOGLE_API_KEY", "AIza-nova-key")
@@ -94,7 +94,7 @@ class TestApplyLlmEnvKey:
         env_file = tmp_path / ".env"
         monkeypatch.setenv("TAVILY_API_KEY", "old-value")
 
-        with patch("backend.cli.keys.upsert_env_key"):
+        with patch("backend.host.cli.keys.upsert_env_key"):
             env_keys.apply_llm_env_key(env_file, "TAVILY_API_KEY", "")
 
         assert os.environ["TAVILY_API_KEY"] == ""
@@ -107,7 +107,7 @@ class TestApplyLlmEnvKey:
 
         env_file = tmp_path / ".env"
         monkeypatch.setenv("COHERE_API_KEY", "placeholder")
-        with patch("backend.cli.keys.upsert_env_key") as mock_upsert:
+        with patch("backend.host.cli.keys.upsert_env_key") as mock_upsert:
             env_keys.apply_llm_env_key(env_file, "COHERE_API_KEY", "   ")
 
         mock_upsert.assert_called_once_with(env_file, "COHERE_API_KEY", "")
@@ -120,7 +120,7 @@ class TestApplyLlmEnvKey:
         (hasattr False) não deve quebrar — só não atualiza settings."""
         env_file = tmp_path / ".env"
         monkeypatch.setenv("NOT_A_REAL_ENV_VAR", "placeholder")
-        with patch("backend.cli.keys.upsert_env_key"):
+        with patch("backend.host.cli.keys.upsert_env_key"):
             # Não lança mesmo que "settings.not_a_real_field" não exista.
             env_keys.apply_llm_env_key(env_file, "NOT_A_REAL_ENV_VAR", "x")
         assert __import__("os").environ["NOT_A_REAL_ENV_VAR"] == "x"

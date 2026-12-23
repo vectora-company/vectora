@@ -23,10 +23,10 @@ import pytest
 from git import Repo
 from starlette.requests import Request
 
-from backend.services.memory_index import MemoryIndexHit
-from backend.vtypes import Workspace
-from backend.vtypes.contracts import JsonObject
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.memory.memory_index import MemoryIndexHit
+from backend.core.types import Workspace
+from backend.core.types.contracts import JsonObject
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 # ---------------------------------------------------------------------------
 # Fixture — workspace confiável apontando para tmp_path
@@ -40,7 +40,7 @@ def trusted_ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[str, Pa
     Devolve uma tupla ``(workspace_id, tmp_path)`` para os testes montarem
     arquivos dentro de tmp_path e chamarem os endpoints com o id certo.
     """
-    from backend.workspace import workspace as ws_mod
+    from backend.files.workspace import workspace as ws_mod
 
     ws = Workspace(
         id="vws",
@@ -67,7 +67,7 @@ class TestWorkspaceTree:
     async def test_lists_root_when_path_empty(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_tree
+        from backend.files.http.handlers.workspaces import workspace_tree
 
         wsid, root = trusted_ws
         (root / "a.txt").write_text("a", encoding="utf-8")
@@ -80,7 +80,7 @@ class TestWorkspaceTree:
 
     @pytest.mark.asyncio
     async def test_lists_subdir(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.api.handlers.workspaces import workspace_tree
+        from backend.files.http.handlers.workspaces import workspace_tree
 
         wsid, root = trusted_ws
         (root / "sub").mkdir()
@@ -93,7 +93,7 @@ class TestWorkspaceTree:
     @pytest.mark.asyncio
     async def test_filters_noisy_dirs(self, trusted_ws: tuple[str, Path]) -> None:
         """`.git`, `node_modules`, `.venv`, `__pycache__` não aparecem."""
-        from backend.api.handlers.workspaces import workspace_tree
+        from backend.files.http.handlers.workspaces import workspace_tree
 
         wsid, root = trusted_ws
         for noisy in (".git", "node_modules", ".venv", "__pycache__", ".next"):
@@ -108,7 +108,7 @@ class TestWorkspaceTree:
 
     @pytest.mark.asyncio
     async def test_marks_dirs_and_files(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.api.handlers.workspaces import workspace_tree
+        from backend.files.http.handlers.workspaces import workspace_tree
 
         wsid, root = trusted_ws
         (root / "data").mkdir()
@@ -124,7 +124,7 @@ class TestWorkspaceTree:
         self, trusted_ws: tuple[str, Path]
     ) -> None:
         """`..` resolve fora do workspace → guard rail bloqueia."""
-        from backend.api.handlers.workspaces import workspace_tree
+        from backend.files.http.handlers.workspaces import workspace_tree
 
         wsid, _ = trusted_ws
         resp = await workspace_tree(workspace_id=wsid, path="..")
@@ -134,7 +134,7 @@ class TestWorkspaceTree:
     async def test_returns_empty_for_symlink_outside_workspace(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_tree
+        from backend.files.http.handlers.workspaces import workspace_tree
 
         wsid, root = trusted_ws
         outside = root.parent / "outside-workspace"
@@ -154,7 +154,7 @@ class TestWorkspaceTree:
     async def test_returns_empty_for_unknown_workspace(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_tree
+        from backend.files.http.handlers.workspaces import workspace_tree
 
         # Fixture só registra "vws" — mantém workspace_registry.get("nope")
         # isolado em None mesmo se outro teste registrar algo nesse id.
@@ -168,8 +168,8 @@ class TestWorkspaceTree:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import workspace_tree
-        from backend.workspace import workspace as ws_mod
+        from backend.files.http.handlers.workspaces import workspace_tree
+        from backend.files.workspace import workspace as ws_mod
 
         ws = Workspace(
             id="stale-ws",
@@ -194,8 +194,8 @@ class TestWorkspaceTree:
     async def test_lists_and_opens_associated_source_roots(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_tree
-        from backend.workspace import workspace as ws_mod
+        from backend.files.http.handlers.workspaces import workspace_tree
+        from backend.files.workspace import workspace as ws_mod
 
         primary = tmp_path / "primary"
         secondary = tmp_path / "shared"
@@ -235,7 +235,7 @@ class TestWorkspaceTree:
 class TestWorkspaceFile:
     @pytest.mark.asyncio
     async def test_reads_text_file(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.api.handlers.workspaces import workspace_file
+        from backend.files.http.handlers.workspaces import workspace_file
 
         wsid, root = trusted_ws
         # `write_bytes` evita a tradução de newline de `write_text` (que no
@@ -254,7 +254,7 @@ class TestWorkspaceFile:
     @pytest.mark.asyncio
     async def test_detects_binary_file(self, trusted_ws: tuple[str, Path]) -> None:
         """Byte nulo nos primeiros 8 kB → kind=binary, sem conteúdo."""
-        from backend.api.handlers.workspaces import workspace_file
+        from backend.files.http.handlers.workspaces import workspace_file
 
         wsid, root = trusted_ws
         (root / "data.bin").write_bytes(b"\x00\x01\x02\xff" * 100)
@@ -267,7 +267,7 @@ class TestWorkspaceFile:
     @pytest.mark.asyncio
     async def test_truncates_large_text(self, trusted_ws: tuple[str, Path]) -> None:
         """Arquivos acima de 256 kB são truncados (campo `truncated=True`)."""
-        from backend.api.handlers.workspaces import workspace_file
+        from backend.files.http.handlers.workspaces import workspace_file
 
         wsid, root = trusted_ws
         # 300 kB de "a"
@@ -285,7 +285,7 @@ class TestWorkspaceFile:
     async def test_returns_empty_for_missing_file(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_file
+        from backend.files.http.handlers.workspaces import workspace_file
 
         wsid, _ = trusted_ws
         resp = await workspace_file(workspace_id=wsid, path="nao-existe.txt")
@@ -295,7 +295,7 @@ class TestWorkspaceFile:
     @pytest.mark.asyncio
     async def test_blocks_traversal(self, trusted_ws: tuple[str, Path]) -> None:
         """Path `..` ou absoluto fora do workspace é bloqueado."""
-        from backend.api.handlers.workspaces import workspace_file
+        from backend.files.http.handlers.workspaces import workspace_file
 
         wsid, root = trusted_ws
         # Cria arquivo IRMÃO ao workspace (acima dele)
@@ -318,7 +318,7 @@ class TestUpdateFsFile:
     async def test_writes_with_matching_sha256(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
 
         wsid, root = trusted_ws
         raw = "olá\n".encode()
@@ -339,7 +339,7 @@ class TestUpdateFsFile:
         self, trusted_ws: tuple[str, Path]
     ) -> None:
         """`expected_sha256=None` pula a checagem de conflito (sobrescreve sempre)."""
-        from backend.api.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
 
         wsid, root = trusted_ws
         (root / "hello.txt").write_text("a\n", encoding="utf-8")
@@ -357,7 +357,7 @@ class TestUpdateFsFile:
         """sha256 divergente → 412, sem escrever no disco."""
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
 
         wsid, root = trusted_ws
         (root / "hello.txt").write_text("original\n", encoding="utf-8")
@@ -375,7 +375,7 @@ class TestUpdateFsFile:
     async def test_missing_file_returns_error(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
 
         wsid, _ = trusted_ws
         resp = await update_fs_file(
@@ -387,7 +387,7 @@ class TestUpdateFsFile:
 
     @pytest.mark.asyncio
     async def test_blocks_traversal(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.api.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
 
         wsid, root = trusted_ws
         outside = root.parent / "fora.txt"
@@ -405,7 +405,7 @@ class TestUpdateFsFile:
     async def test_rejects_oversized_content(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
 
         wsid, root = trusted_ws
         (root / "hello.txt").write_text("a", encoding="utf-8")
@@ -433,7 +433,7 @@ class TestWorkspaceGitDiff:
     ) -> None:
         from fastapi import Response
 
-        from backend.api.handlers.workspaces import workspace_git_diff
+        from backend.files.http.handlers.workspaces import workspace_git_diff
 
         wsid, _ = trusted_ws
         resp = await workspace_git_diff(workspace_id=wsid, response=Response())
@@ -446,7 +446,7 @@ class TestWorkspaceGitDiff:
     async def test_sets_diff_schema_header(self, trusted_ws: tuple[str, Path]) -> None:
         from fastapi import Response
 
-        from backend.api.handlers.workspaces import workspace_git_diff
+        from backend.files.http.handlers.workspaces import workspace_git_diff
 
         wsid, _ = trusted_ws
         response = Response()
@@ -459,7 +459,7 @@ class TestWorkspaceGitDiff:
     ) -> None:
         from fastapi import Response
 
-        from backend.api.handlers.workspaces import workspace_git_diff
+        from backend.files.http.handlers.workspaces import workspace_git_diff
 
         # Fixture só registra "vws" — mantém workspace_registry.get("nope")
         # isolado em None mesmo se outro teste registrar algo nesse id.
@@ -474,7 +474,7 @@ class TestWorkspaceGitDiffFile:
     async def test_returns_empty_hunks_for_non_git_workspace(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_git_diff_file
+        from backend.files.http.handlers.workspaces import workspace_git_diff_file
 
         wsid, _ = trusted_ws
         resp = await workspace_git_diff_file(workspace_id=wsid, path="x.md")
@@ -484,7 +484,7 @@ class TestWorkspaceGitDiffFile:
     async def test_returns_empty_for_unknown_workspace(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_git_diff_file
+        from backend.files.http.handlers.workspaces import workspace_git_diff_file
 
         # Fixture só registra "vws" — mantém workspace_registry.get("nope")
         # isolado em None mesmo se outro teste registrar algo nesse id.
@@ -500,7 +500,7 @@ class TestWorkspaceGitDiffFile:
 
 class TestParseUnifiedDiff:
     def test_splits_hunks_by_at_at_header(self) -> None:
-        from backend.api.handlers.workspaces import _parse_unified_diff
+        from backend.files.http.handlers.workspaces import _parse_unified_diff
 
         diff = (
             "@@ -1,3 +1,3 @@\n"
@@ -528,13 +528,13 @@ class TestParseUnifiedDiff:
         assert hunks[1].header == "@@ -10,2 +10,2 @@"
 
     def test_returns_empty_for_empty_diff(self) -> None:
-        from backend.api.handlers.workspaces import _parse_unified_diff
+        from backend.files.http.handlers.workspaces import _parse_unified_diff
 
         assert _parse_unified_diff("") == []
 
     def test_ignores_lines_before_first_hunk(self) -> None:
         """Headers `diff --git` / `index` antes do primeiro `@@` são descartados."""
-        from backend.api.handlers.workspaces import _parse_unified_diff
+        from backend.files.http.handlers.workspaces import _parse_unified_diff
 
         diff = (
             "diff --git a/x b/x\n"
@@ -572,7 +572,7 @@ def _init_repo(root: Path) -> Repo:
 class TestGitStatusBranches:
     @pytest.mark.asyncio
     async def test_status_non_git(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.api.handlers.workspaces import git_status
+        from backend.files.http.handlers.workspaces import git_status
 
         wsid, _ = trusted_ws
         resp = await git_status(workspace_id=wsid)
@@ -580,7 +580,7 @@ class TestGitStatusBranches:
 
     @pytest.mark.asyncio
     async def test_status_git_repo(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.api.handlers.workspaces import git_status
+        from backend.files.http.handlers.workspaces import git_status
 
         wsid, root = trusted_ws
         _init_repo(root)
@@ -591,7 +591,7 @@ class TestGitStatusBranches:
 
     @pytest.mark.asyncio
     async def test_branches_lists_current(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.api.handlers.workspaces import git_branches
+        from backend.files.http.handlers.workspaces import git_branches
 
         wsid, root = trusted_ws
         repo = _init_repo(root)
@@ -604,11 +604,7 @@ class TestGitStatusBranches:
     async def test_checkout_creates_and_switches(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import (
-            GitCheckoutRequest,
-            git_checkout,
-            git_status,
-        )
+        from backend.files.http.handlers.workspaces import GitCheckoutRequest, git_checkout, git_status
 
         wsid, root = trusted_ws
         _init_repo(root)
@@ -625,7 +621,7 @@ class TestGitCompareMerge:
     async def test_compare_lists_changed_files(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import git_compare_refs
+        from backend.files.http.handlers.workspaces import git_compare_refs
 
         wsid, root = trusted_ws
         repo = _init_repo(root)
@@ -641,7 +637,7 @@ class TestGitCompareMerge:
 
     @pytest.mark.asyncio
     async def test_merge_clean(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.api.handlers.workspaces import GitMergeRequest, git_merge
+        from backend.files.http.handlers.workspaces import GitMergeRequest, git_merge
 
         wsid, root = trusted_ws
         repo = _init_repo(root)
@@ -666,7 +662,7 @@ class TestGitLogPagination:
     async def test_has_more_true_when_more_commits_than_page(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import git_log
+        from backend.files.http.handlers.workspaces import git_log
 
         wsid, root = trusted_ws
         repo = _init_repo(root)
@@ -683,7 +679,7 @@ class TestGitLogPagination:
     async def test_has_more_false_on_last_page(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import git_log
+        from backend.files.http.handlers.workspaces import git_log
 
         wsid, root = trusted_ws
         _init_repo(root)  # 1 commit só
@@ -695,7 +691,7 @@ class TestGitLogPagination:
     async def test_offset_skips_already_seen_commits(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import git_log
+        from backend.files.http.handlers.workspaces import git_log
 
         wsid, root = trusted_ws
         repo = _init_repo(root)
@@ -718,8 +714,8 @@ class TestPrEndpoints:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers import workspaces as ws_mod
-        from backend.services import github_cli
+        from backend.files.http.handlers import workspaces as ws_mod
+        from backend.integrations.github import github_cli
 
         wsid, root = trusted_ws
         _init_repo(root)
@@ -744,7 +740,7 @@ class TestListRagBuckets:
     def _isolated_runtime_settings(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> RuntimeSettings:
-        from backend.workspace import runtime_settings as rs_mod
+        from backend.settings.workspace import runtime_settings as rs_mod
 
         isolated = rs_mod.RuntimeSettings(path=tmp_path / "checkpoints.db")
         monkeypatch.setattr(rs_mod, "runtime_settings", isolated)
@@ -754,8 +750,8 @@ class TestListRagBuckets:
     async def test_lista_buckets_do_workspace_com_flag_active(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.handlers.workspaces import list_rag_buckets
-        from backend.services import rag_buckets
+        from backend.files.http.handlers.workspaces import list_rag_buckets
+        from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
         b1 = rag_buckets.create_bucket(
@@ -779,7 +775,7 @@ class TestListRagBuckets:
     async def test_workspace_sem_buckets_retorna_lista_vazia(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.handlers.workspaces import list_rag_buckets
+        from backend.files.http.handlers.workspaces import list_rag_buckets
 
         wsid, _root = trusted_ws
 
@@ -791,8 +787,8 @@ class TestListRagBuckets:
     async def test_nao_mistura_buckets_de_outro_workspace(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.handlers.workspaces import list_rag_buckets
-        from backend.services import rag_buckets
+        from backend.files.http.handlers.workspaces import list_rag_buckets
+        from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
         rag_buckets.create_bucket(
@@ -815,7 +811,7 @@ class TestToggleAndDeleteRagBucket:
     def _isolated_runtime_settings(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> RuntimeSettings:
-        from backend.workspace import runtime_settings as rs_mod
+        from backend.settings.workspace import runtime_settings as rs_mod
 
         isolated = rs_mod.RuntimeSettings(path=tmp_path / "checkpoints.db")
         monkeypatch.setattr(rs_mod, "runtime_settings", isolated)
@@ -825,12 +821,8 @@ class TestToggleAndDeleteRagBucket:
     async def test_toggle_desativa_bucket(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.handlers.workspaces import (
-            RagBucketToggleRequest,
-            list_rag_buckets,
-            toggle_rag_bucket,
-        )
-        from backend.services import rag_buckets
+        from backend.files.http.handlers.workspaces import RagBucketToggleRequest, list_rag_buckets, toggle_rag_bucket
+        from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
         bucket = rag_buckets.create_bucket(
@@ -856,10 +848,7 @@ class TestToggleAndDeleteRagBucket:
     async def test_toggle_bucket_inexistente_nao_lanca(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.handlers.workspaces import (
-            RagBucketToggleRequest,
-            toggle_rag_bucket,
-        )
+        from backend.files.http.handlers.workspaces import RagBucketToggleRequest, toggle_rag_bucket
 
         wsid, _root = trusted_ws
 
@@ -875,8 +864,8 @@ class TestToggleAndDeleteRagBucket:
     async def test_delete_remove_do_catalogo(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.handlers.workspaces import delete_rag_bucket, list_rag_buckets
-        from backend.services import rag_buckets
+        from backend.files.http.handlers.workspaces import delete_rag_bucket, list_rag_buckets
+        from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
         bucket = rag_buckets.create_bucket(
@@ -897,8 +886,8 @@ class TestToggleAndDeleteRagBucket:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.workspaces import delete_rag_bucket
-        from backend.services import rag_buckets
+        from backend.files.http.handlers.workspaces import delete_rag_bucket
+        from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
         bucket = rag_buckets.create_bucket(
@@ -941,8 +930,8 @@ class TestToggleAndDeleteRagBucket:
         """Uma workspace diferente não pode consumir cleanup pendente."""
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.workspaces import delete_rag_bucket
-        from backend.services import rag_buckets
+        from backend.files.http.handlers.workspaces import delete_rag_bucket
+        from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
         bucket = rag_buckets.create_bucket(
@@ -970,7 +959,7 @@ class TestToggleAndDeleteRagBucket:
     async def test_delete_idempotente_bucket_ja_ausente(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.handlers.workspaces import delete_rag_bucket
+        from backend.files.http.handlers.workspaces import delete_rag_bucket
 
         wsid, _root = trusted_ws
 
@@ -991,8 +980,8 @@ class TestToggleAndDeleteRagBucket:
         Coleções) mesmo com "Buckets indexados" já mostrando vazio."""
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.workspaces import delete_rag_bucket
-        from backend.services import rag_buckets
+        from backend.files.http.handlers.workspaces import delete_rag_bucket
+        from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
         bucket = rag_buckets.create_bucket(
@@ -1021,11 +1010,8 @@ class TestToggleAndDeleteRagBucket:
         preso no catálogo — a remoção do registro precisa ser garantida."""
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.workspaces import (
-            delete_rag_bucket,
-            list_rag_buckets,
-        )
-        from backend.services import rag_buckets
+        from backend.files.http.handlers.workspaces import delete_rag_bucket, list_rag_buckets
+        from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
         bucket = rag_buckets.create_bucket(
@@ -1052,7 +1038,7 @@ class TestSandboxStatus:
     async def test_enabled_true_when_sandbox_configured(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_sandbox_status
+        from backend.files.http.handlers.workspaces import workspace_sandbox_status
 
         wsid, root = trusted_ws
         (root / ".vectora").mkdir()
@@ -1070,7 +1056,7 @@ class TestSandboxStatus:
     async def test_enabled_false_without_vectora_toml_e_wsl2_disponivel(
         self, trusted_ws: tuple[str, Path], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import workspaces as ws_mod
+        from backend.files.http.handlers import workspaces as ws_mod
 
         wsid, _root = trusted_ws
         monkeypatch.setattr(ws_mod, "detect_wsl2", None, raising=False)
@@ -1089,7 +1075,7 @@ class TestSandboxStatus:
         self, trusted_ws: tuple[str, Path], monkeypatch: pytest.MonkeyPatch
     ) -> None:
         import backend.sandbox.policy as policy_mod
-        from backend.api.handlers import workspaces as ws_mod
+        from backend.files.http.handlers import workspaces as ws_mod
 
         wsid, _root = trusted_ws
         monkeypatch.setattr(policy_mod, "detect_wsl2", _async_return(None))
@@ -1106,7 +1092,7 @@ class TestSandboxStatus:
     async def test_enabled_false_when_sandbox_disabled_explicitly(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_sandbox_status
+        from backend.files.http.handlers.workspaces import workspace_sandbox_status
 
         wsid, root = trusted_ws
         (root / "vectora.toml").write_text(
@@ -1120,7 +1106,7 @@ class TestSandboxStatus:
 
     @pytest.mark.asyncio
     async def test_unknown_workspace_returns_disabled_not_error(self) -> None:
-        from backend.api.handlers.workspaces import workspace_sandbox_status
+        from backend.files.http.handlers.workspaces import workspace_sandbox_status
 
         resp = await workspace_sandbox_status(workspace_id="does-not-exist")
 
@@ -1143,7 +1129,7 @@ class TestSandboxInit:
     async def test_cria_vectora_toml_com_sandbox_habilitado(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.api.handlers.workspaces import workspace_sandbox_init
+        from backend.files.http.handlers.workspaces import workspace_sandbox_init
 
         wsid, root = trusted_ws
 
@@ -1161,7 +1147,7 @@ class TestSandboxInit:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import workspace_sandbox_init
+        from backend.files.http.handlers.workspaces import workspace_sandbox_init
 
         wsid, root = trusted_ws
         (root / "vectora.toml").write_text('[other]\nkey = "value"\n', encoding="utf-8")
@@ -1177,7 +1163,7 @@ class TestSandboxInit:
     async def test_workspace_inexistente_retorna_404(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import workspace_sandbox_init
+        from backend.files.http.handlers.workspaces import workspace_sandbox_init
 
         with pytest.raises(HTTPException) as exc_info:
             await workspace_sandbox_init(workspace_id="does-not-exist")
@@ -1196,7 +1182,7 @@ def _fake_request(user_id: str = "u1") -> MagicMock:
 
 class TestLocalWorkspaceUpdate:
     def test_resolves_project_directory_inside_safe_root(self, tmp_path: Path) -> None:
-        from backend.api.handlers import workspaces as handlers
+        from backend.files.http.handlers import workspaces as handlers
 
         approved_root = tmp_path / "approved"
         project = approved_root / "project"
@@ -1216,10 +1202,10 @@ class TestLocalWorkspaceUpdate:
 
         from fastapi import HTTPException
 
-        from backend.api.handlers import workspaces as handlers
-        from backend.rbac import safe_roots as safe_roots_module
-        from backend.vtypes import Workspace
-        from backend.workspace import workspace as workspace_module
+        from backend.files.http.handlers import workspaces as handlers
+        from backend.settings import safe_roots as safe_roots_module
+        from backend.core.types import Workspace
+        from backend.files.workspace import workspace as workspace_module
 
         allowed_root = tmp_path / "allowed"
         current_path = allowed_root / "current"
@@ -1269,7 +1255,7 @@ class TestLocalWorkspaceUpdate:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers import workspaces as handlers
+        from backend.files.http.handlers import workspaces as handlers
 
         approved_root = tmp_path / "approved"
         requested = approved_root / relative_path
@@ -1286,7 +1272,7 @@ class TestLocalWorkspaceUpdate:
     def test_rejects_project_symlink_outside_safe_roots(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers import workspaces as handlers
+        from backend.files.http.handlers import workspaces as handlers
 
         approved_root = tmp_path / "approved"
         outside = tmp_path / "outside"
@@ -1313,10 +1299,10 @@ class TestLocalWorkspaceUpdate:
 
         from fastapi import HTTPException
 
-        from backend.api.handlers import workspaces as handlers
-        from backend.rbac import safe_roots as safe_roots_module
-        from backend.vtypes import Workspace
-        from backend.workspace import workspace as workspace_module
+        from backend.files.http.handlers import workspaces as handlers
+        from backend.settings import safe_roots as safe_roots_module
+        from backend.core.types import Workspace
+        from backend.files.workspace import workspace as workspace_module
 
         allowed_root = tmp_path / "allowed"
         current_path = allowed_root / "current"
@@ -1370,8 +1356,8 @@ class TestMemorySearchUnified:
     async def test_combina_memorias_textuais_e_documentos(
         self, trusted_ws: tuple[str, Path], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.workspaces import search_memory_unified
-        from backend.services.memory_index import MemoryIndexHit
+        from backend.files.http.handlers.workspaces import search_memory_unified
+        from backend.memory.memory_index import MemoryIndexHit
 
         wsid, _root = trusted_ws
 
@@ -1394,7 +1380,7 @@ class TestMemorySearchUnified:
             ]
 
         monkeypatch.setattr(
-            "backend.services.memory_index.search_unified_memory", _fake_search
+            "backend.memory.memory_index.search_unified_memory", _fake_search
         )
 
         resp = await search_memory_unified(
@@ -1407,7 +1393,7 @@ class TestMemorySearchUnified:
     async def test_workspace_inexistente_retorna_404(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import search_memory_unified
+        from backend.files.http.handlers.workspaces import search_memory_unified
 
         with pytest.raises(HTTPException) as exc_info:
             await search_memory_unified(
@@ -1421,7 +1407,7 @@ class TestMemorySearchUnified:
         self, trusted_ws: tuple[str, Path], monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """`types=invalid` não deve derrubar a query — vira None (busca todos)."""
-        from backend.api.handlers.workspaces import search_memory_unified
+        from backend.files.http.handlers.workspaces import search_memory_unified
 
         wsid, _root = trusted_ws
         captured: dict[str, list[str] | frozenset[str] | str | None] = {}
@@ -1439,7 +1425,7 @@ class TestMemorySearchUnified:
             return []
 
         monkeypatch.setattr(
-            "backend.services.memory_index.search_unified_memory", _fake_search
+            "backend.memory.memory_index.search_unified_memory", _fake_search
         )
 
         resp = await search_memory_unified(
@@ -1456,7 +1442,7 @@ class TestMemorySearchUnified:
     async def test_types_valido_e_repassado_como_frozenset(
         self, trusted_ws: tuple[str, Path], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.workspaces import search_memory_unified
+        from backend.files.http.handlers.workspaces import search_memory_unified
 
         wsid, _root = trusted_ws
         captured: dict[str, list[str] | frozenset[str] | str | None] = {}
@@ -1474,7 +1460,7 @@ class TestMemorySearchUnified:
             return []
 
         monkeypatch.setattr(
-            "backend.services.memory_index.search_unified_memory", _fake_search
+            "backend.memory.memory_index.search_unified_memory", _fake_search
         )
 
         await search_memory_unified(
@@ -1493,9 +1479,9 @@ class TestMemorySearchUnified:
         de outro conseguia buscar seus fatos/skills/buckets."""
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import search_memory_unified
-        from backend.vtypes import Workspace
-        from backend.workspace import workspace as ws_mod
+        from backend.files.http.handlers.workspaces import search_memory_unified
+        from backend.core.types import Workspace
+        from backend.files.workspace import workspace as ws_mod
 
         owned_by_other = Workspace(
             id="alheio",
@@ -1523,7 +1509,7 @@ class TestMemorySearchUnified:
 class TestRagIngestPreview:
     @pytest.mark.asyncio
     async def test_lists_files_matching_current_filters(self, tmp_path: Path) -> None:
-        from backend.api.handlers.workspaces import rag_ingest_preview
+        from backend.files.http.handlers.workspaces import rag_ingest_preview
 
         (tmp_path / "a.py").write_text("1", encoding="utf-8")
         (tmp_path / "b.md").write_text("1", encoding="utf-8")
@@ -1546,8 +1532,8 @@ class TestRagIngestPreview:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers import workspaces as ws_handlers_mod
-        from backend.services import security as security_mod
+        from backend.files.http.handlers import workspaces as ws_handlers_mod
+        from backend.auth import security as security_mod
 
         monkeypatch.setattr(security_mod, "is_safe_file_path", lambda _p: False)
         request = _fake_request()

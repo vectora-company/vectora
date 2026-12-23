@@ -69,7 +69,7 @@ def test_force_web_preserva_tcp_e_pula_bandeja() -> None:
         patch.dict(os.environ, env, clear=True),
         patch("uvicorn.Config", return_value=MagicMock()),
         patch("uvicorn.Server", return_value=MagicMock()),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
         patch("backend.main._kill_vite", create=True),
         # should_spawn_electron() é importado dentro de _run_start a cada
@@ -77,10 +77,10 @@ def test_force_web_preserva_tcp_e_pula_bandeja() -> None:
         # outro módulo e vaza estado real entre testes) neutraliza de vez a
         # decisão de auto-eleição do Electron nesses testes.
         patch(
-            "backend.services.electron_sidecar.should_spawn_electron",
+            "backend.host.desktop.electron_sidecar.should_spawn_electron",
             return_value=False,
         ),
-        patch("backend.services.tray.run_server_with_tray") as mock_tray,
+        patch("backend.host.desktop.tray.run_server_with_tray") as mock_tray,
         patch("asyncio.run") as mock_asyncio_run,
         patch("os._exit"),
     ):
@@ -116,9 +116,9 @@ def test_force_web_remove_marcador_desktop_herdado() -> None:
         patch.dict(os.environ, inherited_env, clear=True),
         patch("uvicorn.Config", return_value=MagicMock()),
         patch("uvicorn.Server", return_value=MagicMock()),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch(
-            "backend.services.electron_sidecar.should_spawn_electron",
+            "backend.host.desktop.electron_sidecar.should_spawn_electron",
             return_value=False,
         ),
         patch("asyncio.run"),
@@ -150,7 +150,7 @@ def test_start_sem_force_web_sobe_bandeja_quando_nao_headless() -> None:
         patch.dict(os.environ, env, clear=True),
         patch("uvicorn.Config", return_value=MagicMock()),
         patch("uvicorn.Server", return_value=MagicMock()),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
         patch("backend.main._kill_vite", create=True),
         # should_spawn_electron() é importado dentro de _run_start a cada
@@ -158,14 +158,14 @@ def test_start_sem_force_web_sobe_bandeja_quando_nao_headless() -> None:
         # outro módulo e vaza estado real entre testes) neutraliza de vez a
         # decisão de auto-eleição do Electron nesses testes.
         patch(
-            "backend.services.electron_sidecar.should_spawn_electron",
+            "backend.host.desktop.electron_sidecar.should_spawn_electron",
             return_value=False,
         ),
         patch(
-            "backend.services.electron_sidecar.desktop_build_missing",
+            "backend.host.desktop.electron_sidecar.desktop_build_missing",
             return_value=False,
         ),
-        patch("backend.services.tray.run_server_with_tray") as mock_tray,
+        patch("backend.host.desktop.tray.run_server_with_tray") as mock_tray,
         patch("asyncio.run") as mock_asyncio_run,
         patch("os._exit"),
     ):

@@ -12,7 +12,7 @@ from collections.abc import Iterator
 import httpx
 import pytest
 
-from backend.browser import search_fallback
+from backend.workbenches.browser import search_fallback
 
 
 def _electron_cdp_available() -> bool:

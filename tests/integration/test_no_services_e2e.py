@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 from tests.json_values import as_container
 
 _RECORDER = textwrap.dedent(

@@ -4,15 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.vtypes.contracts import (
-    JsonValue,
-    float_vector,
-    int_or_zero,
-    object_or_empty,
-    objects_in,
-    text_list,
-    text_or_empty,
-)
+from backend.core.types.contracts import JsonValue, float_vector, int_or_zero, object_or_empty, objects_in, text_list, text_or_empty
 
 
 def test_readers_return_the_value_when_the_shape_matches() -> None:

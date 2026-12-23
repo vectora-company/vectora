@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 WORKFLOW: Path = (
     Path(__file__).resolve().parents[2]

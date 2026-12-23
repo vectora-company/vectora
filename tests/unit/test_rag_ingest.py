@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.embedding import rag_ingest
-from backend.vtypes.contracts import JsonObject
+from backend.models.embedding import rag_ingest
+from backend.core.types.contracts import JsonObject
 from tests.json_values import dig
 
 

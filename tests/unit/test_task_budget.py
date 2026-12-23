@@ -226,7 +226,7 @@ class TestCorteAutomatico:
             return SimpleNamespace(budget_cents=100)
 
         monkeypatch.setattr(
-            "backend.services.agent_profiles.get_profile", _fake_get_profile
+            "backend.identity.agent_profiles.get_profile", _fake_get_profile
         )
 
         assert await check_budget("t1") is False
@@ -247,7 +247,7 @@ class TestCorteAutomatico:
             raise AssertionError("get_profile não deveria ser chamado")
 
         monkeypatch.setattr(
-            "backend.services.agent_profiles.get_profile", _fake_get_profile
+            "backend.identity.agent_profiles.get_profile", _fake_get_profile
         )
 
         assert await check_budget("t1") is True
@@ -267,7 +267,7 @@ class TestCorteAutomatico:
             raise RuntimeError("perfil não encontrado")
 
         monkeypatch.setattr(
-            "backend.services.agent_profiles.get_profile", _fake_get_profile
+            "backend.identity.agent_profiles.get_profile", _fake_get_profile
         )
 
         assert await check_budget("t1") is True

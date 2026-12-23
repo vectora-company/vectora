@@ -11,18 +11,9 @@ from pathlib import Path
 import pytest
 
 from backend.sandbox import JailedWorker, dry_run, workspace_jail
-from backend.sandbox.dry_run import (
-    CLONE_NAMESPACE_FLAGS,
-    DENIED_SYSCALLS,
-    TIOCSTI,
-    build_bwrap_command,
-    git_protection_mounts,
-    jail_environment,
-    python_runtime_paths,
-    system_mounts,
-)
+from backend.sandbox.dry_run import CLONE_NAMESPACE_FLAGS, DENIED_SYSCALLS, TIOCSTI, build_bwrap_command, git_protection_mounts, jail_environment, python_runtime_paths, system_mounts
 from backend.sandbox.policy import SandboxPolicy, parse_policy
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 from tests.json_values import as_container, as_str
 
 

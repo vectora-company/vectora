@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from backend.tools import figma
+from backend.integrations.figma.tools import figma
 
 
 @pytest.mark.asyncio

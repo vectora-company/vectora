@@ -13,15 +13,9 @@ import pytest
 from git import Repo
 
 from backend.tools.context import ctx_from_config
-from backend.tools.git import (
-    git_compare,
-    git_discard,
-    git_stage,
-    git_stash,
-    git_unstage,
-)
+from backend.workbenches.git.tools.git import git_compare, git_discard, git_stage, git_stash, git_unstage
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras
-from backend.vtypes import Workspace
+from backend.core.types import Workspace
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -31,8 +25,8 @@ from backend.vtypes import Workspace
 @pytest.fixture
 def mock_ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     """Workspace fake apontando para tmp_path com repo git inicializado."""
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     ws = Workspace(
         id="ws-git",
@@ -68,7 +62,7 @@ def _tool_extras(name: str) -> ToolExtras:
 async def test_git_stage_ok(mock_ws: Workspace) -> None:
     """Stageia arquivo existente com sucesso."""
     mock_repo = MagicMock()
-    with patch("backend.tools.git.git.Repo", return_value=mock_repo):
+    with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
         result_raw = await git_stage(
             path="src/main.py",
             workspace_id=mock_ws.id,
@@ -85,7 +79,7 @@ async def test_git_stage_ok(mock_ws: Workspace) -> None:
 async def test_git_stage_path_vazio(mock_ws: Workspace) -> None:
     """Path vazio deve retornar erro, não propagar exceção."""
     mock_repo = MagicMock()
-    with patch("backend.tools.git.git.Repo", return_value=mock_repo):
+    with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
         result_raw = await git_stage(
             path="",
             workspace_id=mock_ws.id,
@@ -103,7 +97,7 @@ async def test_git_stage_git_error(mock_ws: Workspace) -> None:
 
     mock_repo = MagicMock()
     mock_repo.git.add.side_effect = gitpy.GitCommandError("add", 128)
-    with patch("backend.tools.git.git.Repo", return_value=mock_repo):
+    with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
         result_raw = await git_stage(
             path="missing.py",
             workspace_id=mock_ws.id,
@@ -123,7 +117,7 @@ async def test_git_stage_git_error(mock_ws: Workspace) -> None:
 async def test_git_unstage_ok(mock_ws: Workspace) -> None:
     """Remove arquivo do stage com sucesso."""
     mock_repo = MagicMock()
-    with patch("backend.tools.git.git.Repo", return_value=mock_repo):
+    with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
         result_raw = await git_unstage(
             path="src/main.py",
             workspace_id=mock_ws.id,
@@ -139,7 +133,7 @@ async def test_git_unstage_ok(mock_ws: Workspace) -> None:
 async def test_git_unstage_path_vazio(mock_ws: Workspace) -> None:
     """Path vazio retorna erro estruturado."""
     mock_repo = MagicMock()
-    with patch("backend.tools.git.git.Repo", return_value=mock_repo):
+    with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
         result_raw = await git_unstage(
             path="",
             workspace_id=mock_ws.id,
@@ -157,7 +151,7 @@ async def test_git_unstage_git_error(mock_ws: Workspace) -> None:
 
     mock_repo = MagicMock()
     mock_repo.git.reset.side_effect = gitpy.GitCommandError("reset", 128)
-    with patch("backend.tools.git.git.Repo", return_value=mock_repo):
+    with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
         result_raw = await git_unstage(
             path="staged.py",
             workspace_id=mock_ws.id,
@@ -185,8 +179,8 @@ def real_repo_ws(
     """Workspace apontando pra um repo git real com um commit inicial."""
     import git as gitpy
 
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     repo = gitpy.Repo.init(tmp_path)
     repo.config_writer().set_value("user", "name", "Test").release()
@@ -272,7 +266,7 @@ async def test_git_discard_real_repo_reverte_mudanca_nao_staged(
 @pytest.mark.asyncio
 async def test_git_discard_path_vazio(mock_ws: Workspace) -> None:
     mock_repo = MagicMock()
-    with patch("backend.tools.git.git.Repo", return_value=mock_repo):
+    with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
         result_raw = await git_discard(
             path="",
             workspace_id=mock_ws.id,
@@ -450,8 +444,8 @@ class TestGitCommandNotFound:
         mock_repo.git.diff.side_effect = gitpy.GitCommandNotFound(
             "git", FileNotFoundError("git não encontrado")
         )
-        with patch("backend.tools.git.git.Repo", return_value=mock_repo):
-            from backend.tools.git import git_diff
+        with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
+            from backend.workbenches.git.tools.git import git_diff
 
             result_raw = await git_diff(
                 workspace_id=mock_ws.id,
@@ -470,8 +464,8 @@ class TestGitCommandNotFound:
         mock_repo.iter_commits.side_effect = gitpy.GitCommandNotFound(
             "git", FileNotFoundError("git não encontrado")
         )
-        with patch("backend.tools.git.git.Repo", return_value=mock_repo):
-            from backend.tools.git import git_log
+        with patch("backend.workbenches.git.tools.git.git.Repo", return_value=mock_repo):
+            from backend.workbenches.git.tools.git import git_log
 
             result_raw = await git_log(
                 workspace_id=mock_ws.id,
@@ -483,7 +477,7 @@ class TestGitCommandNotFound:
     def test_safe_call_converte_git_command_not_found(self) -> None:
         import git as gitpy
 
-        from backend.tools.git import _safe_call
+        from backend.workbenches.git.tools.git import _safe_call
 
         def _boom() -> NoReturn:
             raise gitpy.GitCommandNotFound("git", FileNotFoundError("sumiu"))
@@ -492,7 +486,7 @@ class TestGitCommandNotFound:
         assert result["status"] == "git_not_found"
 
     def test_safe_call_converte_excecao_generica(self) -> None:
-        from backend.tools.git import _safe_call
+        from backend.workbenches.git.tools.git import _safe_call
 
         def _boom() -> NoReturn:
             raise RuntimeError("algo inesperado")
@@ -502,7 +496,7 @@ class TestGitCommandNotFound:
         assert "algo inesperado" in str(result["message"])
 
     def test_safe_call_repassa_resultado_de_sucesso(self) -> None:
-        from backend.tools.git import _safe_call
+        from backend.workbenches.git.tools.git import _safe_call
 
         result = _safe_call(lambda: {"status": "ok", "value": 42})
         assert result == {"status": "ok", "value": 42}

@@ -10,8 +10,8 @@ from types import TracebackType
 import aiosqlite
 import pytest
 
-from backend.services import tool_usage
-from backend.vtypes.contracts import JsonObject
+from backend.tools import tool_usage
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ async def usage_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     db_path = tmp_path / "tool-usage.db"
     monkeypatch.setattr(settings, "db_dsn", str(db_path))
     monkeypatch.setattr(
-        "backend.services.license.get_effective_storage_mode", lambda: "lite"
+        "backend.onboarding.license.get_effective_storage_mode", lambda: "lite"
     )
     return db_path
 
@@ -228,7 +228,7 @@ async def test_record_postgres_usa_datetime_para_timestamptz(
 
     connection = FakeConnection()
     monkeypatch.setattr(
-        "backend.services.license.get_effective_storage_mode", lambda: "complete"
+        "backend.onboarding.license.get_effective_storage_mode", lambda: "complete"
     )
     monkeypatch.setattr(settings, "postgres_dsn", "postgresql://test")
 

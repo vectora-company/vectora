@@ -41,8 +41,8 @@ if TYPE_CHECKING:
 
     from backend.storage.protocols import StoreBackend
     from backend.storage.vectorstore.base import VectorStoreBackend, VectorStoreHealth
-    from backend.vtypes.embeddings import EmbeddingModel
-    from backend.vtypes.storage import StorageHealthEntry
+    from backend.models.types.embeddings import EmbeddingModel
+    from backend.storage.types.storage import StorageHealthEntry
 
 logger = logging.getLogger(__name__)
 
@@ -100,7 +100,7 @@ async def get_store(embedding_model: str | None = None) -> StoreBackend:
     global _store
     store = _store
     if store is None:
-        from backend.llm.backends import build_store
+        from backend.providers.backends import build_store
 
         store = await build_store(embedding_model)
         _store = store
@@ -130,7 +130,7 @@ async def get_vector_store_backend() -> VectorStoreBackend:
     if _vector_store_backend is not None:
         return _vector_store_backend
 
-    from backend.services.license import get_effective_storage_mode
+    from backend.onboarding.license import get_effective_storage_mode
     from backend.settings import settings as _s
 
     mode = get_effective_storage_mode()
@@ -261,8 +261,8 @@ def _build_google_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """Embeddings via Gemini, diferenciando consultas e documentos."""
     try:
-        from backend.llm.google.client import GoogleGenAIClient
-        from backend.llm.google.embeddings import VectoraGoogleEmbeddings
+        from backend.providers.google.client import GoogleGenAIClient
+        from backend.models.embedding.google.embeddings import VectoraGoogleEmbeddings
         from backend.settings import settings as _s
 
         model = model_override or _s.google_embedding_model
@@ -380,7 +380,7 @@ def _build_lc_embeddings() -> _ConfiguredEmbeddings | None:
     e endpoints pertencem às telas de Integrações e Provider Routing.
     """
     from backend.settings import settings as _s
-    from backend.workspace.runtime_settings import runtime_settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
 
     rag = runtime_settings.rag_settings
     selected_model = str(rag.get("embed_model") or "")
@@ -445,7 +445,7 @@ class EmbeddingDimensionMismatchError(Exception):
 
 async def _embedding_meta_db() -> aiosqlite.Connection:
     """Executa a operação embedding meta db."""
-    from backend.api.handlers.threads import _get_db as _threads_db
+    from backend.conversations.http.handlers.threads import _get_db as _threads_db
 
     return await _threads_db()
 
@@ -649,7 +649,7 @@ async def storage_health() -> dict[str, StorageHealthEntry]:
 
     # Postgres — testado apenas no modo complete
     try:
-        from backend.services.license import get_effective_storage_mode
+        from backend.onboarding.license import get_effective_storage_mode
         from backend.settings import settings as _s
 
         if get_effective_storage_mode() == "complete" and _s.postgres_dsn:
@@ -664,7 +664,7 @@ async def storage_health() -> dict[str, StorageHealthEntry]:
 
     # Redis — testado apenas no modo complete
     try:
-        from backend.services.license import get_effective_storage_mode
+        from backend.onboarding.license import get_effective_storage_mode
         from backend.settings import settings as _s
 
         if get_effective_storage_mode() == "complete" and _s.redis_url:
@@ -684,7 +684,7 @@ async def storage_health() -> dict[str, StorageHealthEntry]:
     # Config — resumo do modo de armazenamento e backends configurados
     # (sem expor segredos: apenas booleanos de "configurado").
     from backend.settings import settings as _s
-    from backend.workspace.runtime_settings import runtime_settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
 
     result["config"] = {
         "storage_mode": runtime_settings.storage_mode,

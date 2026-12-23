@@ -7,12 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.context_graph.extract import (
-    ExtractionResult,
-    extract_astro,
-    extract_dart,
-    extract_svelte,
-)
+from backend.memory.context_graph.extract import ExtractionResult, extract_astro, extract_dart, extract_svelte
 
 
 @pytest.mark.timeout(10)

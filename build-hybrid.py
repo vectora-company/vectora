@@ -299,8 +299,8 @@ def main() -> None:
     if sys.platform != "win32":
         exclude_modules.extend(
             [
-                "backend.services.ipc_pipe_win",
-                "backend.services.tray_win32",
+                "backend.host.desktop.ipc_pipe_win",
+                "backend.host.desktop.tray_win32",
                 "pystray._win32",
                 "pystray._util.win32",
             ]

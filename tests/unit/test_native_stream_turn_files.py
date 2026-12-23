@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.api import native_stream
-from backend.api.turn_files import TurnFileChange, TurnWorkspaceSnapshot
+from backend.host.http import native_stream
+from backend.chat.http.turn_files import TurnFileChange, TurnWorkspaceSnapshot
 
 _CHANGE = TurnFileChange(path="a.py", status="M", additions=1, deletions=0, hunks=[])
 
@@ -52,7 +52,7 @@ async def test_file_persistence_runs_in_background(
     async def _get_store() -> _Store:
         return _Store()
 
-    monkeypatch.setattr("backend.services.agent_factory.get_session_store", _get_store)
+    monkeypatch.setattr("backend.chat.agent_factory.get_session_store", _get_store)
 
     native_stream._schedule_attach_edited_files("t", "r", [{"path": "a.py"}])
 

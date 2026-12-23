@@ -16,8 +16,8 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.llm.openrouter.stt import transcribe_bytes
+from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
+from backend.models.transcription.openrouter.stt import transcribe_bytes
 
 _AUDIO = b"ID3\x04\x00\x00\x00fake-audio-bytes"
 
@@ -141,7 +141,7 @@ class TestTranscricao:
 
     @pytest.mark.asyncio
     async def test_402_vira_erro_de_credito_e_nao_transcricao_vazia(self) -> None:
-        from backend.llm.openrouter.client import OpenRouterCreditError
+        from backend.providers.openrouter.client import OpenRouterCreditError
 
         def handler(_req: Request) -> Response:
             return httpx.Response(402, json={"error": {"message": "no credits"}})
@@ -163,7 +163,7 @@ class TestCadeiaDeTranscricao:
     async def test_sem_openai_e_sem_google_usa_openrouter(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.llm import transcription
+        from backend.models.transcription import transcription
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "openai_api_key", "", raising=False)
@@ -174,14 +174,14 @@ class TestCadeiaDeTranscricao:
             return "whisper"
 
         monkeypatch.setattr(
-            "backend.settings.configured_gateway_model", configured_model
+            "backend.settings.settings.configured_gateway_model", configured_model
         )
 
         async def _fake(_client: OpenRouterClient, **kwargs: bytes | str | None) -> str:
             assert kwargs["model"] == "whisper"
             return "transcrito via openrouter"
 
-        monkeypatch.setattr("backend.llm.openrouter.stt.transcribe_bytes", _fake)
+        monkeypatch.setattr("backend.models.transcription.openrouter.stt.transcribe_bytes", _fake)
 
         texto = await transcription.transcribe_audio(
             _AUDIO,
@@ -200,7 +200,7 @@ class TestCadeiaDeTranscricao:
         """Erro/borda: sem nenhum provider de STT configurado, o erro
         identifica que falta chave, independente de qual provider seria
         usado."""
-        from backend.llm import transcription
+        from backend.models.transcription import transcription
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "openai_api_key", "", raising=False)
@@ -226,7 +226,7 @@ class TestCadeiaDeTranscricao:
     ) -> None:
         """Erro/borda: key configurada mas sem modelo de STT escolhido — a
         capacidade não está disponível, e o erro tem que dizer isso."""
-        from backend.llm import transcription
+        from backend.models.transcription import transcription
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "openai_api_key", "", raising=False)
@@ -237,14 +237,14 @@ class TestCadeiaDeTranscricao:
             return "whisper"
 
         monkeypatch.setattr(
-            "backend.settings.configured_gateway_model", configured_model
+            "backend.settings.settings.configured_gateway_model", configured_model
         )
 
         async def _fake(_client: OpenRouterClient, **kwargs: bytes | str | None) -> str:
             assert kwargs["model"] == "whisper"
             return "transcrito"
 
-        monkeypatch.setattr("backend.llm.openrouter.stt.transcribe_bytes", _fake)
+        monkeypatch.setattr("backend.models.transcription.openrouter.stt.transcribe_bytes", _fake)
 
         assert (
             await transcription.transcribe_audio(

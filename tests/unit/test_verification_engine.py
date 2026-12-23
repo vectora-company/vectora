@@ -11,19 +11,11 @@ from typing import NoReturn
 import pytest
 from pydantic import ValidationError
 
-from backend.contracts.models import (
-    QualityGateRunResult,
-    QualityGateSpec,
-    WorkspaceVerificationProfile,
-)
-from backend.services.verification import snapshot
-from backend.services.verification.engine import _matches_any_pattern, run_verification
-from backend.services.verification.profile_store import (
-    _profile_path,
-    get_verification_profile,
-    save_verification_profile,
-)
-from backend.services.verification.snapshot import compute_files_snapshot
+from backend.core.contracts.models import QualityGateRunResult, QualityGateSpec, WorkspaceVerificationProfile
+from backend.chat.verification import snapshot
+from backend.chat.verification.engine import _matches_any_pattern, run_verification
+from backend.chat.verification.profile_store import _profile_path, get_verification_profile, save_verification_profile
+from backend.chat.verification.snapshot import compute_files_snapshot
 
 
 def test_quality_gate_result_reason_is_typed_and_backward_compatible() -> None:
@@ -81,7 +73,7 @@ def test_compute_files_snapshot_unreadable_and_traversal(
         return original_hash(p)
 
     monkeypatch.setattr(
-        "backend.services.verification.snapshot.hash_file_sha256", mock_hash
+        "backend.chat.verification.snapshot.hash_file_sha256", mock_hash
     )
 
     sha, file_hashes = compute_files_snapshot(
@@ -182,7 +174,7 @@ async def test_run_verification_dirty_git(
         return False, " M modified_file.py"
 
     monkeypatch.setattr(
-        "backend.services.verification.engine._is_git_working_tree_clean",
+        "backend.chat.verification.engine._is_git_working_tree_clean",
         mock_clean,
     )
     res = await run_verification("test_ws", test_workspace, profile=profile)
@@ -474,7 +466,7 @@ async def test_corrupted_profile_fail_closed(
 ) -> None:
     """Verifica o comportamento de corrupted profile fail closed."""
     monkeypatch.setattr(
-        "backend.services.verification.profile_store._profiles_dir",
+        "backend.chat.verification.profile_store._profiles_dir",
         lambda: tmp_path / "profiles",
     )
     p_path = _profile_path("corrupted_ws")
@@ -496,7 +488,7 @@ def test_save_verification_profile_atomic(
 ) -> None:
     """Verifica o comportamento de save verification profile atomic."""
     monkeypatch.setattr(
-        "backend.services.verification.profile_store._profiles_dir",
+        "backend.chat.verification.profile_store._profiles_dir",
         lambda: tmp_path / "profiles",
     )
     profile = WorkspaceVerificationProfile(

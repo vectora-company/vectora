@@ -4,11 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from backend.services.chat_transfer.parsers import (
-    TranscriptError,
-    parse_transcript,
-)
-from backend.vtypes.message import MessageRole, VMessage
+from backend.conversations.transfer.parsers import TranscriptError, parse_transcript
+from backend.conversations.types.message import MessageRole, VMessage
 from tests.chat_transfer_fixtures import (
     CLAUDE_ID,
     CODEX_ID,

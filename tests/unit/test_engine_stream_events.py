@@ -11,38 +11,10 @@ import json
 
 import pytest
 
-from backend.api import schemas
-from backend.engine.sse_adapter import to_sse_line
-from backend.engine.stream_events import (
-    Done,
-    ErrorSignal,
-    HitlRequested,
-    MediaRoute,
-    MediaRouted,
-    MessageBreak,
-    MessageChunk,
-    ModelSwitched,
-    NodeStatus,
-    RagCitation,
-    RagCitations,
-    ReasoningChunk,
-    SteerApplied,
-    StructuredQuestionRequested,
-    SubagentOutput,
-    TerminalLine,
-    ThreadStarted,
-    TodoItem,
-    TodosUpdated,
-    ToolActivity,
-    ToolCallStarted,
-    ToolResult,
-    TurnFilesChanged,
-    TurnStateChanged,
-    UIMetrics,
-    VerificationFinished,
-    WorkbenchInvalidate,
-)
-from backend.vtypes.contracts import JsonObject
+from backend.host.http import schemas
+from backend.chat.streaming.sse_adapter import to_sse_line
+from backend.chat.streaming.stream_events import Done, ErrorSignal, HitlRequested, MediaRoute, MediaRouted, MessageBreak, MessageChunk, ModelSwitched, NodeStatus, RagCitation, RagCitations, ReasoningChunk, SteerApplied, StructuredQuestionRequested, SubagentOutput, TerminalLine, ThreadStarted, TodoItem, TodosUpdated, ToolActivity, ToolCallStarted, ToolResult, TurnFilesChanged, TurnStateChanged, UIMetrics, VerificationFinished, WorkbenchInvalidate
+from backend.core.types.contracts import JsonObject
 
 
 def _parse(linha: str) -> JsonObject:

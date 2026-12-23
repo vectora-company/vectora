@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.skill import Skill
-from backend.workspace import skills, skills_lock
+from backend.mcp.types.skill import Skill
+from backend.mcp.skills import skills, skills_lock
 
 
 @pytest.fixture(autouse=True)
