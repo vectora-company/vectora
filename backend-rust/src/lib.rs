@@ -119,6 +119,7 @@ impl Host {
             vectora_mcp::MODULE,
             vectora_memory::MODULE,
             vectora_files::MODULE,
+            vectora_scheduling::MODULE,
         ])
         .expect("registro de módulos sem duplicatas")
     }
