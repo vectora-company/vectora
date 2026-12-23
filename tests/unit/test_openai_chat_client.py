@@ -12,11 +12,17 @@ import httpx
 import pytest
 from httpx import Request, Response
 
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    text_message,
+)
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.providers.openai.chat_client import OpenAIChatClient
 from backend.providers.openai.client import OpenAIClient, OpenAIResponseError
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject, JsonValue
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
 from tests.json_values import as_container, as_list, as_object, dig
 
 

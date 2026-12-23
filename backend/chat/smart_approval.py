@@ -239,8 +239,8 @@ def consume_run_grant(
 
 async def _default_ask_llm(tool_name: str, args: JsonObject) -> bool:
     """Avaliador auxiliar de verdade — modelo leve classifica o comando."""
-    from backend.core.utils import load_native_llm
     from backend.conversations.types.message import MessageRole, text_message
+    from backend.core.utils import load_native_llm
 
     model = load_native_llm()
     resposta = await model.agenerate(

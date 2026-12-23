@@ -17,9 +17,9 @@ from threading import Lock
 from typing import Protocol, cast
 from uuid import uuid4
 
+from backend.core.types.contracts import JsonObject
 from backend.models.media.media_types import EXTENSION_BY_MIME, OCTET_STREAM, sniff_mime
 from backend.settings import settings
-from backend.core.types.contracts import JsonObject
 
 
 class _Fcntl(Protocol):

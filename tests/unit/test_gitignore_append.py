@@ -8,7 +8,10 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.files.http.handlers.workspaces import GitignoreAppendRequest, append_gitignore
+from backend.files.http.handlers.workspaces import (
+    GitignoreAppendRequest,
+    append_gitignore,
+)
 
 
 @pytest.mark.asyncio

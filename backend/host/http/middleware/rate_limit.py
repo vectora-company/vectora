@@ -48,12 +48,13 @@ def attach_limiter(app: FastAPI) -> None:
         from slowapi import _rate_limit_exceeded_handler
         from slowapi.errors import RateLimitExceeded
 
+        from backend.settings import settings
+
         # Storage distribuído: com REDIS_URL os contadores vivem no Redis e
         # valem para todas as réplicas; sem ele (ou com o serviço fora do ar
         # — redis_url tem default no defaults.env), memória local (já é o
         # default do `limiter` criado acima).
         from backend.storage.persistence.kv import redis_reachable
-        from backend.settings import settings
 
         storage_uri = (settings.redis_url or "").strip() or "memory://"
         if storage_uri.startswith("redis") and not redis_reachable(storage_uri):

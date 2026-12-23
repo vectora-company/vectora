@@ -22,8 +22,28 @@ import logging
 
 from fastapi import APIRouter, HTTPException, Request, Response
 
-from backend.host.http.schemas import AuditEntry, ChangePasswordRequest, EnvOverrideRequest, HasUsersResponse, InviteValidationResponse, PasswordResetConfirmBody, PasswordResetRequestBody, RefreshRequest, SetupLocalRequest, SetupLocalResponse, SigninRequest, SignoutRequest, SignupRequest, TokenResponse, UpdateProfileRequest, UpdateRoleRequest, UserListResponse, UsernameAvailableResponse, UserResponse
 from backend.core.types.contracts import JsonObject, JsonValue, as_int
+from backend.host.http.schemas import (
+    AuditEntry,
+    ChangePasswordRequest,
+    EnvOverrideRequest,
+    HasUsersResponse,
+    InviteValidationResponse,
+    PasswordResetConfirmBody,
+    PasswordResetRequestBody,
+    RefreshRequest,
+    SetupLocalRequest,
+    SetupLocalResponse,
+    SigninRequest,
+    SignoutRequest,
+    SignupRequest,
+    TokenResponse,
+    UpdateProfileRequest,
+    UpdateRoleRequest,
+    UserListResponse,
+    UsernameAvailableResponse,
+    UserResponse,
+)
 from backend.integrations.types.services import UsageWindows
 
 logger = logging.getLogger(__name__)
@@ -635,8 +655,8 @@ async def get_envs(request: Request) -> JsonObject:
 
 @router.post("/envs")
 async def set_env(body: EnvOverrideRequest, request: Request) -> JsonObject:
-    from backend.onboarding.subscription import require_pro
     from backend.auth.env_keys import CONNECT_ENV_KEYS, RUNTIME_ENV_KEYS
+    from backend.onboarding.subscription import require_pro
 
     user = getattr(request.state, "user", None)
     if user is None:

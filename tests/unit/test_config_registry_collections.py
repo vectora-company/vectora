@@ -19,7 +19,10 @@ from aiosqlite import Connection
 from backend.settings.config import collections as collections_mod
 from backend.settings.config import registry as registry_mod
 from backend.settings.config.adapters import RegisteredModelsTableAdapter
-from backend.settings.config.collections import CollectionSettingField, DuplicateCollectionFieldError
+from backend.settings.config.collections import (
+    CollectionSettingField,
+    DuplicateCollectionFieldError,
+)
 
 
 @pytest.fixture  # type: ignore[misc]

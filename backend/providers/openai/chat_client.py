@@ -19,12 +19,28 @@ import logging
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
-from backend.models.media.media_parts import prepare_content
-from backend.providers.openai.client import OpenAIClient, OpenAIResponseError
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    ToolCallChunk,
+    VMessage,
+    VMessageChunk,
+    coerce_json_object,
+)
+from backend.core.types.contracts import (
+    JsonObject,
+    JsonValue,
+    UsageSnapshot,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.models.cache.prompt_cache import prompt_cache_key
+from backend.models.media.media_parts import prepare_content
 from backend.models.reasoning import openai_reasoning, reasoning_effort
-from backend.core.types.contracts import JsonObject, JsonValue, UsageSnapshot, int_or_zero, object_or_empty, objects_in, text_or_empty
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, ToolCallChunk, VMessage, VMessageChunk, coerce_json_object
+from backend.providers.openai.client import OpenAIClient, OpenAIResponseError
 
 if TYPE_CHECKING:
     from backend.tools.registry import ToolSpec

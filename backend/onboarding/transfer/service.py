@@ -6,8 +6,12 @@ from datetime import UTC, datetime
 
 from pydantic import JsonValue
 
+from backend.onboarding.transfer.contracts import (
+    PortableConfig,
+    PortableUser,
+    UsersPayload,
+)
 from backend.settings import settings
-from backend.onboarding.transfer.contracts import PortableConfig, PortableUser, UsersPayload
 from backend.settings.workspace.runtime_settings import runtime_settings
 
 

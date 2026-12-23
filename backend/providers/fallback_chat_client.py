@@ -20,13 +20,22 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import TYPE_CHECKING
 
 from backend.models.media.media_parts import downgrade_to_text, has_native_media
-from backend.providers.provider_fallback import QuotaExhaustedError, get_fallback_chain, is_media_rejection_error, is_multimodal_incompatible_error, is_provider_incompatible_error, is_quota_error, is_transient_error, record_switch
+from backend.providers.provider_fallback import (
+    QuotaExhaustedError,
+    get_fallback_chain,
+    is_media_rejection_error,
+    is_multimodal_incompatible_error,
+    is_provider_incompatible_error,
+    is_quota_error,
+    is_transient_error,
+    record_switch,
+)
 from backend.settings.settings import CapabilityState
 
 if TYPE_CHECKING:
+    from backend.conversations.types.message import VMessage, VMessageChunk
     from backend.providers.base import ChatClient
     from backend.tools.registry import ToolSpec
-    from backend.conversations.types.message import VMessage, VMessageChunk
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +102,9 @@ async def _ensure_managed_llamacpp() -> None:
 
     if llamacpp_status().get("running"):
         return
-    from backend.providers.http.handlers.provider_routing import restore_managed_llamacpp
+    from backend.providers.http.handlers.provider_routing import (
+        restore_managed_llamacpp,
+    )
 
     try:
         restored = await restore_managed_llamacpp()

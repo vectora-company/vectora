@@ -16,11 +16,11 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
+from backend.core.types.contracts import JsonObject
 from backend.storage.persistence.native.store import is_store_value_expired
 from backend.storage.protocols import StoreBackend
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
     from backend.storage.persistence.native.store import SearchItem

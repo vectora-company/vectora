@@ -7,7 +7,11 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from backend.files.http.handlers.workspaces import workspace_sandbox_audit, workspace_sandbox_dry_run, workspace_sandbox_status
+from backend.files.http.handlers.workspaces import (
+    workspace_sandbox_audit,
+    workspace_sandbox_dry_run,
+    workspace_sandbox_status,
+)
 from backend.sandbox import isolation
 from backend.sandbox import policy as policy_module
 from backend.sandbox.audit import audit_log

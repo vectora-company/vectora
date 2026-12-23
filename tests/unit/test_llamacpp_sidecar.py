@@ -7,7 +7,12 @@ from typing import cast
 
 import pytest
 
-from backend.providers.local.llamacpp_sidecar import _health_url, _readiness_url, llamacpp_status, start_llamacpp
+from backend.providers.local.llamacpp_sidecar import (
+    _health_url,
+    _readiness_url,
+    llamacpp_status,
+    start_llamacpp,
+)
 
 
 def test_llamacpp_status_is_stopped_by_default() -> None:

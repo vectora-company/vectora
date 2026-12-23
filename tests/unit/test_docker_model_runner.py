@@ -16,8 +16,8 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from backend.providers.local import docker_model_runner as dmr
 from backend.core.types.contracts import JsonObject
+from backend.providers.local import docker_model_runner as dmr
 
 
 def test_docker_executable_prefers_absolute_path_entry(
@@ -297,7 +297,9 @@ async def test_provider_http_status_does_not_require_docker_cli(
 
     monkeypatch.setattr(settings, "dmr_base_url", None)
     monkeypatch.setattr(settings, "dmr_model", None)
-    monkeypatch.setattr("backend.providers.local.docker_model_runner.probe_dmr", fake_probe)
+    monkeypatch.setattr(
+        "backend.providers.local.docker_model_runner.probe_dmr", fake_probe
+    )
     monkeypatch.setattr(
         provider_routing,
         "_read_json_file_async",
@@ -323,7 +325,9 @@ async def test_dmr_connection_test_probes_unsaved_endpoint_without_docker(
         seen.append(base_url)
         return dmr.DmrProbe(True, "openai", ("hf.co/Qwen/Qwen3-0.6B",))
 
-    monkeypatch.setattr("backend.providers.local.docker_model_runner.probe_dmr", fake_probe)
+    monkeypatch.setattr(
+        "backend.providers.local.docker_model_runner.probe_dmr", fake_probe
+    )
     result = await provider_routing.test_dmr_connection(
         provider_routing.DmrConfigRequest(
             base_url="http://127.0.0.1:12434/v1", model="hf.co/Qwen/Qwen3-0.6B"

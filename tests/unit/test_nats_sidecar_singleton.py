@@ -17,9 +17,9 @@ from typing import NoReturn
 
 import pytest
 
+from backend.core.types.contracts import JsonObject
 from backend.scheduling import nats_sidecar as ns
 from backend.scheduling.mq import StreamMessage
-from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)

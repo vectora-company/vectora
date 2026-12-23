@@ -6,7 +6,13 @@ from pathlib import Path
 import pytest
 
 from backend.core.types.contracts import JsonObject
-from backend.mcp.skills.skills_lock import Version, read_lockfile, resolve_dependencies, satisfies, write_lockfile
+from backend.mcp.skills.skills_lock import (
+    Version,
+    read_lockfile,
+    resolve_dependencies,
+    satisfies,
+    write_lockfile,
+)
 
 
 def test_resolves_transitive_dependencies_deterministically(tmp_path: Path) -> None:

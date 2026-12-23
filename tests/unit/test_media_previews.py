@@ -10,12 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from backend.models.media.media_parts import media_for_modalities, media_routing_evidence, prepare_content
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 from backend.files.assets import AssetStore
 from backend.models.media.media_hydration import hydrate_media_blocks
+from backend.models.media.media_parts import (
+    media_for_modalities,
+    media_routing_evidence,
+    prepare_content,
+)
 from backend.models.media.media_previews import extract_video_frames, render_pdf_pages
 from backend.settings import settings
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 from tests.json_values import dig
 
 

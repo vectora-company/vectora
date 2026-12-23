@@ -17,7 +17,13 @@ from pydantic import BaseModel, Field
 from backend.models.decision.systemone.errors import SystemOneError
 from backend.models.decision.systemone.protocol import SystemOneProvider
 from backend.models.decision.systemone.settings import SystemOneSettings
-from backend.models.decision.systemone.types import ChoiceAnswer, NoulAnswer, SystemOneAnswer, SystemOneRequest, SystemOneResponse
+from backend.models.decision.systemone.types import (
+    ChoiceAnswer,
+    NoulAnswer,
+    SystemOneAnswer,
+    SystemOneRequest,
+    SystemOneResponse,
+)
 
 logger = logging.getLogger(__name__)
 

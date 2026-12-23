@@ -18,7 +18,11 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 if TYPE_CHECKING:
-    from backend.host.types.desktop import NativeWindow, WindowAdapter, WindowCapabilities
+    from backend.host.types.desktop import (
+        NativeWindow,
+        WindowAdapter,
+        WindowCapabilities,
+    )
 
 logger = logging.getLogger(__name__)
 

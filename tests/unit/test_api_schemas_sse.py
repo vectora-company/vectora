@@ -235,7 +235,18 @@ class TestEncodeEvent:
         assert data["node"] == "rag_agent"
 
     def test_all_event_types_are_serializable(self) -> None:
-        from backend.host.http.schemas import DoneEvent, ErrorEvent, HITLEvent, NodeEvent, ThreadEvent, TokenEvent, ToolCallEvent, ToolResultEvent, UIMetricsEvent, encode_event
+        from backend.host.http.schemas import (
+            DoneEvent,
+            ErrorEvent,
+            HITLEvent,
+            NodeEvent,
+            ThreadEvent,
+            TokenEvent,
+            ToolCallEvent,
+            ToolResultEvent,
+            UIMetricsEvent,
+            encode_event,
+        )
 
         events = [
             ThreadEvent(thread_id="t-1"),
@@ -301,8 +312,8 @@ class TestAuthSchemas:
         assert r.email == "a@b.com"
 
     def test_user_response_from_user(self) -> None:
-        from backend.host.http.schemas import UserResponse
         from backend.auth.rbac.auth import User
+        from backend.host.http.schemas import UserResponse
 
         user = User(
             id="u-1",

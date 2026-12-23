@@ -26,7 +26,11 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from rich.console import Console
 
-    from backend.storage.types.storage import MemoryMigration, PostgresMigration, VectorMigration
+    from backend.storage.types.storage import (
+        MemoryMigration,
+        PostgresMigration,
+        VectorMigration,
+    )
 
 logger = logging.getLogger(__name__)
 

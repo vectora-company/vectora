@@ -9,7 +9,14 @@ from typing import NoReturn
 import pytest
 
 from backend.storage.persistence import kv as kv_mod
-from backend.storage.persistence.kv import MemoryKV, RedisKV, get_kv, kv_initialized, publish_soon, reset_kv
+from backend.storage.persistence.kv import (
+    MemoryKV,
+    RedisKV,
+    get_kv,
+    kv_initialized,
+    publish_soon,
+    reset_kv,
+)
 
 
 @pytest.fixture(autouse=True)

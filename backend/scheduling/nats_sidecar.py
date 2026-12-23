@@ -43,7 +43,11 @@ from typing import TYPE_CHECKING
 
 from backend.core.evaluation.stages import emit_backend_stage
 from backend.core.observability.subprocess_logging import pipe_to_logger
-from backend.host.sidecars.subprocess_sidecar_utils import LazyLock, sidecar_process_options, terminate_gracefully
+from backend.host.sidecars.subprocess_sidecar_utils import (
+    LazyLock,
+    sidecar_process_options,
+    terminate_gracefully,
+)
 from backend.settings import settings
 
 if TYPE_CHECKING:
@@ -264,7 +268,10 @@ def _assign_to_job_object_best_effort(pid: int) -> None:
     if sys.platform != "win32":
         return
     try:
-        from backend.host.desktop.win_job_object import assign_process_to_job, create_job_object
+        from backend.host.desktop.win_job_object import (
+            assign_process_to_job,
+            create_job_object,
+        )
 
         if _job_handle is None:
             _job_handle = create_job_object()

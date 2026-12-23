@@ -5,7 +5,11 @@ from pathlib import Path
 
 from pydantic import JsonValue
 
-from backend.onboarding.transfer.contracts import DataPayload, PortableConfig, UsersPayload
+from backend.onboarding.transfer.contracts import (
+    DataPayload,
+    PortableConfig,
+    UsersPayload,
+)
 from backend.onboarding.transfer.envelope import Envelope
 
 ROOT = Path(__file__).resolve().parents[1]

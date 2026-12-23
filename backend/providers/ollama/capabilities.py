@@ -15,8 +15,8 @@ import logging
 import time
 from dataclasses import dataclass
 
-from backend.providers.ollama.client import OllamaClient, OllamaError
 from backend.core.types.contracts import JsonObject, int_or_zero, object_or_empty
+from backend.providers.ollama.client import OllamaClient, OllamaError
 
 logger = logging.getLogger(__name__)
 

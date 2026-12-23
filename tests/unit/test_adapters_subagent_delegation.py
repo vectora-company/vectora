@@ -16,9 +16,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.host.http.native_stream import stream_engine_events
-from backend.chat.streaming.stream_events import EventSink, SubagentOutput, ToolCallStarted, ToolResult
+from backend.chat.streaming.stream_events import (
+    EventSink,
+    SubagentOutput,
+    ToolCallStarted,
+    ToolResult,
+)
 from backend.core.types.contracts import JsonObject
+from backend.host.http.native_stream import stream_engine_events
 
 
 @pytest.fixture(autouse=True)

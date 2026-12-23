@@ -11,7 +11,11 @@ from typing import NoReturn
 import pytest
 from fastapi import HTTPException
 
-from backend.chat.http.handlers.chat import _build_configurable, _resolve_image_fallback_model, _resolve_workspace_id
+from backend.chat.http.handlers.chat import (
+    _build_configurable,
+    _resolve_image_fallback_model,
+    _resolve_workspace_id,
+)
 from backend.host.http.schemas import ChatConfig
 
 # ---------------------------------------------------------------------------

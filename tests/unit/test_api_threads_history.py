@@ -19,10 +19,10 @@ from fastapi.testclient import TestClient
 from starlette.requests import Request
 
 from backend.conversations.http.handlers import threads as threads_handlers
+from backend.conversations.types.history import ThreadHistoryEntry
+from backend.core.types.contracts import JsonObject
 from backend.host.http.schemas import Thread
 from backend.storage.persistence.native.agent_run import AgentRun, AgentRunTimelineEntry
-from backend.core.types.contracts import JsonObject
-from backend.conversations.types.history import ThreadHistoryEntry
 
 os.environ.setdefault("VECTORA_AUTH_REQUIRED", "false")
 
@@ -252,8 +252,8 @@ async def test_history_cursor_capturado_antes_da_leitura_nao_pula_mensagem(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Uma gravação concorrente não pode fazer o cursor exceder a página lida."""
-    from backend.host.http.schemas import GetHistoryRequest
     from backend.conversations.types.history import ThreadHistoryEntry
+    from backend.host.http.schemas import GetHistoryRequest
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -296,8 +296,8 @@ async def test_history_cursor_capturado_antes_da_leitura_nao_pula_mensagem(
 async def test_history_cursor_nunca_avanca_alem_da_mensagem_lida() -> None:
     """Um evento concorrente posterior permanece disponível para replay SSE."""
     from backend.conversations.http.handlers.threads import get_history
-    from backend.host.http.schemas import GetHistoryRequest
     from backend.conversations.types.history import ThreadHistoryEntry
+    from backend.host.http.schemas import GetHistoryRequest
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -340,8 +340,8 @@ async def test_history_cursor_nunca_avanca_alem_da_mensagem_lida() -> None:
 async def test_history_interleaving_preserva_evento_para_replay_sse() -> None:
     """Uma gravação entre resumo e mensagens continua elegível ao replay."""
     from backend.conversations.http.handlers.threads import get_history
-    from backend.host.http.schemas import GetHistoryRequest
     from backend.conversations.types.history import ThreadHistoryEntry
+    from backend.host.http.schemas import GetHistoryRequest
 
     replayed: list[JsonObject] = []
     store = SimpleNamespace(
@@ -433,8 +433,8 @@ async def test_get_history_preserva_404_de_thread_de_outro_usuario() -> None:
 async def test_get_history_isola_resumo_para_usuario_autenticado() -> None:
     """O resumo do histórico usa o mesmo usuário validado pela posse da thread."""
     from backend.conversations.http.handlers.threads import get_history
-    from backend.host.http.schemas import GetHistoryRequest
     from backend.conversations.types.history import ThreadHistoryEntry
+    from backend.host.http.schemas import GetHistoryRequest
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -482,8 +482,8 @@ async def test_get_history_isola_resumo_para_usuario_autenticado() -> None:
 async def test_get_history_preserva_mensagens_se_resumo_falhar() -> None:
     """A telemetria do resumo é opcional para o histórico principal."""
     from backend.conversations.http.handlers.threads import get_history
-    from backend.host.http.schemas import GetHistoryRequest
     from backend.conversations.types.history import ThreadHistoryEntry
+    from backend.host.http.schemas import GetHistoryRequest
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(side_effect=RuntimeError("store indisponível")),
@@ -533,8 +533,8 @@ async def test_get_history_preserva_mensagens_se_store_nao_puder_ser_resolvido()
 ):
     """Falha ao abrir o store não pode apagar o snapshot já carregável."""
     from backend.conversations.http.handlers.threads import get_history
-    from backend.host.http.schemas import GetHistoryRequest
     from backend.conversations.types.history import ThreadHistoryEntry
+    from backend.host.http.schemas import GetHistoryRequest
 
     messages = [
         ThreadHistoryEntry(
@@ -597,7 +597,10 @@ async def test_historico_paginado_projeta_run_failed_apos_falha_terminal(
     ]
 
     with (
-        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch(
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
+            new=AsyncMock(),
+        ),
         patch(
             "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
@@ -621,7 +624,10 @@ async def test_historico_paginado_projeta_run_failed_apos_falha_terminal(
     assert response.messages[0].is_error is True
 
     with (
-        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch(
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
+            new=AsyncMock(),
+        ),
         patch(
             "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
@@ -645,8 +651,8 @@ async def test_historico_paginado_projeta_run_failed_apos_falha_terminal(
 async def test_get_history_projeta_run_failed_apos_falha_terminal() -> None:
     """O endpoint RPC e a página HTTP usam o mesmo evento terminal."""
     from backend.conversations.http.handlers.threads import get_history
-    from backend.host.http.schemas import GetHistoryRequest
     from backend.conversations.types.history import ThreadHistoryEntry
+    from backend.host.http.schemas import GetHistoryRequest
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -707,7 +713,10 @@ async def test_historico_paginado_nao_avanca_cursor_alem_da_pagina() -> None:
         )
     ]
     with (
-        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch(
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
+            new=AsyncMock(),
+        ),
         patch(
             "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
@@ -749,7 +758,10 @@ async def test_historico_paginado_preserva_mensagens_se_resumo_falhar() -> None:
         )
     ]
     with (
-        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch(
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
+            new=AsyncMock(),
+        ),
         patch(
             "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
@@ -790,7 +802,10 @@ async def test_historico_paginado_preserva_mensagens_se_store_nao_puder_ser_reso
         )
     ]
     with (
-        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch(
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
+            new=AsyncMock(),
+        ),
         patch(
             "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
@@ -856,7 +871,9 @@ async def test_history_exige_posse_para_usuario_autenticado() -> None:
     ):
         from fastapi import HTTPException
 
-        from backend.conversations.http.handlers.threads import get_thread_history_paginated
+        from backend.conversations.http.handlers.threads import (
+            get_thread_history_paginated,
+        )
 
         with pytest.raises(HTTPException) as exc:
             await get_thread_history_paginated("t1", _request_for_user("other"))
@@ -873,7 +890,10 @@ async def test_history_propaga_404_de_thread_inexistente() -> None:
     from backend.conversations.http.handlers.threads import get_thread_history_paginated
 
     with (
-        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch(
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
+            new=AsyncMock(),
+        ),
         patch(
             "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(side_effect=HTTPException(status_code=404)),

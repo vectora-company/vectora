@@ -516,7 +516,10 @@ async def transcribe_bytes(
         except SpeechToTextError as local_error:
             local_reason = str(local_error)
 
-    from backend.models.transcription.transcription import TranscriptionError, transcribe_audio
+    from backend.models.transcription.transcription import (
+        TranscriptionError,
+        transcribe_audio,
+    )
     from backend.settings.workspace.runtime_settings import runtime_settings
 
     try:

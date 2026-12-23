@@ -20,12 +20,21 @@ from pydantic import create_model
 pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
 
 from backend.chat.loop import hooks
-from backend.chat.loop.tool_batch import _redact_secrets, drain_hook_outcomes, execute_tool_batch
+from backend.chat.loop.tool_batch import (
+    _redact_secrets,
+    drain_hook_outcomes,
+    execute_tool_batch,
+)
+from backend.conversations.types.message import ToolCall
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.files.workspace.workspace_config import (
+    HookRule,
+    HooksSection,
+    hook_rules_digest,
+    load_workspace_config,
+)
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, ToolRegistry, ToolSpec
-from backend.core.types.contracts import JsonObject, JsonValue
-from backend.conversations.types.message import ToolCall
-from backend.files.workspace.workspace_config import HookRule, HooksSection, hook_rules_digest, load_workspace_config
 from tests.json_values import as_object
 
 PY = json.dumps(sys.executable)

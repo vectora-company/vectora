@@ -13,7 +13,11 @@ import pytest
 
 from backend.sandbox import singularity as singularity_mod
 from backend.sandbox.policy import SandboxPolicy
-from backend.sandbox.singularity import _resolve_binary, build_singularity_command, run_singularity_sandboxed
+from backend.sandbox.singularity import (
+    _resolve_binary,
+    build_singularity_command,
+    run_singularity_sandboxed,
+)
 
 
 @pytest.fixture(autouse=True)

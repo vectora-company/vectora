@@ -11,12 +11,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from backend.core.types.contracts import JsonObject
 from backend.files.assets import AssetStore
-from backend.tools.tool_media import tool_image_blocks
+from backend.mcp.tools.mcp import VectoraMCPClient, _render_call_result
 from backend.settings import settings
 from backend.tools.context import ToolContext
-from backend.mcp.tools.mcp import VectoraMCPClient, _render_call_result
-from backend.core.types.contracts import JsonObject
+from backend.tools.tool_media import tool_image_blocks
 from tests.json_values import as_object
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 16

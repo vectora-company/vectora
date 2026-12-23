@@ -208,7 +208,10 @@ async def _test_connection(
                 # ChatClient nativo (Protocol, ex. CohereChatClient) — sem
                 # `ainvoke`, opera sobre `VMessage`/`agenerate` em vez do
                 # `BaseChatModel` dos demais providers testados aqui.
-                from backend.conversations.types.message import MessageRole, text_message
+                from backend.conversations.types.message import (
+                    MessageRole,
+                    text_message,
+                )
 
                 resultado = await llm.agenerate(
                     [text_message(MessageRole.USER, "Say 'Connected!' in one word.")]

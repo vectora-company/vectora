@@ -9,11 +9,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.sandbox.workspace_jail import WorkerSpawnError
-from backend.workbenches.files.tools import fs as fs_mod
-from backend.tools.context import ctx_from_config
 from backend.core.types import Workspace
 from backend.core.types.contracts import JsonObject
+from backend.sandbox.workspace_jail import WorkerSpawnError
+from backend.tools.context import ctx_from_config
+from backend.workbenches.files.tools import fs as fs_mod
 
 
 @pytest.fixture

@@ -11,10 +11,10 @@ import json
 import logging
 from typing import TYPE_CHECKING
 
+from backend.core.types.contracts import JsonObject, objects_in
 from backend.storage.persistence.kv import get_kv
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject, objects_in
 
 if TYPE_CHECKING:
     from backend.core.types import Workspace

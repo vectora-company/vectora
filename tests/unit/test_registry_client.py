@@ -14,8 +14,8 @@ import httpx
 import pytest
 from httpx import URL, Response
 
-from backend.mcp import registry_client
 from backend.core.types.contracts import JsonObject
+from backend.mcp import registry_client
 
 
 @pytest.fixture(autouse=True)

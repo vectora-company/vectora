@@ -22,19 +22,22 @@ from typing import (
     TYPE_CHECKING,
 )
 
-from backend.models.decision.systemone.errors import SystemOneRateLimitError, SystemOneTimeoutError
-from backend.models.decision.systemone.preferences import decision_model_enabled_for
-from backend.core.types.contracts import JsonObject, ToolOption
 from backend.conversations.types.message import MessageRole
+from backend.core.types.contracts import JsonObject, ToolOption
+from backend.models.decision.systemone.errors import (
+    SystemOneRateLimitError,
+    SystemOneTimeoutError,
+)
+from backend.models.decision.systemone.preferences import decision_model_enabled_for
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
 
+    from backend.chat.types.engine import NonToolReview
+    from backend.conversations.types.message import VMessage
     from backend.models.decision.systemone.harness import SystemOneHarness
     from backend.storage.persistence.native.session_store import SessionStore
     from backend.tools.context import ToolContext
-    from backend.chat.types.engine import NonToolReview
-    from backend.conversations.types.message import VMessage
 
 logger = logging.getLogger(__name__)
 
@@ -129,8 +132,8 @@ def _workspace_sandbox_enabled(workspace_id: str) -> bool:
     try:
         from pathlib import Path
 
-        from backend.sandbox.policy import resolve_policy
         from backend.files.workspace.workspace import workspace_registry
+        from backend.sandbox.policy import resolve_policy
 
         ws = workspace_registry.get(workspace_id)
         cwd = getattr(ws, "cwd", None)
@@ -439,7 +442,9 @@ def _decision_snapshot_matches_runtime(ctx: ToolContext) -> bool:
         return True
 
     try:
-        from backend.models.decision.systemone.preferences import decision_model_runtime_fingerprint
+        from backend.models.decision.systemone.preferences import (
+            decision_model_runtime_fingerprint,
+        )
         from backend.settings import settings
         from backend.settings.workspace.runtime_settings import runtime_settings
 
@@ -550,7 +555,9 @@ async def precompute_tool_risk_assessment(  # noqa: PLR0911
         extra["decision_model_revoked"] = True
         return require_human("decision_model_revoked")
     if not decision_model_enabled_for(ctx, surface):
-        from backend.models.decision.systemone.preferences import decision_model_preferences
+        from backend.models.decision.systemone.preferences import (
+            decision_model_preferences,
+        )
 
         preferences = decision_model_preferences(ctx)
         reason = (

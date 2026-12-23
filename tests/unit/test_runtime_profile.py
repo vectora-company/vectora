@@ -2,7 +2,12 @@
 
 from pathlib import Path
 
-from backend.host.runtime.runtime_profile import normalize_runtime_home, resolve_runtime_home, runtime_home_for_profile, sanitize_runtime_profile
+from backend.host.runtime.runtime_profile import (
+    normalize_runtime_home,
+    resolve_runtime_home,
+    runtime_home_for_profile,
+    sanitize_runtime_profile,
+)
 
 
 def test_profile_sanitization_is_stable_and_non_empty() -> None:

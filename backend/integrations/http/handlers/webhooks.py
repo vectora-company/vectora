@@ -43,8 +43,8 @@ from typing import TYPE_CHECKING, Any
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from backend.scheduling.background_task_registry import spawn_background
 from backend.core.types.contracts import JsonObject
+from backend.scheduling.background_task_registry import spawn_background
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
@@ -416,7 +416,9 @@ async def receive_observability_webhook(request: Request) -> Response:
     await _persist_event("observability", "alert", payload, workspace_id=None)
 
     try:
-        from backend.scheduling.background_tasks import sync_observability_alert_to_kanban
+        from backend.scheduling.background_tasks import (
+            sync_observability_alert_to_kanban,
+        )
 
         await sync_observability_alert_to_kanban(payload)
     except Exception:

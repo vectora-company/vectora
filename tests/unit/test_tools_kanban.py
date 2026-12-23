@@ -19,10 +19,10 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 import backend
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 from backend.scheduling import background_tasks as bg
 from backend.scheduling import kanban
 from backend.tools.context import ToolContext
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 
 def _fake_response(texto: str) -> VMessage:
@@ -115,7 +115,10 @@ class TestKanbanUpdateStatus:
     @pytest.mark.asyncio
     async def test_move_card_para_status_valido(self, db: str) -> None:
         """Verifica o comportamento de move card para status valido."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -136,7 +139,10 @@ class TestKanbanUpdateStatus:
         """Erro/borda: `set_status` de baixo nível recusa a transição — o
         teste confirma que o erro chega tratado até o topo (a tool nunca
         propaga a `ValueError` crua)."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -158,7 +164,10 @@ class TestKanbanUpdateStatus:
         self, db: str
     ) -> None:
         """Verifica o comportamento de status blocked passa por block task com kind tipado."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -207,7 +216,11 @@ class TestKanbanList:
     @pytest.mark.asyncio
     async def test_filtra_por_status(self, db: str) -> None:
         """Verifica o comportamento de filtra por status."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_list, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_list,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card review", instruction="faça algo")
@@ -223,7 +236,10 @@ class TestKanbanList:
     @pytest.mark.asyncio
     async def test_recusa_task_de_outra_sessao(self, db: str) -> None:
         """Verifica o comportamento de recusa task de outra sessao."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(
@@ -246,7 +262,10 @@ class TestKanbanList:
     @pytest.mark.asyncio
     async def test_nao_permite_agente_forcar_running_ou_done(self, db: str) -> None:
         """Verifica o comportamento de nao permite agente forcar running ou done."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -268,7 +287,10 @@ class TestKanbanList:
         self, db: str
     ) -> None:
         """Verifica o comportamento de run de background pode atualizar a propria task."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -298,7 +320,10 @@ class TestKanbanList:
         self, db: str
     ) -> None:
         """Verifica o comportamento de run de background nao pode atualizar outra task."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -325,7 +350,10 @@ class TestKanbanList:
         self, db: str
     ) -> None:
         """Verifica o comportamento de run de background expirado nao pode alterar claim retomado."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -440,7 +468,10 @@ class TestKanbanList:
     @pytest.mark.asyncio
     async def test_ready_respeita_transicao_e_limpa_bloqueio(self, db: str) -> None:
         """Verifica o comportamento de ready respeita transicao e limpa bloqueio."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -467,7 +498,10 @@ class TestKanbanList:
     @pytest.mark.asyncio
     async def test_done_nao_pode_voltar_direto_para_ready(self, db: str) -> None:
         """Verifica o comportamento de done nao pode voltar direto para ready."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -488,7 +522,10 @@ class TestKanbanList:
         self, db: str
     ) -> None:
         """Verifica o comportamento de run de background com id vazio usa sessao normal."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_update_status
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_update_status,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -510,7 +547,10 @@ class TestKanbanDecompose:
     @pytest.mark.asyncio
     async def test_decompoe_triage_em_children_com_dependencia(self, db: str) -> None:
         """Verifica o comportamento de decompoe triage em children com dependencia."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_decompose
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_decompose,
+        )
 
         created = json.loads(
             await kanban_create(
@@ -566,7 +606,10 @@ class TestKanbanDecompose:
         """Erro/borda: JSON inválido, `parents` apontando pra índice
         inexistente ou grafo vazio nunca derrubam a tool — o card original
         segue em `triage` sem nenhum child criado."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_decompose
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_decompose,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -595,7 +638,10 @@ class TestKanbanDecompose:
         """Erro/borda: um nó que se autorreferencia como pai (`parents: [1]`
         no próprio índice 1) é descartado nó a nó — o resto do grafo continua
         criado normalmente."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_decompose
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_decompose,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")
@@ -627,7 +673,10 @@ class TestKanbanDecompose:
         self, db: str
     ) -> None:
         """Verifica o comportamento de task fora de triage retorna erro tipado sem chamar llm."""
-        from backend.workbenches.tasks.tools.kanban import kanban_create, kanban_decompose
+        from backend.workbenches.tasks.tools.kanban import (
+            kanban_create,
+            kanban_decompose,
+        )
 
         created = json.loads(
             await kanban_create(ctx=_ctx(), name="card", instruction="faça algo")

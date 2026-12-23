@@ -6,7 +6,13 @@ conteúdo, os contadores de token, e `/api/show` como fonte de verdade das
 capacidades por modelo.
 """
 
-from backend.providers.ollama.client import OllamaClient, OllamaError, OllamaModelNotFoundError, OllamaResponseError, OllamaUnreachableError
+from backend.providers.ollama.client import (
+    OllamaClient,
+    OllamaError,
+    OllamaModelNotFoundError,
+    OllamaResponseError,
+    OllamaUnreachableError,
+)
 
 __all__ = [
     "OllamaClient",

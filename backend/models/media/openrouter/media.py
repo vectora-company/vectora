@@ -19,8 +19,11 @@ from typing import TypedDict
 
 import httpx
 
-from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
 from backend.core.types.contracts import JsonObject, object_or_empty, text_or_empty
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 
 logger = logging.getLogger(__name__)
 

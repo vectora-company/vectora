@@ -12,8 +12,12 @@ from typing import cast
 import pytest
 from fastapi import HTTPException, Request
 
-from backend.integrations.http.handlers.connect import SetEnabledRequest, get_status, set_platform_enabled
 from backend.integrations.connect import manager
+from backend.integrations.http.handlers.connect import (
+    SetEnabledRequest,
+    get_status,
+    set_platform_enabled,
+)
 from backend.settings.workspace.runtime_settings import RuntimeSettings
 from tests.json_values import dig
 

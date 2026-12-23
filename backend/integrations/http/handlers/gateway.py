@@ -13,10 +13,10 @@ from pathlib import Path
 import aiohttp
 from fastapi import APIRouter, HTTPException, Request
 
+from backend.core.types.contracts import JsonObject
 from backend.host.availability import require_services, services_enabled
 from backend.integrations.gateway.token import load_token
 from backend.settings import settings
-from backend.core.types.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 

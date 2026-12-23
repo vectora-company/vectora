@@ -19,8 +19,13 @@ import logging
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.host.types.api import CollectionCount, CollectionList, DeletedCollection, RagSearchResults
 from backend.core.types.contracts import JsonObject
+from backend.host.types.api import (
+    CollectionCount,
+    CollectionList,
+    DeletedCollection,
+    RagSearchResults,
+)
 from backend.integrations.types.services import RagSettings
 
 logger = logging.getLogger(__name__)
@@ -132,8 +137,8 @@ async def search_rag(request: Request, body: RagSearchBody) -> RagSearchResults:
     """
     import json as _json
 
-    from backend.tools.context import ToolContext
     from backend.memory.tools.rag import vector_search
+    from backend.tools.context import ToolContext
 
     collections: list[str]
     if body.collection:

@@ -26,9 +26,9 @@ import sqlite3
 
 from fastapi import APIRouter, HTTPException, Request
 
+from backend.core.types.contracts import JsonObject
 from backend.host.http.middleware.auth import _auth_enabled
 from backend.settings.settings import get_settings
-from backend.core.types.contracts import JsonObject
 
 router = APIRouter(prefix="/settings", tags=["flags"])
 

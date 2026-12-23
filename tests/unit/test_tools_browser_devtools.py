@@ -16,10 +16,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.workbenches.browser.tools import browser_devtools as bd
-from backend.tools.context import ToolContext
-from backend.workbenches.browser.types.browser import AxNode, HeapGroup
 from backend.core.types.contracts import JsonObject
+from backend.tools.context import ToolContext
+from backend.workbenches.browser.tools import browser_devtools as bd
+from backend.workbenches.browser.types.browser import AxNode, HeapGroup
 from tests.json_values import as_list, dig
 
 

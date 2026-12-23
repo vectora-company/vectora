@@ -39,10 +39,10 @@ if TYPE_CHECKING:
     import asyncpg
     from lancedb.table import AsyncTable
 
-    from backend.storage.protocols import StoreBackend
-    from backend.storage.vectorstore.base import VectorStoreBackend, VectorStoreHealth
     from backend.models.types.embeddings import EmbeddingModel
+    from backend.storage.protocols import StoreBackend
     from backend.storage.types.storage import StorageHealthEntry
+    from backend.storage.vectorstore.base import VectorStoreBackend, VectorStoreHealth
 
 logger = logging.getLogger(__name__)
 
@@ -261,8 +261,8 @@ def _build_google_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """Embeddings via Gemini, diferenciando consultas e documentos."""
     try:
-        from backend.providers.google.client import GoogleGenAIClient
         from backend.models.embedding.google.embeddings import VectoraGoogleEmbeddings
+        from backend.providers.google.client import GoogleGenAIClient
         from backend.settings import settings as _s
 
         model = model_override or _s.google_embedding_model

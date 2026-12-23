@@ -10,7 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from backend.chat.context.context_files import ContextFile, collect_context_files, parse_frontmatter
+from backend.chat.context.context_files import (
+    ContextFile,
+    collect_context_files,
+    parse_frontmatter,
+)
 from tests.json_values import as_container
 
 # ─────────────────────────── parse_frontmatter ───────────────────────────────

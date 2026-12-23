@@ -23,8 +23,8 @@ from aiosqlite import Connection
 from fastapi import FastAPI
 from starlette.routing import BaseRoute
 
-from backend.storage.persistence.native.session_store import SessionStore
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.types.sql import SqlValue
 from tests.json_values import as_str
 
@@ -41,8 +41,8 @@ def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
     módulo (decorators de rota, imports de terceiros como `lancedb` que
     inicializam threads de background) toda vez, acumulando ao longo da
     suíte inteira. Patchar o destino certo direto elimina a necessidade."""
-    from backend.chat.loop.conversation_loop import LoopResult
     from backend.chat.agent_factory import NativeAgent
+    from backend.chat.loop.conversation_loop import LoopResult
     from backend.tools.registry import ToolRegistry
 
     fake_agent = NativeAgent(
@@ -263,7 +263,8 @@ class TestUpsertSession:
 
         db = FakeDB()
         with patch(
-            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db",
+            new=AsyncMock(return_value=db),
         ):
             await _upsert_session("thread-abc")
 
@@ -279,7 +280,8 @@ class TestUpsertSession:
 
         db = FakeDB()
         with patch(
-            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db",
+            new=AsyncMock(return_value=db),
         ):
             await _upsert_session("thread-xyz")
 
@@ -294,7 +296,8 @@ class TestUpsertSession:
 
         db = FakeDB()
         with patch(
-            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db",
+            new=AsyncMock(return_value=db),
         ):
             await _upsert_session("thread-titled", title="Minha Conversa")
 
@@ -308,7 +311,8 @@ class TestUpsertSession:
 
         db = FakeDB()
         with patch(
-            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db",
+            new=AsyncMock(return_value=db),
         ):
             await _upsert_session("thread-dup")
             await _upsert_session("thread-dup")  # segunda chamada não deve falhar
@@ -323,7 +327,8 @@ class TestUpsertSession:
         db.commit = AsyncMock()
 
         with patch(
-            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db",
+            new=AsyncMock(return_value=db),
         ):
             await _upsert_session("thread-commit-test")
 
@@ -811,7 +816,11 @@ class TestListThreadsIncludesUpserted:
         import aiosqlite
         from fastapi.testclient import TestClient
 
-        from backend.conversations.http.handlers.threads import _ensure_schema, _increment_message_count, _upsert_session
+        from backend.conversations.http.handlers.threads import (
+            _ensure_schema,
+            _increment_message_count,
+            _upsert_session,
+        )
 
         db = await aiosqlite.connect(":memory:")
         await _ensure_schema(db)
@@ -847,7 +856,10 @@ class TestListThreadsIncludesUpserted:
         import aiosqlite
         from fastapi.testclient import TestClient
 
-        from backend.conversations.http.handlers.threads import _ensure_schema, _upsert_session
+        from backend.conversations.http.handlers.threads import (
+            _ensure_schema,
+            _upsert_session,
+        )
 
         db = await aiosqlite.connect(":memory:")
         await _ensure_schema(db)
@@ -877,7 +889,11 @@ class TestListThreadsIncludesUpserted:
         import aiosqlite
         from fastapi.testclient import TestClient
 
-        from backend.conversations.http.handlers.threads import _ensure_schema, _increment_message_count, _upsert_session
+        from backend.conversations.http.handlers.threads import (
+            _ensure_schema,
+            _increment_message_count,
+            _upsert_session,
+        )
 
         db = await aiosqlite.connect(":memory:")
         await _ensure_schema(db)

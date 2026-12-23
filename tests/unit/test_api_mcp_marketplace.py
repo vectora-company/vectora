@@ -10,8 +10,19 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import Request
 
-from backend.mcp.http.handlers.mcp_marketplace import InstallRequest, MCPConnector, UninstallRequest, _connector_to_server, _filter_registry, _req_user_id, get_registry, install_mcp, list_registry, uninstall_mcp
 from backend.core.types.contracts import JsonObject
+from backend.mcp.http.handlers.mcp_marketplace import (
+    InstallRequest,
+    MCPConnector,
+    UninstallRequest,
+    _connector_to_server,
+    _filter_registry,
+    _req_user_id,
+    get_registry,
+    install_mcp,
+    list_registry,
+    uninstall_mcp,
+)
 from backend.mcp.plugins.plugins import McpServer
 from tests.json_values import as_container
 

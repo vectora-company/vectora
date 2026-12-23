@@ -386,7 +386,10 @@ class TestBuildMerge:
 
 class TestPrefixGraphForGlobal:
     def test_prefixes_node_ids(self) -> None:
-        from backend.memory.context_graph.build import build_from_json, prefix_graph_for_global
+        from backend.memory.context_graph.build import (
+            build_from_json,
+            prefix_graph_for_global,
+        )
 
         G = build_from_json(_extraction(nodes=[_node("fn1"), _node("fn2")]))
         H = prefix_graph_for_global(G, "repo1")
@@ -394,7 +397,10 @@ class TestPrefixGraphForGlobal:
         assert "repo1::fn2" in H.nodes
 
     def test_adds_repo_attr(self) -> None:
-        from backend.memory.context_graph.build import build_from_json, prefix_graph_for_global
+        from backend.memory.context_graph.build import (
+            build_from_json,
+            prefix_graph_for_global,
+        )
 
         G = build_from_json(_extraction(nodes=[_node("fn1")]))
         H = prefix_graph_for_global(G, "myrepo")
@@ -403,7 +409,10 @@ class TestPrefixGraphForGlobal:
 
 class TestPruneRepoFromGraph:
     def test_removes_nodes_with_repo_tag(self) -> None:
-        from backend.memory.context_graph.build import build_from_json, prune_repo_from_graph
+        from backend.memory.context_graph.build import (
+            build_from_json,
+            prune_repo_from_graph,
+        )
 
         G = build_from_json(_extraction(nodes=[_node("fn1"), _node("fn2")]))
         G.nodes["fn1"]["repo"] = "repoA"

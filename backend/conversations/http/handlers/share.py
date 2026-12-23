@@ -22,8 +22,15 @@ from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, HTTPException, Request
 
-from backend.host.http.schemas import CreateShareRequest, CreateShareResponse, HistoryMessage, ListSharesResponse, SharedThread, ThreadShare
 from backend.core.types.contracts import JsonObject
+from backend.host.http.schemas import (
+    CreateShareRequest,
+    CreateShareResponse,
+    HistoryMessage,
+    ListSharesResponse,
+    SharedThread,
+    ThreadShare,
+)
 
 if TYPE_CHECKING:
     import aiosqlite

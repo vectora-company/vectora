@@ -20,13 +20,21 @@ import pytest
 from backend.chat.loop.conversation_loop import LoopResult
 from backend.chat.loop.guardrails import LoopCapConfig, TurnBudget
 from backend.chat.streaming.stream_events import EngineEvent, SubagentOutput
-from backend.chat.subagents.subagents import _ACTIVE_CONVERSATION_TASKS, LivenessConfig, SubagentSpec, request_hard_interrupt, run_subagent, spawn_subagent_background, subagent_capability_token
+from backend.chat.subagents.subagents import (
+    _ACTIVE_CONVERSATION_TASKS,
+    LivenessConfig,
+    SubagentSpec,
+    request_hard_interrupt,
+    run_subagent,
+    spawn_subagent_background,
+    subagent_capability_token,
+)
+from backend.conversations.types.message import VMessage, VMessageChunk
+from backend.core.types.ids import CapabilityToken, CorrelationId
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec, vtool
-from backend.core.types.ids import CapabilityToken, CorrelationId
-from backend.conversations.types.message import VMessage, VMessageChunk
 from tests.chat_fakes import ScriptedChatClient, texto_chunk, tool_call_chunk
 from tests.native_engine import RunConversationKwargs
 

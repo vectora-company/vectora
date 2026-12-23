@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from backend.host.cli.eval import _handle_study_validate
 from backend.core.evaluation.studies import TechnicalStudy
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.host.cli.eval import _handle_study_validate
 
 
 def _study(**updates: JsonValue) -> JsonObject:

@@ -32,7 +32,14 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, TypedDict
 from urllib.parse import urlparse
 
-from backend.workbenches.browser.types.browser import BrowserConsoleEntry, BrowserNetworkEntry, BrowserTab, validate_browser_console_entry, validate_browser_network_entry, validate_browser_tab
+from backend.workbenches.browser.types.browser import (
+    BrowserConsoleEntry,
+    BrowserNetworkEntry,
+    BrowserTab,
+    validate_browser_console_entry,
+    validate_browser_network_entry,
+    validate_browser_tab,
+)
 
 if TYPE_CHECKING:
     from playwright.async_api import (
@@ -732,7 +739,9 @@ async def close_browser_session(workspace_id: str) -> None:
         _forget_page_owner(tab.page)
         try:
             await _release_route_guard(tab.page)
-            from backend.workbenches.browser.tools.browser import release_navigation_guard
+            from backend.workbenches.browser.tools.browser import (
+                release_navigation_guard,
+            )
 
             await release_navigation_guard(tab.page)
         except Exception:

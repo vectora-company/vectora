@@ -339,8 +339,8 @@ class TestWsl2Spawn:
         from types import SimpleNamespace
 
         from backend.chat.hitl.hitl import should_require_approval
-        from backend.tools.context import ToolContext
         from backend.files.workspace.workspace import workspace_registry
+        from backend.tools.context import ToolContext
 
         monkeypatch.setattr(
             workspace_registry, "get", lambda _wid: SimpleNamespace(cwd=str(tmp_path))

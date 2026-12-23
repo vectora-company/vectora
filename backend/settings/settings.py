@@ -26,8 +26,8 @@ from dotenv import dotenv_values, load_dotenv
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from backend.host.runtime.runtime_profile import resolve_runtime_home
 from backend.core.types.contracts import JsonValue
+from backend.host.runtime.runtime_profile import resolve_runtime_home
 
 logger = logging.getLogger(__name__)
 
@@ -822,7 +822,9 @@ class Settings(BaseSettings):
 
         # Level 5 (lowest): Load embedded defaults.env via setdefault
         try:
-            defaults_env = resources.files("backend.core.config").joinpath("defaults.env")
+            defaults_env = resources.files("backend.core.config").joinpath(
+                "defaults.env"
+            )
             defaults_text = defaults_env.read_text(encoding="utf-8")
 
             for line in defaults_text.split("\n"):
@@ -844,7 +846,9 @@ class Settings(BaseSettings):
         # override=False (setdefault) para que o projeto .env ainda possa
         # sobrescrever.
         try:
-            from backend.settings.workspace.runtime_settings import runtime_settings as _rt
+            from backend.settings.workspace.runtime_settings import (
+                runtime_settings as _rt,
+            )
 
             if _provider := _rt.active_provider:
                 os.environ.setdefault("LLM_PROVIDER", _provider)

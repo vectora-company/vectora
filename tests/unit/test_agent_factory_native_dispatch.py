@@ -12,10 +12,16 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.storage.persistence.native.session_store import SessionStore
 from backend.chat import agent_factory as af
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    text_message,
+)
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
 
 
 @pytest.fixture(autouse=True)
@@ -230,7 +236,11 @@ class TestGetNativeAgent:
 
         code_agent = await af.get_native_agent(user_id="contract", chat_mode=False)
         code_names = {tool.name for tool in code_agent.tool_registry.all()}
-        from backend.tools.toolsets import DESCRIBE_TOOL, ENABLE_TOOLSET_TOOL, SEARCH_TOOLS_TOOL
+        from backend.tools.toolsets import (
+            DESCRIBE_TOOL,
+            ENABLE_TOOLSET_TOOL,
+            SEARCH_TOOLS_TOOL,
+        )
 
         active_names = {
             "delegate_to_subagent",

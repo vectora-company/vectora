@@ -8,10 +8,20 @@ from typing import cast
 
 import pytest
 
-from backend.models.media.media_parts import media_for_modalities, prepare_content, resolve_native_media
-from backend.providers.openrouter.client import OpenRouterClient
+from backend.conversations.types.message import (
+    ContentBlock,
+    MediaKind,
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+)
 from backend.core.types.contracts import JsonObject, JsonValue
-from backend.conversations.types.message import ContentBlock, MediaKind, MessageRole, VMessage, VMessageChunk
+from backend.models.media.media_parts import (
+    media_for_modalities,
+    prepare_content,
+    resolve_native_media,
+)
+from backend.providers.openrouter.client import OpenRouterClient
 from tests.json_values import dig
 
 PDF = b"%PDF-1.7\nconteudo"

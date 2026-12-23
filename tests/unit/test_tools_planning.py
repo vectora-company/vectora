@@ -11,8 +11,8 @@ import json
 import pytest
 
 from backend.tools.context import ToolContext
-from backend.workbenches.plan.tools.planning import write_todos
 from backend.tools.registry import TOOL_REGISTRY
+from backend.workbenches.plan.tools.planning import write_todos
 
 
 @pytest.fixture

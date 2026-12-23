@@ -15,8 +15,13 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.integrations.tavily.tools.client import TavilyAuthError, TavilyClient, TavilyQuotaError, TavilyResponseError
 from backend.core.types.contracts import JsonObject
+from backend.integrations.tavily.tools.client import (
+    TavilyAuthError,
+    TavilyClient,
+    TavilyQuotaError,
+    TavilyResponseError,
+)
 from tests.json_values import as_object
 
 

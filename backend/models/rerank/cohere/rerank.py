@@ -6,8 +6,8 @@ import asyncio
 import logging
 from typing import TYPE_CHECKING
 
-from backend.providers.cohere.client import CohereClient
 from backend.files.types.documents import Document
+from backend.providers.cohere.client import CohereClient
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

@@ -8,14 +8,19 @@ from pathlib import Path
 
 import pytest
 
-from backend.chat.steering import steering
 from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
+from backend.chat.steering import steering
 from backend.chat.streaming.stream_events import EngineEvent, SteerApplied
+from backend.conversations.types.message import (
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+    text_message,
+)
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.conversations.types.message import MessageRole, VMessage, VMessageChunk, text_message
 
 
 @pytest.fixture(autouse=True)
@@ -150,14 +155,18 @@ async def test_steer_endpoint_queues_only_when_a_run_is_active(
     monkeypatch.setattr(thread_handlers, "_assert_owns_thread", allow)
     request = chat_handlers.SteerRunRequest(thread_id="thread-e", text="mude o foco")
 
-    monkeypatch.setattr("backend.host.http.native_stream.has_active_run", lambda _t: False)
+    monkeypatch.setattr(
+        "backend.host.http.native_stream.has_active_run", lambda _t: False
+    )
     assert await chat_handlers.steer_run(request, None) == {  # ty: ignore[invalid-argument-type]
         "queued": False,
         "active": False,
     }
     assert not steering.has_pending_steers("thread-e")
 
-    monkeypatch.setattr("backend.host.http.native_stream.has_active_run", lambda _t: True)
+    monkeypatch.setattr(
+        "backend.host.http.native_stream.has_active_run", lambda _t: True
+    )
     assert await chat_handlers.steer_run(request, None) == {  # ty: ignore[invalid-argument-type]
         "queued": True,
         "active": True,

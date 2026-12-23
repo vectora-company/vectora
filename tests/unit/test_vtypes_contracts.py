@@ -4,8 +4,13 @@ from __future__ import annotations
 
 from typing import cast
 
-from backend.core.types.contracts import ApprovalMetadata, ChangedFile, JsonObject, ToolOption
 from backend.conversations.types.message import ToolCall
+from backend.core.types.contracts import (
+    ApprovalMetadata,
+    ChangedFile,
+    JsonObject,
+    ToolOption,
+)
 
 
 def test_tool_call_args_usa_objeto_json_e_opcoes_tem_shape_estavel() -> None:

@@ -20,7 +20,10 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel
 
-from backend.models.decision.systemone.endpoints import CLEF_CLOUDFLARE_MODELS, JEV_MODELS
+from backend.models.decision.systemone.endpoints import (
+    CLEF_CLOUDFLARE_MODELS,
+    JEV_MODELS,
+)
 
 TransportKind = Literal["local", "api", "router"]
 

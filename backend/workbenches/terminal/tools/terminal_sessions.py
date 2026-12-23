@@ -11,10 +11,10 @@ import logging
 import uuid
 from pathlib import Path
 
-from backend.workbenches.terminal.pty_registry import pty_registry
-from backend.workbenches.terminal.pty_session import PtySession
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
+from backend.workbenches.terminal.pty_registry import pty_registry
+from backend.workbenches.terminal.pty_session import PtySession
 
 logger = logging.getLogger(__name__)
 _DEFAULT_CONTEXT = ToolContext()
@@ -40,9 +40,9 @@ async def open_terminal(
     de terminais abertos pelo agente.
     """
     try:
+        from backend.files.workspace.workspace import workspace_registry
         from backend.sandbox.egress_proxy import egress_dir_for
         from backend.sandbox.policy import resolve_policy
-        from backend.files.workspace.workspace import workspace_registry
 
         workspace = workspace_registry.get(ctx.workspace_id)
         if workspace is None or not getattr(workspace, "trusted", False):

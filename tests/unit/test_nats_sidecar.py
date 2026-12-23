@@ -552,7 +552,9 @@ class TestJobObjectIntegration:
             patch(
                 "asyncio.create_subprocess_exec", new=AsyncMock(return_value=fake_proc)
             ),
-            patch("backend.host.desktop.win_job_object.create_job_object") as create_mock,
+            patch(
+                "backend.host.desktop.win_job_object.create_job_object"
+            ) as create_mock,
         ):
             url = await nats_sidecar.ensure_nats_sidecar()
 
@@ -638,7 +640,9 @@ class TestJobObjectIntegration:
             patch(
                 "asyncio.create_subprocess_exec", new=AsyncMock(return_value=fake_proc)
             ),
-            patch("backend.host.desktop.win_job_object.create_job_object") as create_mock,
+            patch(
+                "backend.host.desktop.win_job_object.create_job_object"
+            ) as create_mock,
             patch(
                 "backend.host.desktop.win_job_object.assign_process_to_job",
                 return_value=True,

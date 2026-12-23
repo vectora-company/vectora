@@ -34,8 +34,8 @@ PACKAGE_MANIFEST_NAMES: dict[str, str] = {
 _MAX_MANIFEST_BYTES = 2_000_000
 
 
-from backend.memory.types.context_graph import ExtractionResult, PackageManifest
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.memory.types.context_graph import ExtractionResult, PackageManifest
 
 
 def is_package_manifest_path(path: Path) -> bool:

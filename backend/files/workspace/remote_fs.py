@@ -6,8 +6,8 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from backend.sandbox.transport import TransportBackend
     from backend.files.workspace.workspace import Workspace
+    from backend.sandbox.transport import TransportBackend
 
 
 async def resolve_remote_workspace_path(

@@ -16,11 +16,22 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.settings.config import registry as registry_mod
-from backend.settings.config.adapters import ConfigTomlAdapter, EnvAdapter, RuntimeSettingsAdapter
-from backend.settings.config.registry import DuplicateSettingFieldError, fields_for_category, get_field, get_value, set_value, setting_field
-from backend.settings.settings import Settings
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.settings.config import registry as registry_mod
+from backend.settings.config.adapters import (
+    ConfigTomlAdapter,
+    EnvAdapter,
+    RuntimeSettingsAdapter,
+)
+from backend.settings.config.registry import (
+    DuplicateSettingFieldError,
+    fields_for_category,
+    get_field,
+    get_value,
+    set_value,
+    setting_field,
+)
+from backend.settings.settings import Settings
 
 # ---------------------------------------------------------------------------
 # registry.py

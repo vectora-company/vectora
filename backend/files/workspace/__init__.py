@@ -22,8 +22,8 @@ __all__ = [
 
 
 if TYPE_CHECKING:
-    from backend.settings.workspace.runtime_settings import RuntimeSettings
     from backend.files.workspace.workspace import WorkspaceRegistry
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 def __getattr__(name: str) -> WorkspaceRegistry | RuntimeSettings:

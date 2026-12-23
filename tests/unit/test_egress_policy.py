@@ -6,8 +6,14 @@ import socket
 
 import pytest
 
-from backend.sandbox.egress_policy import BackendEgressCapability, EgressPolicy, async_is_url_allowed, is_url_allowed, validate_backend_egress_support
 from backend.core.types.contracts import JsonObject
+from backend.sandbox.egress_policy import (
+    BackendEgressCapability,
+    EgressPolicy,
+    async_is_url_allowed,
+    is_url_allowed,
+    validate_backend_egress_support,
+)
 
 
 @pytest.fixture(autouse=True)

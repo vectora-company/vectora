@@ -365,7 +365,9 @@ async def test_resolver_requires_offline_cutover_and_reuses_sealed_source(
     async def get_source(_dsn: str | None) -> EmbeddingQueue:
         return source
 
-    monkeypatch.setattr("backend.models.embedding.queue.get_embedding_queue", get_source)
+    monkeypatch.setattr(
+        "backend.models.embedding.queue.get_embedding_queue", get_source
+    )
     job_id = str(uuid4())
     try:
         await source.enqueue("documento", job_id=job_id)
@@ -412,7 +414,10 @@ async def test_complete_mode_ingestion_worker_and_progress_use_same_queue(
     import backend.models.embedding.queue as queue_module
     from backend.models.embedding import rag_ingest
     from backend.models.embedding.background import BackgroundEmbeddingWorker
-    from backend.models.embedding.queue import get_configured_embedding_queue, resolve_embedding_queue
+    from backend.models.embedding.queue import (
+        get_configured_embedding_queue,
+        resolve_embedding_queue,
+    )
     from backend.settings import settings
 
     dsn = os.environ.get("VECTORA_TEST_PG_DSN")

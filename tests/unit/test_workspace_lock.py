@@ -10,7 +10,11 @@ import asyncio
 
 import pytest
 
-from backend.files.workspace.workspace import WorkspaceLockTimeoutError, acquire_workspace_lock, is_workspace_locked
+from backend.files.workspace.workspace import (
+    WorkspaceLockTimeoutError,
+    acquire_workspace_lock,
+    is_workspace_locked,
+)
 
 
 @pytest.mark.asyncio

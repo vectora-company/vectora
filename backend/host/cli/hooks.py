@@ -15,9 +15,13 @@ from pathlib import Path
 from typing import Protocol
 
 from backend.chat.loop import hooks as engine_hooks
-from backend.tools.context import ToolContext
 from backend.core.types.contracts import JsonObject, JsonValue
-from backend.files.workspace.workspace_config import HookRule, hooks_approval_valid, load_workspace_config
+from backend.files.workspace.workspace_config import (
+    HookRule,
+    hooks_approval_valid,
+    load_workspace_config,
+)
+from backend.tools.context import ToolContext
 
 
 class HooksArgs(Protocol):

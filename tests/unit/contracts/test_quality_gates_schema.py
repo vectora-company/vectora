@@ -6,7 +6,12 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from backend.core.contracts.models import QualityGatePolicy, QualityGateRunResult, QualityGateSpec, WorkspaceVerificationProfile
+from backend.core.contracts.models import (
+    QualityGatePolicy,
+    QualityGateRunResult,
+    QualityGateSpec,
+    WorkspaceVerificationProfile,
+)
 from backend.core.types.contracts import JsonObject, JsonValue
 from tests.json_values import as_container, as_object
 

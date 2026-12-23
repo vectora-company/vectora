@@ -17,7 +17,14 @@ import git
 import pytest
 from aiosqlite import Connection
 
-from backend.conversations.http.handlers.threads import CheckpointsResponse, RewindRequest, RewindResponse, _ensure_schema, list_thread_checkpoints, rewind_thread
+from backend.conversations.http.handlers.threads import (
+    CheckpointsResponse,
+    RewindRequest,
+    RewindResponse,
+    _ensure_schema,
+    list_thread_checkpoints,
+    rewind_thread,
+)
 
 # ---------------------------------------------------------------------------
 # Fixture — banco SQLite em memória / tmp_path
@@ -38,7 +45,8 @@ async def mem_db() -> Connection:
 def patch_get_db(mem_db: Connection) -> Iterator[Connection]:
     """Substitui _get_db() pelo banco em memória em todos os testes."""
     with patch(
-        "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=mem_db)
+        "backend.conversations.http.handlers.threads._get_db",
+        new=AsyncMock(return_value=mem_db),
     ):
         yield mem_db
 
@@ -227,10 +235,10 @@ async def test_rewind_com_message_checkpoint_id_trunca_a_conversa(
     from datetime import UTC, datetime
     from unittest.mock import AsyncMock, patch
 
-    from backend.storage.persistence.native.session_store import SessionStore
     from backend.chat import agent_factory as af
-    from backend.storage.sqlite.pool import AsyncConnectionPool
     from backend.conversations.types.message import MessageRole, text_message
+    from backend.storage.persistence.native.session_store import SessionStore
+    from backend.storage.sqlite.pool import AsyncConnectionPool
 
     repo = git.Repo.init(tmp_path)
     repo.config_writer().set_value("user", "name", "T").release()

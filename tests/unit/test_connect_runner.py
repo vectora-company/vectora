@@ -15,17 +15,17 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.chat.hitl.hitl import ApprovalGate
-from backend.chat.subagents.subagents import SubagentSpec
-from backend.storage.persistence.native.session_store import SessionStore
 from backend.chat import agent_factory
 from backend.chat.agent_factory import NativeAgent
+from backend.chat.hitl.hitl import ApprovalGate
+from backend.chat.subagents.subagents import SubagentSpec
+from backend.core.types import VectoraContext
+from backend.core.types.contracts import JsonObject
 from backend.integrations.connect import runner
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry
-from backend.core.types import VectoraContext
-from backend.core.types.contracts import JsonObject
 from tests.chat_fakes import (
     ScriptedChatClient,
     require_spec,
@@ -177,8 +177,8 @@ class TestRunAgentForThread:
     async def test_conector_nao_executa_tool_quando_modelo_exige_aprovacao(
         self, native_session_store: SessionStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.chat.loop import conversation_loop
         from backend.chat.hitl.hitl import _risk_assessment_key
+        from backend.chat.loop import conversation_loop
         from backend.tools.registry import TOOL_REGISTRY, ToolExtras, vtool
 
         executions = 0

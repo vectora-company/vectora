@@ -18,11 +18,19 @@ from typing import cast
 
 import pytest
 
-from backend.host.http.native_stream import stream_engine_events
-from backend.chat.streaming.stream_events import ErrorSignal, EventSink, MessageBreak, MessageChunk
-from backend.storage.persistence.native.ledger import LedgerEventTypeLiteral, ThreadLedgerEvent
-from backend.core.types.contracts import JsonObject, JsonValue
+from backend.chat.streaming.stream_events import (
+    ErrorSignal,
+    EventSink,
+    MessageBreak,
+    MessageChunk,
+)
 from backend.conversations.types.message import MessageRole, VMessage, text_message
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.host.http.native_stream import stream_engine_events
+from backend.storage.persistence.native.ledger import (
+    LedgerEventTypeLiteral,
+    ThreadLedgerEvent,
+)
 
 
 def _parse(sse: str) -> JsonObject:
@@ -214,8 +222,8 @@ class TestErroDeExecucaoFicaLogado:
     ) -> None:
         """Uma mensagem terminal gravada sem o evento nem o status final é
         reparada pela repetição, sem duplicar a mensagem nem o evento."""
-        from backend.storage.persistence.native.session_store import SessionStore
         from backend.chat import agent_factory
+        from backend.storage.persistence.native.session_store import SessionStore
         from backend.storage.sqlite.pool import AsyncConnectionPool
 
         pool = AsyncConnectionPool(

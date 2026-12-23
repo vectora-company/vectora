@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import pytest
 
-from backend.providers.fallback_chat_client import load_chat_client
 from backend.core.config.env import GetEnvError
+from backend.providers.fallback_chat_client import load_chat_client
 
 
 def test_openai_usa_cliente_nativo_e_nao_chat_openai(

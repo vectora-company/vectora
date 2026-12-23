@@ -8,9 +8,14 @@ from __future__ import annotations
 import logging
 
 from backend.auth.oauth.oauth_credentials import integration_token
+from backend.core.types.contracts import (
+    JsonObject,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject, object_or_empty, objects_in, text_or_empty
 
 logger = logging.getLogger(__name__)
 

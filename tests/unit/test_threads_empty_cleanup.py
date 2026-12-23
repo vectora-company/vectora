@@ -13,7 +13,12 @@ import aiosqlite
 import pytest
 from aiosqlite import Connection
 
-from backend.conversations.http.handlers.threads import ListThreadsRequest, _ensure_schema, cleanup_empty_threads, list_threads
+from backend.conversations.http.handlers.threads import (
+    ListThreadsRequest,
+    _ensure_schema,
+    cleanup_empty_threads,
+    list_threads,
+)
 
 
 @pytest.fixture
@@ -28,7 +33,8 @@ async def mem_db() -> Connection:
 @pytest.fixture(autouse=True)
 def patch_get_db(mem_db: Connection) -> Iterator[Connection]:
     with patch(
-        "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=mem_db)
+        "backend.conversations.http.handlers.threads._get_db",
+        new=AsyncMock(return_value=mem_db),
     ):
         yield mem_db
 

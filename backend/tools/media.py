@@ -32,8 +32,8 @@ logger = logging.getLogger(__name__)
 if TYPE_CHECKING:
     from google import genai
 
-    from backend.models.media.media_quota import QuotaReservation, QuotaState
     from backend.core.types.contracts import JsonValue
+    from backend.models.media.media_quota import QuotaReservation, QuotaState
 
 
 def _session_id(ctx: ToolContext) -> str:
@@ -89,7 +89,11 @@ async def _reserve_media(
     if getattr(ctx, "_extra", {}).get("media_billing_source") == "byok":
         return None, None
     from backend.core.observability.telemetry import telemetry
-    from backend.models.media.media_quota import media_estimate_record, media_quota, new_idempotency_key
+    from backend.models.media.media_quota import (
+        media_estimate_record,
+        media_quota,
+        new_idempotency_key,
+    )
 
     # A cobrança precisa estar vinculada a uma identidade estável do ciclo de
     # tool. Sem ela não há como distinguir retry de uma nova operação; falhar
@@ -257,8 +261,8 @@ def _generate_image_bytes(
 ) -> bytes:
     """Chama o SDK do provider ativo. Cada provider expõe geração de imagem
     de um jeito diferente — o mapeamento fica aqui, isolado da tool."""
-    from backend.settings.settings import configured_gateway_model
     from backend.settings import settings
+    from backend.settings.settings import configured_gateway_model
 
     if provider == "openai":
         from openai import OpenAI
@@ -292,8 +296,8 @@ def _generate_image_bytes(
     if provider == "openrouter":
         import asyncio
 
-        from backend.providers.openrouter.client import OpenRouterClient
         from backend.models.media.openrouter.media import generate_image_bytes
+        from backend.providers.openrouter.client import OpenRouterClient
 
         client = OpenRouterClient(api_key=api_key or settings.openrouter_api_key or "")
         return asyncio.run(generate_image_bytes(client, model=model, prompt=prompt))
@@ -307,8 +311,8 @@ def _generate_image_bytes(
 def _synthesize_speech_bytes(
     provider: str, text: str, voice: str, api_key: str | None = None
 ) -> bytes:
-    from backend.settings.settings import configured_gateway_model
     from backend.settings import settings
+    from backend.settings.settings import configured_gateway_model
 
     if provider == "openai":
         from openai import OpenAI
@@ -340,8 +344,11 @@ def _synthesize_speech_bytes(
     if provider == "openrouter":
         import asyncio
 
+        from backend.models.media.openrouter.media import (
+            default_speech_voice,
+            synthesize_speech_bytes,
+        )
         from backend.providers.openrouter.client import OpenRouterClient
-        from backend.models.media.openrouter.media import default_speech_voice, synthesize_speech_bytes
 
         client = OpenRouterClient(api_key=api_key or settings.openrouter_api_key or "")
 
@@ -393,7 +400,10 @@ async def generate_image(ctx: ToolContext, prompt: str) -> str:
     reservation = None
     submitted = False
     try:
-        from backend.settings.settings import configured_gateway_model, provider_supports
+        from backend.settings.settings import (
+            configured_gateway_model,
+            provider_supports,
+        )
 
         if not provider_supports(provider, "image"):
             return _unsupported(
@@ -478,7 +488,10 @@ async def text_to_speech(ctx: ToolContext, text: str, voice: str = "") -> str:
     reservation = None
     submitted = False
     try:
-        from backend.settings.settings import configured_gateway_model, provider_supports
+        from backend.settings.settings import (
+            configured_gateway_model,
+            provider_supports,
+        )
 
         if not provider_supports(provider, "tts"):
             return _unsupported(
@@ -628,8 +641,8 @@ def _bytes_do_output_openrouter(output: JsonValue) -> bytes:
 async def _generate_video_bytes(
     provider: str, prompt: str, api_key: str | None = None
 ) -> bytes:
-    from backend.settings.settings import configured_gateway_model
     from backend.settings import settings
+    from backend.settings.settings import configured_gateway_model
 
     if provider == "google-genai":
         from google import genai
@@ -642,8 +655,11 @@ async def _generate_video_bytes(
     model = configured_gateway_model(provider, "video")
 
     if provider == "openrouter":
+        from backend.models.media.openrouter.video import (
+            VideoTimeoutError,
+            generate_video,
+        )
         from backend.providers.openrouter.client import OpenRouterClient
-        from backend.models.media.openrouter.video import VideoTimeoutError, generate_video
 
         client = OpenRouterClient(api_key=api_key or settings.openrouter_api_key or "")
         try:
@@ -854,7 +870,10 @@ async def audio_transcribe(ctx: ToolContext, path: str, language: str = "") -> s
     """Transcreve um arquivo do workspace com o provider ativo."""
     provider = _active_provider(ctx)
     try:
-        from backend.settings.settings import configured_gateway_model, provider_supports
+        from backend.settings.settings import (
+            configured_gateway_model,
+            provider_supports,
+        )
         from backend.workbenches.files.tools.fs import _confine
 
         stt_model = configured_gateway_model(provider, "stt")

@@ -84,8 +84,8 @@ async def test_renova_token_expirado_sem_expor_segredos(
 ) -> None:
     import httpx
 
-    from backend.auth.rbac import auth
     from backend.auth.oauth import oauth_credentials
+    from backend.auth.rbac import auth
 
     monkeypatch.setattr(oauth_credentials, "services_enabled", lambda: True)
     monkeypatch.setattr(

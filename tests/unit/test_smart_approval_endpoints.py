@@ -16,11 +16,17 @@ from aiosqlite import Connection
 from fastapi import FastAPI, HTTPException, Request
 from httpx import ASGITransport, AsyncClient
 
-from backend.conversations.http.handlers.threads import SmartApprovalAllowlistRemoveRequest, SmartApprovalAllowlistRequest, add_smart_approval_allowlist, get_smart_approval_allowlist, remove_smart_approval_allowlist
-from backend.storage.persistence.native.session_store import SessionStore
+from backend.conversations.http.handlers.threads import (
+    SmartApprovalAllowlistRemoveRequest,
+    SmartApprovalAllowlistRequest,
+    add_smart_approval_allowlist,
+    get_smart_approval_allowlist,
+    remove_smart_approval_allowlist,
+)
 from backend.core.types.contracts import JsonObject, JsonValue
 from backend.files.types.workspace import Workspace
 from backend.settings.workspace.runtime_settings import RuntimeSettings
+from backend.storage.persistence.native.session_store import SessionStore
 
 
 class _FakeRequestImpl:
@@ -420,14 +426,14 @@ async def test_authenticated_http_grant_reaches_durable_executor_without_auth_by
 ) -> None:
     import aiosqlite
 
-    from backend.conversations.http.handlers import threads
-    from backend.host.http.server import create_app
-    from backend.chat.loop.conversation_loop import _consume_preapproval_grant
-    from backend.storage.persistence.native.agent_run import AgentRun
     from backend.auth.rbac import auth
-    from backend.tools.context import ToolContext
+    from backend.chat.loop.conversation_loop import _consume_preapproval_grant
+    from backend.conversations.http.handlers import threads
     from backend.conversations.types.message import ToolCall
     from backend.files.workspace.workspace import workspace_registry
+    from backend.host.http.server import create_app
+    from backend.storage.persistence.native.agent_run import AgentRun
+    from backend.tools.context import ToolContext
 
     monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "true")
     monkeypatch.setattr(

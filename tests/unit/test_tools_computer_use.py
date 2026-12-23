@@ -31,11 +31,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.host.desktop.desktop_windows import DesktopWindowRegistry, WindowInfo, _Selection
-from backend.integrations.computer_use.tools import computer_use as cu
-from backend.tools.context import ToolContext
 from backend.chat.types.context import VectoraContext
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.host.desktop.desktop_windows import (
+    DesktopWindowRegistry,
+    WindowInfo,
+    _Selection,
+)
+from backend.integrations.computer_use.tools import computer_use as cu
+from backend.tools.context import ToolContext
 
 
 def _ctx(workspace_id: str = "ws1") -> ToolContext:

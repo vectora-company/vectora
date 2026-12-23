@@ -6,8 +6,8 @@ import uuid
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from backend.storage.persistence.native.session_store import SessionStore
     from backend.conversations.transfer.model import Conversation
+    from backend.storage.persistence.native.session_store import SessionStore
 
 _NAMESPACE = uuid.UUID("6f0f5a3e-9a1c-4f0a-9a5e-6b1f6f4c2d10")
 

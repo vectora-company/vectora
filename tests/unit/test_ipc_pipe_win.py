@@ -16,7 +16,12 @@ from typing import NoReturn
 
 import pytest
 
-from backend.host.desktop.ipc_pipe_win import PIPE_ENV_VAR, _PipeSide, _TCPSide, pipe_name
+from backend.host.desktop.ipc_pipe_win import (
+    PIPE_ENV_VAR,
+    _PipeSide,
+    _TCPSide,
+    pipe_name,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers

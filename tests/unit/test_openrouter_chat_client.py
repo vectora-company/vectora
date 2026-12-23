@@ -13,11 +13,20 @@ from collections.abc import Callable
 import httpx
 import pytest
 
-from backend.providers.openrouter.chat_client import OpenRouterChatClient
-from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.tools.registry import ToolExtras, vtool
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    text_message,
+)
 from backend.core.types.contracts import JsonObject, JsonValue
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
+from backend.providers.openrouter.chat_client import OpenRouterChatClient
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
+from backend.tools.registry import ToolExtras, vtool
 from tests.json_values import as_list, as_object, as_str, dig
 
 

@@ -14,10 +14,10 @@ from typing import Protocol
 
 from pydantic import Field
 
-from backend.tools.context import ToolContext
-from backend.workbenches.files.tools.fs import _confine, _require_local, _require_trust
-from backend.tools.registry import ToolExtras, vtool
 from backend.core.types.contracts import JsonObject
+from backend.tools.context import ToolContext
+from backend.tools.registry import ToolExtras, vtool
+from backend.workbenches.files.tools.fs import _confine, _require_local, _require_trust
 
 _VERSION_RE = re.compile(r"\b(?:v)?(\d+)\.(\d+)(?:\.(\d+))?")
 _FEATURES_RE = re.compile(r"config/features\s*=\s*PackedStringArray\(([^)]*)\)")

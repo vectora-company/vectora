@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.host.http.server import create_app
 from backend.core.contracts import CONTRACT_VERSION
+from backend.host.http.server import create_app
 
 
 def test_contract_version_matches_version_file() -> None:
@@ -119,7 +119,9 @@ def test_health_ready_is_ready_when_lancedb_is_not_required(
 ) -> None:
     """Sem LanceDB numa plataforma que não o suporta, o app continua pronto."""
     monkeypatch.setitem(sys.modules, "backend.storage.lancedb.connection", None)
-    monkeypatch.setattr("backend.host.http.server.lancedb_required", lambda *_a, **_k: False)
+    monkeypatch.setattr(
+        "backend.host.http.server.lancedb_required", lambda *_a, **_k: False
+    )
     client = TestClient(create_app(serve_static=False))
 
     ready_res = client.get("/health/ready")

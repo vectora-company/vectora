@@ -42,10 +42,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
-from backend.workbenches.git.git_people import GitPerson
-from backend.host.types.api import RemoteFileStat
 from backend.core.types.contracts import JsonObject, JsonValue, as_int, object_or_empty
+from backend.host.types.api import RemoteFileStat
 from backend.models.types.embedding_queue import RagJobMeta
+from backend.workbenches.git.git_people import GitPerson
 from backend.workbenches.git.types.git import GitOperationSnapshot
 
 logger = logging.getLogger(__name__)
@@ -53,11 +53,11 @@ logger = logging.getLogger(__name__)
 if TYPE_CHECKING:
     from git import Repo
 
-    from backend.settings.safe_roots import SafeRootRegistry
-    from backend.sandbox.policy import SandboxPolicy
-    from backend.workbenches.git.commit_message import ChangeContext
-    from backend.sandbox.transport import TransportBackend
     from backend.files.workspace.workspace import Workspace
+    from backend.sandbox.policy import SandboxPolicy
+    from backend.sandbox.transport import TransportBackend
+    from backend.settings.safe_roots import SafeRootRegistry
+    from backend.workbenches.git.commit_message import ChangeContext
 
 router = APIRouter(prefix="/vectora.workspace.v1.WorkspaceService", tags=["workspaces"])
 
@@ -488,8 +488,11 @@ async def create_workspace(
     request: Request, body: CreateWorkspaceRequest
 ) -> StatusResponse:
     """Registra uma pasta como workspace, opcionalmente confiando e iniciando git."""
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
     from backend.files.workspace.workspace import workspace_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     path = Path(body.path).expanduser()
     try:
@@ -594,8 +597,8 @@ async def approve_hooks(request: Request, body: ApproveHooksRequest) -> StatusRe
 @router.post("/GitInitWorkspace", response_model=StatusResponse)
 async def git_init_workspace(request: Request, body: GitInitRequest) -> StatusResponse:
     """Inicializa um repositório git na pasta do workspace."""
-    from backend.workbenches.git.tools.git import detect_git_info, git_init_repo
     from backend.files.workspace.workspace import workspace_registry
+    from backend.workbenches.git.tools.git import detect_git_info, git_init_repo
 
     ws = workspace_registry.get(body.workspace_id)
     if ws is None:
@@ -806,7 +809,10 @@ async def browse_dir(
     Privilegiados (root/admin/CLI local): navegação livre — necessário
     para o admin escolher novas pastas a marcar como confiáveis.
     """
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     registry = get_safe_root_registry()
     privileged = _is_privileged(request)
@@ -882,7 +888,10 @@ async def mkdir_dir(request: Request, body: MkdirRequest) -> BrowseResponse:
     traversal)."""
     from fastapi import HTTPException
 
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     if not body.path.strip():
         raise HTTPException(status_code=400, detail="Caminho da pasta é obrigatório.")
@@ -929,7 +938,10 @@ async def mkdir_dir(request: Request, body: MkdirRequest) -> BrowseResponse:
 @router.get("/ListSafeRoots", response_model=ListSafeRootsResponse)
 async def list_safe_roots() -> ListSafeRootsResponse:
     """Lista as raízes confiáveis configuradas (visível a qualquer user)."""
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     registry = get_safe_root_registry()
 
@@ -1176,10 +1188,17 @@ async def git_contributors(
     quando o ``gh`` está disponível, e acha pelo usuário do GitHub quem ainda
     não commitou. ``q`` filtra por nome, e-mail ou usuário.
     """
-    from backend.workbenches.git.git_people import filter_people, merge_people, parse_gh_contributors, parse_gh_user, parse_shortlog, valid_username
+    from backend.integrations.gh.tools.gh import _resolve_cwd
     from backend.integrations.github.github_cli import run_gh_command as _gh_run
     from backend.tools.context import ToolContext
-    from backend.integrations.gh.tools.gh import _resolve_cwd
+    from backend.workbenches.git.git_people import (
+        filter_people,
+        merge_people,
+        parse_gh_contributors,
+        parse_gh_user,
+        parse_shortlog,
+        valid_username,
+    )
 
     repo = _open_workspace_repo(workspace_id)
     committers: list[GitPerson] = []
@@ -1248,7 +1267,10 @@ async def browse_file(request: Request, path: Annotated[str, Query()]) -> Respon
     """
     from fastapi import HTTPException
 
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     # Autorize o diretório antes de montar o caminho final. O nome é reduzido
     # ao basename para impedir que segmentos fornecidos pelo cliente escapem
@@ -1369,8 +1391,11 @@ async def update_local_workspace_rest(
     """Edita nome e pasta principal de um projeto local."""
     import asyncio
 
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
     from backend.files.workspace.workspace import workspace_registry
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     ws = require_workspace_access(workspace_id, request)
     if ws is None:
@@ -1469,7 +1494,10 @@ async def get_workspace_hooks(
     import asyncio
 
     from backend.files.workspace.workspace import workspace_registry
-    from backend.files.workspace.workspace_config import hook_rules_pending, load_workspace_config
+    from backend.files.workspace.workspace_config import (
+        hook_rules_pending,
+        load_workspace_config,
+    )
 
     require_workspace_access(workspace_id, request)
     ws = workspace_registry.get(workspace_id)
@@ -1681,9 +1709,9 @@ async def _remote_fs_context(
     """Resolve um caminho remoto confinado; ``None`` para workspace local."""
     from fastapi import HTTPException
 
-    from backend.sandbox.transport import get_transport
     from backend.files.workspace.remote_fs import resolve_remote_workspace_path
     from backend.files.workspace.workspace import workspace_registry
+    from backend.sandbox.transport import get_transport
 
     ws = workspace_registry.get(workspace_id)
     if ws is None or getattr(ws, "transport", "local") == "local":
@@ -1768,9 +1796,12 @@ async def workspace_sandbox_status(workspace_id: str) -> SandboxStatusResponse:
     habilitado) — código curto explicando a causa real (ver
     `backend/sandbox/policy.py::wsl2_diagnostic`), pro frontend virar um
     aviso acionável em vez de só "sem sandbox"."""
-    from backend.sandbox.policy import detect_wsl2, resolve_policy, wsl2_diagnostic
     from backend.files.workspace.workspace import workspace_registry
-    from backend.files.workspace.workspace_config import existing_workspace_config_path, migrate_legacy_workspace_config
+    from backend.files.workspace.workspace_config import (
+        existing_workspace_config_path,
+        migrate_legacy_workspace_config,
+    )
+    from backend.sandbox.policy import detect_wsl2, resolve_policy, wsl2_diagnostic
 
     ws = workspace_registry.get(workspace_id)
     if ws is None:
@@ -1913,8 +1944,13 @@ async def update_workspace_sandbox_policy(
     Fica fora do repositório (em ``~/.vectora``): é a única fonte que amplia o
     acesso do jail. Exige workspace confiado, caminhos absolutos e portas
     válidas. Um worker já aberto é recriado na próxima ação."""
-    from backend.sandbox.policy import DEFAULT_MASK, SandboxPolicy, is_valid_host_pattern, write_trusted_policy
     from backend.files.workspace.workspace import workspace_registry
+    from backend.sandbox.policy import (
+        DEFAULT_MASK,
+        SandboxPolicy,
+        is_valid_host_pattern,
+        write_trusted_policy,
+    )
 
     ws = workspace_registry.get(workspace_id)
     if ws is None:
@@ -2009,8 +2045,8 @@ def _trusted_sandbox_policy(root: Path) -> SandboxPolicy:
 async def list_sandbox_credentials(
     workspace_id: str, request: Request
 ) -> dict[str, list[dict[str, str]]]:
-    from backend.sandbox.policy import resolve_policy
     from backend.files.workspace.workspace import workspace_registry
+    from backend.sandbox.policy import resolve_policy
 
     workspace = workspace_registry.get(workspace_id)
     if workspace is None:
@@ -2066,10 +2102,19 @@ async def put_sandbox_credential(
     import sys
     from dataclasses import replace
 
-    from backend.sandbox.policy import CREDENTIAL_NAME_PATTERN, RESERVED_CREDENTIAL_NAMES, CredentialBinding, effective_allow_hosts, effective_network, is_valid_host_pattern, resolve_policy, write_trusted_policy
     from backend.auth.secrets import get_secrets_provider
-    from backend.sandbox.egress_policy import _matches_pattern
     from backend.files.workspace.workspace import workspace_registry
+    from backend.sandbox.egress_policy import _matches_pattern
+    from backend.sandbox.policy import (
+        CREDENTIAL_NAME_PATTERN,
+        RESERVED_CREDENTIAL_NAMES,
+        CredentialBinding,
+        effective_allow_hosts,
+        effective_network,
+        is_valid_host_pattern,
+        resolve_policy,
+        write_trusted_policy,
+    )
 
     workspace = workspace_registry.get(workspace_id)
     if workspace is None:
@@ -2160,9 +2205,9 @@ async def delete_sandbox_credential(
 ) -> dict[str, bool]:
     from dataclasses import replace
 
-    from backend.sandbox.policy import write_trusted_policy
     from backend.auth.secrets import get_secrets_provider
     from backend.files.workspace.workspace import workspace_registry
+    from backend.sandbox.policy import write_trusted_policy
 
     workspace = workspace_registry.get(workspace_id)
     if workspace is None:
@@ -2237,8 +2282,8 @@ async def workspace_sandbox_audit(
 ) -> SandboxAuditResponse:
     """Decisões do sandbox deste workspace (início do jail, recusas, saídas de
     rede permitidas e bloqueadas), do mais novo ao mais antigo."""
-    from backend.sandbox.audit import audit_log
     from backend.files.workspace.workspace import workspace_registry
+    from backend.sandbox.audit import audit_log
 
     if workspace_registry.get(workspace_id) is None:
         raise HTTPException(status_code=404, detail="Workspace não encontrado.")
@@ -2271,9 +2316,9 @@ class SandboxDryRunResponse(BaseModel):
 async def workspace_sandbox_dry_run(workspace_id: str) -> SandboxDryRunResponse:
     """O comando do jail que seria usado, sem executar nada; valores de
     variáveis vindas do host aparecem ocultos."""
+    from backend.files.workspace.workspace import workspace_registry
     from backend.sandbox.dry_run import preview_bwrap_command
     from backend.sandbox.policy import resolve_policy
-    from backend.files.workspace.workspace import workspace_registry
 
     ws = workspace_registry.get(workspace_id)
     if ws is None:
@@ -2299,7 +2344,10 @@ async def workspace_sandbox_init(workspace_id: str) -> SandboxInitResponse:
     from fastapi import HTTPException
 
     from backend.files.workspace.workspace import workspace_registry
-    from backend.files.workspace.workspace_config import existing_workspace_config_path, workspace_config_path
+    from backend.files.workspace.workspace_config import (
+        existing_workspace_config_path,
+        workspace_config_path,
+    )
 
     ws = workspace_registry.get(workspace_id)
     if ws is None:
@@ -2927,7 +2975,10 @@ class ShowFileAtRevResponse(BaseModel):
 
 def _chosen_repo_dir(cwd: str) -> Path | None:
     """Pasta do repositório escolhido em ``[git] repo`` do ``vectora.toml``, se válida."""
-    from backend.files.workspace.git_repos import read_git_repo_setting, resolve_repo_dir
+    from backend.files.workspace.git_repos import (
+        read_git_repo_setting,
+        resolve_repo_dir,
+    )
 
     root = Path(cwd)
     configured = read_git_repo_setting(root)
@@ -3272,7 +3323,10 @@ def _git_commit_context_sync(
     workspace_id: str, paths: list[str] | None
 ) -> ChangeContext | None:
     """Lê as alterações (staged, unstaged e novas) sem bloquear o event loop."""
-    from backend.workbenches.git.commit_message import ChangeContext, collect_change_context
+    from backend.workbenches.git.commit_message import (
+        ChangeContext,
+        collect_change_context,
+    )
 
     repo = _open_workspace_repo(workspace_id)
     if repo is None:
@@ -3388,7 +3442,10 @@ async def git_commit_inline(
     commit e devolve ``{"status": "hooks_ok"}`` ou ``{"status": "hooks_failed",
     "message": "<saída dos hooks>"}``.
     """
-    from backend.workbenches.git.tools.git import _git_commit_impl, _run_pre_commit_hooks
+    from backend.workbenches.git.tools.git import (
+        _git_commit_impl,
+        _run_pre_commit_hooks,
+    )
 
     repo = _open_workspace_repo(workspace_id)
     if repo is None:
@@ -3771,7 +3828,11 @@ class SelectGitRepoRequest(BaseModel):
 
 
 async def _git_repos_payload(root: Path) -> GitReposResponse:
-    from backend.files.workspace.git_repos import discover_repos, read_git_repo_setting, resolve_repo_dir
+    from backend.files.workspace.git_repos import (
+        discover_repos,
+        read_git_repo_setting,
+        resolve_repo_dir,
+    )
 
     repos = await asyncio.to_thread(discover_repos, root)
     configured = read_git_repo_setting(root)
@@ -3815,7 +3876,11 @@ async def select_git_repo(
     confiado (é uma escrita no projeto) e um caminho que seja um repositório
     dentro do workspace; vazio volta ao padrão.
     """
-    from backend.files.workspace.git_repos import normalize_repo_path, resolve_repo_dir, write_git_repo_setting
+    from backend.files.workspace.git_repos import (
+        normalize_repo_path,
+        resolve_repo_dir,
+        write_git_repo_setting,
+    )
     from backend.files.workspace.workspace import workspace_registry
 
     ws = workspace_registry.get(workspace_id)
@@ -4109,9 +4174,9 @@ async def pr_list(
     state: Annotated[str, Query()] = "open",
 ) -> PullRequestListResponse:
     """Lista PRs do repositório via ``gh pr list``."""
+    from backend.integrations.gh.tools.gh import _resolve_cwd
     from backend.integrations.github.github_cli import run_gh_command as _gh_run
     from backend.tools.context import ToolContext
-    from backend.integrations.gh.tools.gh import _resolve_cwd
 
     # O Workbench usa a mesma integração GitHub do agente. Sem propagar o
     # usuário autenticado, ``_gh_run`` ignorava o token salvo em Integrações
@@ -4174,9 +4239,9 @@ async def pr_create(
     workspace_id: str, body: PullRequestCreateRequest, request: Request
 ) -> StatusResponse:
     """Cria um PR da branch atual via ``gh pr create``."""
+    from backend.integrations.gh.tools.gh import _resolve_cwd
     from backend.integrations.github.github_cli import run_gh_command as _gh_run
     from backend.tools.context import ToolContext
-    from backend.integrations.gh.tools.gh import _resolve_cwd
 
     if not body.title.strip():
         return StatusResponse(status="error", message="Título do PR é obrigatório.")
@@ -5375,7 +5440,10 @@ import collections as _collections
 import time as _time
 
 from backend.core.observability.subprocess_logging import pipe_to_logger
-from backend.host.sidecars.subprocess_sidecar_utils import sidecar_process_options, terminate_gracefully
+from backend.host.sidecars.subprocess_sidecar_utils import (
+    sidecar_process_options,
+    terminate_gracefully,
+)
 
 _browser_procs: dict[str, _asyncio.subprocess.Process] = {}
 _browser_log_tasks: dict[str, _asyncio.Task[None]] = {}
@@ -6073,7 +6141,9 @@ async def _maybe_emit_job_event(job_id: str) -> None:
     """
     if job_id not in _RAG_JOBS:
         return
-    from backend.models.embedding.queue import get_configured_embedding_queue as get_embedding_queue
+    from backend.models.embedding.queue import (
+        get_configured_embedding_queue as get_embedding_queue,
+    )
     from backend.settings import settings
 
     try:
@@ -6186,8 +6256,8 @@ async def delete_rag_bucket(workspace_id: str, bucket_id: str) -> JsonObject:
     não impede a remoção do catálogo — a tabela pode já não existir
     (bucket criado mas nunca ingerido) ou o storage estar indisponível."""
     from backend.memory import rag_buckets
-    from backend.storage.factory import get_vector_store_backend
     from backend.settings.workspace.runtime_settings import runtime_settings
+    from backend.storage.factory import get_vector_store_backend
 
     bucket = rag_buckets.get_bucket(runtime_settings, bucket_id)
     if bucket is None:
@@ -6259,7 +6329,11 @@ async def search_memory_unified(
 
     `types` aceita `fact,document`; valores desconhecidos são ignorados.
     """
-    from backend.memory.memory_index import ALL_MEMORY_HIT_TYPES, MemoryHitType, search_unified_memory
+    from backend.memory.memory_index import (
+        ALL_MEMORY_HIT_TYPES,
+        MemoryHitType,
+        search_unified_memory,
+    )
 
     ws = require_workspace_access(workspace_id, request)
     if ws is None:
@@ -6307,10 +6381,13 @@ async def rag_ingest(
 
     from fastapi import HTTPException
 
-    from backend.models.embedding.rag_ingest import ingest_directory
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
-    from backend.memory import rag_buckets
     from backend.auth.security import is_safe_file_path
+    from backend.memory import rag_buckets
+    from backend.models.embedding.rag_ingest import ingest_directory
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
     from backend.settings.workspace.runtime_settings import runtime_settings
 
     if not is_safe_file_path(body.path):
@@ -6423,9 +6500,12 @@ async def rag_ingest_preview(
 
     from fastapi import HTTPException
 
-    from backend.models.embedding.rag_ingest import list_matching_files
-    from backend.settings.safe_roots import SafeRootPersistenceError, get_safe_root_registry
     from backend.auth.security import is_safe_file_path
+    from backend.models.embedding.rag_ingest import list_matching_files
+    from backend.settings.safe_roots import (
+        SafeRootPersistenceError,
+        get_safe_root_registry,
+    )
 
     if not is_safe_file_path(path):
         raise HTTPException(
@@ -6470,7 +6550,9 @@ async def rag_job_status(workspace_id: str, job_id: str) -> RagJobStatus:
     meta = _RAG_JOBS.get(job_id)
     if meta is None or meta.get("workspace_id") != workspace_id:
         raise HTTPException(status_code=404, detail="Job não encontrado.")
-    from backend.models.embedding.queue import get_configured_embedding_queue as get_embedding_queue
+    from backend.models.embedding.queue import (
+        get_configured_embedding_queue as get_embedding_queue,
+    )
     from backend.settings import settings
 
     try:
@@ -6523,7 +6605,9 @@ async def retry_rag_job(workspace_id: str, job_id: str) -> dict[str, int]:
 @workspace_scoped_router.get("/rag/jobs", response_model=list[RagJobStatus])
 async def rag_jobs(workspace_id: str) -> list[RagJobStatus]:
     """Lista os jobs de indexação deste workspace com seu progresso atual."""
-    from backend.models.embedding.queue import get_configured_embedding_queue as get_embedding_queue
+    from backend.models.embedding.queue import (
+        get_configured_embedding_queue as get_embedding_queue,
+    )
     from backend.settings import settings
 
     out: list[RagJobStatus] = []

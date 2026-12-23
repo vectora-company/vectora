@@ -25,7 +25,12 @@ import httpx
 from pydantic import TypeAdapter
 
 from backend.core.types.contracts import JsonObject, JsonValue
-from backend.providers.types.dmr import DmrJobPhase, DmrJobState, DmrOperation, DockerHostInfo
+from backend.providers.types.dmr import (
+    DmrJobPhase,
+    DmrJobState,
+    DmrOperation,
+    DockerHostInfo,
+)
 
 logger = logging.getLogger(__name__)
 

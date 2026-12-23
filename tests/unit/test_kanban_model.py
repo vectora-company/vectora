@@ -198,7 +198,11 @@ class TestHeartbeatClaim:
         está genuinamente em uso seria liberado — com heartbeat estendendo
         antes do vencimento original, `release_stale_claims()` não libera
         mais nesse ponto."""
-        from backend.scheduling.kanban import claim_task, heartbeat_claim, release_stale_claims
+        from backend.scheduling.kanban import (
+            claim_task,
+            heartbeat_claim,
+            release_stale_claims,
+        )
 
         await _cria(db, "t1", status="ready")
         await claim_task("t1", "run-longa", ttl_s=-1)
@@ -216,7 +220,11 @@ class TestHeartbeatClaim:
         """Erro/borda: um heartbeat de um `run_id` que não é o dono do claim
         (worker zumbi, race de cancelamento) não pode estender o claim de
         outro — senão um worker morto manteria vivo o claim de um vivo."""
-        from backend.scheduling.kanban import claim_task, heartbeat_claim, release_stale_claims
+        from backend.scheduling.kanban import (
+            claim_task,
+            heartbeat_claim,
+            release_stale_claims,
+        )
 
         await _cria(db, "t1", status="ready")
         await claim_task("t1", "run-real", ttl_s=-1)
@@ -269,7 +277,11 @@ class TestReviewFuncional:
     async def test_approve_review_move_para_done_e_registra_comentario(
         self, db: Connection
     ) -> None:
-        from backend.scheduling.kanban import approve_review, get_task_status, list_comments
+        from backend.scheduling.kanban import (
+            approve_review,
+            get_task_status,
+            list_comments,
+        )
 
         await _cria(db, "t1", status="review")
         await approve_review("t1", "user-1")
@@ -354,7 +366,11 @@ class TestDependencias:
     async def test_pai_concluido_promove_o_filho_pra_ready(
         self, db: Connection
     ) -> None:
-        from backend.scheduling.kanban import add_dependency, get_task_status, recompute_ready
+        from backend.scheduling.kanban import (
+            add_dependency,
+            get_task_status,
+            recompute_ready,
+        )
 
         await _cria(db, "pai", status="done")
         await _cria(db, "filho", status="todo")
@@ -367,7 +383,11 @@ class TestDependencias:
     async def test_pai_pendente_nao_promove(self, db: Connection) -> None:
         """Erro/borda: promover cedo faz o filho rodar sem o resultado do
         pai — a dependência existe justamente por isso."""
-        from backend.scheduling.kanban import add_dependency, get_task_status, recompute_ready
+        from backend.scheduling.kanban import (
+            add_dependency,
+            get_task_status,
+            recompute_ready,
+        )
 
         await _cria(db, "pai", status="running")
         await _cria(db, "filho", status="todo")
@@ -379,7 +399,11 @@ class TestDependencias:
     @pytest.mark.asyncio
     async def test_filho_com_dois_pais_espera_os_dois(self, db: Connection) -> None:
         """Erro/borda: promover com um pai pronto ignoraria o outro."""
-        from backend.scheduling.kanban import add_dependency, get_task_status, recompute_ready
+        from backend.scheduling.kanban import (
+            add_dependency,
+            get_task_status,
+            recompute_ready,
+        )
 
         await _cria(db, "pai1", status="done")
         await _cria(db, "pai2", status="running")
@@ -417,7 +441,11 @@ class TestDependencias:
         """Links HTTP: `add_dependency` só era chamado
         internamente pela tool `kanban_decompose`, sem endpoint pra editar
         dependências no drawer."""
-        from backend.scheduling.kanban import add_dependency, get_dependencies, remove_dependency
+        from backend.scheduling.kanban import (
+            add_dependency,
+            get_dependencies,
+            remove_dependency,
+        )
 
         await _cria(db, "pai", status="done")
         await _cria(db, "filho", status="todo")
@@ -518,7 +546,11 @@ class TestEscalonamentoDeBloqueio:
     async def test_bloqueios_abaixo_do_limite_ficam_em_blocked(
         self, db: Connection
     ) -> None:
-        from backend.scheduling.kanban import BLOCK_RECURRENCE_LIMIT, block_task, get_task_status
+        from backend.scheduling.kanban import (
+            BLOCK_RECURRENCE_LIMIT,
+            block_task,
+            get_task_status,
+        )
 
         await _cria(db, "t1", status="ready")
         for _ in range(BLOCK_RECURRENCE_LIMIT - 1):
@@ -531,7 +563,11 @@ class TestEscalonamentoDeBloqueio:
     async def test_bloqueio_atinge_o_limite_escala_pra_triage(
         self, db: Connection
     ) -> None:
-        from backend.scheduling.kanban import BLOCK_RECURRENCE_LIMIT, block_task, get_task_status
+        from backend.scheduling.kanban import (
+            BLOCK_RECURRENCE_LIMIT,
+            block_task,
+            get_task_status,
+        )
 
         await _cria(db, "t1", status="ready")
         for _ in range(BLOCK_RECURRENCE_LIMIT):
@@ -547,7 +583,11 @@ class TestEscalonamentoDeBloqueio:
     ) -> None:
         """Erro/borda: dependência é resolvida pela máquina, não é uma
         falha real da task — não pode empurrar o card pra triage."""
-        from backend.scheduling.kanban import BLOCK_RECURRENCE_LIMIT, block_task, get_task_status
+        from backend.scheduling.kanban import (
+            BLOCK_RECURRENCE_LIMIT,
+            block_task,
+            get_task_status,
+        )
 
         await _cria(db, "t1", status="ready")
         for _ in range(BLOCK_RECURRENCE_LIMIT + 2):
@@ -608,7 +648,11 @@ class TestTransicaoManual:
     ) -> None:
         """`blocked→ready` reaproveita `unblock_task` — não é um `set_status`
         cru, senão o card voltaria pra `ready` com o motivo do bloqueio preso."""
-        from backend.scheduling.kanban import block_task, get_task_status, manual_transition
+        from backend.scheduling.kanban import (
+            block_task,
+            get_task_status,
+            manual_transition,
+        )
 
         await _cria(db, "t1", status="ready")
         await block_task("t1", "needs_input", "falta chave")
@@ -851,7 +895,12 @@ class TestTimelineDeEventos:
     async def test_transicoes_reais_gravam_a_timeline_em_ordem_cronologica(
         self, db: Connection
     ) -> None:
-        from backend.scheduling.kanban import block_task, list_events, set_status, unblock_task
+        from backend.scheduling.kanban import (
+            block_task,
+            list_events,
+            set_status,
+            unblock_task,
+        )
 
         await _cria(db, "t1", status="ready")
         await set_status("t1", "running")

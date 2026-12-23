@@ -223,7 +223,9 @@ class TestGetStore:
 def store(monkeypatch: pytest.MonkeyPatch) -> NativeInMemoryStore:
     """Executa a operação store."""
     real_store = NativeInMemoryStore()
-    monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: real_store)
+    monkeypatch.setattr(
+        "backend.memory.tools.memory._get_store", lambda ctx: real_store
+    )
 
     async def _fake_agent_store() -> NativeInMemoryStore:
         """Executa a operação  fake agent store."""

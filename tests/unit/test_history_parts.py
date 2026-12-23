@@ -3,8 +3,16 @@
 from __future__ import annotations
 
 from backend.chat.agent_factory import _history_pairs_from_messages, _history_parts
-from backend.conversations.types.history import RESULT_PREVIEW_CHARS, HistoryToolCallPart
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage
+from backend.conversations.types.history import (
+    RESULT_PREVIEW_CHARS,
+    HistoryToolCallPart,
+)
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+)
 
 
 def _snapshot() -> list[tuple[int, VMessage]]:

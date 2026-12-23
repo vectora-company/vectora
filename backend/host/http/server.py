@@ -39,52 +39,64 @@ from fastapi.responses import Response as FastAPIResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from backend.host.http.handlers.admin import router as admin_router
-from backend.identity.http.handlers.agent_profiles import router as agent_profiles_router
-from backend.files.http.handlers.artifacts import router as artifacts_router
 from backend.auth.http.handlers.auth import router as auth_router
-from backend.chat.http.handlers.autopsy import router as autopsy_router
-from backend.scheduling.http.handlers.background import router as background_router
-from backend.workbenches.tasks.http.handlers.boards import router as boards_router
-from backend.workbenches.browser.http.handlers.browser_workbench import router as browser_workbench_router
-from backend.chat.http.handlers.chat import router as chat_router
-from backend.conversations.http.handlers.chat_transfer import router as chat_transfer_router
-from backend.integrations.http.handlers.connect import router as connect_router
-from backend.memory.http.handlers.context_graph import router as graph_router
-from backend.scheduling.http.handlers.dag import router as dag_router
-from backend.onboarding.http.handlers.distribution import router as distribution_router
-from backend.mcp.http.handlers.extensions import router as extensions_router
-from backend.onboarding.http.handlers.feedback import router as feedback_router
-from backend.settings.http.handlers.flags import router as flags_router
-from backend.integrations.http.handlers.gateway import router as gateway_router
-from backend.integrations.http.handlers.github import router as github_router
-from backend.onboarding.http.handlers.license import router as license_router
-from backend.mcp.http.handlers.mcp_marketplace import router as mcp_marketplace_router
-from backend.memory.http.handlers.memory import router as memory_router
-from backend.memory.http.handlers.memory_buckets import router as memory_buckets_router
-from backend.models.http.handlers.models import router as models_router
 from backend.auth.http.handlers.oauth import router as oauth_router
 from backend.auth.http.handlers.oidc import router as oidc_router
-from backend.mcp.http.handlers.plugins import router as plugins_router
-from backend.core.http.handlers.protocol import router as protocol_router
-from backend.providers.http.handlers.provider_routing import router as provider_routing_router
-from backend.memory.http.handlers.rag import router as rag_router
+from backend.chat.http.handlers.autopsy import router as autopsy_router
+from backend.chat.http.handlers.chat import router as chat_router
+from backend.conversations.http.handlers.chat_transfer import (
+    router as chat_transfer_router,
+)
 from backend.conversations.http.handlers.share import router as share_router
-from backend.mcp.http.handlers.skills import router as skills_router
-from backend.workbenches.terminal.http.handlers.terminal import router as terminal_router
 from backend.conversations.http.handlers.threads import router as thread_router
-from backend.tools.http.handlers.tools import router as tools_router
-from backend.onboarding.http.handlers.transfer import router as transfer_router
+from backend.core.evaluation.stages import emit_backend_stage
+from backend.core.http.handlers.protocol import router as protocol_router
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.files.http.handlers.artifacts import router as artifacts_router
 from backend.files.http.handlers.url_preview import router as url_preview_router
-from backend.models.http.handlers.usage import router as usage_router
-from backend.integrations.http.handlers.webhooks import router as webhooks_router
 from backend.files.http.handlers.workspaces import router as workspace_router
 from backend.files.http.handlers.workspaces import view_router as workspace_view_router
-from backend.files.http.handlers.workspaces import workspace_scoped_router as workspace_scoped_view_router
-from backend.core.evaluation.stages import emit_backend_stage
+from backend.files.http.handlers.workspaces import (
+    workspace_scoped_router as workspace_scoped_view_router,
+)
 from backend.host.availability import require_services, services_enabled
 from backend.host.desktop.launch_handshake import verify_launch_handshake
-from backend.core.types.contracts import JsonObject, JsonValue
+from backend.host.http.handlers.admin import router as admin_router
+from backend.identity.http.handlers.agent_profiles import (
+    router as agent_profiles_router,
+)
+from backend.integrations.http.handlers.connect import router as connect_router
+from backend.integrations.http.handlers.gateway import router as gateway_router
+from backend.integrations.http.handlers.github import router as github_router
+from backend.integrations.http.handlers.webhooks import router as webhooks_router
+from backend.mcp.http.handlers.extensions import router as extensions_router
+from backend.mcp.http.handlers.mcp_marketplace import router as mcp_marketplace_router
+from backend.mcp.http.handlers.plugins import router as plugins_router
+from backend.mcp.http.handlers.skills import router as skills_router
+from backend.memory.http.handlers.context_graph import router as graph_router
+from backend.memory.http.handlers.memory import router as memory_router
+from backend.memory.http.handlers.memory_buckets import router as memory_buckets_router
+from backend.memory.http.handlers.rag import router as rag_router
+from backend.models.http.handlers.models import router as models_router
+from backend.models.http.handlers.usage import router as usage_router
+from backend.onboarding.http.handlers.distribution import router as distribution_router
+from backend.onboarding.http.handlers.feedback import router as feedback_router
+from backend.onboarding.http.handlers.license import router as license_router
+from backend.onboarding.http.handlers.transfer import router as transfer_router
+from backend.providers.http.handlers.provider_routing import (
+    router as provider_routing_router,
+)
+from backend.scheduling.http.handlers.background import router as background_router
+from backend.scheduling.http.handlers.dag import router as dag_router
+from backend.settings.http.handlers.flags import router as flags_router
+from backend.tools.http.handlers.tools import router as tools_router
+from backend.workbenches.browser.http.handlers.browser_workbench import (
+    router as browser_workbench_router,
+)
+from backend.workbenches.tasks.http.handlers.boards import router as boards_router
+from backend.workbenches.terminal.http.handlers.terminal import (
+    router as terminal_router,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -337,7 +349,9 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
     # but the first chat fails with "sidecar ... não está em execução".
     if os.getenv("LLAMACPP_MODE", "external") == "managed":
         try:
-            from backend.providers.http.handlers.provider_routing import restore_managed_llamacpp
+            from backend.providers.http.handlers.provider_routing import (
+                restore_managed_llamacpp,
+            )
 
             restored = await restore_managed_llamacpp()
             if restored:
@@ -414,7 +428,10 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
     storage_maintenance_task: asyncio.Task[None] | None = None
     storage_maintenance_stop = threading.Event()
     try:
-        from backend.conversations.http.handlers.threads import cleanup_empty_threads, reconcile_vectora_sessions
+        from backend.conversations.http.handlers.threads import (
+            cleanup_empty_threads,
+            reconcile_vectora_sessions,
+        )
         from backend.conversations.thread_activity import prune as prune_thread_activity
 
         async def _reconcile_safe() -> None:
@@ -575,7 +592,9 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
         yield
     finally:
         try:
-            from backend.scheduling.background_task_registry import close_background_tasks
+            from backend.scheduling.background_task_registry import (
+                close_background_tasks,
+            )
 
             await close_background_tasks(timeout_seconds=5.0)
         except Exception:
@@ -675,7 +694,9 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
             )
 
         try:
-            from backend.providers.http.handlers.provider_routing import stop_managed_ollama
+            from backend.providers.http.handlers.provider_routing import (
+                stop_managed_ollama,
+            )
 
             await stop_managed_ollama()
         except Exception:
@@ -684,7 +705,9 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
             )
 
         try:
-            from backend.workbenches.browser.http.handlers.browser_workbench import close_all
+            from backend.workbenches.browser.http.handlers.browser_workbench import (
+                close_all,
+            )
 
             await close_all()
         except Exception:
@@ -734,7 +757,9 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
             logger.debug("api/server: erro ao encerrar sessões de browser")
 
         try:
-            from backend.workbenches.browser.search_fallback import close_search_fallback_browser
+            from backend.workbenches.browser.search_fallback import (
+                close_search_fallback_browser,
+            )
 
             close_search_fallback_browser()
         except Exception:

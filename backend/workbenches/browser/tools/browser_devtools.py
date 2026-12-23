@@ -18,12 +18,29 @@ from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
-from backend.workbenches.browser.session import close_tab, get_tab_state, has_browser_session, list_tabs, new_tab, select_tab, set_dialog_policy
 from backend.sandbox.egress_policy import async_is_url_allowed, is_url_allowed
-from backend.tools.policy_compiler import PolicySnapshot, compile_policy_snapshot
 from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot, compile_policy_snapshot
 from backend.tools.registry import ToolExtras, vtool
-from backend.workbenches.browser.types.browser import AxNode, AxValue, HeapDelta, HeapGroup, HeapSnapshot, LongTask, NetworkProfile, TraceAnalysis
+from backend.workbenches.browser.session import (
+    close_tab,
+    get_tab_state,
+    has_browser_session,
+    list_tabs,
+    new_tab,
+    select_tab,
+    set_dialog_policy,
+)
+from backend.workbenches.browser.types.browser import (
+    AxNode,
+    AxValue,
+    HeapDelta,
+    HeapGroup,
+    HeapSnapshot,
+    LongTask,
+    NetworkProfile,
+    TraceAnalysis,
+)
 
 if TYPE_CHECKING:
     from playwright.async_api import CDPSession

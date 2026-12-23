@@ -14,8 +14,8 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 
-from backend.files.assets import Asset
 from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.files.assets import Asset
 
 logger = logging.getLogger(__name__)
 

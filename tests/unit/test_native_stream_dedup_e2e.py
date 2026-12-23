@@ -20,15 +20,20 @@ from pathlib import Path
 
 import pytest
 
-from backend.host.http.native_stream import stream_engine_events
 from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
 from backend.chat.streaming.stream_events import EventSink
+from backend.conversations.types.message import (
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+    text_message,
+)
+from backend.core.types.contracts import JsonObject
+from backend.host.http.native_stream import stream_engine_events
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.core.types.contracts import JsonObject
-from backend.conversations.types.message import MessageRole, VMessage, VMessageChunk, text_message
 from tests.json_values import as_str
 
 

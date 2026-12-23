@@ -77,15 +77,27 @@ import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field, ValidationError
 
-from backend.host.http.handlers.admin import require_admin
 from backend.core.observability.subprocess_logging import pipe_to_logger
-from backend.settings.settings import CapabilityState
-from backend.settings import settings
-from backend.host.types.api import ModelCapabilities
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.host.http.handlers.admin import require_admin
+from backend.host.types.api import ModelCapabilities
 from backend.host.types.desktop import LlamacppStartResult, LlamacppStatus
-from backend.providers.types.dmr import DmrCancellation, DmrHttpStatus, DmrJobDetail, DmrJobList, DmrJobOutcome, DmrJobSummary, DmrModelList, DmrOperationResult, DmrStartResult, DmrStatus, DockerHostInfo
+from backend.providers.types.dmr import (
+    DmrCancellation,
+    DmrHttpStatus,
+    DmrJobDetail,
+    DmrJobList,
+    DmrJobOutcome,
+    DmrJobSummary,
+    DmrModelList,
+    DmrOperationResult,
+    DmrStartResult,
+    DmrStatus,
+    DockerHostInfo,
+)
 from backend.providers.types.providers import ProviderModel
+from backend.settings import settings
+from backend.settings.settings import CapabilityState
 
 if TYPE_CHECKING:
     from backend.providers.local.docker_model_runner import DmrJob
@@ -100,7 +112,11 @@ async def get_model_capabilities(
     provider: str | None = None, capability: str | None = None, refresh: bool = False
 ) -> ModelCapabilities:
     """Descobre modelos e capacidades anunciados pelos providers configurados."""
-    from backend.providers.model_catalog import MODEL_CAPABILITIES, invalidate_model_catalog, list_model_catalog
+    from backend.providers.model_catalog import (
+        MODEL_CAPABILITIES,
+        invalidate_model_catalog,
+        list_model_catalog,
+    )
 
     if capability and capability not in MODEL_CAPABILITIES:
         raise HTTPException(status_code=422, detail="Capability desconhecida")
@@ -2263,7 +2279,12 @@ def _dmr_job_detail(job: DmrJob) -> DmrJobDetail:
 @router.get("/dmr/status", dependencies=[DesktopBridge])
 async def get_dmr_status() -> DmrStatus:
     """Detecta Docker Model Runner e o contrato HTTP disponível no host local."""
-    from backend.providers.local.docker_model_runner import DEFAULT_DMR_BASE_URL, docker_host_info, docker_model_available, probe_dmr
+    from backend.providers.local.docker_model_runner import (
+        DEFAULT_DMR_BASE_URL,
+        docker_host_info,
+        docker_model_available,
+        probe_dmr,
+    )
 
     cli_available, cli_detail = await docker_model_available()
     host_info: DockerHostInfo
@@ -2323,7 +2344,10 @@ async def get_dmr_http_status(_: ProviderAdmin) -> DmrHttpStatus:
     assim o backend não precisa possuir nem iniciar o CLI Docker para atualizar
     o estado do provider.
     """
-    from backend.providers.local.docker_model_runner import DEFAULT_DMR_BASE_URL, probe_dmr
+    from backend.providers.local.docker_model_runner import (
+        DEFAULT_DMR_BASE_URL,
+        probe_dmr,
+    )
 
     base_url = settings.dmr_base_url or DEFAULT_DMR_BASE_URL
     probe = await probe_dmr(base_url)
@@ -2374,7 +2398,10 @@ async def set_dmr_config(body: DmrConfigRequest, _: ProviderAdmin) -> DmrHttpSta
 @router.post("/dmr/test", dependencies=[Depends(_require_provider_admin)])
 async def test_dmr_connection(body: DmrConfigRequest) -> DmrHttpStatus:
     """Testa um endpoint HTTP sem exigir Docker CLI ou Electron."""
-    from backend.providers.local.docker_model_runner import normalize_base_url, probe_dmr
+    from backend.providers.local.docker_model_runner import (
+        normalize_base_url,
+        probe_dmr,
+    )
 
     try:
         base_url = normalize_base_url(body.base_url)
@@ -2420,7 +2447,10 @@ async def create_dmr_model_job(body: DmrJobRequest, _: ProviderAdmin) -> DmrJobS
 @router.get("/dmr/models/jobs/{job_id}", dependencies=[DesktopBridge])
 async def get_dmr_model_job(job_id: str, _: ProviderAdmin) -> DmrJobDetail:
     """Consulta o estado de um job sem expor saída ilimitada do Docker."""
-    from backend.providers.local.docker_model_runner import get_model_job, restore_model_jobs
+    from backend.providers.local.docker_model_runner import (
+        get_model_job,
+        restore_model_jobs,
+    )
 
     if not re.fullmatch(r"[0-9a-f]{32}", job_id):
         raise HTTPException(status_code=400, detail="identificador de job inválido")
@@ -2488,7 +2518,10 @@ async def cancel_dmr_model_job(job_id: str, _: ProviderAdmin) -> DmrCancellation
 
 async def _prepare_dmr_model(body: DmrModelRequest) -> DmrOperationResult:
     """Prepara um modelo pelo plugin local, sem executar shell arbitrário."""
-    from backend.providers.local.docker_model_runner import prepare_model, validate_model_reference
+    from backend.providers.local.docker_model_runner import (
+        prepare_model,
+        validate_model_reference,
+    )
 
     try:
         reference = validate_model_reference(body.reference)
@@ -2529,7 +2562,12 @@ async def prepare_dmr_model(
 async def start_dmr_model(body: DmrModelRequest, _: ProviderAdmin) -> DmrStartResult:
     """Prepara, pré-carrega e valida o modelo antes de registrá-lo."""
     await _prepare_dmr_model(body)
-    from backend.providers.local.docker_model_runner import probe_dmr_inference, run_model, stop_model, validate_model_reference
+    from backend.providers.local.docker_model_runner import (
+        probe_dmr_inference,
+        run_model,
+        stop_model,
+        validate_model_reference,
+    )
 
     try:
         reference = validate_model_reference(body.reference)
@@ -2572,7 +2610,10 @@ async def start_dmr_model(body: DmrModelRequest, _: ProviderAdmin) -> DmrStartRe
 @router.post("/dmr/models/stop", dependencies=[DesktopBridge])
 async def stop_dmr_model(body: DmrModelRequest, _: ProviderAdmin) -> DmrOperationResult:
     """Pede parada ao Docker sem remover o modelo armazenado."""
-    from backend.providers.local.docker_model_runner import stop_model, validate_model_reference
+    from backend.providers.local.docker_model_runner import (
+        stop_model,
+        validate_model_reference,
+    )
 
     try:
         reference = validate_model_reference(body.reference)
@@ -2589,7 +2630,10 @@ async def remove_dmr_model(
     """Remove o modelo somente quando a UI envia confirmação explícita."""
     if not confirm:
         raise HTTPException(status_code=400, detail="confirmação explícita necessária")
-    from backend.providers.local.docker_model_runner import remove_model, validate_model_reference
+    from backend.providers.local.docker_model_runner import (
+        remove_model,
+        validate_model_reference,
+    )
 
     try:
         value = validate_model_reference(reference)
@@ -4981,8 +5025,16 @@ from pydantic import BaseModel, Field
 from backend.core.contracts import ProviderCapability
 from backend.models.decision.systemone.errors import SystemOneAuthenticationError
 from backend.models.decision.systemone.laya_local import LayaHealth, LayaLocalAdapter
-from backend.models.decision.systemone.settings import SystemOneSettings, get_systemone_provider
-from backend.models.decision.systemone.types import DecisionProviderType, NoulQuestion, ProviderCapabilities, SystemOneRequest
+from backend.models.decision.systemone.settings import (
+    SystemOneSettings,
+    get_systemone_provider,
+)
+from backend.models.decision.systemone.types import (
+    DecisionProviderType,
+    NoulQuestion,
+    ProviderCapabilities,
+    SystemOneRequest,
+)
 
 
 class SystemOneStatusResponse(BaseModel):
@@ -5120,7 +5172,9 @@ async def get_decision_models_status(
             # its account id is not configured).  Readiness is handled below
             # and remains false in that situation.
             if provider_name == "clef-api" and not provider_settings.clef_account_id:
-                from backend.models.decision.systemone.api_adapters import ClefApiAdapter
+                from backend.models.decision.systemone.api_adapters import (
+                    ClefApiAdapter,
+                )
 
                 provider = ClefApiAdapter(
                     api_key=settings.clef_api_key or "",

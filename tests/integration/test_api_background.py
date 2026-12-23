@@ -19,13 +19,29 @@ import pytest
 from fastapi import BackgroundTasks, HTTPException, Request
 
 import backend
-from backend.conversations.http.handlers import threads as thread_handler
-from backend.scheduling.http.handlers.background import CreateLinkRequest, CreateTaskRequest, ResumeRunRequest, UpdateTaskRequest, add_link_endpoint, approve_review_endpoint, delete_task_endpoint, get_board, get_runs, get_tasks, patch_task, post_task, remove_link_endpoint, resume_run_endpoint, run_task_endpoint
-from backend.chat.hitl.hitl import ApprovalGate
-from backend.storage.persistence.native.session_store import SessionStore
-from backend.scheduling import background_tasks as bg
 from backend.chat import agent_factory
 from backend.chat.agent_factory import NativeAgent
+from backend.chat.hitl.hitl import ApprovalGate
+from backend.conversations.http.handlers import threads as thread_handler
+from backend.scheduling import background_tasks as bg
+from backend.scheduling.http.handlers.background import (
+    CreateLinkRequest,
+    CreateTaskRequest,
+    ResumeRunRequest,
+    UpdateTaskRequest,
+    add_link_endpoint,
+    approve_review_endpoint,
+    delete_task_endpoint,
+    get_board,
+    get_runs,
+    get_tasks,
+    patch_task,
+    post_task,
+    remove_link_endpoint,
+    resume_run_endpoint,
+    run_task_endpoint,
+)
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.registry import ToolRegistry
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
@@ -820,7 +836,9 @@ async def test_manual_run_creates_run_and_registers_thread(
     ) -> None:
         upserts.append(thread_id)
 
-    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _upsert)
+    monkeypatch.setattr(
+        "backend.conversations.http.handlers.threads._upsert_session", _upsert
+    )
 
     created = await post_task(
         _req(),

@@ -26,8 +26,17 @@ from backend.sandbox import audit
 from backend.sandbox.dry_run import build_bwrap_command, python_runtime_paths
 from backend.sandbox.egress_proxy import egress_registry
 from backend.sandbox.linux import build_seccomp_filter
-from backend.sandbox.policy import SandboxPolicy, detect_wsl2, effective_network, policy_digest
-from backend.sandbox.windows import assign_job_object_kill_on_close, build_soft_env, close_job_handle
+from backend.sandbox.policy import (
+    SandboxPolicy,
+    detect_wsl2,
+    effective_network,
+    policy_digest,
+)
+from backend.sandbox.windows import (
+    assign_job_object_kill_on_close,
+    build_soft_env,
+    close_job_handle,
+)
 
 if TYPE_CHECKING:
     from backend.core.types.contracts import JsonObject, JsonValue

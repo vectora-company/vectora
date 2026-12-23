@@ -24,13 +24,36 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 
-from backend.models.decision.systemone.errors import SystemOneCapabilityError, SystemOneError, SystemOneRateLimitError, SystemOneTimeoutError, SystemOneValidationError
-from backend.models.decision.systemone.patterns import DEFAULT_PATTERN_REGISTRY, DecisionPatternRegistry, DecisionPatternSpec, PatternOperationMode, serialize_canonical_state
-from backend.models.decision.systemone.policy import DecisionPolicyEngine, PolicyEvaluationResult
+from backend.core.types.contracts import JsonObject
+from backend.models.decision.systemone.errors import (
+    SystemOneCapabilityError,
+    SystemOneError,
+    SystemOneRateLimitError,
+    SystemOneTimeoutError,
+    SystemOneValidationError,
+)
+from backend.models.decision.systemone.patterns import (
+    DEFAULT_PATTERN_REGISTRY,
+    DecisionPatternRegistry,
+    DecisionPatternSpec,
+    PatternOperationMode,
+    serialize_canonical_state,
+)
+from backend.models.decision.systemone.policy import (
+    DecisionPolicyEngine,
+    PolicyEvaluationResult,
+)
 from backend.models.decision.systemone.protocol import SystemOneProvider
 from backend.models.decision.systemone.settings import SystemOneSettings
-from backend.models.decision.systemone.types import ChoiceAnswer, ChoiceQuestion, ScoreAnswer, SystemOneQuestion, SystemOneRequest, SystemOneResponse, SystemOneUsage
-from backend.core.types.contracts import JsonObject
+from backend.models.decision.systemone.types import (
+    ChoiceAnswer,
+    ChoiceQuestion,
+    ScoreAnswer,
+    SystemOneQuestion,
+    SystemOneRequest,
+    SystemOneResponse,
+    SystemOneUsage,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable

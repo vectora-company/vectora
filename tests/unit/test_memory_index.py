@@ -13,9 +13,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.memory.memory_index import _search_facts, search_unified_memory
 from backend.core.testing.mocks import NativeInMemoryStore
 from backend.core.types.contracts import JsonObject
+from backend.memory.memory_index import _search_facts, search_unified_memory
 
 
 @pytest.fixture

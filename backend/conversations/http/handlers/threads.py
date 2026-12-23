@@ -44,8 +44,8 @@ if TYPE_CHECKING:
 
     import aiosqlite
 
-    from backend.storage.persistence.native.session_store import SessionStore
     from backend.conversations.types.history import ThreadHistoryEntry
+    from backend.storage.persistence.native.session_store import SessionStore
     from backend.storage.types.sql import SqlValue
 
 
@@ -76,11 +76,48 @@ def _read_relative_nofollow(root: Path, parts: list[str]) -> bytes:
             os.close(fd)
 
 
-from backend.host.http.schemas import AgentRun, AgentRunTimelineEntry, AgentRunTimelineResponse, ConversationBranch, ConversationBranchComparison, ConversationBranchesResponse, CountThreadsRequest, CountThreadsResponse, CreateThreadRequest, DeleteThreadRequest, DiffHunk, GenerateTitleRequest, GenerateTitleResponse, GetHistoryRequest, GetHistoryResponse, GetThreadPinsRequest, GetThreadRequest, HistoryMessage, HITLEvent, ListThreadsRequest, ListThreadsResponse, PagedHistoryResponse, RemoteActivity, SetThreadPinsRequest, StructuredQuestionAnswerRequest, StructuredQuestionResponse, Thread, ThreadLastMessagePreview, ThreadPinsResponse, ThreadUsageResponse, TodoItem, UpdateThreadRequest
-from backend.storage.persistence.native.ledger import ThreadLedgerEvent, ThreadSummary, ensure_thread_backfilled
-from backend.conversations.thread_activity import get_remote_activity
-from backend.identity.device_id import validate_device_id
 from backend.auth.types.permission import PERMISSION_MODES, PermissionMode
+from backend.conversations.thread_activity import get_remote_activity
+from backend.host.http.schemas import (
+    AgentRun,
+    AgentRunTimelineEntry,
+    AgentRunTimelineResponse,
+    ConversationBranch,
+    ConversationBranchComparison,
+    ConversationBranchesResponse,
+    CountThreadsRequest,
+    CountThreadsResponse,
+    CreateThreadRequest,
+    DeleteThreadRequest,
+    DiffHunk,
+    GenerateTitleRequest,
+    GenerateTitleResponse,
+    GetHistoryRequest,
+    GetHistoryResponse,
+    GetThreadPinsRequest,
+    GetThreadRequest,
+    HistoryMessage,
+    HITLEvent,
+    ListThreadsRequest,
+    ListThreadsResponse,
+    PagedHistoryResponse,
+    RemoteActivity,
+    SetThreadPinsRequest,
+    StructuredQuestionAnswerRequest,
+    StructuredQuestionResponse,
+    Thread,
+    ThreadLastMessagePreview,
+    ThreadPinsResponse,
+    ThreadUsageResponse,
+    TodoItem,
+    UpdateThreadRequest,
+)
+from backend.identity.device_id import validate_device_id
+from backend.storage.persistence.native.ledger import (
+    ThreadLedgerEvent,
+    ThreadSummary,
+    ensure_thread_backfilled,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -1853,8 +1890,8 @@ async def _ai_title(user_text: str, assistant_text: str) -> str:
     """
     fallback = " ".join(user_text.split()[:6]).strip(" .\"'") or "Nova conversa"
     try:
-        from backend.core.utils import load_native_llm
         from backend.conversations.types.message import MessageRole, text_message
+        from backend.core.utils import load_native_llm
 
         llm = load_native_llm()
         prompt = (
@@ -2062,7 +2099,11 @@ async def rewind_thread(
             detail="workspace_id é obrigatório para o rewind (passe via query param).",
         )
 
-    from backend.files.workspace.workspace import WorkspaceLockTimeoutError, acquire_workspace_lock, workspace_registry
+    from backend.files.workspace.workspace import (
+        WorkspaceLockTimeoutError,
+        acquire_workspace_lock,
+        workspace_registry,
+    )
 
     ws = workspace_registry.get(wid)
     if ws is None:
@@ -2086,7 +2127,9 @@ async def rewind_thread(
 
         try:
             async with acquire_workspace_lock(wid, thread_id, timeout=5.0):
-                from backend.storage.persistence.checkpoint import restore_git_checkpoint
+                from backend.storage.persistence.checkpoint import (
+                    restore_git_checkpoint,
+                )
 
                 result = restore_git_checkpoint(repo, git_sha)
         except WorkspaceLockTimeoutError as lock_exc:
@@ -2106,7 +2149,9 @@ async def rewind_thread(
             )
         try:
             async with acquire_workspace_lock(wid, thread_id, timeout=5.0):
-                from backend.storage.persistence.checkpoint import restore_snapshot_checkpoint
+                from backend.storage.persistence.checkpoint import (
+                    restore_snapshot_checkpoint,
+                )
 
                 result = restore_snapshot_checkpoint(_snapshot_path, ws.cwd)
         except WorkspaceLockTimeoutError as lock_exc:

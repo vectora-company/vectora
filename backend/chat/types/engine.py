@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, TypedDict
 from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
-    from backend.tools.context import ToolContext
     from backend.conversations.types.message import VMessage
+    from backend.tools.context import ToolContext
 
 type ApprovalPredicate = Callable[[str, ToolContext, JsonObject, list[VMessage]], bool]
 """Decide se uma chamada de ferramenta pausa o turno para aprovação."""

@@ -14,9 +14,17 @@ from __future__ import annotations
 import asyncio
 import logging
 
+from backend.core.types.contracts import (
+    JsonObject,
+    float_vector,
+    int_or_zero,
+    object_or_empty,
+)
 from backend.providers.base import Embeddings
-from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.core.types.contracts import JsonObject, float_vector, int_or_zero, object_or_empty
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 
 logger = logging.getLogger(__name__)
 

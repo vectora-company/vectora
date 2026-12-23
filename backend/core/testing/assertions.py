@@ -1,7 +1,7 @@
 """Asserções de teste sobre `VMessage` (`backend/vtypes/message.py`)."""
 
-from backend.core.types.contracts import JsonObject, JsonValue
 from backend.conversations.types.message import MessageRole, VMessage
+from backend.core.types.contracts import JsonObject, JsonValue
 
 
 def assert_tool_called(

@@ -37,7 +37,9 @@ class TestGatewayStatusSemToken:
         """Erro/borda: nunca conectou é um estado NEUTRO (never_connected),
         distinto de um erro real — a UI não deve tratar como falha."""
         token_path = tmp_path / "gateway_token"
-        with patch("backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path):
+        with patch(
+            "backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path
+        ):
             res = self._app().get("/gateway/status")
         assert res.status_code == 200
         data = res.json()
@@ -97,7 +99,9 @@ class TestGatewayStatusComToken:
         mock_session_ctx.__aenter__ = AsyncMock(return_value=mock_session)
         mock_session_ctx.__aexit__ = AsyncMock(return_value=None)
 
-        with patch("backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path):
+        with patch(
+            "backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path
+        ):
             with patch(
                 "backend.integrations.http.handlers.gateway.aiohttp.ClientSession",
                 return_value=mock_session_ctx,
@@ -118,7 +122,9 @@ class TestGatewayStatusComToken:
         token_path = tmp_path / "gateway_token"
         token_path.write_text("abc123")
 
-        with patch("backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path):
+        with patch(
+            "backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path
+        ):
             with patch(
                 "backend.integrations.http.handlers.gateway.aiohttp.ClientSession",
                 side_effect=Exception("network error"),
@@ -149,7 +155,9 @@ class TestGatewayStatusComToken:
         mock_session_ctx.__aenter__ = AsyncMock(return_value=mock_session)
         mock_session_ctx.__aexit__ = AsyncMock(return_value=None)
 
-        with patch("backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path):
+        with patch(
+            "backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path
+        ):
             with patch(
                 "backend.integrations.http.handlers.gateway.aiohttp.ClientSession",
                 return_value=mock_session_ctx,
@@ -184,7 +192,9 @@ class TestGatewayRevoke:
 
     def test_retorna_404_sem_token(self, tmp_path: Path) -> None:
         token_path = tmp_path / "gateway_token"
-        with patch("backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path):
+        with patch(
+            "backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path
+        ):
             res = self._app().post("/gateway/revoke")
         assert res.status_code == 404
 
@@ -203,7 +213,9 @@ class TestGatewayRevoke:
         mock_session_ctx.__aenter__ = AsyncMock(return_value=mock_session)
         mock_session_ctx.__aexit__ = AsyncMock(return_value=None)
 
-        with patch("backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path):
+        with patch(
+            "backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path
+        ):
             with patch(
                 "backend.integrations.http.handlers.gateway.aiohttp.ClientSession",
                 return_value=mock_session_ctx,
@@ -218,7 +230,9 @@ class TestGatewayRevoke:
         token_path = tmp_path / "gateway_token"
         token_path.write_text("abc123")
 
-        with patch("backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path):
+        with patch(
+            "backend.integrations.http.handlers.gateway._TOKEN_PATH", token_path
+        ):
             with patch(
                 "backend.integrations.http.handlers.gateway.aiohttp.ClientSession",
                 side_effect=Exception("network error"),

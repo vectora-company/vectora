@@ -15,8 +15,8 @@ from typing import (
     cast,
 )
 
-from backend.settings import settings
 from backend.core.types.contracts import JsonValue
+from backend.settings import settings
 
 if TYPE_CHECKING:
     import asyncpg
@@ -295,7 +295,9 @@ class MediaQuota:
                         )
                         if not updated.endswith("1"):
                             try:
-                                from backend.core.observability.telemetry import telemetry
+                                from backend.core.observability.telemetry import (
+                                    telemetry,
+                                )
 
                                 telemetry.record_media_quota(
                                     "blocked",

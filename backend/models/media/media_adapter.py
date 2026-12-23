@@ -7,11 +7,11 @@ from typing import (
     TYPE_CHECKING,
 )
 
-from backend.tools.tool_policy import is_allowed
 from backend.models.media.media_billing import apply_media_billing_source
 from backend.settings import settings
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
+from backend.tools.tool_policy import is_allowed
 
 if TYPE_CHECKING:
     from backend.core.types.contracts import JsonObject

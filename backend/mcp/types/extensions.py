@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING, Protocol, TypedDict
 if TYPE_CHECKING:
     from collections.abc import Collection
 
-    from backend.tools.context import ToolContext
     from backend.core.types.contracts import JsonObject
+    from backend.tools.context import ToolContext
 
 
 class ExtensionClient(Protocol):

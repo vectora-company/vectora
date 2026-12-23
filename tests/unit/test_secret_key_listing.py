@@ -92,7 +92,9 @@ async def test_secret_key_listing_isolated_between_real_internal_vaults(
         await provider.set("alice", "ALICE_TOKEN", "alice-secret-value")
         await provider.set("bob", "BOB_TOKEN", "bob-secret-value")
 
-        monkeypatch.setattr("backend.auth.secrets.get_secrets_provider", lambda: provider)
+        monkeypatch.setattr(
+            "backend.auth.secrets.get_secrets_provider", lambda: provider
+        )
         result = await auth.list_secret_keys(_request(SimpleNamespace(id="alice")))
 
         assert result == {"keys": ["ALICE_TOKEN"]}

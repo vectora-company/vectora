@@ -30,9 +30,15 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
-from backend.host.availability import require_services, services_enabled
-from backend.onboarding.license import LicenseError, clear_license_cache, read_cached_status, validate_license_async, write_token_to_config
 from backend.core.types.contracts import JsonObject
+from backend.host.availability import require_services, services_enabled
+from backend.onboarding.license import (
+    LicenseError,
+    clear_license_cache,
+    read_cached_status,
+    validate_license_async,
+    write_token_to_config,
+)
 
 if TYPE_CHECKING:
     from backend.auth.rbac.auth import User

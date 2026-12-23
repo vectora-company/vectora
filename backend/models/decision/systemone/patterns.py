@@ -18,9 +18,16 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.models.decision.systemone.errors import SystemOneValidationError
-from backend.models.decision.systemone.types import ChoiceQuestion, DecisionProviderType, NoulQuestion, QuestionType, ScoreQuestion, SystemOneQuestion
 from backend.core.types.contracts import JsonObject
+from backend.models.decision.systemone.errors import SystemOneValidationError
+from backend.models.decision.systemone.types import (
+    ChoiceQuestion,
+    DecisionProviderType,
+    NoulQuestion,
+    QuestionType,
+    ScoreQuestion,
+    SystemOneQuestion,
+)
 
 PatternOperationMode = Literal["off", "shadow", "advisory", "enforced"]
 RetentionPolicyType = Literal["none", "ephemeral", "audit_metadata_only"]

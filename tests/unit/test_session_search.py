@@ -7,8 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from backend.storage.persistence.native.session_store import SessionStore, _fts_match_expression
 from backend.conversations.types.message import MessageRole, text_message
+from backend.storage.persistence.native.session_store import (
+    SessionStore,
+    _fts_match_expression,
+)
 
 
 def test_fts_expression_is_safe() -> None:

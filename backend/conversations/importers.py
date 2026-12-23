@@ -7,7 +7,13 @@ from urllib.parse import urlsplit, urlunsplit
 
 if TYPE_CHECKING:
     from backend.core.types.contracts import JsonObject, JsonValue
-    from backend.integrations.types.services import IgnoredImport, McpImportPreview, McpServerPreview, SkillImportPreview, SkillPreview
+    from backend.integrations.types.services import (
+        IgnoredImport,
+        McpImportPreview,
+        McpServerPreview,
+        SkillImportPreview,
+        SkillPreview,
+    )
 
 
 def _safe_preview_url(value: str) -> str:

@@ -25,14 +25,21 @@ from backend.chat.http import turn_files
 from backend.chat.loop import tool_batch
 from backend.chat.loop.guardrails import LoopCapConfig, TurnBudget
 from backend.chat.loop.tool_batch import _redact_secrets, execute_tool_batch
-from backend.models.decision.systemone.harness import SystemOneHarness
-from backend.sandbox.egress_policy import EgressPolicy
-from backend.tools.policy_compiler import PolicySnapshot
-from backend.tools.context import ToolContext
-from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolRegistry, ToolSpec, _result_is_error, vtool
+from backend.conversations.types.message import ToolCall
 from backend.core.types import VectoraContext
 from backend.core.types.contracts import JsonObject, JsonValue
-from backend.conversations.types.message import ToolCall
+from backend.models.decision.systemone.harness import SystemOneHarness
+from backend.sandbox.egress_policy import EgressPolicy
+from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot
+from backend.tools.registry import (
+    TOOL_REGISTRY,
+    ToolExtras,
+    ToolRegistry,
+    ToolSpec,
+    _result_is_error,
+    vtool,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -97,9 +104,7 @@ class TestDespachoParaleloSequencial:
             "_authorize_call",
             AsyncMock(return_value=(True, "")),
         )
-        monkeypatch.setattr(
-            "backend.tools.tool_usage.record_tool_usage", AsyncMock()
-        )
+        monkeypatch.setattr("backend.tools.tool_usage.record_tool_usage", AsyncMock())
         snapshot = turn_files.capture("workspace", "thread", "run-tool-effects")
         assert snapshot is not None
 
@@ -217,9 +222,17 @@ class TestDespachoParaleloSequencial:
         self, failure: str, reason: str, blocked: bool
     ) -> None:
         """A started decision fails closed; an absent provider follows auto policy."""
-        from backend.chat.hitl.hitl import _risk_assessment_key, precompute_tool_risk_assessment, should_require_approval
+        from backend.chat.hitl.hitl import (
+            _risk_assessment_key,
+            precompute_tool_risk_assessment,
+            should_require_approval,
+        )
         from backend.models.decision.systemone.errors import SystemOneRateLimitError
-        from backend.models.decision.systemone.types import ScoreAnswer, SystemOneMetadata, SystemOneResponse
+        from backend.models.decision.systemone.types import (
+            ScoreAnswer,
+            SystemOneMetadata,
+            SystemOneResponse,
+        )
 
         invoked = False
 
@@ -331,7 +344,11 @@ class TestDespachoParaleloSequencial:
     async def test_disabled_surface_is_recorded_but_does_not_claim_model_protection(
         self,
     ) -> None:
-        from backend.chat.hitl.hitl import _risk_assessment_key, precompute_tool_risk_assessment, should_require_approval
+        from backend.chat.hitl.hitl import (
+            _risk_assessment_key,
+            precompute_tool_risk_assessment,
+            should_require_approval,
+        )
 
         invoked = False
 
@@ -400,10 +417,14 @@ class TestDespachoParaleloSequencial:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """A preference change while the provider runs invalidates its allow."""
-        from backend.chat.hitl.hitl import _risk_assessment_key, precompute_tool_risk_assessment, should_require_approval
+        from backend.chat.hitl.hitl import (
+            _risk_assessment_key,
+            precompute_tool_risk_assessment,
+            should_require_approval,
+        )
         from backend.models.decision.systemone.settings import SystemOneSettings
-        from backend.tools.policy_compiler import compile_policy_snapshot
         from backend.settings import settings
+        from backend.tools.policy_compiler import compile_policy_snapshot
 
         preferences: JsonObject = {
             "decisionModelsEnabled": True,
@@ -418,7 +439,8 @@ class TestDespachoParaleloSequencial:
                 return dict(preferences)
 
         monkeypatch.setattr(
-            "backend.settings.workspace.runtime_settings.runtime_settings", PreferenceStore()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            PreferenceStore(),
         )
         invoked = False
 
@@ -520,11 +542,17 @@ class TestDespachoParaleloSequencial:
     async def test_provider_configuration_change_revokes_decision_snapshot(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.chat.hitl.hitl import _risk_assessment_key, precompute_tool_risk_assessment, should_require_approval
-        from backend.models.decision.systemone.preferences import decision_model_runtime_fingerprint
+        from backend.chat.hitl.hitl import (
+            _risk_assessment_key,
+            precompute_tool_risk_assessment,
+            should_require_approval,
+        )
+        from backend.models.decision.systemone.preferences import (
+            decision_model_runtime_fingerprint,
+        )
         from backend.models.decision.systemone.settings import SystemOneSettings
-        from backend.tools.policy_compiler import compile_policy_snapshot
         from backend.settings import settings
+        from backend.tools.policy_compiler import compile_policy_snapshot
 
         preferences = {
             "decisionModelsEnabled": True,
@@ -539,7 +567,8 @@ class TestDespachoParaleloSequencial:
                 return dict(preferences)
 
         monkeypatch.setattr(
-            "backend.settings.workspace.runtime_settings.runtime_settings", PreferenceStore()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            PreferenceStore(),
         )
         monkeypatch.setenv("LLAMACPP_API_KEY", "credential-before-decision")
         provider_called = False
@@ -612,10 +641,14 @@ class TestDespachoParaleloSequencial:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Disabling a model after run start still requires human approval."""
-        from backend.chat.hitl.hitl import _risk_assessment_key, precompute_tool_risk_assessment, should_require_approval
+        from backend.chat.hitl.hitl import (
+            _risk_assessment_key,
+            precompute_tool_risk_assessment,
+            should_require_approval,
+        )
         from backend.models.decision.systemone.settings import SystemOneSettings
-        from backend.tools.policy_compiler import compile_policy_snapshot
         from backend.settings import settings
+        from backend.tools.policy_compiler import compile_policy_snapshot
 
         class PreferenceStore:
             def get_frontend_prefs(
@@ -628,7 +661,8 @@ class TestDespachoParaleloSequencial:
                 }
 
         monkeypatch.setattr(
-            "backend.settings.workspace.runtime_settings.runtime_settings", PreferenceStore()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            PreferenceStore(),
         )
         ctx = ToolContext(
             user_id="u1",
@@ -724,10 +758,12 @@ class TestDespachoParaleloSequencial:
     ) -> None:
         """A preferência atual é revalidada no gate imediatamente anterior à tool."""
         from backend.chat.hitl.hitl import _risk_assessment_key
-        from backend.models.decision.systemone.preferences import decision_model_runtime_fingerprint
+        from backend.models.decision.systemone.preferences import (
+            decision_model_runtime_fingerprint,
+        )
         from backend.models.decision.systemone.settings import SystemOneSettings
-        from backend.tools.policy_compiler import compile_policy_snapshot
         from backend.settings import settings
+        from backend.tools.policy_compiler import compile_policy_snapshot
 
         current_preferences: JsonObject = {
             "decisionModelsEnabled": True,
@@ -742,7 +778,8 @@ class TestDespachoParaleloSequencial:
                 return dict(current_preferences)
 
         monkeypatch.setattr(
-            "backend.settings.workspace.runtime_settings.runtime_settings", PreferenceStore()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            PreferenceStore(),
         )
         monkeypatch.setenv("LLAMACPP_API_KEY", "credential-before-tool")
         invoked = False

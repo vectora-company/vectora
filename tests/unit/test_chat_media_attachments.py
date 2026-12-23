@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from backend.chat.http.handlers.chat import _build_user_vmessage
-from backend.host.http.schemas import Attachment, AttachmentKind
 from backend.files.assets import AssetStore
+from backend.host.http.schemas import Attachment, AttachmentKind
 from backend.models.media.media_hydration import hydrate_media_blocks
 from backend.models.media.media_types import classify, effective_media_info
 from backend.settings import settings

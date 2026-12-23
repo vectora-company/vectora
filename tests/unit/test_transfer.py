@@ -10,13 +10,23 @@ import pytest
 from pydantic import BaseModel
 from starlette.middleware.base import RequestResponseEndpoint
 
-from backend.storage.persistence.native.schema import SQLITE_SESSIONS_SCHEMA
 from backend.memory.memory_store import MemoryStore
-from backend.settings import settings
-from backend.onboarding.transfer.contracts import ArtifactRecord, ConversationRecord, DataPayload, Kind, MemoryRecord, PortableConfig, PortableMessage, PortableUser, UsersPayload
+from backend.onboarding.transfer.contracts import (
+    ArtifactRecord,
+    ConversationRecord,
+    DataPayload,
+    Kind,
+    MemoryRecord,
+    PortableConfig,
+    PortableMessage,
+    PortableUser,
+    UsersPayload,
+)
 from backend.onboarding.transfer.data import apply_data
 from backend.onboarding.transfer.envelope import export_file, inspect_file
 from backend.onboarding.transfer.service import apply_users
+from backend.settings import settings
+from backend.storage.persistence.native.schema import SQLITE_SESSIONS_SCHEMA
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "transfer"
 
@@ -148,7 +158,9 @@ def test_data_rolls_back_on_failure(
     with sqlite3.connect(tmp_path / "sessions.db") as db:
         db.executescript(SQLITE_SESSIONS_SCHEMA)
     memory = MemoryStore(tmp_path / "context-memory.db")
-    monkeypatch.setattr("backend.onboarding.transfer.data.get_memory_store", lambda: memory)
+    monkeypatch.setattr(
+        "backend.onboarding.transfer.data.get_memory_store", lambda: memory
+    )
     payload = DataPayload(
         records=[
             ConversationRecord(
@@ -185,7 +197,9 @@ def test_conversation_import_is_additive(
             "INSERT INTO sessions VALUES ('existing','target',NULL,NULL,'chat','ask','now','now')"
         )
     memory = MemoryStore(tmp_path / "context-memory.db")
-    monkeypatch.setattr("backend.onboarding.transfer.data.get_memory_store", lambda: memory)
+    monkeypatch.setattr(
+        "backend.onboarding.transfer.data.get_memory_store", lambda: memory
+    )
     payload = DataPayload(
         records=[
             ConversationRecord(
@@ -268,7 +282,9 @@ def test_memory_requires_explicit_owned_scope(
     with sqlite3.connect(tmp_path / "sessions.db") as db:
         db.executescript(SQLITE_SESSIONS_SCHEMA)
     memory = MemoryStore(tmp_path / "context-memory.db")
-    monkeypatch.setattr("backend.onboarding.transfer.data.get_memory_store", lambda: memory)
+    monkeypatch.setattr(
+        "backend.onboarding.transfer.data.get_memory_store", lambda: memory
+    )
     payload = DataPayload(
         records=[
             MemoryRecord(
@@ -444,7 +460,9 @@ def test_transfer_operation_authorization(
                 role != "viewer" if kind == "config" else role in {"admin", "root"}
             )
             assert cap.installed is True
-    monkeypatch.setattr("backend.core.http.handlers.protocol.os.access", lambda *_: False)
+    monkeypatch.setattr(
+        "backend.core.http.handlers.protocol.os.access", lambda *_: False
+    )
     assert (
         transfer_capability("transfer.config.import", "member", user).configured
         is False
@@ -459,10 +477,10 @@ def test_real_exports_exclude_identity_secrets(
     from unittest.mock import AsyncMock
 
     from backend.auth.rbac.auth import User
-    from backend.onboarding.transfer.data import export_data
-    from backend.onboarding.transfer.service import users_for_async
     from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
     from backend.files.workspace.workspace import WorkspaceRegistry
+    from backend.onboarding.transfer.data import export_data
+    from backend.onboarding.transfer.service import users_for_async
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     user = User(
@@ -474,7 +492,9 @@ def test_real_exports_exclude_identity_secrets(
         created_at="now",
         env_overrides={"API_KEY": "SECRET-SENTINEL"},
     )
-    monkeypatch.setattr("backend.auth.rbac.auth.list_users", AsyncMock(return_value=[user]))
+    monkeypatch.setattr(
+        "backend.auth.rbac.auth.list_users", AsyncMock(return_value=[user])
+    )
     users = asyncio.run(users_for_async())
     assert "SECRET-SENTINEL" not in users.model_dump_json()
     store = SimpleNamespace(
@@ -513,8 +533,8 @@ def test_trusted_workspace_is_never_an_import_target(
 ) -> None:
     from types import SimpleNamespace
 
-    from backend.onboarding.transfer.contracts import WorkspaceRecord
     from backend.files.workspace.workspace import WorkspaceRegistry
+    from backend.onboarding.transfer.contracts import WorkspaceRecord
 
     monkeypatch.setattr(
         WorkspaceRegistry,
@@ -563,7 +583,9 @@ def test_third_party_data_requires_root(
         "backend.auth.rbac.auth.list_users",
         AsyncMock(return_value=[SimpleNamespace(id="other")]),
     )
-    monkeypatch.setattr("backend.onboarding.transfer.data.apply_data", lambda *_args: {})
+    monkeypatch.setattr(
+        "backend.onboarding.transfer.data.apply_data", lambda *_args: {}
+    )
     response = TestClient(app).post(
         "/settings/transfer/data/apply",
         json={

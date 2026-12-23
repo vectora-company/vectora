@@ -23,10 +23,10 @@ import aiosqlite
 import pytest
 
 from backend.conversations.http.handlers import threads as th
+from backend.conversations.types.message import MessageRole, text_message
 from backend.host.http.schemas import DeleteThreadRequest
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.conversations.types.message import MessageRole, text_message
 
 
 @pytest.fixture

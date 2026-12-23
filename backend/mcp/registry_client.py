@@ -20,10 +20,10 @@ from typing import ClassVar, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from backend.host.availability import require_services, services_enabled
-from backend.mcp.extensions.extension_trust import TrustState
 from backend.auth.service_auth import services_auth_headers
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.host.availability import require_services, services_enabled
+from backend.mcp.extensions.extension_trust import TrustState
 
 logger = logging.getLogger(__name__)
 

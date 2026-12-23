@@ -10,7 +10,6 @@ import re
 import tempfile
 from pathlib import Path
 
-from backend.memory.types.context_graph import ExtractionResult
 from backend.core.types.contracts import JsonObject, JsonValue, objects_in
 
 # Output directory name — override with GRAPH_OUT env var for worktrees or
@@ -18,6 +17,7 @@ from backend.core.types.contracts import JsonObject, JsonValue, objects_in
 # absolute path ("/shared/.vectora/context-graph"). Single source of truth in paths
 # ; re-exported here as _GRAPH_OUT for the existing call sites.
 from backend.memory.context_graph.paths import GRAPH_OUT as _GRAPH_OUT
+from backend.memory.types.context_graph import ExtractionResult
 
 # AST cache entries are the output of the engine's own extractor code, so they
 # are only valid for the version that wrote them: keying purely on file

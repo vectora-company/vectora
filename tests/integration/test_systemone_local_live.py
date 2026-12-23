@@ -16,13 +16,19 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from backend.providers.ollama.chat_client import OllamaChatClient
-from backend.providers.ollama.client import OllamaClient
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 from backend.models.decision.systemone.laya_local import LayaLocalAdapter
 from backend.models.decision.systemone.settings import DecisionProviderType
-from backend.models.decision.systemone.types import ChoiceQuestion, NoulQuestion, ScoreAnswer, ScoreQuestion, SystemOneRequest
+from backend.models.decision.systemone.types import (
+    ChoiceQuestion,
+    NoulQuestion,
+    ScoreAnswer,
+    ScoreQuestion,
+    SystemOneRequest,
+)
+from backend.providers.ollama.chat_client import OllamaChatClient
+from backend.providers.ollama.client import OllamaClient
 from backend.tools.registry import ToolExtras, ToolSpec
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 pytestmark = [pytest.mark.local_llm, pytest.mark.asyncio, pytest.mark.live]
 
@@ -323,8 +329,8 @@ async def test_selected_decision_adapter_live_contract(
     """Exercise the selected adapter; local chat is not evidence for a cloud adapter."""
     import time
 
-    from backend.settings import settings
     from backend.models.decision.tools import _build_default_harness
+    from backend.settings import settings
 
     configured = {
         "clef-local": bool(os.getenv("VECTORA_CLEF_BASE_URL")),

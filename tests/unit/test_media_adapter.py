@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import pytest
 
+from backend.chat.types.context import ContextExtras
+from backend.core.types.contracts import JsonObject
 from backend.models.media import media_adapter, media_billing
 from backend.models.media.media_quota import media_quota
 from backend.tools import media
 from backend.tools.context import ToolContext
-from backend.chat.types.context import ContextExtras
-from backend.core.types.contracts import JsonObject
 
 
 def test_media_specs_hides_tools_blocked_for_principal(

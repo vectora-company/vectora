@@ -23,9 +23,14 @@ import logging
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from backend.memory.memory_buckets import MemoryBucketsError, MemoryBucketsUnavailableError, download_memory_bucket, publish_memory_bucket
-from backend.memory.memory_buckets import list_catalog as _list_catalog
 from backend.core.types.contracts import JsonObject
+from backend.memory.memory_buckets import (
+    MemoryBucketsError,
+    MemoryBucketsUnavailableError,
+    download_memory_bucket,
+    publish_memory_bucket,
+)
+from backend.memory.memory_buckets import list_catalog as _list_catalog
 
 logger = logging.getLogger(__name__)
 

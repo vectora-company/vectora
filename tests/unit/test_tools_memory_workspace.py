@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from backend.tools.context import ToolContext
-from backend.memory.tools.memory import _user_id_from_ctx
 from backend.core.types.contracts import JsonObject
+from backend.memory.tools.memory import _user_id_from_ctx
+from backend.tools.context import ToolContext
 
 # ---------------------------------------------------------------------------
 # _user_id_from_ctx

@@ -17,7 +17,14 @@ import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from backend.sandbox.dry_run import CLONE_NAMESPACE_FLAGS, DENIED_SOCKET_FAMILIES, DENIED_SYSCALLS, TIOCLINUX, TIOCSTI, build_bwrap_command
+from backend.sandbox.dry_run import (
+    CLONE_NAMESPACE_FLAGS,
+    DENIED_SOCKET_FAMILIES,
+    DENIED_SYSCALLS,
+    TIOCLINUX,
+    TIOCSTI,
+    build_bwrap_command,
+)
 from backend.sandbox.policy import SandboxPolicy
 
 if TYPE_CHECKING:

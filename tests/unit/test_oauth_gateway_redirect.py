@@ -53,7 +53,8 @@ class TestGithubCfgRedirect:
 
         with patch.dict(os.environ, env):
             with patch(
-                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
+                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH",
+                gateway_token_file,
             ):
                 _, _, redirect_uri = _github_cfg()
         assert redirect_uri == "https://custom.example.com/auth/github/callback"
@@ -70,7 +71,8 @@ class TestGithubCfgRedirect:
         with patch.dict(os.environ, env, clear=False):
             os.environ.pop("GITHUB_OAUTH_REDIRECT_URI", None)
             with patch(
-                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
+                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH",
+                gateway_token_file,
             ):
                 _, _, redirect_uri = _github_cfg()
         assert redirect_uri == "https://abc123.vectora.chat/auth/github/callback"
@@ -87,7 +89,8 @@ class TestGithubCfgRedirect:
         with patch.dict(os.environ, env, clear=False):
             os.environ.pop("GITHUB_OAUTH_REDIRECT_URI", None)
             with patch(
-                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
+                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH",
+                gateway_token_file,
             ):
                 _, _, redirect_uri = _github_cfg()
         assert redirect_uri == "http://localhost:8080/auth/github/callback"

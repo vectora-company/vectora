@@ -19,9 +19,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Literal
 
-from backend.settings import settings
 from backend.core.types import Workspace
 from backend.files.workspace.paths import default_workspaces_root
+from backend.settings import settings
 
 if TYPE_CHECKING:
     from backend.tools.types.tools import GitInfo
@@ -344,7 +344,10 @@ class WorkspaceRegistry:
     @staticmethod
     def _current_rules_digest(cwd: str) -> str | None:
         """Digest dos hooks atuais (regras e ``post_file_write``); ``None`` sem hooks."""
-        from backend.files.workspace.workspace_config import hooks_digest, load_workspace_config
+        from backend.files.workspace.workspace_config import (
+            hooks_digest,
+            load_workspace_config,
+        )
 
         config = load_workspace_config(cwd)
         return None if config is None else hooks_digest(config.hooks)
@@ -391,7 +394,10 @@ class WorkspaceRegistry:
             self._save()
         if git_init and not ws.is_git_repo:
             try:
-                from backend.workbenches.git.tools.git import detect_git_info, git_init_repo
+                from backend.workbenches.git.tools.git import (
+                    detect_git_info,
+                    git_init_repo,
+                )
 
                 git_init_repo(ws.cwd)
                 info = detect_git_info(ws.cwd)

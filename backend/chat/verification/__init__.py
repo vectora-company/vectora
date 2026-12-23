@@ -1,7 +1,10 @@
 """Módulo de verificação pós-execução e quality gates da Vectora."""
 
 from backend.chat.verification.engine import VerificationResult, run_verification
-from backend.chat.verification.profile_store import get_verification_profile, save_verification_profile
+from backend.chat.verification.profile_store import (
+    get_verification_profile,
+    save_verification_profile,
+)
 from backend.chat.verification.snapshot import compute_files_snapshot, hash_file_sha256
 
 __all__ = [

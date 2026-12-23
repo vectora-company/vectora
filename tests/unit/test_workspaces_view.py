@@ -23,9 +23,9 @@ import pytest
 from git import Repo
 from starlette.requests import Request
 
-from backend.memory.memory_index import MemoryIndexHit
 from backend.core.types import Workspace
 from backend.core.types.contracts import JsonObject
+from backend.memory.memory_index import MemoryIndexHit
 from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 # ---------------------------------------------------------------------------
@@ -318,7 +318,10 @@ class TestUpdateFsFile:
     async def test_writes_with_matching_sha256(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import (
+            UpdateFsFileRequest,
+            update_fs_file,
+        )
 
         wsid, root = trusted_ws
         raw = "olá\n".encode()
@@ -339,7 +342,10 @@ class TestUpdateFsFile:
         self, trusted_ws: tuple[str, Path]
     ) -> None:
         """`expected_sha256=None` pula a checagem de conflito (sobrescreve sempre)."""
-        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import (
+            UpdateFsFileRequest,
+            update_fs_file,
+        )
 
         wsid, root = trusted_ws
         (root / "hello.txt").write_text("a\n", encoding="utf-8")
@@ -357,7 +363,10 @@ class TestUpdateFsFile:
         """sha256 divergente → 412, sem escrever no disco."""
         from fastapi import HTTPException
 
-        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import (
+            UpdateFsFileRequest,
+            update_fs_file,
+        )
 
         wsid, root = trusted_ws
         (root / "hello.txt").write_text("original\n", encoding="utf-8")
@@ -375,7 +384,10 @@ class TestUpdateFsFile:
     async def test_missing_file_returns_error(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import (
+            UpdateFsFileRequest,
+            update_fs_file,
+        )
 
         wsid, _ = trusted_ws
         resp = await update_fs_file(
@@ -387,7 +399,10 @@ class TestUpdateFsFile:
 
     @pytest.mark.asyncio
     async def test_blocks_traversal(self, trusted_ws: tuple[str, Path]) -> None:
-        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import (
+            UpdateFsFileRequest,
+            update_fs_file,
+        )
 
         wsid, root = trusted_ws
         outside = root.parent / "fora.txt"
@@ -405,7 +420,10 @@ class TestUpdateFsFile:
     async def test_rejects_oversized_content(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.files.http.handlers.workspaces import UpdateFsFileRequest, update_fs_file
+        from backend.files.http.handlers.workspaces import (
+            UpdateFsFileRequest,
+            update_fs_file,
+        )
 
         wsid, root = trusted_ws
         (root / "hello.txt").write_text("a", encoding="utf-8")
@@ -604,7 +622,11 @@ class TestGitStatusBranches:
     async def test_checkout_creates_and_switches(
         self, trusted_ws: tuple[str, Path]
     ) -> None:
-        from backend.files.http.handlers.workspaces import GitCheckoutRequest, git_checkout, git_status
+        from backend.files.http.handlers.workspaces import (
+            GitCheckoutRequest,
+            git_checkout,
+            git_status,
+        )
 
         wsid, root = trusted_ws
         _init_repo(root)
@@ -821,7 +843,11 @@ class TestToggleAndDeleteRagBucket:
     async def test_toggle_desativa_bucket(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.files.http.handlers.workspaces import RagBucketToggleRequest, list_rag_buckets, toggle_rag_bucket
+        from backend.files.http.handlers.workspaces import (
+            RagBucketToggleRequest,
+            list_rag_buckets,
+            toggle_rag_bucket,
+        )
         from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
@@ -848,7 +874,10 @@ class TestToggleAndDeleteRagBucket:
     async def test_toggle_bucket_inexistente_nao_lanca(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.files.http.handlers.workspaces import RagBucketToggleRequest, toggle_rag_bucket
+        from backend.files.http.handlers.workspaces import (
+            RagBucketToggleRequest,
+            toggle_rag_bucket,
+        )
 
         wsid, _root = trusted_ws
 
@@ -864,7 +893,10 @@ class TestToggleAndDeleteRagBucket:
     async def test_delete_remove_do_catalogo(
         self, trusted_ws: tuple[str, Path], _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.files.http.handlers.workspaces import delete_rag_bucket, list_rag_buckets
+        from backend.files.http.handlers.workspaces import (
+            delete_rag_bucket,
+            list_rag_buckets,
+        )
         from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
@@ -1010,7 +1042,10 @@ class TestToggleAndDeleteRagBucket:
         preso no catálogo — a remoção do registro precisa ser garantida."""
         from unittest.mock import AsyncMock
 
-        from backend.files.http.handlers.workspaces import delete_rag_bucket, list_rag_buckets
+        from backend.files.http.handlers.workspaces import (
+            delete_rag_bucket,
+            list_rag_buckets,
+        )
         from backend.memory import rag_buckets
 
         wsid, _root = trusted_ws
@@ -1202,10 +1237,10 @@ class TestLocalWorkspaceUpdate:
 
         from fastapi import HTTPException
 
-        from backend.files.http.handlers import workspaces as handlers
-        from backend.settings import safe_roots as safe_roots_module
         from backend.core.types import Workspace
+        from backend.files.http.handlers import workspaces as handlers
         from backend.files.workspace import workspace as workspace_module
+        from backend.settings import safe_roots as safe_roots_module
 
         allowed_root = tmp_path / "allowed"
         current_path = allowed_root / "current"
@@ -1299,10 +1334,10 @@ class TestLocalWorkspaceUpdate:
 
         from fastapi import HTTPException
 
-        from backend.files.http.handlers import workspaces as handlers
-        from backend.settings import safe_roots as safe_roots_module
         from backend.core.types import Workspace
+        from backend.files.http.handlers import workspaces as handlers
         from backend.files.workspace import workspace as workspace_module
+        from backend.settings import safe_roots as safe_roots_module
 
         allowed_root = tmp_path / "allowed"
         current_path = allowed_root / "current"
@@ -1479,8 +1514,8 @@ class TestMemorySearchUnified:
         de outro conseguia buscar seus fatos/skills/buckets."""
         from fastapi import HTTPException
 
-        from backend.files.http.handlers.workspaces import search_memory_unified
         from backend.core.types import Workspace
+        from backend.files.http.handlers.workspaces import search_memory_unified
         from backend.files.workspace import workspace as ws_mod
 
         owned_by_other = Workspace(
@@ -1532,8 +1567,8 @@ class TestRagIngestPreview:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.files.http.handlers import workspaces as ws_handlers_mod
         from backend.auth import security as security_mod
+        from backend.files.http.handlers import workspaces as ws_handlers_mod
 
         monkeypatch.setattr(security_mod, "is_safe_file_path", lambda _p: False)
         request = _fake_request()

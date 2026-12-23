@@ -10,7 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from backend.mcp.plugins.plugins import McpServer, add_server, build_connection, get_user_mcp_tools, list_servers, remove_server
+from backend.mcp.plugins.plugins import (
+    McpServer,
+    add_server,
+    build_connection,
+    get_user_mcp_tools,
+    list_servers,
+    remove_server,
+)
 
 
 @pytest.fixture(autouse=True)

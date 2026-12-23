@@ -21,12 +21,19 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NotRequired, TypedDict
 from urllib.parse import urlparse
 
-from backend.workbenches.browser.dev_server import resolve_dev_server_url
-from backend.workbenches.browser.session import get_browser_page, get_tab_state, has_browser_session, install_redirect_guard, resolve_uid_center, set_value_by_uid
 from backend.sandbox.egress_policy import async_is_url_allowed
-from backend.tools.policy_compiler import PolicySnapshot, compile_policy_snapshot
 from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot, compile_policy_snapshot
 from backend.tools.registry import ToolExtras, vtool
+from backend.workbenches.browser.dev_server import resolve_dev_server_url
+from backend.workbenches.browser.session import (
+    get_browser_page,
+    get_tab_state,
+    has_browser_session,
+    install_redirect_guard,
+    resolve_uid_center,
+    set_value_by_uid,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -725,7 +732,9 @@ async def browser_start(ctx: ToolContext, name: str | None = None) -> str:
         processo antes de tentar de novo.
     """
     from backend.files.http.handlers.workspaces import BrowserStartRequest
-    from backend.files.http.handlers.workspaces import browser_start as _http_browser_start
+    from backend.files.http.handlers.workspaces import (
+        browser_start as _http_browser_start,
+    )
 
     workspace_id = ctx.workspace_id
     resolved_name, err = await _resolve_dev_server_name(workspace_id, name)
@@ -756,7 +765,9 @@ async def browser_stop(ctx: ToolContext, name: str | None = None) -> str:
         JSON `{"status": "ok"|"error", "message": "..."}`.
     """
     from backend.files.http.handlers.workspaces import BrowserStopRequest
-    from backend.files.http.handlers.workspaces import browser_stop as _http_browser_stop
+    from backend.files.http.handlers.workspaces import (
+        browser_stop as _http_browser_stop,
+    )
 
     workspace_id = ctx.workspace_id
     resolved_name, err = await _resolve_dev_server_name(workspace_id, name)
@@ -789,9 +800,16 @@ async def browser_restart(ctx: ToolContext, name: str | None = None) -> str:
         JSON `{"status": "ok"|"pending"|"error", "message": "..."}` do novo
         start.
     """
-    from backend.files.http.handlers.workspaces import BrowserStartRequest, BrowserStopRequest
-    from backend.files.http.handlers.workspaces import browser_start as _http_browser_start
-    from backend.files.http.handlers.workspaces import browser_stop as _http_browser_stop
+    from backend.files.http.handlers.workspaces import (
+        BrowserStartRequest,
+        BrowserStopRequest,
+    )
+    from backend.files.http.handlers.workspaces import (
+        browser_start as _http_browser_start,
+    )
+    from backend.files.http.handlers.workspaces import (
+        browser_stop as _http_browser_stop,
+    )
 
     workspace_id = ctx.workspace_id
     resolved_name, err = await _resolve_dev_server_name(workspace_id, name)
@@ -830,7 +848,9 @@ async def browser_logs(
         As últimas `lines` linhas de saída, ou uma mensagem indicando que
         esse dev server nunca foi iniciado.
     """
-    from backend.files.http.handlers.workspaces import browser_logs as _http_browser_logs
+    from backend.files.http.handlers.workspaces import (
+        browser_logs as _http_browser_logs,
+    )
 
     workspace_id = ctx.workspace_id
     resolved_name, err = await _resolve_dev_server_name(workspace_id, name)

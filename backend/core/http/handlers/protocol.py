@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Request
 
-from backend.core.contracts.protocol_v1 import Capabilities, Capability, EngineContracts
 from backend.auth.rbac.permissions import has_min_role
+from backend.core.contracts.protocol_v1 import Capabilities, Capability, EngineContracts
 from backend.settings import settings
 
 if TYPE_CHECKING:

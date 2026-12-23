@@ -10,11 +10,20 @@ from typing import NoReturn
 import pytest
 
 from backend.chat.streaming.stream_events import EngineEvent
-from backend.providers.fallback_chat_client import FallbackChatClient
-from backend.models.media.media_parts import downgrade_to_text, media_routing_evidence, prepare_content
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+)
 from backend.models.media.media_hydration import hydrate_media_blocks
+from backend.models.media.media_parts import (
+    downgrade_to_text,
+    media_routing_evidence,
+    prepare_content,
+)
+from backend.providers.fallback_chat_client import FallbackChatClient
 from backend.tools.registry import ToolSpec
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, VMessageChunk
 from tests.json_values import dig
 
 PDF = b"%PDF-1.7\nconteudo"
@@ -229,7 +238,9 @@ async def test_recusa_do_arquivo_repete_com_texto_no_mesmo_modelo(
     async def candidates[**P](*_args: P.args, **_kwargs: P.kwargs) -> list[str]:
         return ["anthropic:claude"]
 
-    monkeypatch.setattr("backend.providers.fallback_chat_client._candidates", candidates)
+    monkeypatch.setattr(
+        "backend.providers.fallback_chat_client._candidates", candidates
+    )
     monkeypatch.setattr(
         "backend.providers.fallback_chat_client.load_chat_client", lambda _mid: script
     )
@@ -252,7 +263,9 @@ async def test_erro_sem_relacao_com_anexo_nao_repete(
     async def candidates[**P](*_args: P.args, **_kwargs: P.kwargs) -> list[str]:
         return ["anthropic:claude"]
 
-    monkeypatch.setattr("backend.providers.fallback_chat_client._candidates", candidates)
+    monkeypatch.setattr(
+        "backend.providers.fallback_chat_client._candidates", candidates
+    )
     monkeypatch.setattr(
         "backend.providers.fallback_chat_client.load_chat_client", lambda _mid: script
     )

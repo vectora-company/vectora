@@ -7,9 +7,13 @@ from pathlib import Path
 import pytest
 
 from backend.chat.context.context_compaction import _message_tokens
-from backend.chat.context.context_planner import ContextPlanner, compute_transcript_hash, plan_context
-from backend.memory.memory_store import MemoryConflictError, MemoryStore
+from backend.chat.context.context_planner import (
+    ContextPlanner,
+    compute_transcript_hash,
+    plan_context,
+)
 from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.memory.memory_store import MemoryConflictError, MemoryStore
 
 
 def _msg(role: MessageRole, text: str) -> VMessage:

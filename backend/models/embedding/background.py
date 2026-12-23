@@ -20,7 +20,9 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from backend.models.embedding.queue import EmbeddingQueueRecord
-from backend.models.embedding.queue import get_configured_embedding_queue as get_embedding_queue
+from backend.models.embedding.queue import (
+    get_configured_embedding_queue as get_embedding_queue,
+)
 from backend.settings import settings
 
 if TYPE_CHECKING:
@@ -407,7 +409,9 @@ class BackgroundEmbeddingWorker:
                     # Embedding bem-sucedido: limpa flag de rate limit
                     self.rate_limit_active = False
                     if record.job_id:
-                        from backend.files.http.handlers.workspaces import _maybe_emit_job_event
+                        from backend.files.http.handlers.workspaces import (
+                            _maybe_emit_job_event,
+                        )
 
                         await _maybe_emit_job_event(str(record.job_id))
 
@@ -485,7 +489,9 @@ class BackgroundEmbeddingWorker:
                             },
                         )
                         if record.job_id:
-                            from backend.files.http.handlers.workspaces import _maybe_emit_job_event
+                            from backend.files.http.handlers.workspaces import (
+                                _maybe_emit_job_event,
+                            )
 
                             await _maybe_emit_job_event(str(record.job_id))
 
@@ -585,7 +591,10 @@ class BackgroundEmbeddingWorker:
         """
         import json as _json
 
-        from backend.storage.factory import _check_embedding_dimension, get_vector_store_backend
+        from backend.storage.factory import (
+            _check_embedding_dimension,
+            get_vector_store_backend,
+        )
         from backend.storage.vectorstore.base import VectorRow
 
         # Guard de dimensão: troca de embedding_provider sem reindex quebraria

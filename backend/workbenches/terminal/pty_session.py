@@ -30,7 +30,12 @@ from typing import (
 
 if TYPE_CHECKING:
     from backend.sandbox.policy import SandboxPolicy
-    from backend.workbenches.terminal.types.terminal import PtyBackend, PtyProcess, ScrollbackWindow, TerminalInputResult
+    from backend.workbenches.terminal.types.terminal import (
+        PtyBackend,
+        PtyProcess,
+        ScrollbackWindow,
+        TerminalInputResult,
+    )
 
 logger = logging.getLogger(__name__)
 

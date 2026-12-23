@@ -9,9 +9,13 @@ from typing import TYPE_CHECKING
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from backend.conversations.http.handlers.threads import _assert_owns_thread, _get_session_store, _user_id
-from backend.scheduling.dag import DAGStore, DAGValidationError
+from backend.conversations.http.handlers.threads import (
+    _assert_owns_thread,
+    _get_session_store,
+    _user_id,
+)
 from backend.core.types.contracts import JsonObject
+from backend.scheduling.dag import DAGStore, DAGValidationError
 from backend.scheduling.types.dag import DagPlanRecord
 
 router = APIRouter()

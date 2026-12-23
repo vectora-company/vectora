@@ -70,8 +70,8 @@ class ConfigTomlAdapter:
 
     def get(self, key: str) -> JsonValue:
         if self.section == "server":
-            from backend.settings.config.server_file import read_server_config
             from backend.onboarding.license import CONFIG_PATH
+            from backend.settings.config.server_file import read_server_config
 
             value = read_server_config(CONFIG_PATH).get(self.toml_key or key)
             if isinstance(value, (str, int, bool)):

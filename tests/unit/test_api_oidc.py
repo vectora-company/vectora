@@ -125,7 +125,8 @@ class TestOidcLogin:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.auth.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
+                "backend.auth.rbac.oidc.discover",
+                new=AsyncMock(return_value=fake_discovery),
             ),
         ):
             r = client.get("/auth/oidc/login", follow_redirects=False)
@@ -173,7 +174,8 @@ class TestOidcCallback:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.auth.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
+                "backend.auth.rbac.oidc.discover",
+                new=AsyncMock(return_value=fake_discovery),
             ),
             patch(
                 "backend.auth.rbac.oidc.complete_login",
@@ -202,7 +204,8 @@ class TestOidcCallback:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.auth.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
+                "backend.auth.rbac.oidc.discover",
+                new=AsyncMock(return_value=fake_discovery),
             ),
             patch(
                 "backend.auth.rbac.oidc.complete_login",
@@ -258,7 +261,8 @@ class TestOidcCallback:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.auth.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
+                "backend.auth.rbac.oidc.discover",
+                new=AsyncMock(return_value=fake_discovery),
             ),
             patch(
                 "backend.auth.rbac.oidc.complete_login",

@@ -15,12 +15,15 @@ pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
 
 from backend.chat.loop import hooks
 from backend.chat.subagents.subagents import SubagentSpec, run_subagent
+from backend.conversations.types.message import ToolCallChunk, VMessageChunk
+from backend.files.workspace.workspace_config import (
+    hook_rules_digest,
+    load_workspace_config,
+)
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, ToolSpec
-from backend.conversations.types.message import ToolCallChunk, VMessageChunk
-from backend.files.workspace.workspace_config import hook_rules_digest, load_workspace_config
 from tests.chat_fakes import ScriptedChatClient
 
 PY = json.dumps(sys.executable)
@@ -124,7 +127,8 @@ async def test_hook_bloqueante_impede_a_tool_do_subagent(
     )
     executadas: list[bool] = []
     monkeypatch.setattr(
-        "backend.chat.subagents.subagents._sub_thread_id", lambda *_a: "thread-pai-coder"
+        "backend.chat.subagents.subagents._sub_thread_id",
+        lambda *_a: "thread-pai-coder",
     )
 
     resultado = await _delega(_spec_com_sonda(executadas), session_store)

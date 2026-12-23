@@ -19,7 +19,12 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field, model_validator
 
-from backend.core.evaluation.scenarios import _CATALOG, BenchmarkScenario, CapabilityMaturity, load_scenarios
+from backend.core.evaluation.scenarios import (
+    _CATALOG,
+    BenchmarkScenario,
+    CapabilityMaturity,
+    load_scenarios,
+)
 
 AssertionStatus = Literal["passed", "failed", "blocked", "skipped", "unsupported"]
 ScenarioStatus = Literal[

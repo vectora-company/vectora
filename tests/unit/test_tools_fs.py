@@ -11,9 +11,9 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
 
-from backend.tools.context import ctx_from_config
 from backend.core.types import Workspace
 from backend.core.types.contracts import JsonObject
+from backend.tools.context import ctx_from_config
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -76,9 +76,9 @@ class TestFileRead:
     async def test_reads_associated_source_root_by_explicit_virtual_path(
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
-        from backend.workbenches.files.tools.fs import file_read
         from backend.files.workspace import workspace as ws_mod
         from backend.files.workspace.workspace import WorkspaceRegistry
+        from backend.workbenches.files.tools.fs import file_read
 
         secondary = tmp_path / "shared"
         secondary.mkdir()
@@ -169,7 +169,9 @@ class TestFileRead:
             },
         )()
         transport.read_file = AsyncMock(return_value=b"print('remote')")
-        monkeypatch.setattr("backend.sandbox.transport.get_transport", lambda _ws: transport)
+        monkeypatch.setattr(
+            "backend.sandbox.transport.get_transport", lambda _ws: transport
+        )
 
         from backend.workbenches.files.tools import fs as fs_mod
 
@@ -187,8 +189,8 @@ class TestFileRead:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.workbenches.files.tools import fs as fs_mod
         from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools import fs as fs_mod
 
         ws = Workspace(
             id="remote-escape",
@@ -201,7 +203,9 @@ class TestFileRead:
         )
         monkeypatch.setattr(ws_mod.workspace_registry, "get", lambda _wid: ws)
         transport = AsyncMock()
-        monkeypatch.setattr("backend.sandbox.transport.get_transport", lambda _ws: transport)
+        monkeypatch.setattr(
+            "backend.sandbox.transport.get_transport", lambda _ws: transport
+        )
 
         result = await fs_mod.file_read(
             "../outside.txt", ctx_from_config({"configurable": {"workspace_id": ws.id}})
@@ -216,8 +220,8 @@ class TestFileRead:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.workbenches.files.tools import fs as fs_mod
         from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools import fs as fs_mod
 
         ws = Workspace(
             id="remote-write",
@@ -239,7 +243,9 @@ class TestFileRead:
                 "stderr": "",
             },
         )()
-        monkeypatch.setattr("backend.sandbox.transport.get_transport", lambda _ws: transport)
+        monkeypatch.setattr(
+            "backend.sandbox.transport.get_transport", lambda _ws: transport
+        )
 
         result = await fs_mod.file_write(
             "new.txt",
@@ -263,7 +269,12 @@ class TestFileWorkbenchParity:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de create move search delete."""
-        from backend.workbenches.files.tools.fs import file_create_dir, file_delete, file_move, file_search
+        from backend.workbenches.files.tools.fs import (
+            file_create_dir,
+            file_delete,
+            file_move,
+            file_search,
+        )
 
         ctx = ctx_from_config(trusted_ws)
         assert "OK" in await file_create_dir("nested", ctx)
@@ -335,8 +346,8 @@ class TestFileWrite:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de requires trust."""
-        from backend.workbenches.files.tools.fs import file_write
         from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import file_write
 
         untrusted = Workspace(
             id="untrusted",
@@ -473,7 +484,10 @@ class TestGrep:
         """Verifica o comportamento de invalid pattern."""
         from backend.workbenches.files.tools.fs import grep
 
-        with patch("backend.workbenches.files.tools.fs.is_safe_regex_pattern", return_value=False):
+        with patch(
+            "backend.workbenches.files.tools.fs.is_safe_regex_pattern",
+            return_value=False,
+        ):
             result = await grep(
                 pattern="[invalid", path=".", ctx=ctx_from_config(trusted_ws)
             )
@@ -526,9 +540,9 @@ class TestListDir:
     async def test_lists_associated_roots_with_explicit_alias(
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
-        from backend.workbenches.files.tools.fs import list_dir
         from backend.files.workspace import workspace as ws_mod
         from backend.files.workspace.workspace import WorkspaceRegistry
+        from backend.workbenches.files.tools.fs import list_dir
 
         secondary = tmp_path / "shared"
         secondary.mkdir()
@@ -556,9 +570,9 @@ class TestActiveWorkspaceFallback:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de sem workspace id usa o workspace ativo do usuario."""
+        from backend.files.workspace import workspace as ws_mod
         from backend.tools.context import ToolContext
         from backend.workbenches.files.tools.fs import _active_workspace
-        from backend.files.workspace import workspace as ws_mod
 
         ativo = Workspace(
             id="ws-ativo",
@@ -590,9 +604,9 @@ class TestActiveWorkspaceFallback:
         """Erro/borda: nenhum workspace ativo registrado (primeiro uso,
         registry vazio) — só aí o último recurso (cwd do processo) é
         aceitável."""
+        from backend.files.workspace import workspace as ws_mod
         from backend.tools.context import ToolContext
         from backend.workbenches.files.tools.fs import _active_workspace
-        from backend.files.workspace import workspace as ws_mod
 
         fallback = Workspace(
             id="fallback",
@@ -933,8 +947,8 @@ class TestCreateArtifact:
         """Com workspace_id no config, a versão atual é espelhada em
         <workspace>/.vectora/{tipo}s/{slug}.md — sem histórico, sempre a
         última versão, visível direto no projeto (não só em ~/.vectora)."""
-        from backend.workbenches.files.tools.fs import create_artifact
         from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import create_artifact
 
         home_dir = tmp_path / "home"
         home_dir.mkdir()
@@ -974,8 +988,8 @@ class TestCreateArtifact:
         """Erro/borda: sem workspace_id explícito, nunca chama
         get_or_create (não força a criação/uso de um workspace default só
         pra tentar espelhar o artifact)."""
-        from backend.workbenches.files.tools.fs import create_artifact
         from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
@@ -1045,7 +1059,10 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de all valid types accepted."""
-        from backend.workbenches.files.tools.fs import _VALID_ARTIFACT_TYPES, create_artifact
+        from backend.workbenches.files.tools.fs import (
+            _VALID_ARTIFACT_TYPES,
+            create_artifact,
+        )
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         for artifact_type in _VALID_ARTIFACT_TYPES:
@@ -1131,7 +1148,10 @@ class TestArtifactSlug:
 def _approve_current_hooks(root: Path) -> None:
     """Grava no workspace do fixture o digest dos hooks atuais do vectora.toml."""
     from backend.files.workspace import workspace as ws_mod
-    from backend.files.workspace.workspace_config import hooks_digest, load_workspace_config
+    from backend.files.workspace.workspace_config import (
+        hooks_digest,
+        load_workspace_config,
+    )
 
     config = load_workspace_config(root)
     assert config is not None
@@ -1204,8 +1224,8 @@ class TestPostWriteHooksAndAutoCommit:
         """Workspace confiável mas sem aprovação de hooks — hook NÃO roda, e a
         resposta da tool avisa o motivo: efeito de shell arbitrário vindo de
         vectora.toml não herda a confiança de leitura/escrita."""
-        from backend.workbenches.files.tools.fs import file_write
         from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import file_write
 
         ws = Workspace(
             id="testws-noapprove",
@@ -1240,13 +1260,15 @@ class TestPostWriteHooksAndAutoCommit:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Depois de WorkspaceRegistry.approve_hooks(...), o hook passa a rodar."""
-        from backend.workbenches.files.tools.fs import file_write
         from backend.files.workspace.workspace import WorkspaceRegistry
+        from backend.workbenches.files.tools.fs import file_write
 
         registry = WorkspaceRegistry()
         registry._loaded = True
         monkeypatch.setattr(registry, "_save", lambda: None)
-        monkeypatch.setattr("backend.files.workspace.workspace.workspace_registry", registry)
+        monkeypatch.setattr(
+            "backend.files.workspace.workspace.workspace_registry", registry
+        )
 
         proj = tmp_path / "proj"
         proj.mkdir()

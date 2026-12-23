@@ -11,11 +11,19 @@ from typing import NoReturn
 import pytest
 from pydantic import ValidationError
 
-from backend.core.contracts.models import QualityGateRunResult, QualityGateSpec, WorkspaceVerificationProfile
 from backend.chat.verification import snapshot
 from backend.chat.verification.engine import _matches_any_pattern, run_verification
-from backend.chat.verification.profile_store import _profile_path, get_verification_profile, save_verification_profile
+from backend.chat.verification.profile_store import (
+    _profile_path,
+    get_verification_profile,
+    save_verification_profile,
+)
 from backend.chat.verification.snapshot import compute_files_snapshot
+from backend.core.contracts.models import (
+    QualityGateRunResult,
+    QualityGateSpec,
+    WorkspaceVerificationProfile,
+)
 
 
 def test_quality_gate_result_reason_is_typed_and_backward_compatible() -> None:

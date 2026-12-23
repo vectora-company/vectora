@@ -13,8 +13,13 @@ import logging
 from dataclasses import dataclass
 from typing import Literal
 
+from backend.core.types.contracts import (
+    JsonObject,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.tools.context import ToolContext
-from backend.core.types.contracts import JsonObject, object_or_empty, objects_in, text_or_empty
 
 logger = logging.getLogger(__name__)
 

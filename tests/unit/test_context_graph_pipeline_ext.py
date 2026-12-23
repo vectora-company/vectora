@@ -99,7 +99,9 @@ class TestRunAstExtraction:
         f.write_text("x = 1\n", encoding="utf-8")
 
         cached_data = {"nodes": [{"id": "from_cache"}], "edges": [], "hyperedges": []}
-        with patch("backend.memory.context_graph.cache.load_cached", return_value=cached_data):
+        with patch(
+            "backend.memory.context_graph.cache.load_cached", return_value=cached_data
+        ):
             result = _run_ast_extraction([str(f)], tmp_path)
 
         assert any(n["id"] == "from_cache" for n in result["nodes"])

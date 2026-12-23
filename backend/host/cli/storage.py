@@ -350,7 +350,12 @@ async def _storage_data_migrate(
     extra: str | None,
 ) -> None:
     """Migrações de dados (to-postgres, to-qdrant, to-pgvector, memory-to-native)."""
-    from backend.storage.migrations.data_migration import migrate_memory_to_native_store, migrate_to_pgvector, migrate_to_postgres, migrate_to_qdrant
+    from backend.storage.migrations.data_migration import (
+        migrate_memory_to_native_store,
+        migrate_to_pgvector,
+        migrate_to_postgres,
+        migrate_to_qdrant,
+    )
 
     _s: Settings | None = None
     with contextlib.suppress(Exception):

@@ -10,10 +10,10 @@ from __future__ import annotations
 import json
 import logging
 
+from backend.core.types.contracts import JsonValue
 from backend.mcp.extensions.host import ExtensionError, get_extension_host
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonValue
 
 logger = logging.getLogger(__name__)
 

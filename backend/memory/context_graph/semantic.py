@@ -21,12 +21,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
-from backend.memory.types.context_graph import SemanticFragment
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.memory.types.context_graph import SemanticFragment
 
 if TYPE_CHECKING:
     from backend.conversations.types.message import VMessage
-
     from backend.memory.context_graph.file_slice import FileUnit
 
 logger = logging.getLogger(__name__)
@@ -125,7 +124,11 @@ def _file_to_text(path: Path) -> str:
 
 def _read_files(units: list[FileUnit], root: Path) -> str:
     """Lê arquivos/slices e formata para o prompt de extração."""
-    from backend.memory.context_graph.file_slice import FileSlice, read_slice_text, unit_path
+    from backend.memory.context_graph.file_slice import (
+        FileSlice,
+        read_slice_text,
+        unit_path,
+    )
 
     parts: list[str] = []
     for u in units:
@@ -287,7 +290,11 @@ _IMAGE_TOKEN_ESTIMATE = 1_600
 
 
 def _estimate_file_tokens(unit: FileUnit) -> int:
-    from backend.memory.context_graph.file_slice import FileSlice, read_slice_text, unit_path
+    from backend.memory.context_graph.file_slice import (
+        FileSlice,
+        read_slice_text,
+        unit_path,
+    )
 
     if isinstance(unit, FileSlice):
         chars = min(unit.end - unit.start, _FILE_CHAR_CAP) + _PER_FILE_OVERHEAD_CHARS
@@ -343,9 +350,12 @@ async def _call_llm_async(
     deep: bool = False,
 ) -> SemanticFragment:
     """Chama o LLM da Vectora de forma assíncrona e parseia o resultado."""
-    from backend.providers.provider_fallback import QuotaExhaustedError, try_with_fallback
-    from backend.core.utils import load_native_llm
     from backend.conversations.types.message import MessageRole, text_message
+    from backend.core.utils import load_native_llm
+    from backend.providers.provider_fallback import (
+        QuotaExhaustedError,
+        try_with_fallback,
+    )
 
     system = _extraction_system(deep=deep)
     messages = [
@@ -460,9 +470,8 @@ async def _extract_chunk_with_retry(
     _depth: int = 0,
 ) -> SemanticFragment:
     """Extrai um chunk com retry/bisect em caso de truncamento ou contexto excedido."""
-    from backend.providers.provider_fallback import QuotaExhaustedError
-
     from backend.memory.context_graph.file_slice import FileSlice, bisect_slice
+    from backend.providers.provider_fallback import QuotaExhaustedError
 
     user_msg = _read_files(chunk, root)
     try:
@@ -608,9 +617,8 @@ async def extract_semantic(
     Retorna dict com nodes, edges, hyperedges, input_tokens, output_tokens.
     Defensivo (§11): captura todas as exceções e retorna resultado parcial.
     """
-    from backend.providers.provider_fallback import QuotaExhaustedError
-
     from backend.memory.context_graph.file_slice import expand_oversized_files
+    from backend.providers.provider_fallback import QuotaExhaustedError
 
     try:
         expanded = expand_oversized_files(files, _FILE_CHAR_CAP)

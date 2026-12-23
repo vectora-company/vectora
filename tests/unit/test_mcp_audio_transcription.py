@@ -9,9 +9,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.models.transcription import speech_to_text as stt
 from backend.mcp.tools import mcp
 from backend.mcp.tools.mcp import _render_call_result, _transcribe_audio_blocks
+from backend.models.transcription import speech_to_text as stt
 
 WAV = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"0" * 24
 

@@ -10,8 +10,34 @@ Mapeamento 1:1 — cada `EngineEvent` vira exatamente o schema Pydantic
 
 from __future__ import annotations
 
+from backend.chat.streaming.stream_events import (
+    Done,
+    EngineEvent,
+    ErrorSignal,
+    HitlRequested,
+    MediaRouted,
+    MessageBreak,
+    MessageChunk,
+    ModelSwitched,
+    NodeStatus,
+    RagCitations,
+    ReasoningChunk,
+    SteerApplied,
+    StructuredQuestionRequested,
+    SubagentOutput,
+    TerminalLine,
+    ThreadStarted,
+    TodosUpdated,
+    ToolActivity,
+    ToolCallStarted,
+    ToolResult,
+    TurnFilesChanged,
+    TurnStateChanged,
+    UIMetrics,
+    VerificationFinished,
+    WorkbenchInvalidate,
+)
 from backend.host.http import schemas
-from backend.chat.streaming.stream_events import Done, EngineEvent, ErrorSignal, HitlRequested, MediaRouted, MessageBreak, MessageChunk, ModelSwitched, NodeStatus, RagCitations, ReasoningChunk, SteerApplied, StructuredQuestionRequested, SubagentOutput, TerminalLine, ThreadStarted, TodosUpdated, ToolActivity, ToolCallStarted, ToolResult, TurnFilesChanged, TurnStateChanged, UIMetrics, VerificationFinished, WorkbenchInvalidate
 
 
 def _to_payload(event: EngineEvent) -> schemas.StreamChatEventPayload:  # noqa: PLR0911

@@ -398,8 +398,8 @@ async def generate_commit_suggestion(ctx: ChangeContext) -> CommitSuggestion:
     if not ctx.files:
         return CommitSuggestion(title="", description="")
     try:
-        from backend.core.utils import load_native_llm
         from backend.conversations.types.message import MessageRole, text_message
+        from backend.core.utils import load_native_llm
 
         llm = load_native_llm()
         result = await llm.agenerate(

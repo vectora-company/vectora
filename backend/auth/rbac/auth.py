@@ -30,7 +30,12 @@ from backend.settings import settings
 if TYPE_CHECKING:
     import aiosqlite
 
-    from backend.auth.types.auth import DatabaseHealth, InviteInfo, InviteRecord, PostgresRow
+    from backend.auth.types.auth import (
+        DatabaseHealth,
+        InviteInfo,
+        InviteRecord,
+        PostgresRow,
+    )
     from backend.core.types.contracts import JsonObject
 
 logger = logging.getLogger(__name__)

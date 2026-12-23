@@ -11,10 +11,10 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
+from backend.conversations.types.message import VMessage
 from backend.core.evaluation.cassette import Cassette, CassetteInteraction
 from backend.core.evaluation.replay_client import ReplayChatClient
 from backend.storage.persistence.native.agent_run import redact_sensitive_data
-from backend.conversations.types.message import VMessage
 
 ReplayCaseStatus = Literal["replayed", "failed", "unsupported"]
 ReplayReportStatus = Literal["replayed", "failed", "unsupported"]

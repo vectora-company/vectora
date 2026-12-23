@@ -4,8 +4,8 @@ from types import TracebackType
 
 import pytest
 
-from backend.models.media.openrouter import media
 from backend.core.types.contracts import JsonObject
+from backend.models.media.openrouter import media
 
 
 class _Resp:

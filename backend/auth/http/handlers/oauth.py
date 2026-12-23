@@ -43,12 +43,12 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from backend.auth.oauth import oauth_state
-from backend.host.availability import require_services, services_enabled
-from backend.integrations.integration_validation import is_oauth_validated
 from backend.auth.oauth.oauth_products import oauth_products
-from backend.settings import settings
-from backend.host.types.api import Integration
 from backend.core.types.contracts import JsonObject
+from backend.host.availability import require_services, services_enabled
+from backend.host.types.api import Integration
+from backend.integrations.integration_validation import is_oauth_validated
+from backend.settings import settings
 
 if TYPE_CHECKING:
     from backend.auth.rbac.auth import User
@@ -1367,8 +1367,8 @@ async def disconnect_integration_oauth(provider: str, request: Request) -> JsonO
     user = _get_user(request)
     if provider not in _BROKER_PROVIDERS:
         raise HTTPException(status_code=404, detail="Integração OAuth desconhecida")
-    from backend.auth.rbac import auth as auth_svc
     from backend.auth.oauth.oauth_credentials import token_metadata_keys
+    from backend.auth.rbac import auth as auth_svc
 
     token_var = _oauth_token_variable(provider)
     refresh_key, expiry_key = token_metadata_keys(token_var)

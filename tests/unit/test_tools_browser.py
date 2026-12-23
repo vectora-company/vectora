@@ -20,11 +20,16 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from backend.files.http.handlers.workspaces import BrowserStartRequest, BrowserStopRequest, LaunchJsonModel, StatusResponse
+from backend.files.http.handlers.workspaces import (
+    BrowserStartRequest,
+    BrowserStopRequest,
+    LaunchJsonModel,
+    StatusResponse,
+)
 from backend.sandbox.egress_policy import EgressPolicy
+from backend.tools.context import ToolContext
 from backend.tools.policy_compiler import PolicySnapshot
 from backend.workbenches.browser.tools import browser as browser_tools
-from backend.tools.context import ToolContext
 
 type _RouteHandler = Callable[..., Awaitable[None]]
 
@@ -321,8 +326,8 @@ async def test_browser_screenshot_salva_imagem_e_pede_envio_ao_modelo(
     import json
 
     from backend.files.assets import AssetStore
-    from backend.tools.tool_media import tool_image_blocks
     from backend.settings import settings
+    from backend.tools.tool_media import tool_image_blocks
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())

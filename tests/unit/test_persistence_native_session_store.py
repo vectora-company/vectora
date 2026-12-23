@@ -10,10 +10,19 @@ from typing import cast
 
 import pytest
 
-from backend.storage.persistence.native.session_store import SessionStore, _message_to_row
-from backend.storage.sqlite.pool import AsyncConnectionPool
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    text_message,
+)
 from backend.core.types.contracts import JsonObject
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
+from backend.storage.persistence.native.session_store import (
+    SessionStore,
+    _message_to_row,
+)
+from backend.storage.sqlite.pool import AsyncConnectionPool
 
 
 @pytest.fixture

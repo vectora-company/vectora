@@ -13,13 +13,13 @@ from pathlib import Path
 import pytest
 
 from backend.chat.subagents.subagents import LivenessConfig, SubagentSpec
+from backend.chat.subagents.tools import SubagentDeps
+from backend.chat.types.context import ContextExtras
+from backend.conversations.types.message import VMessage, VMessageChunk
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
-from backend.chat.subagents.tools import SubagentDeps
-from backend.chat.types.context import ContextExtras
-from backend.conversations.types.message import VMessage, VMessageChunk
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
 
 

@@ -10,12 +10,12 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.providers.cohere.client import CohereClient
-from backend.models.rerank.cohere.rerank import VectoraCohereRerank
-from backend.providers.voyage.client import VoyageClient
-from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
 from backend.core.types.contracts import JsonObject
 from backend.files.types.documents import Document
+from backend.models.rerank.cohere.rerank import VectoraCohereRerank
+from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
+from backend.providers.cohere.client import CohereClient
+from backend.providers.voyage.client import VoyageClient
 from tests.json_values import dig
 
 

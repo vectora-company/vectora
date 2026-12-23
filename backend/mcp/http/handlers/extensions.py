@@ -14,10 +14,15 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from backend.host.http.handlers.admin import require_admin
-from backend.mcp.extensions.host import ExtensionError, GrantsUpdate, InstallRequest, get_extension_host
-from backend.mcp.extensions.models import ExtensionRecord
 from backend.core.types.contracts import JsonObject
+from backend.host.http.handlers.admin import require_admin
+from backend.mcp.extensions.host import (
+    ExtensionError,
+    GrantsUpdate,
+    InstallRequest,
+    get_extension_host,
+)
+from backend.mcp.extensions.models import ExtensionRecord
 from backend.mcp.types.extensions import ExtensionHealth
 
 logger = logging.getLogger(__name__)

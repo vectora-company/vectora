@@ -16,9 +16,15 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.models.media.openrouter.media import generate_image_bytes, synthesize_speech_bytes
 from backend.core.types.contracts import JsonObject
+from backend.models.media.openrouter.media import (
+    generate_image_bytes,
+    synthesize_speech_bytes,
+)
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 
 #: PNG mínimo válido — o conteúdo importa: o teste de formato compara bytes.
 _PNG = base64.b64decode(

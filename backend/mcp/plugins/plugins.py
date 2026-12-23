@@ -17,15 +17,15 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import BaseModel, field_validator
 from pydantic.fields import FieldInfo
 
-from backend.memory.context_graph.security import validate_url
-from backend.tools import tool_policy
-from backend.mcp.extensions import extension_trust
-from backend.mcp import mcp_policy
-from backend.scheduling.background_task_registry import spawn_background
-from backend.tools.context import ToolContext
-from backend.mcp.tools.mcp import VectoraMCPClient
-from backend.tools.registry import ToolExtras, ToolSpec, build_args_model
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.mcp import mcp_policy
+from backend.mcp.extensions import extension_trust
+from backend.mcp.tools.mcp import VectoraMCPClient
+from backend.memory.context_graph.security import validate_url
+from backend.scheduling.background_task_registry import spawn_background
+from backend.tools import tool_policy
+from backend.tools.context import ToolContext
+from backend.tools.registry import ToolExtras, ToolSpec, build_args_model
 
 if TYPE_CHECKING:
     from mcp.types import Tool as MCPTool

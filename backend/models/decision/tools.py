@@ -12,14 +12,20 @@ from __future__ import annotations
 import json
 import logging
 
-from backend.models.decision.systemone.harness import SystemOneHarness, WorkspaceBudgetTracker
+from backend.core.types.contracts import JsonObject
+from backend.models.decision.systemone.harness import (
+    SystemOneHarness,
+    WorkspaceBudgetTracker,
+)
 from backend.models.decision.systemone.patterns import DEFAULT_PATTERN_REGISTRY
-from backend.models.decision.systemone.settings import SystemOneSettings, get_systemone_provider
+from backend.models.decision.systemone.settings import (
+    SystemOneSettings,
+    get_systemone_provider,
+)
 from backend.models.decision.systemone.types import DecisionProviderType
 from backend.scheduling import kanban
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -250,7 +256,10 @@ async def systemone_propose_kanban_transition(
             {"status": "error", "error": "sessão ou workspace ausente no contexto"}
         )
 
-    from backend.models.decision.systemone.preferences import decision_model_enabled_for, selected_decision_model_provider
+    from backend.models.decision.systemone.preferences import (
+        decision_model_enabled_for,
+        selected_decision_model_provider,
+    )
 
     if not decision_model_enabled_for(ctx, "kanban"):
         return json.dumps(

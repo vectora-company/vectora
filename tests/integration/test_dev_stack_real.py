@@ -12,7 +12,13 @@ from collections.abc import Iterator
 
 import pytest
 
-from backend.storage.dev_stack import SERVICES, _docker_available, stack_down, stack_status, stack_up
+from backend.storage.dev_stack import (
+    SERVICES,
+    _docker_available,
+    stack_down,
+    stack_status,
+    stack_up,
+)
 
 pytestmark = pytest.mark.storage
 

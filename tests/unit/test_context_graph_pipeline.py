@@ -12,7 +12,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from backend.memory.context_graph.pipeline import GraphResult, _graph_out_dir, _load_ast_checkpoint, _run_ast_extraction, _write_ast_checkpoint
+from backend.memory.context_graph.pipeline import (
+    GraphResult,
+    _graph_out_dir,
+    _load_ast_checkpoint,
+    _run_ast_extraction,
+    _write_ast_checkpoint,
+)
 from backend.memory.types.context_graph import ExtractionResult
 
 # ---------------------------------------------------------------------------

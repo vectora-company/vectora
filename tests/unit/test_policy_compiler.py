@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.tools import tool_policy
 from backend.sandbox.egress_policy import EgressPolicy
+from backend.tools import tool_policy
+from backend.tools.context import ToolContext
 from backend.tools.policy_compiler import PolicySnapshot, compile_policy_snapshot
 from backend.workbenches.browser.tools import browser as browser_tools
 from backend.workbenches.browser.tools import browser_devtools
-from backend.tools.context import ToolContext
 
 
 @pytest.fixture(autouse=True)

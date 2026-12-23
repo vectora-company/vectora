@@ -13,8 +13,8 @@ from __future__ import annotations
 import json
 import logging
 
-from backend.tools.registry import ToolExtras, vtool
 from backend.core.types.contracts import JsonObject
+from backend.tools.registry import ToolExtras, vtool
 
 logger = logging.getLogger(__name__)
 

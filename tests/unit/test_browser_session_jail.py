@@ -16,9 +16,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from playwright.async_api import Browser, Page, Route, async_playwright
 
-from backend.workbenches.browser import session as browser_session
-from backend.tools.policy_compiler import PolicySnapshot
 from backend.core.types.contracts import JsonObject
+from backend.tools.policy_compiler import PolicySnapshot
+from backend.workbenches.browser import session as browser_session
 
 type _RouteHandler = Callable[..., Awaitable[None]]
 

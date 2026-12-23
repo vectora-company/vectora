@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from backend.memory.retrieval_eval import evaluate_retrieval, recall_at_k, reciprocal_rank
+from backend.memory.retrieval_eval import (
+    evaluate_retrieval,
+    recall_at_k,
+    reciprocal_rank,
+)
 
 
 def test_recall_at_k_ignora_resultados_fora_da_janela() -> None:

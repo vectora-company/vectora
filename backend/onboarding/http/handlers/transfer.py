@@ -7,11 +7,22 @@ import binascii
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field, JsonValue
 
-from backend.host.http.handlers.admin import require_admin, require_root
 from backend.auth.rbac.permissions import has_min_role
-from backend.onboarding.transfer.contracts import Contract, DataPayload, Kind, PortableConfig, UsersPayload
+from backend.host.http.handlers.admin import require_admin, require_root
+from backend.onboarding.transfer.contracts import (
+    Contract,
+    DataPayload,
+    Kind,
+    PortableConfig,
+    UsersPayload,
+)
 from backend.onboarding.transfer.envelope import MAX_BYTES, export_file, inspect_file
-from backend.onboarding.transfer.service import apply_config, apply_users, config_for, users_for_async
+from backend.onboarding.transfer.service import (
+    apply_config,
+    apply_users,
+    config_for,
+    users_for_async,
+)
 
 router = APIRouter(prefix="/settings/transfer", tags=["transfer"])
 
@@ -181,8 +192,8 @@ async def prepare_workspace(
     import uuid
 
     from backend.auth.rbac.auth import list_users
-    from backend.settings import settings
     from backend.files.workspace.workspace import WorkspaceRegistry
+    from backend.settings import settings
 
     actor = _principal(request, "data")
     if body.owner != actor:

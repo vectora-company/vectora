@@ -81,8 +81,12 @@ _project_root = Path(__file__).parent.parent
 if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
-from backend.host.runtime.runtime_profile import normalize_runtime_home, runtime_home_for_profile, sanitize_runtime_profile
 from backend.core.observability.log_setup import setup_logging
+from backend.host.runtime.runtime_profile import (
+    normalize_runtime_home,
+    runtime_home_for_profile,
+    sanitize_runtime_profile,
+)
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -1003,7 +1007,10 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     # sidecar (NATS) — não do bootstrap síncrono da CLI. Mantém `vectora
     # start` leve pra quem só quer a API REST: o processo ASGI decide
     # sozinho, no seu próprio startup, se faz sentido subir uma janela.
-    from backend.host.desktop.electron_sidecar import desktop_build_missing, should_spawn_electron
+    from backend.host.desktop.electron_sidecar import (
+        desktop_build_missing,
+        should_spawn_electron,
+    )
 
     dev_electron = should_spawn_electron()
     if (
@@ -1100,7 +1107,9 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     app = create_app()
     scheme = "https" if use_tls else "http"
     if uds_path:
-        from backend.workbenches.terminal.desktop_terminal_bridge import DesktopTerminalWebSocketGate
+        from backend.workbenches.terminal.desktop_terminal_bridge import (
+            DesktopTerminalWebSocketGate,
+        )
 
         logger.info(
             "Iniciando a Vectora v%s via unix socket %s e WebSocket local do terminal",
@@ -1149,7 +1158,11 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     install_uvicorn_shutdown_filter()
 
     def run_with_runtime_lock(action: Callable[[], None]) -> None:
-        from backend.host.runtime.runtime_lock import RuntimeHomeAlreadyRunningError, lock_runtime_home, unix_socket_is_active
+        from backend.host.runtime.runtime_lock import (
+            RuntimeHomeAlreadyRunningError,
+            lock_runtime_home,
+            unix_socket_is_active,
+        )
 
         runtime_home = Path(os.environ["VECTORA_HOME"])
         try:
@@ -1204,7 +1217,11 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         and os.environ.get("VECTORA_DESKTOP")
         and not rust_bridge
     ):
-        from backend.host.desktop.ipc_pipe_win import PIPE_ENV_VAR, pipe_name, serve_pipe
+        from backend.host.desktop.ipc_pipe_win import (
+            PIPE_ENV_VAR,
+            pipe_name,
+            serve_pipe,
+        )
 
         _pipe = pipe_name()
         os.environ[PIPE_ENV_VAR] = _pipe
@@ -1270,7 +1287,9 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
             sockets: list[socket.socket] | None = None
             try:
                 if uds_path:
-                    from backend.workbenches.terminal.desktop_terminal_bridge import create_desktop_sockets
+                    from backend.workbenches.terminal.desktop_terminal_bridge import (
+                        create_desktop_sockets,
+                    )
 
                     sockets = create_desktop_sockets(uds_path, port)
                 run_server_with_tray(
@@ -1366,7 +1385,13 @@ def _run_hooks_command(args: argparse.Namespace) -> None:
 
 def _run_auth_command(args: argparse.Namespace) -> None:
     """Executa a operação run auth command."""
-    from backend.auth.auth import cmd_login, cmd_logout, cmd_refresh, cmd_signup, cmd_whoami
+    from backend.auth.auth import (
+        cmd_login,
+        cmd_logout,
+        cmd_refresh,
+        cmd_signup,
+        cmd_whoami,
+    )
 
     action = getattr(args, "action", None)
     handlers = {

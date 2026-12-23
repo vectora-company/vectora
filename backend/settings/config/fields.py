@@ -12,7 +12,11 @@ docstring de ``registry.py``.
 
 from __future__ import annotations
 
-from backend.settings.config.adapters import ConfigTomlAdapter, EnvAdapter, RuntimeSettingsAdapter
+from backend.settings.config.adapters import (
+    ConfigTomlAdapter,
+    EnvAdapter,
+    RuntimeSettingsAdapter,
+)
 from backend.settings.config.registry import setting_field
 
 # ── integrations — API keys de LLM/search (backend/services/env_keys.py::KNOWN_LLM_ENV_KEYS) ──

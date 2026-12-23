@@ -1,5 +1,11 @@
 from backend.chat.context.context_compaction import _message_tokens, compact_messages
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    text_message,
+)
 
 
 def test_compact_messages_preserves_system_and_latest_turn() -> None:

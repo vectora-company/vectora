@@ -16,8 +16,8 @@ from typing import cast
 import networkx as nx
 from networkx.readwrite import json_graph
 
-from backend.memory.types.context_graph import GraphDocument, GraphEdge, GraphNode
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.memory.types.context_graph import GraphDocument, GraphEdge, GraphNode
 
 logger = logging.getLogger(__name__)
 

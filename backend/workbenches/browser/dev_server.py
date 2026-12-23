@@ -11,7 +11,12 @@ from __future__ import annotations
 
 async def resolve_dev_server_url(workspace_id: str) -> str | None:
     """Retorna `http://localhost:{port}` do primeiro dev server rodando, ou None."""
-    from backend.files.http.handlers.workspaces import _browser_key, _browser_procs, _is_port_open, get_launch_json
+    from backend.files.http.handlers.workspaces import (
+        _browser_key,
+        _browser_procs,
+        _is_port_open,
+        get_launch_json,
+    )
 
     launch = await get_launch_json(workspace_id)
     for cfg in launch.configurations:

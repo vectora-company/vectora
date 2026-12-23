@@ -10,9 +10,9 @@ import git
 import pytest
 from git import Repo
 
+from backend.conversations.types.message import VMessage
 from backend.workbenches.git import commit_message as cm
 from backend.workbenches.git.commit_message import ChangeContext, ChangedFile
-from backend.conversations.types.message import VMessage
 
 
 def _git(repo: Path, *args: str) -> None:

@@ -16,9 +16,16 @@ from typing import (
     Literal,
 )
 
-from backend.core.contracts.models import QualityGatePolicy, QualityGateReason, QualityGateRunResult, QualityGateSpec, VerificationOutcome, WorkspaceVerificationProfile
 from backend.chat.verification.profile_store import get_verification_profile
 from backend.chat.verification.snapshot import compute_files_snapshot
+from backend.core.contracts.models import (
+    QualityGatePolicy,
+    QualityGateReason,
+    QualityGateRunResult,
+    QualityGateSpec,
+    VerificationOutcome,
+    WorkspaceVerificationProfile,
+)
 
 if TYPE_CHECKING:
     from backend.core.types.contracts import JsonObject

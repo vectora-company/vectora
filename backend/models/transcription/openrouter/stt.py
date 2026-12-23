@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import logging
 
-from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 
 logger = logging.getLogger(__name__)
 

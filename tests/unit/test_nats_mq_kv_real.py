@@ -21,9 +21,13 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from backend.storage.persistence.kv import NatsKV
 from backend.scheduling.mq import NatsMQ, StreamMessage
-from backend.scheduling.nats_sidecar import _resolve_binary, ensure_nats_sidecar, stop_nats_sidecar
+from backend.scheduling.nats_sidecar import (
+    _resolve_binary,
+    ensure_nats_sidecar,
+    stop_nats_sidecar,
+)
+from backend.storage.persistence.kv import NatsKV
 
 pytestmark = pytest.mark.skipif(
     _resolve_binary() is None,

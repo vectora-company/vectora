@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from backend.tools.registry import ToolSpec
     from backend.core.types.contracts import JsonObject
+    from backend.tools.registry import ToolSpec
 
 
 def chat_completions_tool(spec: ToolSpec) -> JsonObject:

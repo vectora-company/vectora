@@ -61,9 +61,9 @@ from typing import (
 )
 
 from backend.identity.agents._identity import VECTORA_IDENTITY
-from backend.tools import tool_policy
 from backend.mcp.plugins.plugins import tools_version
 from backend.mcp.skills.skills import skills_version
+from backend.tools import tool_policy
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -72,17 +72,21 @@ if TYPE_CHECKING:
 
     from backend.chat.hitl.hitl import ApprovalGate
     from backend.chat.subagents.subagents import SubagentSpec
+    from backend.conversations.types.history import (
+        HistoryPart,
+        HistoryVerification,
+        ThreadHistoryEntry,
+    )
+    from backend.conversations.types.message import VMessage
+    from backend.core.types.contracts import JsonObject, JsonValue
+    from backend.integrations.types.services import PendingInterrupt
     from backend.storage.persistence.native.session_store import SessionStore
     from backend.storage.sqlite.pool import AsyncConnectionPool
+    from backend.storage.types.store import AgentStore
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolSpec
-    from backend.core.types.contracts import JsonObject, JsonValue
-    from backend.conversations.types.history import HistoryPart, HistoryVerification, ThreadHistoryEntry
-    from backend.conversations.types.message import VMessage
-    from backend.integrations.types.services import PendingInterrupt
-    from backend.storage.types.store import AgentStore
-from backend.tools.registry import ToolRegistry
 from backend.mcp.skills.skills import list_skill_paths
+from backend.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +146,10 @@ def _load_project_docs(workspace_id: str | None = None) -> str | None:
 
     Retorna conteúdo formatado ou None se não encontrar nada.
     """
-    from backend.chat.context.context_files import collect_context_files, format_context_files_for_prompt
+    from backend.chat.context.context_files import (
+        collect_context_files,
+        format_context_files_for_prompt,
+    )
 
     cwd: Path | None = None
     if workspace_id:
@@ -374,7 +381,9 @@ async def _ensure_infra_unlocked() -> None:
                 import asyncpg
 
                 from backend.providers.backends import _build_index
-                from backend.storage.persistence.native.postgres_store import VectoraPostgresStore
+                from backend.storage.persistence.native.postgres_store import (
+                    VectoraPostgresStore,
+                )
 
                 dsn = _settings.postgres_dsn.replace(
                     "postgresql+asyncpg://", "postgresql://"
@@ -402,8 +411,8 @@ async def _ensure_infra_unlocked() -> None:
     global _session_store_pool, _session_store, _approval_gate
     if _session_store is None:
         from backend.chat.hitl.hitl import ApprovalGate
-        from backend.storage.persistence.native.session_store import SessionStore
         from backend.settings import settings as _settings
+        from backend.storage.persistence.native.session_store import SessionStore
         from backend.storage.sqlite.pool import AsyncConnectionPool
 
         db_path = str(_settings.vectora_home / "sessions.db")
@@ -864,9 +873,13 @@ def _history_parts(
     cortados em ``RESULT_PREVIEW_CHARS`` para o histórico não carregar saídas
     enormes.
     """
-    from backend.tools.registry import TOOL_REGISTRY
-    from backend.conversations.types.history import RESULT_PREVIEW_CHARS, HistoryReasoningPart, HistoryToolCallPart
+    from backend.conversations.types.history import (
+        RESULT_PREVIEW_CHARS,
+        HistoryReasoningPart,
+        HistoryToolCallPart,
+    )
     from backend.conversations.types.message import MessageRole
+    from backend.tools.registry import TOOL_REGISTRY
 
     results = {
         message.tool_call_id: message
@@ -913,7 +926,10 @@ async def aget_thread_messages_with_files(
     thread_id: str, workspace_id: str | None = None
 ) -> list[ThreadHistoryEntry]:
     """Histórico com o payload de arquivos editados persistido por mensagem."""
-    from backend.conversations.types.history import HistoryEditedFile, ThreadHistoryEntry
+    from backend.conversations.types.history import (
+        HistoryEditedFile,
+        ThreadHistoryEntry,
+    )
 
     store = await get_session_store()
     files_by_id = await store.get_edited_files_for_thread(thread_id)

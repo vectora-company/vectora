@@ -19,9 +19,9 @@ from typing import (
 )
 
 from backend.chat.hitl.hitl import REQUIRE_APPROVAL
-from backend.tools import tool_policy
-from backend.sandbox.egress_policy import EgressPolicy, is_url_allowed
 from backend.mcp.mcp_policy import evaluate as evaluate_mcp
+from backend.sandbox.egress_policy import EgressPolicy, is_url_allowed
+from backend.tools import tool_policy
 from backend.tools.context import ToolContext
 
 if TYPE_CHECKING:

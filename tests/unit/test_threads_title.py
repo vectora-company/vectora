@@ -13,8 +13,8 @@ from typing import NoReturn
 import pytest
 
 from backend.conversations.http.handlers import threads as threads_mod
-from backend.core.types import VMessage
 from backend.conversations.types.message import MessageRole, text_message
+from backend.core.types import VMessage
 
 
 class _FakeLLM:

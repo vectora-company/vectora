@@ -7,9 +7,19 @@ import os
 
 from pydantic import BaseModel, Field, field_validator
 
-from backend.models.decision.systemone.api_adapters import ClefApiAdapter, JevApiAdapter, OpenRouterDecisionAdapter
+from backend.models.decision.systemone.api_adapters import (
+    ClefApiAdapter,
+    JevApiAdapter,
+    OpenRouterDecisionAdapter,
+)
 from backend.models.decision.systemone.clef_local import ClefLocalAdapter
-from backend.models.decision.systemone.endpoints import JEV_API_BASE_URL, JEV_DEFAULT_MODEL, OPENROUTER_DEFAULT_DECISION_MODEL, normalize_jev_base_url, normalize_jev_model
+from backend.models.decision.systemone.endpoints import (
+    JEV_API_BASE_URL,
+    JEV_DEFAULT_MODEL,
+    OPENROUTER_DEFAULT_DECISION_MODEL,
+    normalize_jev_base_url,
+    normalize_jev_model,
+)
 from backend.models.decision.systemone.laya_local import LayaLocalAdapter
 from backend.models.decision.systemone.protocol import SystemOneProvider
 from backend.models.decision.systemone.types import DecisionProviderType

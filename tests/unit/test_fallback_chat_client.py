@@ -11,10 +11,16 @@ from collections.abc import AsyncIterator
 
 import pytest
 
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+    text_message,
+)
 from backend.providers.fallback_chat_client import FallbackChatClient, OnModelSwitch
 from backend.providers.provider_fallback import QuotaExhaustedError
 from backend.tools.registry import ToolSpec
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, VMessageChunk, text_message
 
 
 class _FakeChatClient:

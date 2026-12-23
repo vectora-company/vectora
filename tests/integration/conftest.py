@@ -110,7 +110,13 @@ def _storage_stack_ok() -> bool:
     import socket
     from urllib.parse import urlparse
 
-    from backend.storage.dev_stack import DEFAULT_POSTGRES_DSN, DEFAULT_QDRANT_URL, DEFAULT_REDIS_URL, _docker_available, stack_up
+    from backend.storage.dev_stack import (
+        DEFAULT_POSTGRES_DSN,
+        DEFAULT_QDRANT_URL,
+        DEFAULT_REDIS_URL,
+        _docker_available,
+        stack_up,
+    )
 
     if _docker_available() and not os.getenv("CI"):
         stack_up()  # best-effort: sobe se parado, ignora erros

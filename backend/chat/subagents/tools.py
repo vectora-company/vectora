@@ -20,19 +20,19 @@ from typing import (
 )
 
 from backend.chat.subagents.subagents import SubagentSpec, run_subagent
+from backend.core.types.ids import CorrelationId
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.ids import CorrelationId
 
 if TYPE_CHECKING:
     from backend.chat.loop.conversation_loop import LoopConfig
     from backend.chat.loop.guardrails import TurnBudget
     from backend.chat.streaming.stream_events import EventSink
     from backend.chat.subagents.subagents import LivenessConfig
+    from backend.chat.types.engine import ApprovalPredicate
     from backend.providers.base import ChatClient
     from backend.storage.persistence.native.session_store import SessionStore
     from backend.tools.policy_compiler import PolicySnapshot
-    from backend.chat.types.engine import ApprovalPredicate
 
 logger = logging.getLogger(__name__)
 

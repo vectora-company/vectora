@@ -10,8 +10,8 @@ from __future__ import annotations
 import os
 import time
 
-from backend.settings.settings import CapabilityState
 from backend.core.types.contracts import object_or_empty
+from backend.settings.settings import CapabilityState
 
 # Modelos Cohere cuja API Chat v2 aceita imagens. O restante da família
 # Command continua corretamente como texto-only.
@@ -34,11 +34,15 @@ async def model_vision_state(model_spec: str) -> CapabilityState:  # noqa: PLR09
     model = model.strip()
 
     if provider == "openrouter":
-        from backend.providers.http.handlers.provider_routing import openrouter_model_image_state
+        from backend.providers.http.handlers.provider_routing import (
+            openrouter_model_image_state,
+        )
 
         return await openrouter_model_image_state(model if separator else model_spec)
     if provider == "nine_router":
-        from backend.providers.http.handlers.provider_routing import nine_router_model_supports_image
+        from backend.providers.http.handlers.provider_routing import (
+            nine_router_model_supports_image,
+        )
 
         return await nine_router_model_supports_image(
             model if separator else model_spec
@@ -56,7 +60,10 @@ async def model_vision_state(model_spec: str) -> CapabilityState:  # noqa: PLR09
     if provider in {"llamacpp", "dmr"}:
         return await _openai_compatible_model_vision_state(provider, model)
 
-    from backend.settings.settings import VISION_CAPABLE_PROVIDERS, provider_capability_state
+    from backend.settings.settings import (
+        VISION_CAPABLE_PROVIDERS,
+        provider_capability_state,
+    )
 
     normalized_provider = provider.replace("_", "-")
     if normalized_provider in VISION_CAPABLE_PROVIDERS:

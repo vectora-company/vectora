@@ -11,14 +11,18 @@ from __future__ import annotations
 import logging
 from uuid import uuid4
 
-from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
 from backend.chat.hitl.hitl import should_require_approval
-from backend.providers.fallback_chat_client import FallbackChatClient
-from backend.integrations.connect.store import create_thread_mapping, lookup_thread
-from backend.integrations.gateway.messaging import IncomingMessage, OutgoingMessage, handle_incoming_message
+from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
 from backend.chat.types.context import ctx_from_config
-from backend.core.types.contracts import JsonObject
 from backend.conversations.types.message import MessageRole, text_message
+from backend.core.types.contracts import JsonObject
+from backend.integrations.connect.store import create_thread_mapping, lookup_thread
+from backend.integrations.gateway.messaging import (
+    IncomingMessage,
+    OutgoingMessage,
+    handle_incoming_message,
+)
+from backend.providers.fallback_chat_client import FallbackChatClient
 
 logger = logging.getLogger(__name__)
 

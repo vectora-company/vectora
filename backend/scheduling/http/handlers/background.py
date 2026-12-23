@@ -23,7 +23,11 @@ from pydantic import BaseModel
 from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
-    from backend.scheduling.background_tasks import BackgroundRunRow, BackgroundTask, TaskUpdates
+    from backend.scheduling.background_tasks import (
+        BackgroundRunRow,
+        BackgroundTask,
+        TaskUpdates,
+    )
     from backend.storage.types.sql import SqlRow
 
 logger = logging.getLogger(__name__)
@@ -263,7 +267,12 @@ async def _require_thread_access(
     # The native session store is the source of truth for thread ownership.
     # Keep the task-owner check below as a defense in depth for legacy sessions
     # that have not yet been reconciled into that store.
-    from backend.conversations.http.handlers.threads import _assert_owns_thread, _get_session_store, _is_thread_deleted, _reconcile_delete_lock
+    from backend.conversations.http.handlers.threads import (
+        _assert_owns_thread,
+        _get_session_store,
+        _is_thread_deleted,
+        _reconcile_delete_lock,
+    )
     from backend.scheduling.background_tasks import list_tasks, runs_have_owned_tasks
 
     session_store = await _get_session_store()
@@ -317,7 +326,12 @@ async def get_board(request: Request, thread_id: str) -> BoardOut:
     a regressão de N+1 que a listagem plana (`get_tasks` + `_to_out` por
     item) sempre teve."""
     from backend.scheduling.background_tasks import list_tasks
-    from backend.scheduling.kanban import KANBAN_STATUSES, get_comment_counts_batch, get_dependencies_batch, get_progress_batch
+    from backend.scheduling.kanban import (
+        KANBAN_STATUSES,
+        get_comment_counts_batch,
+        get_dependencies_batch,
+        get_progress_batch,
+    )
 
     await _require_thread_access(thread_id, request)
     tasks = await list_tasks(thread_id)
@@ -359,7 +373,11 @@ async def get_board(request: Request, thread_id: str) -> BoardOut:
 async def post_task(
     request: Request, thread_id: str, body: CreateTaskRequest
 ) -> TaskOut:
-    from backend.conversations.http.handlers.threads import _get_session_store, _is_thread_deleted, _reconcile_delete_lock
+    from backend.conversations.http.handlers.threads import (
+        _get_session_store,
+        _is_thread_deleted,
+        _reconcile_delete_lock,
+    )
     from backend.scheduling.background_tasks import create_task
 
     uid = _user_id(request)
@@ -616,7 +634,12 @@ async def resume_run_endpoint(
     evento SSE ``background_run.done``/``needs_approval`` e no ``GET /runs``. O
     cancelamento é síncrono (só marca 'cancelled').
     """
-    from backend.scheduling.background_tasks import _get_run, cancel_background_run, get_task, resume_background_run
+    from backend.scheduling.background_tasks import (
+        _get_run,
+        cancel_background_run,
+        get_task,
+        resume_background_run,
+    )
 
     await _require_thread_access(thread_id, request)
     run = await _get_run(run_id)

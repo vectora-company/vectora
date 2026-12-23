@@ -17,8 +17,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.memory.http.handlers.context_graph import StatusResponse
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.memory.http.handlers.context_graph import StatusResponse
 
 # ---------------------------------------------------------------------------
 # Fixture helpers
@@ -353,7 +353,10 @@ class TestPostQuery:
 class TestPostExplain:
     @pytest.mark.asyncio
     async def test_returns_node_and_neighbors(self, tmp_path: Path) -> None:
-        from backend.memory.http.handlers.context_graph import ExplainRequest, post_explain
+        from backend.memory.http.handlers.context_graph import (
+            ExplainRequest,
+            post_explain,
+        )
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
@@ -369,7 +372,10 @@ class TestPostExplain:
     async def test_raises_404_for_unknown_node(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import ExplainRequest, post_explain
+        from backend.memory.http.handlers.context_graph import (
+            ExplainRequest,
+            post_explain,
+        )
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
@@ -450,7 +456,10 @@ class TestPostPath:
 class TestPostAffected:
     @pytest.mark.asyncio
     async def test_seed_found_returns_answer(self, tmp_path: Path) -> None:
-        from backend.memory.http.handlers.context_graph import AffectedRequest, post_affected
+        from backend.memory.http.handlers.context_graph import (
+            AffectedRequest,
+            post_affected,
+        )
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
@@ -464,7 +473,10 @@ class TestPostAffected:
     async def test_no_graph_raises_404(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import AffectedRequest, post_affected
+        from backend.memory.http.handlers.context_graph import (
+            AffectedRequest,
+            post_affected,
+        )
 
         registry, _ = _make_registry(tmp_path)
         with patch("backend.files.workspace.workspace.workspace_registry", registry):
@@ -487,7 +499,9 @@ class TestPostCluster:
         communities = {0: ["n_auth", "n_login"], 1: ["n_token"]}
         with (
             patch("backend.files.workspace.workspace.workspace_registry", registry),
-            patch("backend.memory.context_graph.cluster.cluster", return_value=communities),
+            patch(
+                "backend.memory.context_graph.cluster.cluster", return_value=communities
+            ),
         ):
             response = await post_cluster(_fake_request(), "ws1")
 
@@ -507,7 +521,10 @@ class TestPostResolveSymbol:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import SymbolResolutionRequest, post_resolve_symbol
+        from backend.memory.http.handlers.context_graph import (
+            SymbolResolutionRequest,
+            post_resolve_symbol,
+        )
 
         graph = {
             "nodes": [
@@ -545,7 +562,10 @@ class TestPostResolveSymbol:
     async def test_requires_authentication_and_graph(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import SymbolResolutionRequest, post_resolve_symbol
+        from backend.memory.http.handlers.context_graph import (
+            SymbolResolutionRequest,
+            post_resolve_symbol,
+        )
 
         request = _fake_request()
         request.state.user = None
@@ -622,14 +642,16 @@ class TestPostResolveSymbol:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import post_cluster
         from backend.memory.context_graph import cluster_service
+        from backend.memory.http.handlers.context_graph import post_cluster
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
         await cluster_service._cluster_semaphore.acquire()
         try:
-            with patch("backend.files.workspace.workspace.workspace_registry", registry):
+            with patch(
+                "backend.files.workspace.workspace.workspace_registry", registry
+            ):
                 with pytest.raises(HTTPException) as exc:
                     await post_cluster(_fake_request(), "ws1")
             assert exc.value.status_code == 429
@@ -768,7 +790,8 @@ class TestDeleteBuild:
         registry, _ = _make_registry(tmp_path)
         with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with patch(
-                "backend.memory.http.handlers.context_graph._active_builds", {"ws1": mock_task}
+                "backend.memory.http.handlers.context_graph._active_builds",
+                {"ws1": mock_task},
             ):
                 await delete_build(_fake_request(), "ws1")
 
@@ -794,7 +817,8 @@ class TestDeleteBuild:
         registry, _ = _make_registry(tmp_path)
         with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with patch(
-                "backend.memory.http.handlers.context_graph._active_builds", {"ws1": mock_task}
+                "backend.memory.http.handlers.context_graph._active_builds",
+                {"ws1": mock_task},
             ):
                 await delete_build(_fake_request(), "ws1")
 
@@ -1086,13 +1110,18 @@ class TestFalkorDBDestination:
     async def test_configuration_keeps_credentials_out_of_runtime_settings(
         self,
     ) -> None:
-        from backend.memory.http.handlers.context_graph import FalkorDBConfigRequest, put_falkordb_config
+        from backend.memory.http.handlers.context_graph import (
+            FalkorDBConfigRequest,
+            put_falkordb_config,
+        )
 
         settings = MagicMock()
         provider = MagicMock()
         provider.set = AsyncMock()
         with (
-            patch("backend.settings.workspace.runtime_settings.runtime_settings", settings),
+            patch(
+                "backend.settings.workspace.runtime_settings.runtime_settings", settings
+            ),
             patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
                 "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
@@ -1128,7 +1157,10 @@ class TestFalkorDBDestination:
     async def test_rejects_destination_before_saving_credentials(self) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import FalkorDBConfigRequest, put_falkordb_config
+        from backend.memory.http.handlers.context_graph import (
+            FalkorDBConfigRequest,
+            put_falkordb_config,
+        )
 
         provider = MagicMock()
         provider.set = AsyncMock()
@@ -1155,7 +1187,10 @@ class TestFalkorDBDestination:
     async def test_push_requires_explicit_confirmation(self) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import FalkorDBPushRequest, push_graph_to_falkordb
+        from backend.memory.http.handlers.context_graph import (
+            FalkorDBPushRequest,
+            push_graph_to_falkordb,
+        )
 
         with pytest.raises(HTTPException) as exc:
             await push_graph_to_falkordb(
@@ -1166,7 +1201,10 @@ class TestFalkorDBDestination:
     async def test_push_uses_validated_destination_and_returns_counts(
         self, tmp_path: Path
     ) -> None:
-        from backend.memory.http.handlers.context_graph import FalkorDBPushRequest, push_graph_to_falkordb
+        from backend.memory.http.handlers.context_graph import (
+            FalkorDBPushRequest,
+            push_graph_to_falkordb,
+        )
 
         settings = MagicMock()
         settings.get.return_value = {
@@ -1178,7 +1216,9 @@ class TestFalkorDBDestination:
         provider.get = AsyncMock(return_value="credential")
         _write_graph(tmp_path, {"nodes": [{"id": "a"}], "links": []})
         with (
-            patch("backend.settings.workspace.runtime_settings.runtime_settings", settings),
+            patch(
+                "backend.settings.workspace.runtime_settings.runtime_settings", settings
+            ),
             patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
                 "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
@@ -1192,7 +1232,10 @@ class TestFalkorDBDestination:
                 "backend.memory.http.handlers.context_graph._require_graph_dir",
                 return_value=tmp_path / ".vectora" / "context-graph",
             ),
-            patch("backend.memory.context_graph.build.build_from_json", return_value=object()),
+            patch(
+                "backend.memory.context_graph.build.build_from_json",
+                return_value=object(),
+            ),
             patch(
                 "backend.memory.context_graph.export.push_to_falkordb",
                 return_value={"nodes": 1, "edges": 0},
@@ -1211,7 +1254,10 @@ class TestFalkorDBDestination:
     async def test_push_fails_closed_when_vault_is_locked(self) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import FalkorDBPushRequest, push_graph_to_falkordb
+        from backend.memory.http.handlers.context_graph import (
+            FalkorDBPushRequest,
+            push_graph_to_falkordb,
+        )
 
         settings = MagicMock()
         settings.get.return_value = {
@@ -1222,13 +1268,17 @@ class TestFalkorDBDestination:
         provider = MagicMock()
         provider.get = AsyncMock(side_effect=RuntimeError("vault locked"))
         with (
-            patch("backend.settings.workspace.runtime_settings.runtime_settings", settings),
+            patch(
+                "backend.settings.workspace.runtime_settings.runtime_settings", settings
+            ),
             patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
                 "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
                 new=AsyncMock(return_value="203.0.113.8"),
             ),
-            patch("backend.memory.http.handlers.context_graph._require_graph_json") as graph,
+            patch(
+                "backend.memory.http.handlers.context_graph._require_graph_json"
+            ) as graph,
             pytest.raises(HTTPException) as exc,
         ):
             await push_graph_to_falkordb(
@@ -1244,7 +1294,10 @@ class TestFalkorDBDestination:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.memory.http.handlers.context_graph import FalkorDBPushRequest, push_graph_to_falkordb
+        from backend.memory.http.handlers.context_graph import (
+            FalkorDBPushRequest,
+            push_graph_to_falkordb,
+        )
 
         settings = MagicMock()
         settings.get.return_value = {
@@ -1256,7 +1309,9 @@ class TestFalkorDBDestination:
         provider.get = AsyncMock(side_effect=["operator", "remote-secret"])
         _write_graph(tmp_path, {"nodes": [{"id": "a"}], "links": []})
         with (
-            patch("backend.settings.workspace.runtime_settings.runtime_settings", settings),
+            patch(
+                "backend.settings.workspace.runtime_settings.runtime_settings", settings
+            ),
             patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
                 "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
@@ -1270,7 +1325,10 @@ class TestFalkorDBDestination:
                 "backend.memory.http.handlers.context_graph._require_graph_dir",
                 return_value=tmp_path / ".vectora" / "context-graph",
             ),
-            patch("backend.memory.context_graph.build.build_from_json", return_value=object()),
+            patch(
+                "backend.memory.context_graph.build.build_from_json",
+                return_value=object(),
+            ),
             patch(
                 "backend.memory.context_graph.export.push_to_falkordb",
                 side_effect=RuntimeError("AUTH remote-secret failed"),

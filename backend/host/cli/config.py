@@ -390,7 +390,10 @@ def _run_collection_command(action: str, args: argparse.Namespace) -> None:
     já existiam antes do registry (CRUD real, não par chave→valor)."""
     import asyncio
 
-    from backend.settings.config import collections_for_category, user_scoped_fields_for_category
+    from backend.settings.config import (
+        collections_for_category,
+        user_scoped_fields_for_category,
+    )
 
     if not getattr(args, "list_collection", False):
         print(f"❌ Use --list para listar os itens de '{action}'.")

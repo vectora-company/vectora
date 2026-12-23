@@ -322,8 +322,8 @@ async def get_mq() -> MQ:
     """
     global _mq
     if _mq is None:
-        from backend.storage.persistence.kv import redis_reachable
         from backend.settings import settings
+        from backend.storage.persistence.kv import redis_reachable
 
         url = (settings.redis_url or "").strip()
         from backend.onboarding.license import get_effective_storage_mode

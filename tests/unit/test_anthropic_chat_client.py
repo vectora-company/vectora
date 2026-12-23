@@ -12,11 +12,17 @@ import httpx
 import pytest
 from httpx import Request, Response
 
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    text_message,
+)
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.providers.anthropic.chat_client import AnthropicChatClient
 from backend.providers.anthropic.client import AnthropicClient, AnthropicResponseError
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject, JsonValue
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
 from tests.json_values import as_container, as_list, as_object, dig
 
 

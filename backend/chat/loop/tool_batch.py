@@ -21,8 +21,8 @@ from typing import (
     TYPE_CHECKING,
 )
 
-from backend.core.types.contracts import JsonObject
 from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.core.types.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -30,10 +30,10 @@ if TYPE_CHECKING:
     from backend.chat.loop.guardrails import TurnBudget
     from backend.chat.loop.hooks import HookOutcome
     from backend.chat.streaming.stream_events import EventSink
-    from backend.tools.policy_compiler import PolicySnapshot
-    from backend.tools.context import ToolContext
-    from backend.tools.registry import ToolRegistry, ToolSpec
     from backend.conversations.types.message import ToolCall
+    from backend.tools.context import ToolContext
+    from backend.tools.policy_compiler import PolicySnapshot
+    from backend.tools.registry import ToolRegistry, ToolSpec
 
 #: Padrões de segredo comuns que podem vazar no stdout de `terminal` ou no
 #: conteúdo de `file_read` (variável de ambiente ecoada, chave colada num

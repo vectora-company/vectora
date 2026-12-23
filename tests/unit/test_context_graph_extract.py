@@ -66,7 +66,9 @@ class TestGetExtractor:
 
     def test_pyproject_toml_routed_to_manifest(self, tmp_path: Path) -> None:
         from backend.memory.context_graph.extract import _get_extractor
-        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
+        from backend.memory.context_graph.manifest_ingest import (
+            extract_package_manifest,
+        )
 
         f = tmp_path / "pyproject.toml"
         f.touch()
@@ -74,7 +76,9 @@ class TestGetExtractor:
 
     def test_pom_xml_routed_to_manifest(self, tmp_path: Path) -> None:
         from backend.memory.context_graph.extract import _get_extractor
-        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
+        from backend.memory.context_graph.manifest_ingest import (
+            extract_package_manifest,
+        )
 
         f = tmp_path / "pom.xml"
         f.touch()
@@ -300,7 +304,10 @@ class TestExtractGdscriptFile:
     ainda mais raras (DreamMaker)."""
 
     def test_gd_routed_to_gdscript_extractor(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.extract import _get_extractor, extract_gdscript
+        from backend.memory.context_graph.extract import (
+            _get_extractor,
+            extract_gdscript,
+        )
 
         f = tmp_path / "player.gd"
         f.touch()
@@ -389,14 +396,20 @@ class TestExtractGodotScene:
     `[ext_resource type="Script" ...]` + `script = ExtResource("id")`."""
 
     def test_tscn_routed_to_scene_extractor(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.extract import _get_extractor, extract_godot_scene
+        from backend.memory.context_graph.extract import (
+            _get_extractor,
+            extract_godot_scene,
+        )
 
         f = tmp_path / "level.tscn"
         f.touch()
         assert _get_extractor(f) is extract_godot_scene
 
     def test_tres_routed_to_scene_extractor(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.extract import _get_extractor, extract_godot_scene
+        from backend.memory.context_graph.extract import (
+            _get_extractor,
+            extract_godot_scene,
+        )
 
         f = tmp_path / "theme.tres"
         f.touch()

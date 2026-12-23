@@ -16,8 +16,11 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
 from backend.models.transcription.openrouter.stt import transcribe_bytes
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 
 _AUDIO = b"ID3\x04\x00\x00\x00fake-audio-bytes"
 
@@ -181,7 +184,9 @@ class TestCadeiaDeTranscricao:
             assert kwargs["model"] == "whisper"
             return "transcrito via openrouter"
 
-        monkeypatch.setattr("backend.models.transcription.openrouter.stt.transcribe_bytes", _fake)
+        monkeypatch.setattr(
+            "backend.models.transcription.openrouter.stt.transcribe_bytes", _fake
+        )
 
         texto = await transcription.transcribe_audio(
             _AUDIO,
@@ -244,7 +249,9 @@ class TestCadeiaDeTranscricao:
             assert kwargs["model"] == "whisper"
             return "transcrito"
 
-        monkeypatch.setattr("backend.models.transcription.openrouter.stt.transcribe_bytes", _fake)
+        monkeypatch.setattr(
+            "backend.models.transcription.openrouter.stt.transcribe_bytes", _fake
+        )
 
         assert (
             await transcription.transcribe_audio(

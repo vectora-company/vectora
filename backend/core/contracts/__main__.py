@@ -73,9 +73,9 @@ def _baseline_contains_contracts(repo_root: Path, baseline_ref: str) -> bool:
 def export_http(contracts_dir: Path) -> None:
     """Exporta o schema OpenAPI e o inventário de rotas."""
     _setup_isolation_env()
-    from backend.host.http.server import create_app
     from backend.core.contracts.normalize import dumps_normalized
     from backend.core.contracts.redaction import redact_payload
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     openapi_schema = app.openapi()
@@ -196,8 +196,8 @@ def export_sse(contracts_dir: Path) -> None:
     """Exporta o schema dos eventos de streaming SSE."""
     from pydantic import TypeAdapter
 
-    from backend.host.http.schemas import StreamChatEventPayload
     from backend.core.contracts.normalize import dumps_normalized
+    from backend.host.http.schemas import StreamChatEventPayload
 
     sse_dir = contracts_dir / "sse"
     sse_dir.mkdir(parents=True, exist_ok=True)
@@ -310,7 +310,11 @@ def export_quality_gates(contracts_dir: Path) -> None:
     """Exporta os schemas de Quality Gates e perfis de verificação pós-execução."""
     from pydantic.json_schema import models_json_schema
 
-    from backend.core.contracts.models import QualityGateRunResult, QualityGateSpec, WorkspaceVerificationProfile
+    from backend.core.contracts.models import (
+        QualityGateRunResult,
+        QualityGateSpec,
+        WorkspaceVerificationProfile,
+    )
     from backend.core.contracts.normalize import dumps_normalized
 
     gates_dir = contracts_dir / "quality_gates"
@@ -340,7 +344,12 @@ def export_harness(contracts_dir: Path) -> None:
     """Exporta os contratos compartilhados do runtime de execução."""
     from pydantic.json_schema import models_json_schema
 
-    from backend.core.contracts.models import ArtifactRef, CheckpointRef, MemoryRecord, ProviderCapability
+    from backend.core.contracts.models import (
+        ArtifactRef,
+        CheckpointRef,
+        MemoryRecord,
+        ProviderCapability,
+    )
     from backend.core.contracts.normalize import dumps_normalized
 
     harness_dir = contracts_dir / "harness"
@@ -571,7 +580,25 @@ def _format_typescript(path: Path) -> bool:
 
 def export_typescript(contracts_dir: Path, target_dir: Path | None = None) -> None:
     """Exporta definições de tipos TypeScript sincronizadas com os contratos canônicos."""
-    from backend.core.contracts.models import AppearanceSettings, ArtifactRef, CheckpointRef, EditorSettings, FileSettings, LintSettings, LocaleSettings, MemoryRecord, ProviderCapability, QualityGateRunResult, QualityGateSpec, SuggestionsSettings, UpdatesSettings, UserSettingsV1, WatcherSettings, WorkbenchesSettings, WorkspaceVerificationProfile
+    from backend.core.contracts.models import (
+        AppearanceSettings,
+        ArtifactRef,
+        CheckpointRef,
+        EditorSettings,
+        FileSettings,
+        LintSettings,
+        LocaleSettings,
+        MemoryRecord,
+        ProviderCapability,
+        QualityGateRunResult,
+        QualityGateSpec,
+        SuggestionsSettings,
+        UpdatesSettings,
+        UserSettingsV1,
+        WatcherSettings,
+        WorkbenchesSettings,
+        WorkspaceVerificationProfile,
+    )
 
     out_dir = (
         target_dir

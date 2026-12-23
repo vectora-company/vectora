@@ -21,8 +21,8 @@ from fastapi import Response
 from fastapi.testclient import TestClient
 from starlette.middleware.base import _StreamingResponse
 
-from backend.storage.persistence.native.store import Item
 from backend.core.testing.mocks import NativeInMemoryStore
+from backend.storage.persistence.native.store import Item
 from tests.json_values import dig
 
 
@@ -204,8 +204,8 @@ class TestMemorySharedStoreWithAgent:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Verifica o comportamento de memory saved via agent tool appears in api."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import save_memory
+        from backend.tools.context import ToolContext
 
         monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: store)
 
@@ -229,8 +229,8 @@ class TestMemorySharedStoreWithAgent:
         """Sem usuário autenticado, a tool grava sob ``workspace_<id>``; o
         painel, ao informar o workspace ativo, precisa listar essa memória
         (antes ficava vazio por ler o namespace ``local``)."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import save_memory
+        from backend.tools.context import ToolContext
 
         monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: store)
 
@@ -260,8 +260,8 @@ class TestMemorySharedStoreWithAgent:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Verifica o comportamento de memory created via api is visible to agent tool."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import get_memory
+        from backend.tools.context import ToolContext
 
         monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: store)
 
@@ -276,8 +276,8 @@ class TestMemorySharedStoreWithAgent:
         self, store: NativeInMemoryStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Conteúdo marcado como não confiável permanece não confiável."""
-        from backend.tools.context import ToolContext
         from backend.memory.tools.memory import save_memory
+        from backend.tools.context import ToolContext
 
         monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: store)
         ctx = ToolContext(user_id="local", _extra={"untrusted_content": True})

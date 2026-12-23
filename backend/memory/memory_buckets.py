@@ -18,9 +18,9 @@ from pathlib import Path
 
 import httpx
 
-from backend.host.availability import require_services, services_enabled
 from backend.auth.service_auth import services_auth_headers
 from backend.core.types.contracts import JsonObject
+from backend.host.availability import require_services, services_enabled
 
 logger = logging.getLogger(__name__)
 

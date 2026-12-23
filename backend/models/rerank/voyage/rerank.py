@@ -6,8 +6,8 @@ import asyncio
 import logging
 from typing import TYPE_CHECKING
 
-from backend.providers.voyage.client import VoyageClient
 from backend.files.types.documents import Document
+from backend.providers.voyage.client import VoyageClient
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

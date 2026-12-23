@@ -12,7 +12,14 @@ import pytest
 from aiosqlite import Connection
 from fastapi import HTTPException
 
-from backend.identity.http.handlers.agent_profiles import CreateAgentProfileRequest, UpdateAgentProfileRequest, delete_agent_profile, get_agent_profiles, patch_agent_profile, post_agent_profile
+from backend.identity.http.handlers.agent_profiles import (
+    CreateAgentProfileRequest,
+    UpdateAgentProfileRequest,
+    delete_agent_profile,
+    get_agent_profiles,
+    patch_agent_profile,
+    post_agent_profile,
+)
 from tests.fake_requests import fake_request
 
 

@@ -19,8 +19,13 @@ from typing import Literal
 
 from pydantic import TypeAdapter
 
+from backend.core.types.contracts import (
+    JsonObject,
+    JsonValue,
+    objects_in,
+    text_or_empty,
+)
 from backend.memory.types.context_graph import ExtractionResult, SemanticFragment
-from backend.core.types.contracts import JsonObject, JsonValue, objects_in, text_or_empty
 
 
 def _as_document(extraction: ExtractionResult | SemanticFragment) -> JsonObject:
@@ -115,8 +120,8 @@ async def build_workspace_graph(
     Returns:
         GraphResult com caminhos dos artefatos e métricas básicas.
     """
-    from backend.providers.provider_fallback import QuotaExhaustedError
     from backend.files.workspace.workspace import workspace_registry
+    from backend.providers.provider_fallback import QuotaExhaustedError
 
     ws = workspace_registry.get(workspace_id)
     if ws is None:
@@ -163,7 +168,11 @@ async def build_workspace_graph(
 
     try:
         # ── Passo 1: detectar arquivos ────────────────────────────────────────
-        from backend.memory.context_graph.detect import detect, detect_incremental, save_manifest
+        from backend.memory.context_graph.detect import (
+            detect,
+            detect_incremental,
+            save_manifest,
+        )
 
         _progress(1, "Detectando arquivos...")
         logger.info("context_graph: detectando arquivos em %s", workspace_path)
@@ -309,7 +318,11 @@ async def build_workspace_graph(
 
         # ── Passo 5: cluster (comunidades Leiden/Louvain) ─────────────────────
         _progress(5, "Agrupando comunidades...", _files_total)
-        from backend.memory.context_graph.cluster import cluster, label_communities_by_hub, score_all
+        from backend.memory.context_graph.cluster import (
+            cluster,
+            label_communities_by_hub,
+            score_all,
+        )
 
         communities: dict[int, list[str]] = {}
         cohesion: dict[int, float] = {}
@@ -328,7 +341,11 @@ async def build_workspace_graph(
 
         # ── Passo 6: analyze (god nodes, conexões surpreendentes, perguntas) ──
         _progress(6, "Analisando padrões...", _files_total)
-        from backend.memory.context_graph.analyze import god_nodes, suggest_questions, surprising_connections
+        from backend.memory.context_graph.analyze import (
+            god_nodes,
+            suggest_questions,
+            surprising_connections,
+        )
 
         god_node_list: list[JsonObject] = []
         surprise_list: list[JsonObject] = []
@@ -428,7 +445,10 @@ async def build_workspace_graph(
         # ── Passo 9: indexar nós do grafo no LanceDB (GraphRAG) ──────────────
         _progress(9, "Indexando...", _files_total)
         try:
-            from backend.memory.context_graph.graph_index import index_graph_nodes, purge_graph_index
+            from backend.memory.context_graph.graph_index import (
+                index_graph_nodes,
+                purge_graph_index,
+            )
 
             graph_data = json.loads(graph_json.read_text(encoding="utf-8"))
             if not update:

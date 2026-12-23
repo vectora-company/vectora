@@ -15,7 +15,11 @@ if TYPE_CHECKING:
     from collections.abc import Coroutine
 
     from backend.core.types.contracts import JsonObject, JsonValue
-    from backend.integrations.types.services import CuratedModel, ModelCatalogCache, ModelEntry
+    from backend.integrations.types.services import (
+        CuratedModel,
+        ModelCatalogCache,
+        ModelEntry,
+    )
 
 logger = logging.getLogger(__name__)
 # A agregação é barata porque cada fonte tem cache próprio: o resultado que

@@ -119,7 +119,9 @@ class TestMemoryAdapter:
             ) -> list[_Item]:
                 return [_Item(key, val["content"]) for key, val in store_rows.items()]
 
-        monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: _FakeStore())
+        monkeypatch.setattr(
+            "backend.memory.tools.memory._get_store", lambda ctx: _FakeStore()
+        )
         adapter = MemoryAdapter()
         items = await adapter.list_items("user-1")
         assert {i["key"] for i in items} == {"k1", "k2"}

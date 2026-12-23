@@ -23,9 +23,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from backend.sandbox import audit
-from backend.sandbox.policy import CredentialBinding, SandboxPolicy, effective_allow_hosts, effective_network
-from backend.sandbox.tls_interception import WorkspaceTLSAuthority
 from backend.sandbox.egress_policy import EgressPolicy, async_is_url_allowed
+from backend.sandbox.policy import (
+    CredentialBinding,
+    SandboxPolicy,
+    effective_allow_hosts,
+    effective_network,
+)
+from backend.sandbox.tls_interception import WorkspaceTLSAuthority
 
 logger = logging.getLogger(__name__)
 

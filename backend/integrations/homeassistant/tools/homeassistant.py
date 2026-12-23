@@ -16,8 +16,8 @@ import json
 import logging
 from collections.abc import Awaitable, Callable
 
-from backend.tools.registry import ToolExtras, vtool
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.tools.registry import ToolExtras, vtool
 
 logger = logging.getLogger(__name__)
 

@@ -7,7 +7,11 @@ from typing import NoReturn
 
 import pytest
 
-from backend.auth.security import is_safe_file_path, is_safe_regex_pattern, is_sensitive_path
+from backend.auth.security import (
+    is_safe_file_path,
+    is_safe_regex_pattern,
+    is_sensitive_path,
+)
 
 
 class TestIsSensitivePath:

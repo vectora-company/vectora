@@ -13,10 +13,11 @@ import os
 
 import pytest
 
+from backend.tools.context import ToolContext
+
 # O mesmo bootstrap usado pelo NativeAgent: resolve os módulos de tools e
 # popula o registry antes de qualquer invocação.
 from backend.tools.nodes import tools as _native_tool_catalog
-from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
 from tests.live_github import live_pull_request_target
 

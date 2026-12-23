@@ -19,12 +19,12 @@ from typing import TYPE_CHECKING, Literal
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from backend.memory.context_graph.security import validate_url
-from backend.mcp.extensions import extension_trust
-from backend.mcp import mcp_policy, registry_client
 from backend.conversations.importers import preview_mcp_config
 from backend.core.types.contracts import JsonObject
 from backend.integrations.types.services import McpImportPreview
+from backend.mcp import mcp_policy, registry_client
+from backend.mcp.extensions import extension_trust
+from backend.memory.context_graph.security import validate_url
 
 if TYPE_CHECKING:
     from backend.mcp.plugins.plugins import McpServer

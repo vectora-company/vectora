@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.settings.settings import PROVIDER_API_KEY_ENV, Settings
 from backend.core.types.contracts import JsonValue
+from backend.settings.settings import PROVIDER_API_KEY_ENV, Settings
 
 
 class TestProviderApiKeyEnvRegistry:

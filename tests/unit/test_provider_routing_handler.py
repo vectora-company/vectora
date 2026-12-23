@@ -33,8 +33,18 @@ from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from httpx import AsyncClient
 
-from backend.providers.http.handlers.provider_routing import ConfirmLlamaCppModelRequest, LlamaCppRollbackRequest, OllamaConnectionTestResponse, ProviderAdmin, _confirmation_evidence_sha256, _extract_llamacpp_archive, get_decision_model_readiness, llamacpp_runtime_status, remove_llamacpp_runtime
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.providers.http.handlers.provider_routing import (
+    ConfirmLlamaCppModelRequest,
+    LlamaCppRollbackRequest,
+    OllamaConnectionTestResponse,
+    ProviderAdmin,
+    _confirmation_evidence_sha256,
+    _extract_llamacpp_archive,
+    get_decision_model_readiness,
+    llamacpp_runtime_status,
+    remove_llamacpp_runtime,
+)
 from tests.json_values import as_list, as_object
 
 if TYPE_CHECKING:
@@ -175,8 +185,8 @@ async def test_decision_model_readiness_distinguishes_rejected_key_from_outage(
     expected_valid: bool | None,
     decision_model_settings: Settings,
 ) -> None:
-    from backend.providers.http.handlers import provider_routing
     from backend.models.decision.systemone.errors import SystemOneAuthenticationError
+    from backend.providers.http.handlers import provider_routing
 
     monkeypatch.setattr(
         "backend.settings.settings",
@@ -1576,7 +1586,9 @@ class TestLlamaCppAndHuggingFace:
         self,
     ) -> None:
         """Verifica o comportamento de huggingface file metadata requests revision and published digest."""
-        from backend.providers.http.handlers.provider_routing import _huggingface_file_metadata
+        from backend.providers.http.handlers.provider_routing import (
+            _huggingface_file_metadata,
+        )
 
         mock_response = MagicMock()
         mock_response.raise_for_status = MagicMock()
@@ -1614,7 +1626,9 @@ class TestLlamaCppAndHuggingFace:
         """Verifica o comportamento de local executor requires desktop bridge token."""
         from fastapi import HTTPException
 
-        from backend.providers.http.handlers.provider_routing import _require_desktop_bridge
+        from backend.providers.http.handlers.provider_routing import (
+            _require_desktop_bridge,
+        )
 
         monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "false")
         monkeypatch.setenv("VECTORA_DESKTOP_BRIDGE_TOKEN", "bridge-token")
@@ -1661,7 +1675,9 @@ class TestLlamaCppAndHuggingFace:
     ) -> None:
         """Verifica o comportamento de huggingface cancel waits for download lock before removing partial."""
         from backend.providers.http.handlers import provider_routing as provider_mod
-        from backend.providers.http.handlers.provider_routing import cancel_huggingface_download
+        from backend.providers.http.handlers.provider_routing import (
+            cancel_huggingface_download,
+        )
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -1702,7 +1718,10 @@ class TestLlamaCppAndHuggingFace:
         from starlette.requests import Request
 
         from backend.providers.http.handlers import provider_routing as provider_mod
-        from backend.providers.http.handlers.provider_routing import HuggingFaceDownloadRequest, download_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceDownloadRequest,
+            download_huggingface_model,
+        )
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -1735,7 +1754,10 @@ class TestLlamaCppAndHuggingFace:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de huggingface install writes manifest for selected files."""
-        from backend.providers.http.handlers.provider_routing import HuggingFaceInstallRequest, install_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceInstallRequest,
+            install_huggingface_model,
+        )
         from backend.settings import settings
 
         root = tmp_path / "models" / "huggingface" / "org" / "model"
@@ -1799,7 +1821,10 @@ class TestLlamaCppAndHuggingFace:
         """Verifica o comportamento de huggingface ollama install requires alias."""
         from fastapi import HTTPException
 
-        from backend.providers.http.handlers.provider_routing import HuggingFaceInstallRequest, install_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceInstallRequest,
+            install_huggingface_model,
+        )
 
         with pytest.raises(HTTPException, match="alias"):
             await install_huggingface_model(
@@ -1818,7 +1843,10 @@ class TestLlamaCppAndHuggingFace:
     ) -> None:
         """Verifica o comportamento de huggingface ollama install requires runtime readiness."""
         from backend.providers.http.handlers import provider_routing as provider_mod
-        from backend.providers.http.handlers.provider_routing import HuggingFaceInstallRequest, install_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceInstallRequest,
+            install_huggingface_model,
+        )
         from backend.settings import settings
 
         root = tmp_path / "models" / "huggingface" / "org" / "model"
@@ -1864,7 +1892,10 @@ class TestLlamaCppAndHuggingFace:
         from fastapi import HTTPException
 
         from backend.providers.http.handlers import provider_routing as provider_mod
-        from backend.providers.http.handlers.provider_routing import HuggingFaceInstallRequest, install_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceInstallRequest,
+            install_huggingface_model,
+        )
         from backend.settings import settings
 
         root = tmp_path / "models" / "huggingface" / "org" / "model"
@@ -1920,7 +1951,10 @@ class TestLlamaCppAndHuggingFace:
         """Verifica o comportamento de huggingface install rejects file without source metadata."""
         from fastapi import HTTPException
 
-        from backend.providers.http.handlers.provider_routing import HuggingFaceInstallRequest, install_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceInstallRequest,
+            install_huggingface_model,
+        )
         from backend.settings import settings
 
         root = tmp_path / "models" / "huggingface" / "org" / "model"
@@ -1943,7 +1977,10 @@ class TestLlamaCppAndHuggingFace:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de huggingface start uses active managed runtime."""
-        from backend.providers.http.handlers.provider_routing import HuggingFaceStartRequest, start_installed_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceStartRequest,
+            start_installed_huggingface_model,
+        )
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -1992,7 +2029,9 @@ class TestLlamaCppAndHuggingFace:
         monkeypatch.setattr(
             "backend.providers.local.llamacpp_sidecar.start_llamacpp", fake_start
         )
-        monkeypatch.setattr("backend.providers.local.llamacpp_sidecar.stop_llamacpp", stop)
+        monkeypatch.setattr(
+            "backend.providers.local.llamacpp_sidecar.stop_llamacpp", stop
+        )
         result = await start_installed_huggingface_model(
             HuggingFaceStartRequest(repo_id="org/model"), None
         )
@@ -2022,7 +2061,10 @@ class TestLlamaCppAndHuggingFace:
         self, app: FastAPI, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """A falha de confirmação não deixa um endpoint falso como gerenciado."""
-        from backend.providers.http.handlers.provider_routing import HuggingFaceStartRequest, start_installed_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceStartRequest,
+            start_installed_huggingface_model,
+        )
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -2061,7 +2103,9 @@ class TestLlamaCppAndHuggingFace:
         monkeypatch.setattr(
             "backend.providers.local.llamacpp_sidecar.start_llamacpp", fake_start
         )
-        monkeypatch.setattr("backend.providers.local.llamacpp_sidecar.stop_llamacpp", stop)
+        monkeypatch.setattr(
+            "backend.providers.local.llamacpp_sidecar.stop_llamacpp", stop
+        )
         monkeypatch.setattr(
             "backend.providers.http.handlers.provider_routing.confirm_llamacpp_model",
             fail_confirmation,
@@ -2085,7 +2129,10 @@ class TestLlamaCppAndHuggingFace:
         self, app: FastAPI, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Falha sem .env prévio não deixa um arquivo vazio persistente."""
-        from backend.providers.http.handlers.provider_routing import HuggingFaceStartRequest, start_installed_huggingface_model
+        from backend.providers.http.handlers.provider_routing import (
+            HuggingFaceStartRequest,
+            start_installed_huggingface_model,
+        )
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -2118,7 +2165,9 @@ class TestLlamaCppAndHuggingFace:
         monkeypatch.setattr(
             "backend.providers.local.llamacpp_sidecar.start_llamacpp", fake_start
         )
-        monkeypatch.setattr("backend.providers.local.llamacpp_sidecar.stop_llamacpp", stop)
+        monkeypatch.setattr(
+            "backend.providers.local.llamacpp_sidecar.stop_llamacpp", stop
+        )
         monkeypatch.setattr(
             "backend.providers.http.handlers.provider_routing.confirm_llamacpp_model",
             fail_confirmation,
@@ -2229,7 +2278,9 @@ class TestLlamaCppAndHuggingFace:
     def test_ollama_archive_extraction_rejects_path_traversal(
         self, tmp_path: Path
     ) -> None:
-        from backend.providers.http.handlers.provider_routing import _extract_ollama_archive
+        from backend.providers.http.handlers.provider_routing import (
+            _extract_ollama_archive,
+        )
 
         archive = tmp_path / "ollama.tgz"
         with tarfile.open(archive, "w:gz") as bundle:
@@ -2244,7 +2295,9 @@ class TestLlamaCppAndHuggingFace:
 
         import zstandard
 
-        from backend.providers.http.handlers.provider_routing import _extract_ollama_archive
+        from backend.providers.http.handlers.provider_routing import (
+            _extract_ollama_archive,
+        )
 
         raw = io.BytesIO()
         with tarfile.open(fileobj=raw, mode="w") as bundle:
@@ -2276,7 +2329,9 @@ class TestLlamaCppAndHuggingFace:
     def test_llamacpp_recommends_only_supported_cpu_asset(
         self, name: str, system: str, machine: str, expected: bool
     ) -> None:
-        from backend.providers.http.handlers.provider_routing import _llamacpp_asset_recommended
+        from backend.providers.http.handlers.provider_routing import (
+            _llamacpp_asset_recommended,
+        )
 
         assert _llamacpp_asset_recommended(name, system, machine) is expected
 
@@ -2586,7 +2641,9 @@ class TestCatalogoOpenRouterComFallback:
         """Verifica o comportamento de rede ok devolve o catalogo real."""
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.providers.http.handlers.provider_routing import discover_openrouter_models
+        from backend.providers.http.handlers.provider_routing import (
+            discover_openrouter_models,
+        )
 
         self._reset_cache()
         resp = MagicMock()
@@ -2614,7 +2671,10 @@ class TestCatalogoOpenRouterComFallback:
         """Erro/borda: é o caso que hoje devolve `models=[]`."""
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.providers.http.handlers.provider_routing import OPENROUTER_FALLBACK_MODELS, discover_openrouter_models
+        from backend.providers.http.handlers.provider_routing import (
+            OPENROUTER_FALLBACK_MODELS,
+            discover_openrouter_models,
+        )
 
         self._reset_cache()
         client = MagicMock()
@@ -2632,7 +2692,9 @@ class TestCatalogoOpenRouterComFallback:
         """Verifica o comportamento de busca filtra tambem no fallback."""
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.providers.http.handlers.provider_routing import discover_openrouter_models
+        from backend.providers.http.handlers.provider_routing import (
+            discover_openrouter_models,
+        )
 
         self._reset_cache()
         client = MagicMock()
@@ -2650,7 +2712,10 @@ class TestCatalogoOpenRouterComFallback:
         from unittest.mock import AsyncMock, MagicMock
 
         from backend.providers.http.handlers import provider_routing as pr
-        from backend.providers.http.handlers.provider_routing import OpenRouterModelInfo, discover_openrouter_models
+        from backend.providers.http.handlers.provider_routing import (
+            OpenRouterModelInfo,
+            discover_openrouter_models,
+        )
 
         self._reset_cache()
         pr._catalog_cache["models"] = [
@@ -2670,7 +2735,9 @@ class TestCatalogoOpenRouterComFallback:
         provider inteiro."""
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.providers.http.handlers.provider_routing import discover_openrouter_models
+        from backend.providers.http.handlers.provider_routing import (
+            discover_openrouter_models,
+        )
 
         self._reset_cache()
         resp = MagicMock()
@@ -2717,7 +2784,10 @@ class TestOpenRouterModelSupportsImage:
     async def test_modelo_com_image_no_catalogo_retorna_true(self) -> None:
         """Verifica o comportamento de modelo com image no catalogo retorna true."""
         from backend.providers.http.handlers import provider_routing as pr
-        from backend.providers.http.handlers.provider_routing import OpenRouterModelInfo, openrouter_model_supports_image
+        from backend.providers.http.handlers.provider_routing import (
+            OpenRouterModelInfo,
+            openrouter_model_supports_image,
+        )
 
         self._reset_cache()
         pr._catalog_cache["fetched_at"] = 0.0
@@ -2733,7 +2803,11 @@ class TestOpenRouterModelSupportsImage:
     async def test_modelo_com_modalidade_image_com_espacos_retorna_true(self) -> None:
         """Verifica o comportamento de modelo com modalidade image com espacos retorna true."""
         from backend.providers.http.handlers import provider_routing as pr
-        from backend.providers.http.handlers.provider_routing import CapabilityState, OpenRouterModelInfo, openrouter_model_image_state
+        from backend.providers.http.handlers.provider_routing import (
+            CapabilityState,
+            OpenRouterModelInfo,
+            openrouter_model_image_state,
+        )
 
         self._reset_cache()
         pr._catalog_cache["fetched_at"] = 0.0
@@ -2755,7 +2829,10 @@ class TestOpenRouterModelSupportsImage:
         """Erro/borda central deste bug: nem todo modelo do OpenRouter
         processa imagem — o catálogo é quem decide, não o provider."""
         from backend.providers.http.handlers import provider_routing as pr
-        from backend.providers.http.handlers.provider_routing import OpenRouterModelInfo, openrouter_model_supports_image
+        from backend.providers.http.handlers.provider_routing import (
+            OpenRouterModelInfo,
+            openrouter_model_supports_image,
+        )
 
         self._reset_cache()
         pr._catalog_cache["fetched_at"] = 0.0
@@ -2777,7 +2854,10 @@ class TestOpenRouterModelSupportsImage:
         pode bloquear preventivamente — fail-open deixa a chamada real ao
         provider decidir."""
         from backend.providers.http.handlers import provider_routing as pr
-        from backend.providers.http.handlers.provider_routing import OpenRouterModelInfo, openrouter_model_supports_image
+        from backend.providers.http.handlers.provider_routing import (
+            OpenRouterModelInfo,
+            openrouter_model_supports_image,
+        )
 
         self._reset_cache()
         pr._catalog_cache["fetched_at"] = 0.0
@@ -2793,7 +2873,9 @@ class TestOpenRouterModelSupportsImage:
     ) -> None:
         """Verifica o comportamento de cache vazio tenta popular antes de checar."""
         from backend.providers.http.handlers import provider_routing as pr
-        from backend.providers.http.handlers.provider_routing import openrouter_model_supports_image
+        from backend.providers.http.handlers.provider_routing import (
+            openrouter_model_supports_image,
+        )
 
         self._reset_cache()
 
@@ -3020,8 +3102,8 @@ async def test_nine_router_model_without_modalities_is_unknown(
 ) -> None:
     """Catálogo sem metadados não deve bloquear imagem como se fosse texto-only."""
     from backend.providers.http.handlers import provider_routing as pr
-    from backend.settings.settings import CapabilityState
     from backend.settings import settings
+    from backend.settings.settings import CapabilityState
 
     object.__setattr__(settings, "nine_router_base_url", "http://localhost:20128/v1")
     object.__setattr__(settings, "nine_router_api_key", "test-key")
@@ -3048,8 +3130,8 @@ async def test_nine_router_explicit_text_modality_is_unsupported(
 ) -> None:
     """Uma declaração explícita de texto continua identificando modelo sem visão."""
     from backend.providers.http.handlers import provider_routing as pr
-    from backend.settings.settings import CapabilityState
     from backend.settings import settings
+    from backend.settings.settings import CapabilityState
 
     object.__setattr__(settings, "nine_router_base_url", "http://localhost:20128/v1")
     object.__setattr__(settings, "nine_router_api_key", "test-key")
@@ -3189,7 +3271,8 @@ class TestLlamaCppConfiguration:
 
         env_file = tmp_path / ".env"
         monkeypatch.setattr(
-            "backend.providers.http.handlers.provider_routing._env_file", lambda: env_file
+            "backend.providers.http.handlers.provider_routing._env_file",
+            lambda: env_file,
         )
         response = client.post(
             "/provider-routing/llamacpp/config",
@@ -3265,7 +3348,9 @@ class TestLlamaCppConfiguration:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de runtime status distinguishes external mode without managed files."""
-        from backend.providers.http.handlers.provider_routing import llamacpp_runtime_status
+        from backend.providers.http.handlers.provider_routing import (
+            llamacpp_runtime_status,
+        )
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -3287,7 +3372,9 @@ class TestLlamaCppConfiguration:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de runtime status marks persisted unknown process."""
-        from backend.providers.http.handlers.provider_routing import llamacpp_runtime_status
+        from backend.providers.http.handlers.provider_routing import (
+            llamacpp_runtime_status,
+        )
         from backend.settings import settings
 
         root = tmp_path / "tools" / "llama.cpp"
@@ -3310,7 +3397,9 @@ class TestLlamaCppConfiguration:
     async def test_runtime_status_detects_system_llama_server(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.providers.http.handlers.provider_routing import llamacpp_runtime_status
+        from backend.providers.http.handlers.provider_routing import (
+            llamacpp_runtime_status,
+        )
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -3346,7 +3435,9 @@ class TestLlamaCppConfiguration:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de runtime rollback activates registered version."""
-        from backend.providers.http.handlers.provider_routing import rollback_llamacpp_runtime
+        from backend.providers.http.handlers.provider_routing import (
+            rollback_llamacpp_runtime,
+        )
         from backend.settings import settings
 
         root = tmp_path / "tools" / "llama.cpp"
@@ -3370,7 +3461,9 @@ class TestLlamaCppConfiguration:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de runtime version removal keeps active version."""
-        from backend.providers.http.handlers.provider_routing import remove_llamacpp_runtime_version
+        from backend.providers.http.handlers.provider_routing import (
+            remove_llamacpp_runtime_version,
+        )
         from backend.settings import settings
 
         root = tmp_path / "tools" / "llama.cpp"
@@ -3392,7 +3485,10 @@ class TestLlamaCppConfiguration:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de runtime cleanup retains active and newest inactive versions."""
-        from backend.providers.http.handlers.provider_routing import LlamaCppRetentionRequest, cleanup_llamacpp_runtime_versions
+        from backend.providers.http.handlers.provider_routing import (
+            LlamaCppRetentionRequest,
+            cleanup_llamacpp_runtime_versions,
+        )
         from backend.settings import settings
 
         root = tmp_path / "tools" / "llama.cpp"
@@ -3455,7 +3551,9 @@ class TestLlamaCppConfiguration:
     @pytest.mark.asyncio
     async def test_runtime_validation_requires_llama_server(self) -> None:
         """Verifica o comportamento de runtime validation requires llama server."""
-        from backend.providers.http.handlers.provider_routing import _validate_runtime_executable
+        from backend.providers.http.handlers.provider_routing import (
+            _validate_runtime_executable,
+        )
 
         with pytest.raises(ValueError, match="não contém llama-server"):
             await _validate_runtime_executable(["/tmp/other-binary"])
@@ -3470,9 +3568,9 @@ def test_decision_model_status_with_empty_local_model(
     """A bad provider entry cannot make the status endpoint fail validation."""
     from types import SimpleNamespace
 
-    from backend.providers.http.handlers import provider_routing
     from backend.models.decision.systemone.settings import SystemOneSettings
     from backend.models.decision.systemone.types import ProviderCapabilities
+    from backend.providers.http.handlers import provider_routing
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "systemone_local_model", "")

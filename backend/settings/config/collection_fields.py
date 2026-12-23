@@ -10,7 +10,11 @@ acesso vale a pena uniformizar.
 
 from __future__ import annotations
 
-from backend.settings.config.adapters import MemoryAdapter, RegisteredModelsTableAdapter, UserProfileAdapter
+from backend.settings.config.adapters import (
+    MemoryAdapter,
+    RegisteredModelsTableAdapter,
+    UserProfileAdapter,
+)
 from backend.settings.config.collections import collection_field, user_scoped_field
 
 collection_field(

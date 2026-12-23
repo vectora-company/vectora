@@ -35,16 +35,21 @@ from typing import (
 )
 
 from backend.chat.loop.conversation_loop import resume_conversation, run_conversation
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    text_message,
+)
 from backend.core.types.contracts import JsonObject
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, text_message
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from backend.chat.loop.conversation_loop import LoopConfig
     from backend.chat.hitl.hitl import ApprovalGate
-    from backend.providers.base import ChatClient
+    from backend.chat.loop.conversation_loop import LoopConfig
     from backend.models.decision.systemone.harness import SystemOneHarness
+    from backend.providers.base import ChatClient
     from backend.storage.persistence.native.session_store import SessionStore
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolRegistry
@@ -382,7 +387,10 @@ async def _run_goal_loop(
         s1_disposition = "unavailable"
         s1_completed = False
         s1_reason = ""
-        from backend.models.decision.systemone.preferences import decision_model_enabled_for, selected_decision_model_provider
+        from backend.models.decision.systemone.preferences import (
+            decision_model_enabled_for,
+            selected_decision_model_provider,
+        )
 
         if decision_model_enabled_for(ctx, "plan_mode"):
             if systemone_harness is None:

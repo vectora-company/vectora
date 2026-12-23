@@ -14,22 +14,60 @@ from unittest.mock import Mock
 
 import pytest
 
+from backend.chat.hitl.hitl import (
+    list_non_tool_review_requests,
+    precompute_tool_risk_assessment,
+    record_non_tool_review_request,
+    should_require_approval,
+)
 from backend.chat.loop.goal_mode import GateResult, evaluate_goal_with_systemone
-from backend.chat.hitl.hitl import list_non_tool_review_requests, precompute_tool_risk_assessment, record_non_tool_review_request, should_require_approval
-from backend.models.decision.systemone.errors import SystemOneConnectionError, SystemOneRateLimitError, SystemOneValidationError
-from backend.models.decision.systemone.harness import SystemOneHarness, WorkspaceBudgetTracker
-from backend.models.decision.systemone.patterns import DEFAULT_PATTERN_REGISTRY, DecisionPatternRegistry, build_default_patterns, serialize_canonical_state
-from backend.models.decision.systemone.preferences import decision_model_enabled_for, decision_model_surfaces_for_tool
-from backend.models.decision.systemone.protocol import SystemOneProvider
-from backend.models.decision.systemone.settings import SystemOneSettings
-from backend.models.decision.systemone.types import CapabilityEvidenceLevel, ChoiceAnswer, ChoiceQuestion, DecisionProviderType, NoulAnswer, NoulQuestion, ProviderCapabilities, ScoreAnswer, ScoreQuestion, SystemOneMetadata, SystemOneRequest, SystemOneResponse, SystemOneUsage
-from backend.scheduling import kanban
-from backend.tools.context import ToolContext
-from backend.memory.tools.rag import SystemOneRerank
-from backend.models.decision.tools import systemone_evaluate_pattern, systemone_list_patterns, systemone_propose_kanban_transition
 from backend.chat.types.context import ContextExtras
 from backend.core.types.contracts import JsonObject
 from backend.files.types.documents import Document
+from backend.memory.tools.rag import SystemOneRerank
+from backend.models.decision.systemone.errors import (
+    SystemOneConnectionError,
+    SystemOneRateLimitError,
+    SystemOneValidationError,
+)
+from backend.models.decision.systemone.harness import (
+    SystemOneHarness,
+    WorkspaceBudgetTracker,
+)
+from backend.models.decision.systemone.patterns import (
+    DEFAULT_PATTERN_REGISTRY,
+    DecisionPatternRegistry,
+    build_default_patterns,
+    serialize_canonical_state,
+)
+from backend.models.decision.systemone.preferences import (
+    decision_model_enabled_for,
+    decision_model_surfaces_for_tool,
+)
+from backend.models.decision.systemone.protocol import SystemOneProvider
+from backend.models.decision.systemone.settings import SystemOneSettings
+from backend.models.decision.systemone.types import (
+    CapabilityEvidenceLevel,
+    ChoiceAnswer,
+    ChoiceQuestion,
+    DecisionProviderType,
+    NoulAnswer,
+    NoulQuestion,
+    ProviderCapabilities,
+    ScoreAnswer,
+    ScoreQuestion,
+    SystemOneMetadata,
+    SystemOneRequest,
+    SystemOneResponse,
+    SystemOneUsage,
+)
+from backend.models.decision.tools import (
+    systemone_evaluate_pattern,
+    systemone_list_patterns,
+    systemone_propose_kanban_transition,
+)
+from backend.scheduling import kanban
+from backend.tools.context import ToolContext
 from tests.json_values import (
     as_object,
     dig,
@@ -996,7 +1034,9 @@ async def test_plan_mode_uses_its_own_flag_without_bypassing_approval() -> None:
         },
     )
 
-    from backend.models.decision.systemone.preferences import decision_model_surfaces_for_tool
+    from backend.models.decision.systemone.preferences import (
+        decision_model_surfaces_for_tool,
+    )
 
     plan_surface = decision_model_surfaces_for_tool(ctx, "file_write")
     assert plan_surface == ("plan_mode",)
@@ -1147,7 +1187,10 @@ async def test_disabled_decision_surface_combination_never_probes_provider(
     surfaces: dict[str, bool],
 ) -> None:
     """Any disabled provenance/capability flag prevents a model call."""
-    from backend.chat.hitl.hitl import _risk_assessment_key, precompute_tool_risk_assessment
+    from backend.chat.hitl.hitl import (
+        _risk_assessment_key,
+        precompute_tool_risk_assessment,
+    )
 
     class MustNotProbeHarness:
         async def is_ready(self) -> bool:
@@ -1319,8 +1362,8 @@ async def test_kanban_decision_tool_respects_surface_preference(
 def test_default_harness_uses_and_caches_configured_risk_timeout(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.settings import settings
     from backend.models.decision import tools as systemone_tools
+    from backend.settings import settings
 
     monkeypatch.setattr(
         systemone_tools,

@@ -95,11 +95,11 @@ async def test_webhook_via_gateway_producao_dispara_background_task(
     if not _gateway_reachable(_GATEWAY_HTTP_URL):
         pytest.skip("gateway.vectora.chat inacessível — sem rede ou serviço fora do ar")
 
-    from backend.integrations.http.handlers import webhooks
     from backend.auth.rbac import auth as rbac_auth
-    from backend.scheduling import background_tasks as bg
     from backend.integrations.gateway import GatewayClient
+    from backend.integrations.http.handlers import webhooks
     from backend.onboarding.license import get_license_token
+    from backend.scheduling import background_tasks as bg
     from backend.settings import settings
 
     if not get_license_token():

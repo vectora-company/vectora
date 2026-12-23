@@ -32,18 +32,41 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from backend.host.http.native_stream import stream_engine_events
-from backend.host.http.schemas import Attachment, AttachmentKind, ChatConfig, DoneEvent, ErrorEvent, GetToolsResponse, ResumeChatRequest, StreamChatRequest, ThreadEvent, ToolSchema, TranscribeAudioRequest, TranscribeAudioResponse, encode_event
-from backend.chat.loop.conversation_loop import LoopConfig, resume_conversation, run_conversation
-from backend.chat.hitl.hitl import should_require_approval
-from backend.providers.fallback_chat_client import FallbackChatClient
 from backend.chat import agent_factory
-from backend.settings.settings import TOOL_CALLING_INCOMPATIBLE_MODELS, CapabilityState
+from backend.chat.hitl.hitl import should_require_approval
+from backend.chat.loop.conversation_loop import (
+    LoopConfig,
+    resume_conversation,
+    run_conversation,
+)
 from backend.chat.subagents.tools import SubagentDeps
-from backend.host.types.api import ThreadSelector
 from backend.chat.types.context import ctx_from_config
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    text_message,
+)
 from backend.core.types.contracts import JsonObject
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, text_message
+from backend.host.http.native_stream import stream_engine_events
+from backend.host.http.schemas import (
+    Attachment,
+    AttachmentKind,
+    ChatConfig,
+    DoneEvent,
+    ErrorEvent,
+    GetToolsResponse,
+    ResumeChatRequest,
+    StreamChatRequest,
+    ThreadEvent,
+    ToolSchema,
+    TranscribeAudioRequest,
+    TranscribeAudioResponse,
+    encode_event,
+)
+from backend.host.types.api import ThreadSelector
+from backend.providers.fallback_chat_client import FallbackChatClient
+from backend.settings.settings import TOOL_CALLING_INCOMPATIBLE_MODELS, CapabilityState
 from backend.storage.types.persistence import SessionRecord
 
 if TYPE_CHECKING:
@@ -336,7 +359,10 @@ async def _transcribe_attachment(att: Attachment) -> str:
     então o provider ativo (``backend/services/speech_to_text.py``). Falha
     nunca propaga — vira uma nota inline, preservando o resto do turno.
     """
-    from backend.models.transcription.speech_to_text import SpeechToTextError, transcribe_bytes
+    from backend.models.transcription.speech_to_text import (
+        SpeechToTextError,
+        transcribe_bytes,
+    )
 
     try:
         audio_bytes = base64.b64decode(att.base64_data, validate=True)
@@ -979,7 +1005,10 @@ async def stream_chat(
     # empty_threads precisam. Só thread sem NENHUMA mensagem (nem essa)
     # continua com message_count=0 e é limpa normalmente.
     try:
-        from backend.conversations.http.handlers.threads import _increment_message_count, _upsert_session
+        from backend.conversations.http.handlers.threads import (
+            _increment_message_count,
+            _upsert_session,
+        )
 
         await _upsert_session(
             thread_id,
@@ -1152,8 +1181,11 @@ async def stream_chat(
             is True
         ):
             try:
+                from backend.models.usage_insights import (
+                    get_usage_database,
+                    usage_insight_store,
+                )
                 from backend.scheduling.budget import estimate_cost_cents
-                from backend.models.usage_insights import get_usage_database, usage_insight_store
 
                 db = await get_usage_database()
                 records = result.usage_records or (
@@ -1231,8 +1263,8 @@ async def steer_run(request: SteerRunRequest, http_request: Request) -> dict[str
     from backend.conversations.http.handlers.threads import _assert_owns_thread
 
     await _assert_owns_thread(request.thread_id, http_request, require_existing=True)
-    from backend.host.http.native_stream import has_active_run
     from backend.chat.steering.steering import push_steer
+    from backend.host.http.native_stream import has_active_run
 
     if not has_active_run(request.thread_id):
         return {"queued": False, "active": False}
@@ -1252,7 +1284,11 @@ async def resume_stream(
     from fastapi import HTTPException
 
     from backend.conversations.http.handlers.threads import _assert_owns_thread
-    from backend.host.http.sse_sequence import ReplayUnavailableError, get_run_log, parse_event_id
+    from backend.host.http.sse_sequence import (
+        ReplayUnavailableError,
+        get_run_log,
+        parse_event_id,
+    )
 
     await _assert_owns_thread(request.thread_id, http_request, require_existing=True)
     cursor = parse_event_id(
@@ -1500,8 +1536,11 @@ async def resume_chat(
             is True
         ):
             try:
+                from backend.models.usage_insights import (
+                    get_usage_database,
+                    usage_insight_store,
+                )
                 from backend.scheduling.budget import estimate_cost_cents
-                from backend.models.usage_insights import get_usage_database, usage_insight_store
 
                 db = await get_usage_database()
                 model_base = _thread_usage_event_ids.setdefault(
@@ -1610,7 +1649,10 @@ async def transcription_readiness(
     probe: Annotated[bool, Query()] = False,
 ) -> TranscriptionReadinessResponse:
     """Report local STT readiness; only an explicit probe loads cached weights."""
-    from backend.models.transcription.transcription import local_transcription_readiness, probe_local_transcription_readiness
+    from backend.models.transcription.transcription import (
+        local_transcription_readiness,
+        probe_local_transcription_readiness,
+    )
 
     if probe:
         return await probe_local_transcription_readiness()
@@ -1627,8 +1669,15 @@ async def transcribe_audio_endpoint(
     disponível — caso do Electron/Chromium, que não embarca a chave de voz
     proprietária do Google que o Chrome tem.
     """
-    from backend.host.http.schemas import _ATTACHMENT_MAX_SIZE_AUDIO_BYTES, _max_base64_length
-    from backend.models.transcription.transcription import TranscriptionError, transcribe_audio, transcribe_audio_local
+    from backend.host.http.schemas import (
+        _ATTACHMENT_MAX_SIZE_AUDIO_BYTES,
+        _max_base64_length,
+    )
+    from backend.models.transcription.transcription import (
+        TranscriptionError,
+        transcribe_audio,
+        transcribe_audio_local,
+    )
 
     if len(request.audio_base64) > _max_base64_length(_ATTACHMENT_MAX_SIZE_AUDIO_BYTES):
         raise HTTPException(status_code=413, detail="áudio excede o limite de 25MB")

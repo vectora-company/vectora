@@ -112,7 +112,11 @@ class TestPasswordHashing:
 
 class TestJWT:
     def test_create_and_decode_access_token(self) -> None:
-        from backend.auth.rbac.auth import User, create_access_token, decode_access_token
+        from backend.auth.rbac.auth import (
+            User,
+            create_access_token,
+            decode_access_token,
+        )
 
         user = User(
             id="u-1",
@@ -130,7 +134,11 @@ class TestJWT:
     def test_tampered_token_raises(self) -> None:
         from jwt import PyJWTError as JWTError
 
-        from backend.auth.rbac.auth import User, create_access_token, decode_access_token
+        from backend.auth.rbac.auth import (
+            User,
+            create_access_token,
+            decode_access_token,
+        )
 
         user = User(
             id="u-1",
@@ -496,7 +504,12 @@ class TestEnvOverrides:
     async def test_concurrent_updates_preserve_credentials_and_source(self) -> None:
         import asyncio
 
-        from backend.auth.rbac.auth import get_env_overrides, is_oauth_sourced, signup, update_env_overrides
+        from backend.auth.rbac.auth import (
+            get_env_overrides,
+            is_oauth_sourced,
+            signup,
+            update_env_overrides,
+        )
 
         user, _, _ = await signup("concurrent@example.com", "senhasegura1234")
         await asyncio.gather(
@@ -528,7 +541,12 @@ class TestEnvOverrides:
 
     @pytest.mark.asyncio
     async def test_delete_override(self) -> None:
-        from backend.auth.rbac.auth import delete_env_override, get_env_overrides, set_env_override, signup
+        from backend.auth.rbac.auth import (
+            delete_env_override,
+            get_env_overrides,
+            set_env_override,
+            signup,
+        )
 
         user, _, _ = await signup("env2@example.com", "senhasegura1234")
         await set_env_override(user.id, "MY_KEY", "my_value")
@@ -558,7 +576,12 @@ class TestEnvOverrides:
 
     @pytest.mark.asyncio
     async def test_source_oauth_marca_is_oauth_sourced(self) -> None:
-        from backend.auth.rbac.auth import get_env_overrides, is_oauth_sourced, set_env_override, signup
+        from backend.auth.rbac.auth import (
+            get_env_overrides,
+            is_oauth_sourced,
+            set_env_override,
+            signup,
+        )
 
         user, _, _ = await signup("oauth-src@example.com", "senhasegura1234")
         await set_env_override(user.id, "GITHUB_TOKEN", "ghp_via_oauth", source="oauth")
@@ -568,7 +591,12 @@ class TestEnvOverrides:
 
     @pytest.mark.asyncio
     async def test_source_manual_default_nao_marca_is_oauth_sourced(self) -> None:
-        from backend.auth.rbac.auth import get_env_overrides, is_oauth_sourced, set_env_override, signup
+        from backend.auth.rbac.auth import (
+            get_env_overrides,
+            is_oauth_sourced,
+            set_env_override,
+            signup,
+        )
 
         user, _, _ = await signup("manual-src@example.com", "senhasegura1234")
         await set_env_override(user.id, "GITHUB_TOKEN", "ghp_colado_a_mao")
@@ -584,7 +612,12 @@ class TestEnvOverrides:
         token manualmente por cima (mesma env var), a marca de proveniência
         OAuth não pode sobreviver — senão a UI continuaria mostrando
         "Conexão ativa (OAuth)" pra uma credencial que não é mais OAuth."""
-        from backend.auth.rbac.auth import get_env_overrides, is_oauth_sourced, set_env_override, signup
+        from backend.auth.rbac.auth import (
+            get_env_overrides,
+            is_oauth_sourced,
+            set_env_override,
+            signup,
+        )
 
         user, _, _ = await signup("oauth-then-manual@example.com", "senhasegura1234")
         await set_env_override(user.id, "GITHUB_TOKEN", "ghp_via_oauth", source="oauth")
@@ -609,7 +642,13 @@ class TestEnvOverrides:
 
     @pytest.mark.asyncio
     async def test_delete_override_remove_tambem_a_marca_oauth(self) -> None:
-        from backend.auth.rbac.auth import delete_env_override, get_env_overrides, is_oauth_sourced, set_env_override, signup
+        from backend.auth.rbac.auth import (
+            delete_env_override,
+            get_env_overrides,
+            is_oauth_sourced,
+            set_env_override,
+            signup,
+        )
 
         user, _, _ = await signup("oauth-delete@example.com", "senhasegura1234")
         await set_env_override(user.id, "GITHUB_TOKEN", "ghp_via_oauth", source="oauth")
@@ -646,7 +685,11 @@ class TestEnvOverridesLocalUser:
 
     @pytest.mark.asyncio
     async def test_delete_override_local_user(self) -> None:
-        from backend.auth.rbac.auth import delete_env_override, get_env_overrides, set_env_override
+        from backend.auth.rbac.auth import (
+            delete_env_override,
+            get_env_overrides,
+            set_env_override,
+        )
 
         await set_env_override("local", "MY_KEY", "value")
         await delete_env_override("local", "MY_KEY")
@@ -712,7 +755,12 @@ class TestInvites:
 
     @pytest.mark.asyncio
     async def test_consume_invalidates_invite(self) -> None:
-        from backend.auth.rbac.auth import consume_invite, create_invite, signup, validate_invite
+        from backend.auth.rbac.auth import (
+            consume_invite,
+            create_invite,
+            signup,
+            validate_invite,
+        )
 
         root, _, _ = await signup("root@example.com", "senharootok1234")
         token, _ = await create_invite(root.id, role="member")
@@ -731,7 +779,13 @@ class TestInvites:
     async def test_expired_invite_is_invalid(self) -> None:
         from datetime import UTC, datetime, timedelta
 
-        from backend.auth.rbac.auth import _get_db, _hash_token, create_invite, signup, validate_invite
+        from backend.auth.rbac.auth import (
+            _get_db,
+            _hash_token,
+            create_invite,
+            signup,
+            validate_invite,
+        )
 
         root, _, _ = await signup("root@example.com", "senharootok1234")
         token, _ = await create_invite(root.id, role="member")
@@ -748,7 +802,12 @@ class TestInvites:
 
     @pytest.mark.asyncio
     async def test_list_and_revoke_invite(self) -> None:
-        from backend.auth.rbac.auth import create_invite, list_invites, revoke_invite, signup
+        from backend.auth.rbac.auth import (
+            create_invite,
+            list_invites,
+            revoke_invite,
+            signup,
+        )
 
         root, _, _ = await signup("root@example.com", "senharootok1234")
         await create_invite(root.id, role="viewer")
@@ -832,7 +891,12 @@ class TestAuditRedaction:
 class TestPasswordReset:
     @pytest.mark.asyncio
     async def test_fluxo_completo_feliz(self) -> None:
-        from backend.auth.rbac.auth import confirm_password_reset, request_password_reset, signin, signup
+        from backend.auth.rbac.auth import (
+            confirm_password_reset,
+            request_password_reset,
+            signin,
+            signup,
+        )
 
         await signup("reset@example.com", "senhaoriginal123")
 
@@ -859,7 +923,11 @@ class TestPasswordReset:
     async def test_token_invalido_expirado_ou_reusado_e_rejeitado(self) -> None:
         """Erro/borda: token desconhecido, e um token real usado duas
         vezes — os dois levantam ValueError, nunca aplicam a senha."""
-        from backend.auth.rbac.auth import confirm_password_reset, request_password_reset, signup
+        from backend.auth.rbac.auth import (
+            confirm_password_reset,
+            request_password_reset,
+            signup,
+        )
 
         with pytest.raises(ValueError, match="inválido"):
             await confirm_password_reset("token-que-nao-existe", "senhanova12345")
@@ -874,7 +942,11 @@ class TestPasswordReset:
 
     @pytest.mark.asyncio
     async def test_senha_curta_e_rejeitada(self) -> None:
-        from backend.auth.rbac.auth import confirm_password_reset, request_password_reset, signup
+        from backend.auth.rbac.auth import (
+            confirm_password_reset,
+            request_password_reset,
+            signup,
+        )
 
         await signup("curta@example.com", "senhaoriginal123")
         token = await request_password_reset("curta@example.com")
@@ -885,7 +957,12 @@ class TestPasswordReset:
 
     @pytest.mark.asyncio
     async def test_reset_revoga_refresh_tokens_existentes(self) -> None:
-        from backend.auth.rbac.auth import confirm_password_reset, refresh_tokens, request_password_reset, signup
+        from backend.auth.rbac.auth import (
+            confirm_password_reset,
+            refresh_tokens,
+            request_password_reset,
+            signup,
+        )
 
         _, _, refresh = await signup("revoga@example.com", "senhaoriginal123")
 

@@ -15,9 +15,9 @@ from collections.abc import (
 )
 
 from backend.core.config.env import get_env
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject, JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +62,11 @@ async def install_mcp_from_registry(connector_id: str, ctx: ToolContext) -> str:
         connector_id: id do conector, como aparece em `GET /mcp/registry`.
     """
     try:
-        from backend.mcp.http.handlers.mcp_marketplace import InstallRequest, install_mcp, list_registry
+        from backend.mcp.http.handlers.mcp_marketplace import (
+            InstallRequest,
+            install_mcp,
+            list_registry,
+        )
 
         registry = await list_registry()
         connector = next((c for c in registry if c.id == connector_id), None)
@@ -206,7 +210,9 @@ async def uninstall_mcp(connector_id: str, ctx: ToolContext) -> str:
     """
     try:
         from backend.mcp.http.handlers.mcp_marketplace import UninstallRequest
-        from backend.mcp.http.handlers.mcp_marketplace import uninstall_mcp as _http_uninstall
+        from backend.mcp.http.handlers.mcp_marketplace import (
+            uninstall_mcp as _http_uninstall,
+        )
 
         result = await _http_uninstall(
             UninstallRequest(mcp_id=connector_id), ctx.user_id
@@ -295,8 +301,8 @@ async def publish_memory_bucket_tool(
         description: descrição em markdown do conteúdo do bucket.
         license: licença de distribuição (ex.: "CC-BY-4.0", "MIT").
     """
-    from backend.onboarding import license as license_service
     from backend.memory.memory_buckets import MemoryBucketsError, publish_memory_bucket
+    from backend.onboarding import license as license_service
 
     if not ctx.workspace_id:
         return json.dumps(

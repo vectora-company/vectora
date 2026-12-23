@@ -14,15 +14,21 @@ from typing import (
 import pytest
 from pydantic import BaseModel
 
-from backend.chat.subagents.subagents import LivenessConfig, SubagentSpec, request_hard_interrupt, run_subagent, subagent_capability_token
-from backend.storage.persistence.native.session_store import SessionStore
-from backend.tools.policy_compiler import PolicySnapshot
-from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.tools.context import ToolContext
-from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec
+from backend.chat.subagents.subagents import (
+    LivenessConfig,
+    SubagentSpec,
+    request_hard_interrupt,
+    run_subagent,
+    subagent_capability_token,
+)
+from backend.conversations.types.message import VMessage, VMessageChunk
 from backend.core.types.contracts import JsonObject
 from backend.core.types.ids import CapabilityToken, CorrelationId
-from backend.conversations.types.message import VMessage, VMessageChunk
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.storage.sqlite.pool import AsyncConnectionPool
+from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot
+from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec
 from tests.native_engine import RunConversationKwargs
 
 

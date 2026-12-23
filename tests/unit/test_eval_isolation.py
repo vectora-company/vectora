@@ -5,7 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from backend.core.evaluation.isolation import EffectJournal, ScenarioIsolationGuard, ScenarioPolicy, ScenarioTerminalResult, cancel_guarded_run, run_guarded_effect, sidecar_failure_result
+from backend.core.evaluation.isolation import (
+    EffectJournal,
+    ScenarioIsolationGuard,
+    ScenarioPolicy,
+    ScenarioTerminalResult,
+    cancel_guarded_run,
+    run_guarded_effect,
+    sidecar_failure_result,
+)
 
 
 def test_concurrent_sessions_write_only_to_captured_workspaces(tmp_path: Path) -> None:

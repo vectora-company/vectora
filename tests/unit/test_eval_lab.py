@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from backend.host.cli.eval import handle_eval
+from backend.conversations.types.message import MessageRole, text_message
 from backend.core.evaluation.cassette import Cassette, CassetteInteraction
 from backend.core.evaluation.replay_client import ReplayChatClient
 from backend.core.evaluation.runner import _total_tokens, compare_cassettes
 from backend.core.types import JsonObject
-from backend.conversations.types.message import MessageRole, text_message
+from backend.host.cli.eval import handle_eval
 
 
 def test_export_run_cli_preserves_provenance_and_rejects_invalid_recording(
@@ -879,7 +879,11 @@ def test_fixture_replay_does_not_create_temporary_execution_directories(
 def test_fixture_report_directory_is_removed_when_markdown_write_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.core.evaluation.verification import FixtureReplayReport, ReplayCaseResult, write_replay_report
+    from backend.core.evaluation.verification import (
+        FixtureReplayReport,
+        ReplayCaseResult,
+        write_replay_report,
+    )
 
     report = FixtureReplayReport(
         status="replayed",
@@ -1020,11 +1024,11 @@ def test_cli_compare_reports_incomparable_cassettes_without_traceback(
 async def test_recorded_run_export_survives_store_restart_and_session_purge(
     tmp_path: Path,
 ) -> None:
+    from backend.conversations.types.message import MessageRole, text_message
     from backend.core.evaluation.recording import cassette_from_run, record_interaction
     from backend.storage.persistence.native.agent_run import AgentRun
     from backend.storage.persistence.native.session_store import SessionStore
     from backend.storage.sqlite.pool import AsyncConnectionPool
-    from backend.conversations.types.message import MessageRole, text_message
 
     path = str(tmp_path / "recording.db")
     pool = AsyncConnectionPool(path, min_size=1, max_size=2)

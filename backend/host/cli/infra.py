@@ -32,7 +32,12 @@ def _env_file() -> Path:
 
 def run_docker(action: str) -> None:
     """``vectora config docker [up|down|status]`` — infra local via Docker."""
-    from backend.storage.dev_stack import connection_urls, stack_down, stack_status, stack_up
+    from backend.storage.dev_stack import (
+        connection_urls,
+        stack_down,
+        stack_status,
+        stack_up,
+    )
 
     console = Console()
     action = action or "status"

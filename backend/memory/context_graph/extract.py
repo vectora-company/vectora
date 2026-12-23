@@ -21,8 +21,14 @@ from tree_sitter import Language
 
 from backend.memory.context_graph.cache import load_cached, save_cached
 from backend.memory.context_graph.ids import make_id
-from backend.memory.context_graph.manifest_ingest import extract_package_manifest, is_package_manifest_path
-from backend.memory.context_graph.mcp_ingest import extract_mcp_config, is_mcp_config_path
+from backend.memory.context_graph.manifest_ingest import (
+    extract_package_manifest,
+    is_package_manifest_path,
+)
+from backend.memory.context_graph.mcp_ingest import (
+    extract_mcp_config,
+    is_mcp_config_path,
+)
 
 if TYPE_CHECKING:
     # Só para anotação: o XML é lido com defusedxml.
@@ -138,8 +144,8 @@ _LANGUAGE_BUILTIN_GLOBALS: frozenset[str] = frozenset(
 )
 
 
-from backend.memory.types.context_graph import ExtractionResult
 from backend.core.types.contracts import JsonObject, JsonValue, object_or_empty
+from backend.memory.types.context_graph import ExtractionResult
 
 
 def _raise_recursion_limit() -> None:
@@ -13336,7 +13342,9 @@ def extract_bash(path: Path) -> ExtractionResult:
     function_bodies: list[tuple[str, Node | None]] = []
     defined_functions: set[str] = set()
 
-    from backend.memory.context_graph.security import sanitize_metadata  # module-level cached import
+    from backend.memory.context_graph.security import (
+        sanitize_metadata,  # module-level cached import
+    )
 
     def add_node(nid: str, label: str, line: int, kind: str = "code") -> None:
         if nid and nid not in seen_ids:
@@ -16301,7 +16309,11 @@ def collect_files(
     if target.is_file():
         return [target]
     _EXTENSIONS = set(_DISPATCH.keys())
-    from backend.memory.context_graph.detect import _is_ignored, _is_noise_dir, _load_ignore_patterns
+    from backend.memory.context_graph.detect import (
+        _is_ignored,
+        _is_noise_dir,
+        _load_ignore_patterns,
+    )
 
     ignore_root = root if root is not None else target
     patterns = _load_ignore_patterns(ignore_root)

@@ -27,10 +27,10 @@ from fastapi import APIRouter, HTTPException, Request, WebSocket
 from fastapi.websockets import WebSocketDisconnect
 from pydantic import BaseModel
 
+from backend.core.types.contracts import JsonObject
 from backend.host.http.middleware.auth import _auth_enabled
 from backend.workbenches.terminal.pty_registry import pty_registry
 from backend.workbenches.terminal.pty_session import PtySession
-from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
     from backend.auth.rbac.auth import User

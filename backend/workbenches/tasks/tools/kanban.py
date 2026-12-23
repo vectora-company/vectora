@@ -18,7 +18,12 @@ from typing import cast
 from backend.scheduling import background_tasks, kanban
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.workbenches.plan.types.plan import BlockKind, DecompositionNode, KanbanCard, KanbanStatus
+from backend.workbenches.plan.types.plan import (
+    BlockKind,
+    DecompositionNode,
+    KanbanCard,
+    KanbanStatus,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -368,8 +373,12 @@ async def kanban_decompose(
                 }
             )
 
+        from backend.conversations.types.message import (
+            ContentBlock,
+            MessageRole,
+            VMessage,
+        )
         from backend.providers.fallback_chat_client import FallbackChatClient
-        from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
         model_id = ctx.model
 

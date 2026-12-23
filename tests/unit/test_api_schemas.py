@@ -12,7 +12,36 @@ import json
 
 import pytest
 
-from backend.host.http.schemas import ChatConfig, CreateShareRequest, CreateShareResponse, CreateThreadRequest, DeleteThreadRequest, DoneEvent, ErrorEvent, GetHistoryRequest, GetHistoryResponse, GetThreadRequest, GetToolsResponse, HistoryMessage, HITLEvent, ListThreadsRequest, ListThreadsResponse, ModelSwitchedEvent, NodeEvent, ResumeChatRequest, SharedThread, StreamChatRequest, Thread, ThreadEvent, TokenEvent, ToolCallEvent, ToolResultEvent, ToolSchema, UIMetricsEvent, encode_event
+from backend.host.http.schemas import (
+    ChatConfig,
+    CreateShareRequest,
+    CreateShareResponse,
+    CreateThreadRequest,
+    DeleteThreadRequest,
+    DoneEvent,
+    ErrorEvent,
+    GetHistoryRequest,
+    GetHistoryResponse,
+    GetThreadRequest,
+    GetToolsResponse,
+    HistoryMessage,
+    HITLEvent,
+    ListThreadsRequest,
+    ListThreadsResponse,
+    ModelSwitchedEvent,
+    NodeEvent,
+    ResumeChatRequest,
+    SharedThread,
+    StreamChatRequest,
+    Thread,
+    ThreadEvent,
+    TokenEvent,
+    ToolCallEvent,
+    ToolResultEvent,
+    ToolSchema,
+    UIMetricsEvent,
+    encode_event,
+)
 
 # ---------------------------------------------------------------------------
 # Request models

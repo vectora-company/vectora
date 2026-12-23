@@ -22,8 +22,8 @@ from uuid import uuid4
 
 import pytest
 
-from backend.providers.openrouter import OpenRouterClient
 from backend.models.media.media_quota import media_quota
+from backend.providers.openrouter import OpenRouterClient
 from backend.settings.settings import provider_supports
 from backend.tools import media
 from backend.tools.context import ToolContext
@@ -393,8 +393,8 @@ def test_escolha_da_ui_vence_a_env_var(monkeypatch: pytest.MonkeyPatch) -> None:
     """Sem essa precedência, quem configurou por env nunca conseguiria trocar
     de modelo pela interface: a env sempre ganharia e a UI pareceria não
     salvar."""
-    from backend.settings.settings import configured_gateway_model
     from backend.settings import settings
+    from backend.settings.settings import configured_gateway_model
     from backend.settings.workspace.runtime_settings import runtime_settings
 
     monkeypatch.setattr(settings, "ollama_image_model", "modelo-da-env", raising=False)
@@ -448,7 +448,9 @@ def test_runtime_settings_indisponivel_cai_na_env_sem_estourar(
         def media_settings(self) -> NoReturn:
             raise RuntimeError("runtime_settings não inicializado")
 
-    monkeypatch.setattr("backend.settings.workspace.runtime_settings.runtime_settings", _Boom())
+    monkeypatch.setattr(
+        "backend.settings.workspace.runtime_settings.runtime_settings", _Boom()
+    )
     assert settings_mod.configured_gateway_model("openrouter", "tts") == "voz-da-env"
 
 
@@ -508,7 +510,9 @@ class TestOpenRouterLigadoNasTools:
             assert prompt == "um gato"
             return b"\x89PNG-fake"
 
-        monkeypatch.setattr("backend.models.media.openrouter.media.generate_image_bytes", _fake)
+        monkeypatch.setattr(
+            "backend.models.media.openrouter.media.generate_image_bytes", _fake
+        )
 
         assert media._generate_image_bytes("openrouter", "um gato") == b"\x89PNG-fake"
 
@@ -551,7 +555,8 @@ class TestOpenRouterLigadoNasTools:
         from backend.tools import media
 
         monkeypatch.setattr(
-            "backend.settings.settings.configured_gateway_model", lambda _p, _c: "algum-modelo"
+            "backend.settings.settings.configured_gateway_model",
+            lambda _p, _c: "algum-modelo",
         )
 
         with pytest.raises(NotImplementedError, match="ollama"):
