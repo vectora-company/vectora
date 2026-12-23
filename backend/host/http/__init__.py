@@ -7,7 +7,8 @@ os handlers dos módulos que consomem esses schemas.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from types import FunctionType
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from backend.host.http.server import create_app
@@ -15,7 +16,7 @@ if TYPE_CHECKING:
 __all__ = ["create_app"]
 
 
-def __getattr__(name: str) -> Any:
+def __getattr__(name: str) -> FunctionType:
     if name == "create_app":
         from backend.host.http.server import create_app
 
