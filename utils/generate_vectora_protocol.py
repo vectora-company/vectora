@@ -151,7 +151,7 @@ def generate() -> dict[Path, str]:
                     )
                 rs.append("}")
     return {
-        ROOT / "backend/contracts/protocol_v1.py": "\n".join(py) + "\n",
+        ROOT / "backend/core/contracts/protocol_v1.py": "\n".join(py) + "\n",
         ROOT / "frontend/lib/contracts/protocol-v1.ts": "\n".join(ts) + "\n",
         ROOT / "protocol/vectora/src/lib.rs": "\n".join(rs) + "\n",
     }
