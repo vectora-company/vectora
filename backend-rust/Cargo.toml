@@ -19,7 +19,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-uti
 vectora-protocol = { path = "../protocol/vectora" }
 vectora-transfer = { path = "../protocol/transfer/rust" }
 base64 = "0.22"
-vectora-engine = { path = "../../engine/crates/vectora-engine" }
+vectora-core = { path = "crates/vectora-core" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -30,8 +30,6 @@ version = "0.4"
 [dependencies.chrono-tz]
 version = "0.10"
 
-[dependencies.rusqlite]
-version = "0.41"
 
 
 [dependencies.fs2]
@@ -45,3 +43,6 @@ version = "3"
 
 [dependencies.toml_edit]
 version = "0.25"
+
+[dev-dependencies]
+rusqlite = "0.41"
