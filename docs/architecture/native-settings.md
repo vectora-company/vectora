@@ -18,7 +18,7 @@ A home segue `VECTORA_HOME`, depois `VECTORA_RUNTIME_PROFILE`, com padrão está
 
 ## Transição e reversão
 
-A autenticação e a autorização de workspace continuam no serviço de identidade Python. A edição de credenciais de licença e storage, a sondagem de saúde e a descoberta de motores de transcrição ainda usam os serviços existentes. A validação de suporte a visão consulta o catálogo de providers. O host anuncia capacidades por operação em `/protocol/capabilities`.
+A identidade das rotas nativas é resolvida no núcleo Rust (`backend-rust/crates/vectora-core`): o JWT HS256 é validado com a mesma `auth.key`, usuário e role atuais são conferidos no SQLite e o modo local reproduz o usuário virtual. A autorização de workspace continua no serviço Python até workspaces migrarem. A edição de credenciais de licença e storage, a sondagem de saúde e a descoberta de motores de transcrição ainda usam os serviços existentes. A validação de suporte a visão consulta o catálogo de providers. O núcleo é o único dono da Engine, dos caminhos, da abertura do SQLite com pragmas uniformes, da escrita atômica e do ledger da Engine em `engine.db` dedicado. Settings consome o núcleo e não depende da Engine diretamente. O host anuncia capacidades por operação em `/protocol/capabilities`.
 
 A reversão deste host pode usar o backend Python com os mesmos registros de versão 1. Não apague o banco nem o TOML. O marcador `vectora_settings_schema` não modifica os dados antigos. Versões futuras são recusadas até que uma migração explícita exista.
 
