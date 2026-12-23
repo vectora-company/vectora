@@ -7,27 +7,42 @@ use vectora_backend::Host;
 
 #[tokio::test]
 async fn native_settings_reject_unauthenticated_and_non_admin_requests() {
-    let upstream = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let address = upstream.local_addr().unwrap();
-    let app = Router::new().route(
-        "/auth/me",
-        get(|headers: axum::http::HeaderMap| async move {
-            if headers.contains_key("authorization") {
-                axum::Json(serde_json::json!({"id":"member","role":"member"})).into_response()
-            } else {
-                StatusCode::UNAUTHORIZED.into_response()
-            }
-        }),
-    );
-    let upstream_task = tokio::spawn(async move { axum::serve(upstream, app).await.unwrap() });
+    // Identidade nativa: nenhum upstream de auth é consultado.
+    let home = tempfile::tempdir().unwrap();
+    std::fs::write(home.path().join("auth.key"), "test-secret").unwrap();
+    let conn = rusqlite::Connection::open(home.path().join("checkpoints.db")).unwrap();
+    conn.execute_batch(
+        "CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);\
+         CREATE TABLE users (id TEXT PRIMARY KEY, role TEXT NOT NULL);\
+         INSERT INTO users VALUES ('member', 'member'), ('admin', 'admin');",
+    )
+    .unwrap();
+    drop(conn);
     let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let proxy_address = proxy.local_addr().unwrap();
+    let home_path = home.path().to_owned();
     let proxy_task = tokio::spawn(async move {
-        axum::serve(proxy, Host::new(address).unwrap().router())
-            .await
-            .unwrap()
+        axum::serve(
+            proxy,
+            Host::new("127.0.0.1:1".parse().unwrap())
+                .unwrap()
+                .with_home(home_path)
+                .router(),
+        )
+        .await
+        .unwrap()
     });
-    for (authorization, expected) in [("", "401"), ("Authorization: Bearer user\r\n", "403")] {
+    for (authorization, expected) in [
+        ("", "401"),
+        (
+            "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtZW1iZXIiLCJleHAiOjQxMDI0NDQ4MDB9.TmCfnSW_IXSEztDICEKagYe7VFf5CLOnhSpzRRCj64A\r\n",
+            "403",
+        ),
+        (
+            "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6NDEwMjQ0NDgwMH0.xxLd0J7GTgjgVb_16Y2Ervya8R4PpeBFBnfgR9Alj9w\r\n",
+            "200",
+        ),
+    ] {
         let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
         let request = format!(
             "PATCH /admin/timezone HTTP/1.1\r\nHost: localhost\r\n{authorization}Content-Type: application/json\r\nContent-Length: 18\r\nConnection: close\r\n\r\n{{\"timezone\":\"UTC\"}}"
@@ -40,7 +55,6 @@ async fn native_settings_reject_unauthenticated_and_non_admin_requests() {
             "{response}"
         );
     }
-    upstream_task.abort();
     proxy_task.abort();
 }
 
