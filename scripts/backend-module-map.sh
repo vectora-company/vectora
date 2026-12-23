@@ -3,8 +3,10 @@
 # NÃO EXECUTAR ainda: arquivo de planejamento aprovado antes da movimentação.
 # Base mapeada: topo da stack desktop em 6a0aaf4, 585 arquivos rastreados em backend/.
 # Uso futuro, a partir da raiz do repositório: bash scripts/backend-module-map.sh
-# git mv preserva o histórico de cada arquivo. Depois de mover, corrigir imports,
-# criar __init__.py/interface.py de cada módulo e rodar a suíte completa.
+# git mv preserva o histórico de cada arquivo. Ao final, o próprio script
+# corrige os imports automaticamente (ver seção final) e cria __init__.py
+# nos diretórios novos. Interface.py de cada módulo e suíte completa são
+# passos seguintes, fora deste script.
 # Raiz de backend/ fica só com main.py e __init__.py.
 set -euo pipefail
 
@@ -823,3 +825,283 @@ git mv backend/vtypes/api.py backend/host/types/api.py
 git mv backend/vtypes/desktop.py backend/host/types/desktop.py
 
 # Total: 585 arquivos mapeados, 500 movimentações, 85 já estão no destino, 0 sem destino claro.
+
+# ---------------------------------------------------------------------------
+# Correção automática de imports após as movimentações acima.
+# O corretor lê os pares git mv deste próprio script, monta o mapa
+# módulo antigo -> módulo novo e reescreve, via AST:
+#   - from backend.antigo import nome / submódulo
+#   - import backend.antigo.modulo [as apelido]
+#   - imports relativos, resolvidos pela localização antiga do arquivo
+#   - cadeias de atributo backend.antigo.modulo.atributo
+#   - strings que são caminho pontilhado exato de módulo conhecido
+#     (alvos de patch/monkeypatch e entry points), sem tocar docstring
+#   - referências em pyproject.toml, .pre-commit-config.yaml e workflows
+# Também cria __init__.py nos diretórios novos que receberam .py.
+# Import backend.* sem correspondência no mapa é listado e o script
+# termina com erro: esses casos são manuais, nunca silenciosos.
+# ---------------------------------------------------------------------------
+python3 - <<'PYEOF'
+import ast
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path.cwd()
+SCRIPT = ROOT / "scripts" / "backend-module-map.sh"
+
+moves = []
+for line in SCRIPT.read_text(encoding="utf-8").splitlines():
+    m = re.match(r"git mv (\S+) (\S+)$", line.strip())
+    if m:
+        moves.append((m.group(1), m.group(2)))
+
+def module_of(path):
+    if not path.endswith(".py"):
+        return None
+    parts = path[:-3].split("/")
+    if parts[-1] == "__init__":
+        parts = parts[:-1]
+    return ".".join(parts)
+
+MODULE_MAP = {}
+PATH_MAP = {}
+for src, dst in moves:
+    PATH_MAP[dst] = src
+    old, new = module_of(src), module_of(dst)
+    if old and new and old != new:
+        MODULE_MAP[old] = new
+# pacotes que ficaram: identidade, para resolver prefixo mais longo
+for path in ROOT.glob("backend/**/*.py"):
+    mod = module_of(path.relative_to(ROOT).as_posix())
+    if mod:
+        MODULE_MAP.setdefault(mod, mod)
+
+def map_module(name):
+    """Troca o prefixo de módulo conhecido mais longo; None se desconhecido."""
+    parts = name.split(".")
+    for i in range(len(parts), 0, -1):
+        prefix = ".".join(parts[:i])
+        if prefix in MODULE_MAP:
+            rest = parts[i:]
+            return ".".join([MODULE_MAP[prefix]] + rest)
+    return None
+
+unresolved = []
+changed_files = 0
+changed_spans = 0
+
+def old_package_of(rel_path):
+    old_rel = PATH_MAP.get(rel_path, rel_path)
+    parts = old_rel.split("/")[:-1]
+    return parts  # ex.: ['backend', 'llm']
+
+def rewrite_import_from(node, rel_path):
+    if node.level:
+        pkg = old_package_of(rel_path)
+        base_parts = pkg[: len(pkg) - (node.level - 1)] if node.level > 1 else pkg
+        base = ".".join(base_parts + ([node.module] if node.module else []))
+    else:
+        base = node.module or ""
+    if base != "backend" and not base.startswith("backend."):
+        return None
+    groups = {}
+    order = []
+    for alias in node.names:
+        if alias.name == "*":
+            target = map_module(base)
+            if target is None:
+                unresolved.append(f"{rel_path}:{node.lineno} from {base} import *")
+                return None
+            key = (target, True)
+            groups.setdefault(key, [])
+            order.append(key)
+            continue
+        candidate = f"{base}.{alias.name}"
+        if candidate in MODULE_MAP:
+            # import de submódulo: liga o mesmo nome, vindo do novo pai
+            new_mod = MODULE_MAP[candidate]
+            parent, _, leaf = new_mod.rpartition(".")
+            bind = alias.asname or alias.name
+            item = leaf if bind == leaf else f"{leaf} as {bind}"
+            key = (parent, False)
+        else:
+            target = map_module(base)
+            if target is None:
+                unresolved.append(f"{rel_path}:{node.lineno} from {base} import {alias.name}")
+                return None
+            item = alias.name + (f" as {alias.asname}" if alias.asname else "")
+            key = (target, False)
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(item)
+    lines = []
+    for target, star in order:
+        names = "*" if star else ", ".join(groups[(target, star)])
+        lines.append(f"from {target} import {names}")
+    return "\n".join(lines)
+
+def rewrite_import(node, rel_path):
+    parts = []
+    for alias in node.names:
+        if alias.name != "backend" and not alias.name.startswith("backend."):
+            parts.append(alias.name + (f" as {alias.asname}" if alias.asname else ""))
+            continue
+        target = map_module(alias.name)
+        if target is None:
+            unresolved.append(f"{rel_path}:{node.lineno} import {alias.name}")
+            return None
+        parts.append(target + (f" as {alias.asname}" if alias.asname else ""))
+    return "import " + ", ".join(parts)
+
+DOTTED = re.compile(r"^backend(?:\.[A-Za-z_]\w*)+(?::[A-Za-z_]\w*)?$")
+
+def rewrite_string(value):
+    if not DOTTED.match(value):
+        return None
+    mod, sep, attr = value.partition(":")
+    target = map_module(mod)
+    if target is None or target == mod:
+        return None
+    return target + (sep + attr if sep else "")
+
+def process_py(path):
+    global changed_files, changed_spans
+    rel = path.relative_to(ROOT).as_posix()
+    source = path.read_text(encoding="utf-8")
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        unresolved.append(f"{rel}: SyntaxError, arquivo não reescrito")
+        return
+    lines = source.split("\n")
+    lines = [line + "\n" for line in lines[:-1]] + lines[-1:]
+    # offsets absolutos por linha, em caracteres
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line))
+    def span(node):
+        # col_offset do AST é em bytes UTF-8; converter para caracteres
+        def conv(lineno, col_bytes):
+            raw = lines[lineno - 1].encode("utf-8")[:col_bytes]
+            return offsets[lineno - 1] + len(raw.decode("utf-8"))
+        return conv(node.lineno, node.col_offset), conv(node.end_lineno, node.end_col_offset)
+    edits = []
+    covered = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            new = rewrite_import_from(node, rel)
+            if new is not None:
+                indent = lines[node.lineno - 1][: node.col_offset]
+                new = ("\n" + indent).join(new.split("\n"))
+                s, e = span(node)
+                if source[s:e] != new:
+                    edits.append((s, e, new))
+                covered.append((s, e))
+        elif isinstance(node, ast.Import):
+            new = rewrite_import(node, rel)
+            if new is not None:
+                indent = lines[node.lineno - 1][: node.col_offset]
+                new = ("\n" + indent).join(new.split("\n"))
+                s, e = span(node)
+                if source[s:e] != new:
+                    edits.append((s, e, new))
+                covered.append((s, e))
+    # cadeias de atributo backend.antigo... fora de imports
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Attribute):
+            continue
+        chain = []
+        cur = node
+        while isinstance(cur, ast.Attribute):
+            chain.append(cur.attr)
+            cur = cur.value
+        if not (isinstance(cur, ast.Name) and cur.id == "backend"):
+            continue
+        dotted = "backend." + ".".join(reversed(chain))
+        target = map_module(dotted)
+        if target is None or target == dotted:
+            continue
+        s, e = span(node)
+        if any(s >= cs and e <= ce for cs, ce in covered):
+            continue
+        if any(s >= es and e <= ee for es, ee, _ in edits):
+            continue  # cadeia maior já reescrita
+        edits.append((s, e, target))
+    # strings-caminho exatas
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            new_val = rewrite_string(node.value)
+            if new_val is None:
+                continue
+            s, e = span(node)
+            segment = source[s:e]
+            quote = segment[0] if segment[:1] in ("'", '"') else "'"
+            edits.append((s, e, f"{quote}{new_val}{quote}"))
+    if not edits:
+        return
+    edits.sort()
+    out, last = [], 0
+    for s, e, new in edits:
+        if s < last:
+            continue
+        out.append(source[last:s])
+        out.append(new)
+        last = e
+        changed_spans += 1
+    out.append(source[last:])
+    path.write_text("".join(out), encoding="utf-8")
+    changed_files += 1
+
+tracked = subprocess.run(
+    ["git", "ls-files", "*.py"], capture_output=True, text=True, check=True
+).stdout.splitlines()
+for rel in tracked:
+    if rel.startswith(("frontend/", "node_modules/")):
+        continue
+    path = ROOT / rel
+    if path.exists():
+        process_py(path)
+
+# referências textuais em configuração e CI
+text_targets = ["pyproject.toml", ".pre-commit-config.yaml", "SConstruct"]
+text_targets += [p.relative_to(ROOT).as_posix() for p in ROOT.glob(".github/workflows/*.yml")]
+pattern = re.compile(r"backend(?:\.[A-Za-z_]\w*)+")
+for rel in text_targets:
+    path = ROOT / rel
+    if not path.exists():
+        continue
+    text = path.read_text(encoding="utf-8")
+    def repl(m):
+        target = map_module(m.group(0))
+        return target if target else m.group(0)
+    new_text = pattern.sub(repl, text)
+    if new_text != text:
+        path.write_text(new_text, encoding="utf-8")
+        changed_files += 1
+
+# __init__.py nos diretórios novos que receberam módulos
+created = 0
+for src, dst in moves:
+    if not dst.endswith(".py"):
+        continue
+    directory = (ROOT / dst).parent
+    while directory != ROOT / "backend" and "backend" in directory.parts:
+        init = directory / "__init__.py"
+        if not init.exists():
+            init.write_text("", encoding="utf-8")
+            created += 1
+        directory = directory.parent
+
+print(f"imports corrigidos: {changed_spans} trechos em {changed_files} arquivos; "
+      f"{created} __init__.py criados")
+if unresolved:
+    print("NÃO RESOLVIDOS AUTOMATICAMENTE (correção manual):", file=sys.stderr)
+    for item in sorted(set(unresolved)):
+        print(f"  {item}", file=sys.stderr)
+    sys.exit(1)
+PYEOF
+
+echo "Mapa aplicado e imports corrigidos. Rodar a suíte completa e revisar o diff."
