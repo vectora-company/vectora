@@ -14,9 +14,9 @@ import json
 import logging
 from pathlib import Path
 
+from backend.core.types.contracts import JsonObject, objects_in
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject, objects_in
 
 logger = logging.getLogger(__name__)
 
@@ -145,7 +145,10 @@ async def graph_cancel_build(ctx: ToolContext) -> str:
         if not ctx.workspace_id:
             return "Erro: nenhum workspace ativo. Abra um workspace primeiro."
 
-        from backend.memory.http.handlers.context_graph import _active_builds, _graph_dir
+        from backend.memory.http.handlers.context_graph import (
+            _active_builds,
+            _graph_dir,
+        )
 
         task = _active_builds.pop(ctx.workspace_id, None)
         if task is None or task.done():
@@ -344,7 +347,12 @@ async def graph_cluster(ctx: ToolContext) -> str:
     O agrupamento é calculado sob demanda, sem alterar o grafo persistido. A
     resposta resume até 20 comunidades e até 5 membros por comunidade.
     """
-    from backend.memory.context_graph.cluster_service import ClusterBusyError, ClusterTimeoutError, GraphTooLargeError, cluster_graph_data
+    from backend.memory.context_graph.cluster_service import (
+        ClusterBusyError,
+        ClusterTimeoutError,
+        GraphTooLargeError,
+        cluster_graph_data,
+    )
 
     try:
         if not ctx.workspace_id:

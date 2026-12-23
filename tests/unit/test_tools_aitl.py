@@ -14,9 +14,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 from backend.tools.aitl import ask_parent_agent
 from backend.tools.context import ToolContext
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 
 def _fake_response(texto: str) -> VMessage:

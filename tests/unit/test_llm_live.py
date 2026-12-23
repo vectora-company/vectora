@@ -17,9 +17,9 @@ from __future__ import annotations
 
 import pytest
 
+from backend.conversations.types.message import MessageRole, VMessage, text_message
 from backend.core.utils import load_native_llm
 from backend.settings import settings
-from backend.conversations.types.message import MessageRole, VMessage, text_message
 
 pytestmark = pytest.mark.live
 

@@ -19,12 +19,12 @@ from typing import TYPE_CHECKING, TypedDict
 from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 if TYPE_CHECKING:
+    from backend.conversations.types.message import VMessageChunk
+    from backend.core.types.contracts import JsonObject
     from backend.storage.persistence.native.store import Item, SearchItem
     from backend.storage.protocols import HealthResult
-    from backend.tools.registry import ToolSpec
-    from backend.core.types.contracts import JsonObject
-    from backend.conversations.types.message import VMessageChunk
     from backend.storage.types.store import EmbeddingIndex
+    from backend.tools.registry import ToolSpec
 
 
 class FakeChatCall(TypedDict):
@@ -165,7 +165,12 @@ class NativeInMemoryStore:
     ) -> list[SearchItem]:
         # O fake não expira itens, então o resultado é o mesmo com ou sem eles.
         del include_expired
-        from backend.storage.persistence.native.store import SearchItem, _cosine_similarity, _matches_filter, get_text_at_path
+        from backend.storage.persistence.native.store import (
+            SearchItem,
+            _cosine_similarity,
+            _matches_filter,
+            get_text_at_path,
+        )
 
         ns_prefix_len = len(namespace)
         items = [

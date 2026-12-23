@@ -38,10 +38,10 @@ import yaml
 import yaml.resolver
 from pydantic import BaseModel
 
-from backend.mcp.extensions import extension_trust
 from backend.core.types.contracts import JsonObject
-from backend.mcp.types.skill import Skill, SkillCatalogEntry
+from backend.mcp.extensions import extension_trust
 from backend.mcp.skills import skills_lock
+from backend.mcp.types.skill import Skill, SkillCatalogEntry
 
 if TYPE_CHECKING:
     from backend.core.types.contracts import JsonObject

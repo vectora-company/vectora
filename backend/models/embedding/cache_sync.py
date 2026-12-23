@@ -26,8 +26,8 @@ import json
 import logging
 from typing import Literal, cast
 
-from backend.storage.persistence.kv import get_kv, kv_initialized
 from backend.core.types.contracts import JsonObject, int_or_zero, objects_in
+from backend.storage.persistence.kv import get_kv, kv_initialized
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +102,10 @@ def _on_ws_active_changed(payload: str) -> None:
 
 async def start_cache_sync() -> None:
     """Registra os subscribers e inicia o reader (chamado no lifespan)."""
-    from backend.integrations.http.handlers.webhooks import CHANNEL_SSE, on_remote_sse_event
+    from backend.integrations.http.handlers.webhooks import (
+        CHANNEL_SSE,
+        on_remote_sse_event,
+    )
 
     kv = await get_kv()
     kv.subscribe(CHANNEL_TOOLS, _on_tools_changed)

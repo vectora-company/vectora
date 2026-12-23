@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
-from backend.tools.nodes.tools import ALL_TOOL_NAMES, ALL_TOOL_SPECS, ALL_TOOLS, FS_TOOLS, MEMORY_TOOLS, SEARCH_TOOLS
 from backend.tools.groups import resolve_tool_group
+from backend.tools.nodes.tools import (
+    ALL_TOOL_NAMES,
+    ALL_TOOL_SPECS,
+    ALL_TOOLS,
+    FS_TOOLS,
+    MEMORY_TOOLS,
+    SEARCH_TOOLS,
+)
 from backend.tools.registry import TOOL_REGISTRY
 
 

@@ -30,7 +30,9 @@ def test_feedback_rejeita_descricao_apenas_com_espacos() -> None:
 async def test_feedback_filtra_contexto_e_associa_usuario(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("backend.onboarding.http.handlers.feedback.settings.vectora_home", tmp_path)
+    monkeypatch.setattr(
+        "backend.onboarding.http.handlers.feedback.settings.vectora_home", tmp_path
+    )
     request = Request(
         {
             "type": "http",
@@ -100,7 +102,9 @@ def test_feedback_http_isola_rate_limit_por_usuario(
         return await call_next(request)
 
     monkeypatch.setattr(AuthMiddleware, "dispatch", fake_dispatch)
-    monkeypatch.setattr("backend.onboarding.http.handlers.feedback.settings.vectora_home", tmp_path)
+    monkeypatch.setattr(
+        "backend.onboarding.http.handlers.feedback.settings.vectora_home", tmp_path
+    )
     client = TestClient(create_app(serve_static=False), raise_server_exceptions=False)
     payload = {"kind": "bug", "description": "falha"}
     alice = f"alice-{tmp_path.name}"

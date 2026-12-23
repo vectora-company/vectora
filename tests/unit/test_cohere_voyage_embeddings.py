@@ -11,10 +11,20 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.providers.cohere.client import CohereAuthError, CohereClient, CohereRateLimitError, CohereResponseError
 from backend.models.embedding.cohere.embeddings import VectoraCohereEmbeddings
-from backend.providers.voyage.client import VoyageAuthError, VoyageClient, VoyageRateLimitError, VoyageResponseError
 from backend.models.embedding.voyage.embeddings import VectoraVoyageEmbeddings
+from backend.providers.cohere.client import (
+    CohereAuthError,
+    CohereClient,
+    CohereRateLimitError,
+    CohereResponseError,
+)
+from backend.providers.voyage.client import (
+    VoyageAuthError,
+    VoyageClient,
+    VoyageRateLimitError,
+    VoyageResponseError,
+)
 from tests.json_values import as_container
 
 

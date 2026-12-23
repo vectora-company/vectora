@@ -13,11 +13,15 @@ import pytest
 from fastapi import HTTPException, Request
 
 import backend.workbenches.terminal.http.handlers.terminal as terminal_handler
-from backend.workbenches.terminal.http.handlers.terminal import CloseBody, close_terminal, list_terminals
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.tools.policy_compiler import EgressPolicy
+from backend.workbenches.terminal.http.handlers.terminal import (
+    CloseBody,
+    close_terminal,
+    list_terminals,
+)
 from backend.workbenches.terminal.pty_registry import pty_registry
 from backend.workbenches.terminal.pty_session import PtySession
-from backend.core.types.contracts import JsonObject, JsonValue
 from tests.json_values import (
     as_list,
     dig,

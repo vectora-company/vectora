@@ -12,7 +12,11 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from backend.models.decision.systemone.types import ProviderCapabilities, SystemOneRequest, SystemOneResponse
+from backend.models.decision.systemone.types import (
+    ProviderCapabilities,
+    SystemOneRequest,
+    SystemOneResponse,
+)
 
 
 @runtime_checkable

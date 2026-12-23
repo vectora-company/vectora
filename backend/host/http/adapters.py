@@ -181,8 +181,11 @@ async def _record_turn_checkpoint(
             if not _Path(ws.cwd).exists():
                 return
 
-            from backend.storage.persistence.checkpoint import create_snapshot_checkpoint, gc_snapshots
             from backend.settings import settings
+            from backend.storage.persistence.checkpoint import (
+                create_snapshot_checkpoint,
+                gc_snapshots,
+            )
 
             snap_dir = settings.vectora_home / "snapshots" / workspace_id
             result = create_snapshot_checkpoint(str(ws.cwd), snap_dir, thread_id, msg)

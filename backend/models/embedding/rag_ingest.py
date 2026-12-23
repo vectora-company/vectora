@@ -12,13 +12,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from backend.models.embedding.queue import get_configured_embedding_queue as get_embedding_queue
-from backend.files.ignore import load_ignore_spec, walk_files
 from backend.auth.security import is_safe_file_path
 from backend.core.text import text_service
-from backend.settings import settings
 from backend.core.types.contracts import JsonObject
+from backend.files.ignore import load_ignore_spec, walk_files
+from backend.models.embedding.queue import (
+    get_configured_embedding_queue as get_embedding_queue,
+)
 from backend.models.types.embedding_queue import IngestionResult
+from backend.settings import settings
 
 logger = logging.getLogger(__name__)
 

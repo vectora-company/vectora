@@ -10,8 +10,8 @@ from typing import (
 
 import pytest
 
-from backend.files.http.handlers import workspaces
 from backend.core.types.contracts import JsonObject
+from backend.files.http.handlers import workspaces
 
 
 class _FakeQueue:
@@ -48,7 +48,9 @@ def _capture_emitted(
     def _fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
         calls.append((provider, event_type, data))
 
-    monkeypatch.setattr("backend.integrations.http.handlers.webhooks._emit_sse_event", _fake_emit)
+    monkeypatch.setattr(
+        "backend.integrations.http.handlers.webhooks._emit_sse_event", _fake_emit
+    )
     return calls
 
 
@@ -160,7 +162,9 @@ async def test_erro_ao_buscar_stats_nao_propaga(
     async def _boom(_dsn: str | None) -> NoReturn:
         raise RuntimeError("fila indisponível")
 
-    monkeypatch.setattr("backend.models.embedding.queue.get_configured_embedding_queue", _boom)
+    monkeypatch.setattr(
+        "backend.models.embedding.queue.get_configured_embedding_queue", _boom
+    )
     calls = _capture_emitted(monkeypatch)
 
     await workspaces._maybe_emit_job_event("j5")

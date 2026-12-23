@@ -20,11 +20,26 @@ import json
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    ToolCallChunk,
+    VMessage,
+    VMessageChunk,
+    coerce_json_object,
+    merge_system_messages,
+)
+from backend.core.types.contracts import (
+    JsonObject,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.models.media.media_parts import AcceptedMedia, prepare_content
 from backend.providers.ollama.client import OllamaClient, OllamaResponseError
 from backend.tools.tool_schema import chat_completions_tool
-from backend.core.types.contracts import JsonObject, int_or_zero, object_or_empty, objects_in, text_or_empty
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, ToolCallChunk, VMessage, VMessageChunk, coerce_json_object, merge_system_messages
 
 if TYPE_CHECKING:
     from backend.tools.registry import ToolSpec

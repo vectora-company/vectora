@@ -17,9 +17,26 @@ import pytest
 
 from backend.sandbox import egress_bridge, egress_proxy, workspace_jail
 from backend.sandbox.dry_run import build_bwrap_command
-from backend.sandbox.egress_proxy import JAIL_PROXY_PORT, JAIL_SOCKET_DIR, SOCKET_NAME, EgressProxy, EgressRegistry, _split_authority, egress_dir_for
-from backend.sandbox.policy import REGISTRY_HOSTS, CredentialBinding, SandboxPolicy, effective_allow_hosts, effective_network, parse_policy, resolve_policy, trusted_policy_path
 from backend.sandbox.egress_policy import EgressPolicy
+from backend.sandbox.egress_proxy import (
+    JAIL_PROXY_PORT,
+    JAIL_SOCKET_DIR,
+    SOCKET_NAME,
+    EgressProxy,
+    EgressRegistry,
+    _split_authority,
+    egress_dir_for,
+)
+from backend.sandbox.policy import (
+    REGISTRY_HOSTS,
+    CredentialBinding,
+    SandboxPolicy,
+    effective_allow_hosts,
+    effective_network,
+    parse_policy,
+    resolve_policy,
+    trusted_policy_path,
+)
 from tests.json_values import as_container, as_str
 from tests.unit.test_sandbox_hardening import _bwrap_works, _exec
 
@@ -598,9 +615,9 @@ async def test_host_sem_binding_permanece_tunel_tls_sem_credencial(
 async def test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from backend.sandbox.tls_interception import WorkspaceTLSAuthority
     from backend.core.types import Workspace
     from backend.files.workspace import workspace as ws_mod
+    from backend.sandbox.tls_interception import WorkspaceTLSAuthority
 
     workspace = Workspace(
         id="ws-credential",

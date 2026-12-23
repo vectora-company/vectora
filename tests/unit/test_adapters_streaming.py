@@ -15,9 +15,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.host.http.native_stream import stream_engine_events
 from backend.chat.streaming.stream_events import EventSink, MessageChunk
 from backend.core.types.contracts import JsonObject
+from backend.host.http.native_stream import stream_engine_events
 from tests.json_values import as_container
 
 

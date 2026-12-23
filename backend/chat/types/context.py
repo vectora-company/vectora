@@ -21,16 +21,16 @@ from typing import TYPE_CHECKING, TypedDict
 
 from pydantic import TypeAdapter, ValidationError
 
-from backend.core.types.contracts import JsonObject, JsonValue
 from backend.auth.types.permission import PermissionMode
+from backend.core.types.contracts import JsonObject, JsonValue
 
 if TYPE_CHECKING:
     from backend.chat.loop.hooks import HookOutcome
     from backend.chat.streaming.stream_events import EventSink
-    from backend.models.decision.systemone.harness import SystemOneHarness
-    from backend.tools.policy_compiler import PolicySnapshot
     from backend.chat.subagents.tools import SubagentDeps
+    from backend.models.decision.systemone.harness import SystemOneHarness
     from backend.storage.types.store import AgentStore
+    from backend.tools.policy_compiler import PolicySnapshot
 
 _PERMISSION_MODE = TypeAdapter(PermissionMode)
 

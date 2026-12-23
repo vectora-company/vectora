@@ -21,8 +21,12 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ValidationError
 
+from backend.files.types.documents import (
+    DEFAULT_ARTIFACT_TYPE,
+    ArtifactIntegrity,
+    ArtifactMetadata,
+)
 from backend.settings import settings
-from backend.files.types.documents import DEFAULT_ARTIFACT_TYPE, ArtifactIntegrity, ArtifactMetadata
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +77,9 @@ async def _require_session_owner(request: Request | None, session_id: str) -> No
         return
     if not getattr(request.state, "user", None):
         raise HTTPException(status_code=401, detail="Não autenticado")
-    from backend.conversations.http.handlers.threads import _assert_existing_thread_ownership
+    from backend.conversations.http.handlers.threads import (
+        _assert_existing_thread_ownership,
+    )
 
     await _assert_existing_thread_ownership(session_id, request)
 

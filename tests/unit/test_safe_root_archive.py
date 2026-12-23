@@ -11,8 +11,8 @@ import pytest
 from _pytest.monkeypatch import MonkeyPatch
 from fastapi import Request
 
-from backend.settings.safe_roots import SafeRootPersistenceError, SafeRootRegistry
 from backend.core.types import SafeRoot
+from backend.settings.safe_roots import SafeRootPersistenceError, SafeRootRegistry
 
 
 def test_builtin_root_tracks_the_current_documents_location(

@@ -13,8 +13,8 @@ from unittest.mock import AsyncMock, patch
 import numpy as np
 import pytest
 
-from backend.models.transcription import speech_to_text as stt
 from backend.files.media.ffmpeg_binary import resolve_ffmpeg
+from backend.models.transcription import speech_to_text as stt
 from tests.fake_programs import python_shebang
 
 _ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -157,8 +157,8 @@ async def test_audio_do_video_detectado_e_convertido(tmp_path: Path) -> None:
 async def test_video_anexado_ganha_transcricao_do_audio(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.files.assets import AssetStore
     from backend.conversations.chat_attachments import build_media_block
+    from backend.files.assets import AssetStore
     from backend.models.media.media_types import MediaInfo
     from backend.settings import settings
 
@@ -204,10 +204,10 @@ async def test_pdf_to_images_mostra_paginas_ao_modelo(
     from pypdf import PdfWriter
 
     from backend.files.assets import AssetStore
-    from backend.tools.tool_media import tool_image_blocks
     from backend.settings import settings
     from backend.tools.context import ToolContext
     from backend.tools.media_native import pdf_to_images
+    from backend.tools.tool_media import tool_image_blocks
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())

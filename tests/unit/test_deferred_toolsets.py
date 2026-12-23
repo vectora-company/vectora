@@ -7,7 +7,13 @@ from pydantic import BaseModel
 
 from backend.tools.nodes.tools import ALL_TOOL_NAMES
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec
-from backend.tools.toolsets import DESCRIBE_TOOL, ENABLE_TOOLSET_TOOL, SEARCH_TOOLS_TOOL, build_registry_with_deferred, toolset_for
+from backend.tools.toolsets import (
+    DESCRIBE_TOOL,
+    ENABLE_TOOLSET_TOOL,
+    SEARCH_TOOLS_TOOL,
+    build_registry_with_deferred,
+    toolset_for,
+)
 
 
 class _NoArgs(BaseModel):
@@ -90,8 +96,8 @@ def test_without_deferral_everything_is_active() -> None:
 
 
 def test_code_mode_schema_shrinks() -> None:
-    from backend.chat.loop.conversation_loop import _default_context_tokens
     from backend.chat.context.context_budget import estimate_tools_tokens
+    from backend.chat.loop.conversation_loop import _default_context_tokens
 
     specs = [TOOL_REGISTRY.get(n) for n in ALL_TOOL_NAMES]
     specs = [s for s in specs if s is not None]

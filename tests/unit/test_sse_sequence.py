@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncGenerator
 
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.host.http.schemas import DoneEvent, ThreadEvent, TokenEvent, encode_event
 from backend.host.http.sse_sequence import RunEventLog, sequence_stream, stamp_event
-from backend.core.types.contracts import JsonObject, JsonValue
 
 
 def _payload(chunk: str) -> JsonObject:

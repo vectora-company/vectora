@@ -29,7 +29,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from backend.host.desktop.desktop_windows import DesktopWindowRegistry, WindowInfo, desktop_window_registry, window_media_dir
+from backend.host.desktop.desktop_windows import (
+    DesktopWindowRegistry,
+    WindowInfo,
+    desktop_window_registry,
+    window_media_dir,
+)
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 

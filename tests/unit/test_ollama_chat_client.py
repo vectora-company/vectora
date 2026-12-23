@@ -14,11 +14,17 @@ import httpx
 import pytest
 from httpx import Request, Response
 
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    text_message,
+)
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.providers.ollama.chat_client import OllamaChatClient, _parse_tool_calls
 from backend.providers.ollama.client import OllamaClient, OllamaResponseError
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject, JsonValue
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
 from tests.json_values import as_list, as_object, as_str, dig
 
 

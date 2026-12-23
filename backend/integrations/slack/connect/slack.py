@@ -19,8 +19,8 @@ if TYPE_CHECKING:
     from slack_bolt.adapter.socket_mode.async_handler import AsyncSocketModeHandler
     from slack_bolt.async_app import AsyncApp
 
-    from backend.integrations.types.connect import SlackSay
     from backend.core.types.contracts import JsonObject, JsonValue
+    from backend.integrations.types.connect import SlackSay
 
 logger = logging.getLogger(__name__)
 

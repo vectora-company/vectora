@@ -17,10 +17,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
+from backend.core.types.contracts import JsonObject
 from backend.files.media.ffmpeg_binary import resolve_ffmpeg, resolve_ffprobe
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -364,7 +364,11 @@ def _ctx_image_result(
     (página ou instante) da imagem ``i``. O resultado leva ``url`` para a
     interface e ``model_images`` para o modelo ver as imagens.
     """
-    from backend.tools.tool_media import MODEL_IMAGE_KEY, MODEL_IMAGES_KEY, save_tool_image
+    from backend.tools.tool_media import (
+        MODEL_IMAGE_KEY,
+        MODEL_IMAGES_KEY,
+        save_tool_image,
+    )
 
     entries: list[JsonObject] = []
     refs: list[ToolImage] = []
@@ -431,7 +435,11 @@ async def pdf_to_images(
         `returned`, ou `error`.
     """
     from backend.models.media.media_limits import media_limits
-    from backend.models.media.media_previews import image_options, pdf_page_count, render_pdf_pages
+    from backend.models.media.media_previews import (
+        image_options,
+        pdf_page_count,
+        render_pdf_pages,
+    )
 
     resolved, err = _resolve_media_path(path, ctx)
     if resolved is None:
@@ -516,7 +524,12 @@ async def video_to_frames(
         geraria mais quadros que o limite), ou `error`.
     """
     from backend.models.media.media_limits import media_limits
-    from backend.models.media.media_previews import extract_video_frames, frame_timestamps, image_options, video_duration_s
+    from backend.models.media.media_previews import (
+        extract_video_frames,
+        frame_timestamps,
+        image_options,
+        video_duration_s,
+    )
 
     resolved, err = _resolve_media_path(path, ctx)
     if resolved is None:

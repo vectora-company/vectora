@@ -42,17 +42,60 @@ from uuid import uuid4
 
 from pydantic import TypeAdapter
 
+from backend.chat.context.context_planner import compute_transcript_hash
 from backend.chat.loop.guardrails import LoopCapConfig, TurnBudget
 from backend.chat.loop.hooks import MAX_RESPONSE_REVISIONS, response_denial_feedback
-from backend.chat.steering.steering import drain_steers, has_pending_steers
-from backend.chat.streaming.stream_events import ErrorSignal, HitlRequested, MediaRoute, MediaRouted, MessageBreak, MessageChunk, ReasoningChunk, SteerApplied, TodoItem, TodosUpdated, ToolActivity, ToolCallStarted, ToolResult, TurnStateChanged, VerificationFinished, WorkbenchInvalidate
-from backend.chat.loop.tool_batch import _apply_post_execute, _apply_pre_execute, _has_structured_result, _is_tool_error, _post_tool_hooks, _pre_tool_hooks, _redact_secrets, drain_hook_outcomes, execute_tool_batch
+from backend.chat.loop.tool_batch import (
+    _apply_post_execute,
+    _apply_pre_execute,
+    _has_structured_result,
+    _is_tool_error,
+    _post_tool_hooks,
+    _pre_tool_hooks,
+    _redact_secrets,
+    drain_hook_outcomes,
+    execute_tool_batch,
+)
 from backend.chat.loop.turn_state import TurnState, TurnStatus
-from backend.storage.persistence.native.agent_run import AgentRunMetrics
-from backend.storage.persistence.native.ledger import LedgerEventType, LedgerEventTypeLiteral, ThreadLedgerEvent, make_agent_turn_started_key, make_decision_model_decision_key, make_run_completed_key, make_run_failed_key, make_tool_finished_key, make_tool_started_key
-from backend.chat.context.context_planner import compute_transcript_hash
+from backend.chat.steering.steering import drain_steers, has_pending_steers
+from backend.chat.streaming.stream_events import (
+    ErrorSignal,
+    HitlRequested,
+    MediaRoute,
+    MediaRouted,
+    MessageBreak,
+    MessageChunk,
+    ReasoningChunk,
+    SteerApplied,
+    TodoItem,
+    TodosUpdated,
+    ToolActivity,
+    ToolCallStarted,
+    ToolResult,
+    TurnStateChanged,
+    VerificationFinished,
+    WorkbenchInvalidate,
+)
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+    text_message,
+)
 from backend.core.types.contracts import JsonObject, JsonValue, ToolOption
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
+from backend.storage.persistence.native.agent_run import AgentRunMetrics
+from backend.storage.persistence.native.ledger import (
+    LedgerEventType,
+    LedgerEventTypeLiteral,
+    ThreadLedgerEvent,
+    make_agent_turn_started_key,
+    make_decision_model_decision_key,
+    make_run_completed_key,
+    make_run_failed_key,
+    make_tool_finished_key,
+    make_tool_started_key,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -119,7 +162,10 @@ async def _bind_decision_model_snapshot(
         return
     if not isinstance(ctx._extra, dict):
         ctx._extra = {}
-    from backend.models.decision.systemone.preferences import decision_model_preferences, decision_model_runtime_fingerprint
+    from backend.models.decision.systemone.preferences import (
+        decision_model_preferences,
+        decision_model_runtime_fingerprint,
+    )
     from backend.settings import settings
     from backend.settings.workspace.runtime_settings import runtime_settings
 
@@ -220,7 +266,9 @@ async def _bind_decision_model_snapshot(
 
 def _build_selected_decision_harness(ctx: ToolContext) -> SystemOneHarness | None:
     """Build only the explicitly selected decision provider for this run."""
-    from backend.models.decision.systemone.preferences import selected_decision_model_provider
+    from backend.models.decision.systemone.preferences import (
+        selected_decision_model_provider,
+    )
 
     provider = selected_decision_model_provider(ctx)
     if provider is None:
@@ -457,19 +505,23 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Mapping
     from typing import Unpack
 
+    from backend.chat.context.context_planner import PlannedContext
     from backend.chat.hitl.hitl import ApprovalGate
     from backend.chat.loop.hooks import HookOutcome
     from backend.chat.streaming.stream_events import EngineEvent, EventSink
-    from backend.providers.base import ChatClient
+    from backend.chat.types.engine import (
+        ApprovalPredicate,
+        ToolCallFragment,
+        ToolDecisionFields,
+    )
     from backend.models.decision.systemone.harness import SystemOneHarness
+    from backend.providers.base import ChatClient
     from backend.storage.persistence.native.agent_run import AgentRunStatus
     from backend.storage.persistence.native.session_store import SessionStore
-    from backend.chat.context.context_planner import PlannedContext
-    from backend.tools.policy_compiler import PolicySnapshot
-    from backend.tools.context import ToolContext
-    from backend.tools.registry import ToolRegistry
-    from backend.chat.types.engine import ApprovalPredicate, ToolCallFragment, ToolDecisionFields
     from backend.storage.types.persistence import RunEvidence
+    from backend.tools.context import ToolContext
+    from backend.tools.policy_compiler import PolicySnapshot
+    from backend.tools.registry import ToolRegistry
 
 
 @dataclass(slots=True)
@@ -728,7 +780,10 @@ _ARGS_PREVIEW_SEMANTIC_KEYS = ("path", "file_path", "query", "command", "url", "
 def _sanitize_tool_call(tc: ToolCall, ctx: ToolContext) -> ToolCall:
     """Remove payloads sensíveis das chamadas persistidas no histórico."""
     if tc.name in {"generate_image", "text_to_speech", "generate_video"}:
-        from backend.models.media.media_quota import media_estimate_record, new_idempotency_key
+        from backend.models.media.media_quota import (
+            media_estimate_record,
+            new_idempotency_key,
+        )
 
         provider, _, model = ctx.model.partition(":")
         estimate = media_estimate_record(tc.name, provider=provider, model=model)
@@ -936,7 +991,10 @@ async def _report_media_routing(
     iteration: int,
 ) -> None:
     """Registra no run e mostra na UI como cada anexo chegou ao modelo."""
-    from backend.models.media.media_parts import media_routing_evidence, resolve_native_media
+    from backend.models.media.media_parts import (
+        media_routing_evidence,
+        resolve_native_media,
+    )
 
     if not any(block.kind == "media" for m in messages for block in m.content):
         return
@@ -1216,7 +1274,10 @@ async def run_conversation(
             await _hydrate_plan_approvals(
                 session_store, ctx, config.run_id, raw_history
             )
-        from backend.chat.context.context_budget import estimate_tools_tokens, resolve_history_budget
+        from backend.chat.context.context_budget import (
+            estimate_tools_tokens,
+            resolve_history_budget,
+        )
 
         effective_max_tokens = resolve_history_budget(
             model=str(ctx.model) if ctx.model else None,
@@ -1286,7 +1347,11 @@ async def run_conversation(
         # O namespace do cache muda quando muda a estrutura do prefixo.
         # Mensagens e resultados ficam fora da chave para preservar hits
         # cumulativos nos providers que oferecem prompt/KV caching.
-        from backend.models.cache.prompt_cache import build_prompt_cache_key, classify_cache_status, prompt_cache_key
+        from backend.models.cache.prompt_cache import (
+            build_prompt_cache_key,
+            classify_cache_status,
+            prompt_cache_key,
+        )
 
         cache_namespace = build_prompt_cache_key(
             thread_id,
@@ -1388,7 +1453,10 @@ async def run_conversation(
 
         if stream_usage is not None:
             with contextlib.suppress(Exception):
-                from backend.chat.context.context_budget import calibration_ratio, estimate_tools_tokens
+                from backend.chat.context.context_budget import (
+                    calibration_ratio,
+                    estimate_tools_tokens,
+                )
                 from backend.chat.context.context_compaction import _message_tokens
 
                 estimated = sum(_message_tokens(m) for m in historico)
@@ -1962,10 +2030,17 @@ async def run_conversation(
         # In auto and Plan Mode, an explicitly enabled Decision Model can raise
         # the approval requirement or veto a sensitive call. It never removes
         # an approval required by the static policy.
-        from backend.models.decision.systemone.preferences import decision_model_enabled_for, decision_model_surfaces_for_tool, selected_decision_model_provider
+        from backend.models.decision.systemone.preferences import (
+            decision_model_enabled_for,
+            decision_model_surfaces_for_tool,
+            selected_decision_model_provider,
+        )
 
         if ctx.permission_mode in {"auto", "plan"}:
-            from backend.chat.hitl.hitl import call_requires_separate_approval, precompute_tool_risk_assessment
+            from backend.chat.hitl.hitl import (
+                call_requires_separate_approval,
+                precompute_tool_risk_assessment,
+            )
 
             decision_candidates = [
                 (candidate, decision_model_surfaces_for_tool(ctx, candidate.name))
@@ -1985,7 +2060,9 @@ async def run_conversation(
                 )
                 for candidate, decision_surface in decision_candidates:
                     if not decision_model_enabled_for(ctx, decision_surface):
-                        from backend.models.decision.systemone.preferences import decision_model_preferences
+                        from backend.models.decision.systemone.preferences import (
+                            decision_model_preferences,
+                        )
 
                         preferences = decision_model_preferences(ctx)
                         reason = (
@@ -2092,7 +2169,11 @@ async def run_conversation(
                     "text_to_speech",
                     "generate_video",
                 }:
-                    from backend.models.media.media_quota import media_estimate_record, media_quota, new_idempotency_key
+                    from backend.models.media.media_quota import (
+                        media_estimate_record,
+                        media_quota,
+                        new_idempotency_key,
+                    )
 
                     provider, _, model = ctx.model.partition(":")
                     estimate = media_estimate_record(
@@ -2538,7 +2619,9 @@ async def run_conversation(
                                             continue
 
                                         try:
-                                            from backend.chat.verification import run_verification
+                                            from backend.chat.verification import (
+                                                run_verification,
+                                            )
 
                                             ws_id = getattr(ctx, "workspace_id", None)
                                             ws_dir = getattr(

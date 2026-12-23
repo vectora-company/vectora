@@ -8,8 +8,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.memory.context_graph.graph_index import _node_text, index_graph_nodes, purge_graph_index, search_graph_nodes
 from backend.core.types.contracts import JsonObject
+from backend.memory.context_graph.graph_index import (
+    _node_text,
+    index_graph_nodes,
+    purge_graph_index,
+    search_graph_nodes,
+)
 
 _GETDB = "backend.memory.context_graph.graph_index._get_db"
 _EMBED = "backend.memory.context_graph.graph_index._embed_texts"

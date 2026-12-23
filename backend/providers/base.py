@@ -12,8 +12,8 @@ from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from backend.tools.registry import ToolSpec
     from backend.conversations.types.message import VMessage, VMessageChunk
+    from backend.tools.registry import ToolSpec
 
 
 class Embeddings(Protocol):

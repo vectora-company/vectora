@@ -7,8 +7,8 @@ import json
 import os
 from typing import TYPE_CHECKING, cast
 
-from backend.models.decision.systemone.types import DecisionProviderType
 from backend.core.types.contracts import JsonObject
+from backend.models.decision.systemone.types import DecisionProviderType
 
 if TYPE_CHECKING:
     from backend.chat.types.context import VectoraContext

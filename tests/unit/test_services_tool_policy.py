@@ -12,9 +12,9 @@ from pathlib import Path
 import pytest
 
 from backend.storage.persistence.native.session_store import SessionStore
+from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools import tool_policy
 from backend.tools.policy_compiler import PolicySnapshot
-from backend.storage.sqlite.pool import AsyncConnectionPool
 
 
 @pytest.fixture(autouse=True)

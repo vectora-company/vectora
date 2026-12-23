@@ -143,7 +143,8 @@ async def test_ssh_backend_with_remote_host_dispatches_to_ssh_transport(
     fake_transport.run = AsyncMock(return_value=fake_result)
     fake_transport.close = AsyncMock()
     monkeypatch.setattr(
-        "backend.sandbox.transport.ssh.SshTransport", MagicMock(return_value=fake_transport)
+        "backend.sandbox.transport.ssh.SshTransport",
+        MagicMock(return_value=fake_transport),
     )
 
     result = await runner.run_sandboxed(["ls"], str(tmp_path))

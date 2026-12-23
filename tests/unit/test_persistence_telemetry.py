@@ -13,7 +13,13 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.core.observability.telemetry import TelemetryJSONFormatter, VectoraTelemetry, _summarize_args, _truncate, telemetry
+from backend.core.observability.telemetry import (
+    TelemetryJSONFormatter,
+    VectoraTelemetry,
+    _summarize_args,
+    _truncate,
+    telemetry,
+)
 from backend.core.types.contracts import JsonValue
 from tests.json_values import as_str
 
@@ -228,8 +234,8 @@ class TestServerStartupWiresTelemetry:
         import os
 
         os.environ["VECTORA_AUTH_REQUIRED"] = "false"
-        from backend.host.http.server import create_app
         from backend.core.observability import telemetry as telemetry_module
+        from backend.host.http.server import create_app
 
         app = create_app()
 

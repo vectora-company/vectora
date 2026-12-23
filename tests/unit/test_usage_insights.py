@@ -3,8 +3,8 @@ from datetime import UTC, datetime, timedelta
 import aiosqlite
 import pytest
 
-from backend.scheduling.budget import estimate_cost_cents
 from backend.models.usage_insights import UsageInsightStore
+from backend.scheduling.budget import estimate_cost_cents
 
 
 @pytest.mark.asyncio

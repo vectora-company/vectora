@@ -12,7 +12,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.host.sidecars.subprocess_sidecar_utils import LazyLock, _terminate_windows_tree, sidecar_process_options, terminate_gracefully
+from backend.host.sidecars.subprocess_sidecar_utils import (
+    LazyLock,
+    _terminate_windows_tree,
+    sidecar_process_options,
+    terminate_gracefully,
+)
 
 
 def test_sidecar_process_options_isolates_windows_console_group(
@@ -82,7 +87,9 @@ class TestTerminateGracefully:
             return _consume()
 
         with (
-            patch("backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
             patch(
                 "backend.host.sidecars.subprocess_sidecar_utils.shutil.which",
                 return_value="taskkill",
@@ -110,7 +117,9 @@ class TestTerminateGracefully:
         logger = logging.getLogger("test")
 
         with (
-            patch("backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
             patch(
                 "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
@@ -138,7 +147,9 @@ class TestTerminateGracefully:
         logger = logging.getLogger("test")
 
         with (
-            patch("backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
             patch(
                 "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
@@ -158,7 +169,9 @@ class TestTerminateGracefully:
         logger = MagicMock()
 
         with (
-            patch("backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
             patch(
                 "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
@@ -183,7 +196,9 @@ class TestTerminateGracefully:
         logger = MagicMock()
 
         with (
-            patch("backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
             patch(
                 "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
@@ -204,7 +219,9 @@ class TestTerminateGracefully:
         logger = MagicMock()
 
         with (
-            patch("backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "linux"),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "linux"
+            ),
             patch(
                 "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
@@ -230,7 +247,9 @@ class TestTerminateGracefully:
         logger = MagicMock()
 
         with (
-            patch("backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "linux"),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "linux"
+            ),
             patch(
                 "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),

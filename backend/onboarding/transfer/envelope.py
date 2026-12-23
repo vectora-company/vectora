@@ -11,8 +11,14 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from pydantic import Field, JsonValue, ValidationError
 
-from backend.onboarding.transfer.contracts import Contract, DataPayload, Kind, PortableConfig, UsersPayload
 from backend.core.version import get_build_version
+from backend.onboarding.transfer.contracts import (
+    Contract,
+    DataPayload,
+    Kind,
+    PortableConfig,
+    UsersPayload,
+)
 
 MAX_BYTES = 32 * 1024 * 1024
 ITERATIONS = 600_000

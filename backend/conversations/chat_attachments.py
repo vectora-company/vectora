@@ -23,8 +23,14 @@ import uuid
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
-from backend.models.media.media_types import DOCX_MIME, EXTENSION_BY_MIME, XLSX_MIME, MediaInfo, MediaKind
 from backend.conversations.types.message import ContentBlock
+from backend.models.media.media_types import (
+    DOCX_MIME,
+    EXTENSION_BY_MIME,
+    XLSX_MIME,
+    MediaInfo,
+    MediaKind,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -182,7 +188,11 @@ def _reference_text(
 
 async def _video_transcript(path: Path, name: str) -> str:
     """Transcrição local da faixa de áudio do vídeo, se houver."""
-    from backend.models.transcription.speech_to_text import SpeechToTextError, has_audio_stream, transcribe_local
+    from backend.models.transcription.speech_to_text import (
+        SpeechToTextError,
+        has_audio_stream,
+        transcribe_local,
+    )
 
     if not await has_audio_stream(path):
         return "\nO vídeo não tem faixa de áudio."

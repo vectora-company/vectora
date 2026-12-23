@@ -13,10 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from backend.storage.persistence.native.ledger import ThreadLedgerEvent, backfill_thread_ledger, ensure_thread_backfilled
+from backend.conversations.types.message import MessageRole, text_message
+from backend.storage.persistence.native.ledger import (
+    ThreadLedgerEvent,
+    backfill_thread_ledger,
+    ensure_thread_backfilled,
+)
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.conversations.types.message import MessageRole, text_message
 
 
 @pytest.fixture

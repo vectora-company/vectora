@@ -25,12 +25,18 @@ from typing import Literal, TypedDict
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
-from backend.mcp import registry_client
 from backend.conversations.importers import preview_skill_config
 from backend.core.types.contracts import JsonObject, JsonValue
 from backend.integrations.types.services import SkillImportPreview
+from backend.mcp import registry_client
+from backend.mcp.skills.skills import (
+    install_skill,
+    list_skills,
+    list_wellknown_catalog,
+    remove_skill,
+    verify_skill,
+)
 from backend.mcp.types.skill import SkillCatalogEntry, SkillCatalogResponse
-from backend.mcp.skills.skills import install_skill, list_skills, list_wellknown_catalog, remove_skill, verify_skill
 
 logger = logging.getLogger(__name__)
 

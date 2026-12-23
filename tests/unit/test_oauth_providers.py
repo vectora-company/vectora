@@ -233,7 +233,10 @@ class TestIntegrationsRegistry:
             assert "env_var" in integ, f"{integ['id']} sem env_var"
 
     def test_oauth_providers_tem_contrato_no_broker(self) -> None:
-        from backend.auth.http.handlers.oauth import _BROKER_PROVIDERS, INTEGRATIONS_REGISTRY
+        from backend.auth.http.handlers.oauth import (
+            _BROKER_PROVIDERS,
+            INTEGRATIONS_REGISTRY,
+        )
 
         for integ in INTEGRATIONS_REGISTRY:
             if integ["kind"] in ("oauth", "hybrid"):
@@ -264,7 +267,9 @@ class TestOauthConfiguredFlag:
     ) -> None:
         for var in ("GITLAB_OAUTH_CLIENT_ID", "GITLAB_OAUTH_CLIENT_SECRET"):
             monkeypatch.delenv(var, raising=False)
-        with patch("backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})):
+        with patch(
+            "backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})
+        ):
             resp = client.get("/integrations")
         gitlab = next(i for i in resp.json()["integrations"] if i["id"] == "gitlab")
         assert gitlab["oauth_configured"] is False
@@ -274,7 +279,9 @@ class TestOauthConfiguredFlag:
     ) -> None:
         monkeypatch.setenv("GITLAB_OAUTH_CLIENT_ID", "cid")
         monkeypatch.setenv("GITLAB_OAUTH_CLIENT_SECRET", "csecret")
-        with patch("backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})):
+        with patch(
+            "backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})
+        ):
             resp = client.get("/integrations")
         gitlab = next(i for i in resp.json()["integrations"] if i["id"] == "gitlab")
         assert gitlab["oauth_configured"] is True
@@ -286,7 +293,9 @@ class TestOauthConfiguredFlag:
         provider pai ("google", via `parent`)."""
         monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_ID", "cid")
         monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_SECRET", "csecret")
-        with patch("backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})):
+        with patch(
+            "backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})
+        ):
             resp = client.get("/integrations")
         drive = next(
             i for i in resp.json()["integrations"] if i["id"] == "google-drive"
@@ -296,7 +305,9 @@ class TestOauthConfiguredFlag:
     def test_provider_apikey_nunca_tem_oauth_configured(
         self, client: TestClient
     ) -> None:
-        with patch("backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})):
+        with patch(
+            "backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})
+        ):
             resp = client.get("/integrations")
         gemini = next(i for i in resp.json()["integrations"] if i["id"] == "gemini")
         assert gemini["oauth_configured"] is False
@@ -311,7 +322,9 @@ class TestListIntegrationsAlias:
         ainda deve aparecer conectado, não depende do relay."""
         monkeypatch.delenv("GITHUB_TOKEN", raising=False)
         monkeypatch.setenv("GITHUB_PERSONAL_ACCESS_TOKEN", "ghp_fake")
-        with patch("backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})):
+        with patch(
+            "backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})
+        ):
             resp = client.get("/integrations")
         assert resp.status_code == 200
         github = next(i for i in resp.json()["integrations"] if i["id"] == "github")
@@ -321,7 +334,9 @@ class TestListIntegrationsAlias:
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
-        with patch("backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})):
+        with patch(
+            "backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})
+        ):
             resp = client.get("/integrations")
         assert resp.status_code == 200
         gemini = next(i for i in resp.json()["integrations"] if i["id"] == "gemini")
@@ -331,7 +346,9 @@ class TestListIntegrationsAlias:
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("GOOGLE_API_KEY", "AIza-fake")
-        with patch("backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})):
+        with patch(
+            "backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})
+        ):
             resp = client.get("/integrations")
         assert resp.status_code == 200
         gemini = next(i for i in resp.json()["integrations"] if i["id"] == "gemini")
@@ -380,7 +397,9 @@ class TestOauthConnectedFlag:
     ) -> None:
         monkeypatch.delenv("GITHUB_TOKEN", raising=False)
         monkeypatch.delenv("GITHUB_PERSONAL_ACCESS_TOKEN", raising=False)
-        with patch("backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})):
+        with patch(
+            "backend.auth.rbac.auth.get_env_overrides", AsyncMock(return_value={})
+        ):
             resp = client.get("/integrations")
         github = next(i for i in resp.json()["integrations"] if i["id"] == "github")
         assert github["connected"] is False

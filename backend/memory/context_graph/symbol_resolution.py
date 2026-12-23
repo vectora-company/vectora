@@ -9,11 +9,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from backend.memory.types.context_graph import SymbolCandidateRecord, SymbolResolution
 from backend.core.types.contracts import JsonObject, JsonValue
-
 from backend.memory.context_graph.ids import make_id as _shared_make_id
 from backend.memory.context_graph.security import sanitize_metadata
+from backend.memory.types.context_graph import SymbolCandidateRecord, SymbolResolution
 
 
 @dataclass(frozen=True)

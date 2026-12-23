@@ -22,16 +22,21 @@ from urllib.parse import urljoin, urlparse
 import httpx
 
 from backend.sandbox.egress_policy import EgressPolicy, async_is_url_allowed
-from backend.tools.policy_compiler import PolicySnapshot
 from backend.settings import settings
 from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot
 from backend.tools.registry import ToolExtras, vtool
 from backend.tools.search_registry import SearchBackend
-from backend.tools.types.tools import BackendResult, ExtractingBackend, InvokableBackend, SearchingBackend
+from backend.tools.types.tools import (
+    BackendResult,
+    ExtractingBackend,
+    InvokableBackend,
+    SearchingBackend,
+)
 
 if TYPE_CHECKING:
-    from backend.integrations.tavily.tools.client import TavilyClient
     from backend.core.types.contracts import JsonObject
+    from backend.integrations.tavily.tools.client import TavilyClient
 
     type SearchTool = SearchBackend | TavilyClient | InvokableBackend
 
@@ -167,8 +172,8 @@ async def _fetch_via_fallback(url: str) -> str:
     """Fallback sem API key para `fetch_url`: Chromium do Electron via CDP.
     Mesmo contrato de `_search_via_fallback` — nunca propaga."""
     try:
-        from backend.workbenches.browser.search_fallback import fetch_fallback
         from backend.chat.prompt_injection import envelope_untrusted
+        from backend.workbenches.browser.search_fallback import fetch_fallback
 
         content = await asyncio.to_thread(fetch_fallback, url)
         logger.info(
@@ -186,8 +191,8 @@ async def _fetch_via_fallback(url: str) -> str:
 
 async def _fetch_via_http(url: str, ctx: ToolContext | None = None) -> str:
     """Busca uma URL diretamente quando o backend de extração falha."""
-    from backend.workbenches.browser.ssrf_guard import is_url_ssrf_safe
     from backend.chat.prompt_injection import envelope_untrusted
+    from backend.workbenches.browser.ssrf_guard import is_url_ssrf_safe
 
     headers = {
         "User-Agent": "Vectora/1.0",

@@ -9,10 +9,10 @@ import aiosqlite
 import pytest
 from aiosqlite import Connection
 
-from backend.storage.persistence.native.agent_run import AgentRun
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.scheduling import dag_runner
 from backend.scheduling.dag import DAGStage, DAGStore
-from backend.core.types.contracts import JsonObject, JsonValue
+from backend.storage.persistence.native.agent_run import AgentRun
 from tests.json_values import as_container, as_object, dig
 
 
@@ -60,9 +60,7 @@ async def test_dag_dispatches_only_dependency_ready_stage_then_advances(
     scheduled: list[JsonValue] = []
     monkeypatch.setattr("backend.scheduling.background_tasks._get_db", connect_db)
     monkeypatch.setattr("backend.scheduling.background_tasks.create_task", create_task)
-    monkeypatch.setattr(
-        "backend.chat.agent_factory.get_session_store", get_sessions
-    )
+    monkeypatch.setattr("backend.chat.agent_factory.get_session_store", get_sessions)
 
     assert await dag_runner.dispatch_execution(execution.execution_id) == 1
     assert dig(scheduled, 0, "session_id") == "parent-thread"

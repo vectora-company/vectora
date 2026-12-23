@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 
 import backend.scheduling.file_watcher as fw_module
-from backend.scheduling.file_watcher import FileWatcher, debounce_collect
 from backend.core.types.contracts import JsonObject
+from backend.scheduling.file_watcher import FileWatcher, debounce_collect
 from tests.json_values import as_container
 
 # ---------------------------------------------------------------------------

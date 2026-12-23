@@ -25,12 +25,28 @@ import json
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
-from backend.providers.google.client import GoogleGenAIClient, GoogleGenAIResponseError
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    ToolCallChunk,
+    VMessage,
+    VMessageChunk,
+    coerce_json_object,
+)
+from backend.core.types.contracts import (
+    JsonObject,
+    JsonValue,
+    UsageSnapshot,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.models.cache.google.prompt_cache import apply_cached_content, invalidate
 from backend.models.media.media_parts import prepare_content, split_data_url
 from backend.models.reasoning import gemini_thinking_config, reasoning_effort
-from backend.core.types.contracts import JsonObject, JsonValue, UsageSnapshot, int_or_zero, object_or_empty, objects_in, text_or_empty
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, ToolCallChunk, VMessage, VMessageChunk, coerce_json_object
+from backend.providers.google.client import GoogleGenAIClient, GoogleGenAIResponseError
 
 if TYPE_CHECKING:
     from backend.tools.registry import ToolSpec

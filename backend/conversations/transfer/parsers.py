@@ -12,8 +12,19 @@ import json
 from collections.abc import Iterable, Iterator
 
 from backend.conversations.transfer.model import Conversation, TransferSource
-from backend.core.types.contracts import JsonObject, JsonValue, object_or_empty, objects_in, text_or_empty
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    VMessage,
+)
+from backend.core.types.contracts import (
+    JsonObject,
+    JsonValue,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 
 _TOOL_RESULT_LIMIT = 20_000
 _TITLE_LIMIT = 80

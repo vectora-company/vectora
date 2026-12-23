@@ -14,7 +14,16 @@ from unittest.mock import AsyncMock
 import pytest
 
 from backend.tools.context import ToolContext
-from backend.workbenches.library.tools.library import delete_skill, install_mcp_from_registry, install_memory_bucket, install_skill_from_catalog, publish_memory_bucket_tool, save_mcp_env_var, uninstall_mcp, verify_skill
+from backend.workbenches.library.tools.library import (
+    delete_skill,
+    install_mcp_from_registry,
+    install_memory_bucket,
+    install_skill_from_catalog,
+    publish_memory_bucket_tool,
+    save_mcp_env_var,
+    uninstall_mcp,
+    verify_skill,
+)
 
 
 def _ctx(user_id: str = "local") -> ToolContext:
@@ -311,8 +320,8 @@ async def test_verify_skill_propagates_internal_error_as_typed_error(
 async def test_publish_memory_bucket_tool_publishes_with_token(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.onboarding import license as license_service
     from backend.memory import memory_buckets
+    from backend.onboarding import license as license_service
 
     monkeypatch.setattr(license_service, "_get_token", lambda: "tok-123")
     publish = AsyncMock(return_value="remote-bucket-1")
@@ -350,8 +359,8 @@ async def test_publish_memory_bucket_tool_publishes_with_token(
 async def test_publish_memory_bucket_tool_no_token_returns_error_without_publishing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.onboarding import license as license_service
     from backend.memory import memory_buckets
+    from backend.onboarding import license as license_service
 
     monkeypatch.setattr(license_service, "_get_token", lambda: None)
     publish_spy = AsyncMock()

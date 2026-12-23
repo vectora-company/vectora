@@ -142,7 +142,10 @@ class TestExtractMcpConfig:
         assert "error" in result
 
     def test_file_too_large_returns_error(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.mcp_ingest import _MAX_BYTES, extract_mcp_config
+        from backend.memory.context_graph.mcp_ingest import (
+            _MAX_BYTES,
+            extract_mcp_config,
+        )
 
         p = tmp_path / ".mcp.json"
         p.write_bytes(b"{" + b" " * (_MAX_BYTES + 1))
@@ -173,7 +176,10 @@ class TestExtractMcpConfig:
         assert "error" in result
 
     def test_max_servers_limit(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.mcp_ingest import _MAX_SERVERS_PER_FILE, extract_mcp_config
+        from backend.memory.context_graph.mcp_ingest import (
+            _MAX_SERVERS_PER_FILE,
+            extract_mcp_config,
+        )
 
         servers: JsonObject = {
             f"svc-{i}": {"command": "cmd"} for i in range(_MAX_SERVERS_PER_FILE + 10)

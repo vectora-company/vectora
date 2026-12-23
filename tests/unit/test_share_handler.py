@@ -21,9 +21,9 @@ from aiosqlite import Connection
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
+from backend.auth.rbac.auth import _write_audit
 from backend.conversations.http.handlers import share as share_handler
 from backend.conversations.http.handlers.share import _sanitize_shared_text
-from backend.auth.rbac.auth import _write_audit
 
 
 @pytest.fixture(scope="module")

@@ -13,10 +13,10 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from backend.conversations.http.handlers import chat_transfer, threads
-from backend.storage.persistence.native.session_store import SessionStore
 from backend.conversations.transfer.discovery import list_local_sessions
 from backend.conversations.transfer.importer import store_conversation
 from backend.conversations.transfer.parsers import parse_transcript
+from backend.storage.persistence.native.session_store import SessionStore
 from tests.chat_transfer_fixtures import (
     CLAUDE_ID,
     CODEX_ID,

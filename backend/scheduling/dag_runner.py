@@ -18,9 +18,9 @@ logger = logging.getLogger(__name__)
 
 async def dispatch_execution(execution_id: str) -> int:
     """Claim and schedule all currently ready stages for one execution."""
-    from backend.storage.persistence.native.agent_run import AgentRun
-    from backend.scheduling.background_tasks import _get_db, create_task
     from backend.chat import agent_factory
+    from backend.scheduling.background_tasks import _get_db, create_task
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     db = await _get_db()
     try:
@@ -137,8 +137,8 @@ async def finish_stage_from_task(
     execution_id = cast("str", execution_id)
     stage_id = cast("str", stage_id)
     claim_token = cast("str", claim_token)
-    from backend.storage.persistence.native.agent_run import redact_sensitive_data
     from backend.scheduling.background_tasks import _get_db
+    from backend.storage.persistence.native.agent_run import redact_sensitive_data
 
     safe_result = str(redact_sensitive_data(result))
     db = await _get_db()

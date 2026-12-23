@@ -15,8 +15,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError, model_validator
 
-from backend.models.decision.systemone.errors import SystemOneValidationError
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.models.decision.systemone.errors import SystemOneValidationError
 
 QuestionType = Literal["noul", "choice", "score"]
 DecisionProviderType = Literal[

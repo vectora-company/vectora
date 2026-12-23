@@ -356,7 +356,11 @@ class TestBuildPinnedContext:
 class TestPrependTextContext:
     def test_prepends_text_block(self) -> None:
         from backend.chat.http.handlers.chat import _prepend_text_context
-        from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+        from backend.conversations.types.message import (
+            ContentBlock,
+            MessageRole,
+            VMessage,
+        )
 
         msg = VMessage(
             role=MessageRole.USER,
@@ -370,7 +374,11 @@ class TestPrependTextContext:
 
     def test_text_part_first_preserves_multimodal(self) -> None:
         from backend.chat.http.handlers.chat import _prepend_text_context
-        from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+        from backend.conversations.types.message import (
+            ContentBlock,
+            MessageRole,
+            VMessage,
+        )
 
         msg = VMessage(
             role=MessageRole.USER,
@@ -388,7 +396,11 @@ class TestPrependTextContext:
 
     def test_preserves_all_parts(self) -> None:
         from backend.chat.http.handlers.chat import _prepend_text_context
-        from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+        from backend.conversations.types.message import (
+            ContentBlock,
+            MessageRole,
+            VMessage,
+        )
 
         msg = VMessage(
             role=MessageRole.USER,

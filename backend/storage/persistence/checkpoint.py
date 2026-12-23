@@ -28,7 +28,14 @@ os.environ.setdefault("GIT_PYTHON_REFRESH", "quiet")
 
 import git
 
-from backend.conversations.types.checkpoint import CheckpointFailure, GitCheckpointCreated, GitCheckpointList, GitCheckpointRestored, SnapshotCreated, SnapshotRestored
+from backend.conversations.types.checkpoint import (
+    CheckpointFailure,
+    GitCheckpointCreated,
+    GitCheckpointList,
+    GitCheckpointRestored,
+    SnapshotCreated,
+    SnapshotRestored,
+)
 
 logger = logging.getLogger(__name__)
 

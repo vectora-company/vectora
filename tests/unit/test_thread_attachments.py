@@ -18,9 +18,9 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.host.http.schemas import GetThreadRequest, Thread
 from backend.conversations.types.history import ThreadHistoryEntry
 from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.host.http.schemas import GetThreadRequest, Thread
 
 
 def _request() -> Request:

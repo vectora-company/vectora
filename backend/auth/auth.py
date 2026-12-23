@@ -22,8 +22,8 @@ import json
 import logging
 from typing import TYPE_CHECKING
 
-from backend.settings import settings
 from backend.core.types.contracts import JsonObject, text_or_empty
+from backend.settings import settings
 
 if TYPE_CHECKING:
     import argparse

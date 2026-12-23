@@ -365,8 +365,8 @@ def _openrouter_stt_model() -> str:
 async def _transcribe_openrouter(
     data: bytes, filename: str, mime_type: str, model: str, language: str
 ) -> str:
-    from backend.providers.openrouter.client import OpenRouterClient, OpenRouterError
     from backend.models.transcription.openrouter.stt import transcribe_bytes
+    from backend.providers.openrouter.client import OpenRouterClient, OpenRouterError
 
     client = OpenRouterClient(api_key=settings.openrouter_api_key or "")
     try:

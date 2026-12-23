@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import asyncio
 
+from backend.core.types.contracts import float_vector, int_or_zero, object_or_empty
 from backend.providers.base import Embeddings
 from backend.providers.openai.client import OpenAIClient, OpenAIResponseError
-from backend.core.types.contracts import float_vector, int_or_zero, object_or_empty
 
 
 class VectoraOpenAIEmbeddings(Embeddings):

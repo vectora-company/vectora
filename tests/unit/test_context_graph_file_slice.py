@@ -133,7 +133,10 @@ class TestExpandOversizedFiles:
         assert result == [f]
 
     def test_oversized_md_split_into_slices(self, tmp_path: Path) -> None:
-        from backend.memory.context_graph.file_slice import FileSlice, expand_oversized_files
+        from backend.memory.context_graph.file_slice import (
+            FileSlice,
+            expand_oversized_files,
+        )
 
         content = "Section\n\n" + "x" * 200 + "\n\n" + "y" * 200
         f = tmp_path / "big.md"

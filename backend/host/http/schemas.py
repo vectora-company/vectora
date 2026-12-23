@@ -16,11 +16,16 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from backend.core.contracts.protocol_v1 import ErrorDetail
-from backend.models.media.media_types import MAX_ATTACHMENT_BYTES, MAX_BYTES_BY_KIND, effective_media_info, max_bytes_for
-from backend.core.types.contracts import JsonObject, ToolOption
-from backend.conversations.types.history import HistoryPart, HistoryVerification
 from backend.auth.types.permission import PermissionMode
+from backend.conversations.types.history import HistoryPart, HistoryVerification
+from backend.core.contracts.protocol_v1 import ErrorDetail
+from backend.core.types.contracts import JsonObject, ToolOption
+from backend.models.media.media_types import (
+    MAX_ATTACHMENT_BYTES,
+    MAX_BYTES_BY_KIND,
+    effective_media_info,
+    max_bytes_for,
+)
 
 # ---------------------------------------------------------------------------
 # Config
@@ -997,7 +1002,13 @@ class EnvOverrideRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Contratos persistentes de execução do agente.
 # ---------------------------------------------------------------------------
-from backend.storage.persistence.native.agent_run import AgentRun, AgentRunMetrics, AgentRunStatus, AgentRunTimelineEntry, AgentRunTimelineResponse
+from backend.storage.persistence.native.agent_run import (
+    AgentRun,
+    AgentRunMetrics,
+    AgentRunStatus,
+    AgentRunTimelineEntry,
+    AgentRunTimelineResponse,
+)
 
 __all__ = [
     "AgentRun",

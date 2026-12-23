@@ -13,8 +13,8 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from backend.tools import tool_policy
 from backend.core.types.contracts import JsonObject
+from backend.tools import tool_policy
 
 router = APIRouter(prefix="/tools", tags=["tools"])
 

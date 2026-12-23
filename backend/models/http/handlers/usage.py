@@ -23,8 +23,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from backend.host.types.api import ProviderUsage, ProviderUsageList
 from backend.core.types.contracts import JsonObject, JsonValue
+from backend.host.types.api import ProviderUsage, ProviderUsageList
 from backend.integrations.types.services import UsageInsight
 
 if TYPE_CHECKING:
@@ -102,8 +102,8 @@ def _entrada(
 
 
 async def _tavily_usage() -> ProviderUsage:
-    from backend.settings import settings
     from backend.integrations.tavily.tools.client import TavilyClient
+    from backend.settings import settings
 
     client = TavilyClient(api_key=settings.tavily_api_key or "")
     try:

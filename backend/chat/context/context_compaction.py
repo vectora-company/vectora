@@ -7,9 +7,9 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
 
-from backend.models.media.image_token_cost import DEFAULT_IMAGE_TOKENS, cost_for
-from backend.core.text import text_service
 from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.core.text import text_service
+from backend.models.media.image_token_cost import DEFAULT_IMAGE_TOKENS, cost_for
 
 _IMAGE_TOKEN_ESTIMATE = DEFAULT_IMAGE_TOKENS
 
