@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from backend.services.agent_factory import (
-    _history_pairs_from_messages,
-    _history_parts,
-)
-from backend.vtypes.history import RESULT_PREVIEW_CHARS, HistoryToolCallPart
-from backend.vtypes.message import ContentBlock, MessageRole, ToolCall, VMessage
+from backend.chat.agent_factory import _history_pairs_from_messages, _history_parts
+from backend.conversations.types.history import RESULT_PREVIEW_CHARS, HistoryToolCallPart
+from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage
 
 
 def _snapshot() -> list[tuple[int, VMessage]]:
@@ -88,7 +85,7 @@ def test_large_results_are_truncated_in_history() -> None:
 
 
 def test_tool_metadata_comes_from_the_registry() -> None:
-    import backend.nodes.tools
+    import backend.tools.nodes.tools
 
     (_reasoning, call) = _history_parts(_snapshot())["2"]
 

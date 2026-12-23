@@ -7,7 +7,7 @@ comprimento — corrige o bug onde slugs eram limitados a 50 caracteres.
 
 import pytest
 
-from backend.tools.fs import _artifact_slug
+from backend.workbenches.files.tools.fs import _artifact_slug
 
 
 class TestArtifactSlug:

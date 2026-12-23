@@ -11,7 +11,7 @@ import pytest
 from backend.sandbox import dry_run, workspace_jail
 from backend.sandbox.egress_proxy import egress_registry
 from backend.sandbox.policy import SandboxPolicy
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 from tests.json_values import as_container
 from tests.unit.test_sandbox_hardening import _bwrap_works, _exec
 

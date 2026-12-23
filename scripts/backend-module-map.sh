@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Mapa completo de reorganização do backend Python em módulos compactos.
-# NÃO EXECUTAR ainda: arquivo de planejamento aprovado antes da movimentação.
+# Executado após aprovação do Bruno; mantido como registro reproduzível da movimentação.
 # Base mapeada: topo da stack desktop em 6a0aaf4, 585 arquivos rastreados em backend/.
 # Uso futuro, a partir da raiz do repositório: bash scripts/backend-module-map.sh
 # git mv preserva o histórico de cada arquivo. Ao final, o próprio script
@@ -1103,5 +1103,20 @@ if unresolved:
         print(f"  {item}", file=sys.stderr)
     sys.exit(1)
 PYEOF
+
+# Colisão pacote/módulo: from backend.settings import settings precisa
+# resolver para a instância, não para o submódulo backend.settings.settings.
+cat > backend/settings/__init__.py <<'INIT'
+"""Módulo de settings.
+
+Reexporta a instância ``settings`` para preservar o contrato histórico
+``from backend.settings import settings``: sem isso, o import resolveria
+para o submódulo ``backend.settings.settings`` em vez da instância.
+"""
+
+from backend.settings.settings import get_settings, settings
+
+__all__ = ["get_settings", "settings"]
+INIT
 
 echo "Mapa aplicado e imports corrigidos. Rodar a suíte completa e revisar o diff."

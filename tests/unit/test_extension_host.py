@@ -8,22 +8,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from backend.extensions.host import (
-    ExtensionError,
-    ExtensionHost,
-    GrantsUpdate,
-    InstallRequest,
-    compute_bundle_digest,
-)
-from backend.extensions.models import (
-    Contribution,
-    ExtensionRelease,
-    ExtensionState,
-    Grants,
-)
-from backend.extensions.store import ExtensionStore
+from backend.mcp.extensions.host import ExtensionError, ExtensionHost, GrantsUpdate, InstallRequest, compute_bundle_digest
+from backend.mcp.extensions.models import Contribution, ExtensionRelease, ExtensionState, Grants
+from backend.mcp.extensions.store import ExtensionStore
 from backend.tools.context import ToolContext
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.core.types.contracts import JsonObject, JsonValue
 
 
 class FakeClient:

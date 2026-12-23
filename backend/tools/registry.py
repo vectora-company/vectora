@@ -28,8 +28,8 @@ from pydantic.fields import FieldInfo
 from backend.tools.context import ToolContext
 
 if TYPE_CHECKING:
-    from backend.vtypes.contracts import JsonObject, JsonValue
-    from backend.vtypes.tools import Annotation, OpenAiToolSchema
+    from backend.core.types.contracts import JsonObject, JsonValue
+    from backend.tools.types.tools import Annotation, OpenAiToolSchema
 
 logger = logging.getLogger(__name__)
 

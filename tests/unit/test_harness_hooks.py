@@ -19,22 +19,13 @@ from pydantic import create_model
 
 pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
 
-from backend.engine import hooks
-from backend.engine.tool_batch import (
-    _redact_secrets,
-    drain_hook_outcomes,
-    execute_tool_batch,
-)
+from backend.chat.loop import hooks
+from backend.chat.loop.tool_batch import _redact_secrets, drain_hook_outcomes, execute_tool_batch
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, ToolRegistry, ToolSpec
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import ToolCall
-from backend.workspace.workspace_config import (
-    HookRule,
-    HooksSection,
-    hook_rules_digest,
-    load_workspace_config,
-)
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.conversations.types.message import ToolCall
+from backend.files.workspace.workspace_config import HookRule, HooksSection, hook_rules_digest, load_workspace_config
 from tests.json_values import as_object
 
 PY = json.dumps(sys.executable)
@@ -528,7 +519,7 @@ async def test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(
 async def test_autorizacao_revogada_durante_o_hook_impede_a_tool(
     tmp_path: Path, workspace: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.engine import tool_batch
+    from backend.chat.loop import tool_batch
 
     allow = tmp_path / "allow.py"
     allow.write_text("import sys; sys.stdin.read()", encoding="utf-8")

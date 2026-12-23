@@ -5,7 +5,7 @@ from fastapi import FastAPI, WebSocket
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from backend.api.middleware.rust_bridge import RustBridgeMiddleware
+from backend.host.http.middleware.rust_bridge import RustBridgeMiddleware
 
 
 def test_bridge_requires_token_for_http_and_websocket() -> None:

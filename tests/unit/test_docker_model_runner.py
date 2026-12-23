@@ -16,8 +16,8 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from backend.services import docker_model_runner as dmr
-from backend.vtypes.contracts import JsonObject
+from backend.providers.local import docker_model_runner as dmr
+from backend.core.types.contracts import JsonObject
 
 
 def test_docker_executable_prefers_absolute_path_entry(
@@ -232,7 +232,7 @@ async def test_provider_status_probes_default_endpoint_without_saved_config(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de provider status probes default endpoint without saved config."""
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
     from backend.settings import settings
 
     async def fake_available() -> tuple[bool, str]:
@@ -257,15 +257,15 @@ async def test_provider_status_probes_default_endpoint_without_saved_config(
 
     monkeypatch.setattr(settings, "dmr_base_url", None)
     monkeypatch.setattr(
-        "backend.services.docker_model_runner.docker_model_available",
+        "backend.providers.local.docker_model_runner.docker_model_available",
         fake_available,
     )
     monkeypatch.setattr(
-        "backend.services.docker_model_runner.probe_dmr",
+        "backend.providers.local.docker_model_runner.probe_dmr",
         fake_probe,
     )
     monkeypatch.setattr(
-        "backend.services.docker_model_runner.docker_host_info",
+        "backend.providers.local.docker_model_runner.docker_host_info",
         fake_host_info,
     )
 
@@ -288,7 +288,7 @@ async def test_provider_http_status_does_not_require_docker_cli(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de provider http status does not require docker cli."""
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
     from backend.settings import settings
 
     async def fake_probe[**P](*args: P.args, **kwargs: P.kwargs) -> dmr.DmrProbe:
@@ -297,7 +297,7 @@ async def test_provider_http_status_does_not_require_docker_cli(
 
     monkeypatch.setattr(settings, "dmr_base_url", None)
     monkeypatch.setattr(settings, "dmr_model", None)
-    monkeypatch.setattr("backend.services.docker_model_runner.probe_dmr", fake_probe)
+    monkeypatch.setattr("backend.providers.local.docker_model_runner.probe_dmr", fake_probe)
     monkeypatch.setattr(
         provider_routing,
         "_read_json_file_async",
@@ -315,7 +315,7 @@ async def test_provider_http_status_does_not_require_docker_cli(
 async def test_dmr_connection_test_probes_unsaved_endpoint_without_docker(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
 
     seen: list[str] = []
 
@@ -323,7 +323,7 @@ async def test_dmr_connection_test_probes_unsaved_endpoint_without_docker(
         seen.append(base_url)
         return dmr.DmrProbe(True, "openai", ("hf.co/Qwen/Qwen3-0.6B",))
 
-    monkeypatch.setattr("backend.services.docker_model_runner.probe_dmr", fake_probe)
+    monkeypatch.setattr("backend.providers.local.docker_model_runner.probe_dmr", fake_probe)
     result = await provider_routing.test_dmr_connection(
         provider_routing.DmrConfigRequest(
             base_url="http://127.0.0.1:12434/v1", model="hf.co/Qwen/Qwen3-0.6B"
@@ -340,7 +340,7 @@ async def test_provider_status_distinguishes_missing_model_runner_plugin(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de provider status distinguishes missing model runner plugin."""
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
     from backend.settings import settings
 
     async def fake_available() -> tuple[bool, str]:
@@ -353,11 +353,11 @@ async def test_provider_status_distinguishes_missing_model_runner_plugin(
 
     monkeypatch.setattr(settings, "dmr_base_url", None)
     monkeypatch.setattr(
-        "backend.services.docker_model_runner.docker_model_available",
+        "backend.providers.local.docker_model_runner.docker_model_available",
         fake_available,
     )
     monkeypatch.setattr(
-        "backend.services.docker_model_runner.probe_dmr",
+        "backend.providers.local.docker_model_runner.probe_dmr",
         fake_probe,
     )
 

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.services import github_cli
+from backend.integrations.github import github_cli
 
 
 class _Process:
@@ -51,7 +51,7 @@ async def test_run_gh_uses_safe_environment_and_redacts_credentials(
     monkeypatch.setattr(
         github_cli.shutil, "which", lambda *_args, **_kwargs: "/usr/bin/gh"
     )
-    from backend.rbac import auth
+    from backend.auth.rbac import auth
 
     monkeypatch.setattr(
         auth,
@@ -300,7 +300,7 @@ async def test_run_gh_returns_rate_limit_reset_from_http_headers(
 async def test_github_auth_epoch_is_a_non_reversible_token_digest(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.rbac import auth
+    from backend.auth.rbac import auth
 
     monkeypatch.setattr(
         auth,

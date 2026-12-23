@@ -10,20 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from backend.workspace.plugins import (
-    McpServer,
-    add_server,
-    build_connection,
-    get_user_mcp_tools,
-    list_servers,
-    remove_server,
-)
+from backend.mcp.plugins.plugins import McpServer, add_server, build_connection, get_user_mcp_tools, list_servers, remove_server
 
 
 @pytest.fixture(autouse=True)
 def iso_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "backend.workspace.plugins._plugins_dir", lambda: tmp_path / "mcp"
+        "backend.mcp.plugins.plugins._plugins_dir", lambda: tmp_path / "mcp"
     )
 
 
@@ -129,7 +122,7 @@ def test_build_connection_stdio_repassa_env_vars_declaradas() -> None:
 
 
 def test_build_connection_sse(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("backend.workspace.plugins.validate_url", lambda url: url)
+    monkeypatch.setattr("backend.mcp.plugins.plugins.validate_url", lambda url: url)
     conn = build_connection(McpServer(name="x", transport="sse", url="http://h/sse"))
     assert conn == {"transport": "sse", "url": "http://h/sse"}
 
@@ -137,6 +130,6 @@ def test_build_connection_sse(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_build_connection_http_maps_to_streamable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("backend.workspace.plugins.validate_url", lambda url: url)
+    monkeypatch.setattr("backend.mcp.plugins.plugins.validate_url", lambda url: url)
     conn = build_connection(McpServer(name="x", transport="http", url="http://h/mcp"))
     assert conn == {"transport": "streamable_http", "url": "http://h/mcp"}

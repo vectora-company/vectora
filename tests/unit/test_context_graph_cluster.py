@@ -20,7 +20,7 @@ def _make_connected_graph(n_nodes: int = 6) -> nx.Graph:
 
 class TestCohesionScore:
     def test_fully_connected_triangle(self) -> None:
-        from backend.context_graph.cluster import cohesion_score
+        from backend.memory.context_graph.cluster import cohesion_score
 
         G = nx.Graph()
         G.add_nodes_from(["a", "b", "c"])
@@ -29,21 +29,21 @@ class TestCohesionScore:
         assert abs(score - 1.0) < 1e-6
 
     def test_no_edges_zero_cohesion(self) -> None:
-        from backend.context_graph.cluster import cohesion_score
+        from backend.memory.context_graph.cluster import cohesion_score
 
         G = nx.Graph()
         G.add_nodes_from(["a", "b", "c"])
         assert cohesion_score(G, ["a", "b", "c"]) == 0.0
 
     def test_single_node_is_one(self) -> None:
-        from backend.context_graph.cluster import cohesion_score
+        from backend.memory.context_graph.cluster import cohesion_score
 
         G = nx.Graph()
         G.add_node("a")
         assert cohesion_score(G, ["a"]) == 1.0
 
     def test_partial_connectivity(self) -> None:
-        from backend.context_graph.cluster import cohesion_score
+        from backend.memory.context_graph.cluster import cohesion_score
 
         G = nx.Graph()
         G.add_nodes_from(["a", "b", "c"])
@@ -54,7 +54,7 @@ class TestCohesionScore:
 
 class TestScoreAll:
     def test_returns_dict_with_all_community_ids(self) -> None:
-        from backend.context_graph.cluster import score_all
+        from backend.memory.context_graph.cluster import score_all
 
         G = nx.Graph()
         G.add_nodes_from(["a", "b", "c"])
@@ -66,12 +66,12 @@ class TestScoreAll:
 
 class TestCluster:
     def test_empty_graph_returns_empty(self) -> None:
-        from backend.context_graph.cluster import cluster
+        from backend.memory.context_graph.cluster import cluster
 
         assert cluster(nx.Graph()) == {}
 
     def test_single_node_graph(self) -> None:
-        from backend.context_graph.cluster import cluster
+        from backend.memory.context_graph.cluster import cluster
 
         G = nx.Graph()
         G.add_node("solo", label="Solo", source_file="s.py")
@@ -80,7 +80,7 @@ class TestCluster:
         assert "solo" in result[0]
 
     def test_no_edges_each_node_own_community(self) -> None:
-        from backend.context_graph.cluster import cluster
+        from backend.memory.context_graph.cluster import cluster
 
         G = nx.Graph()
         G.add_nodes_from(["a", "b", "c"])
@@ -90,7 +90,7 @@ class TestCluster:
         assert total_nodes == 3
 
     def test_connected_nodes_clustered(self) -> None:
-        from backend.context_graph.cluster import cluster
+        from backend.memory.context_graph.cluster import cluster
 
         G = _make_connected_graph(6)
         result = cluster(G)
@@ -99,7 +99,7 @@ class TestCluster:
         assert total == 6
 
     def test_directed_graph_converted_to_undirected(self) -> None:
-        from backend.context_graph.cluster import cluster
+        from backend.memory.context_graph.cluster import cluster
 
         G = nx.DiGraph()
         G.add_node("a", label="A", source_file="a.py")
@@ -109,7 +109,7 @@ class TestCluster:
         assert isinstance(result, dict)
 
     def test_exclude_hubs_percentile(self) -> None:
-        from backend.context_graph.cluster import cluster
+        from backend.memory.context_graph.cluster import cluster
 
         G = _make_connected_graph(8)
         # All nodes connected to node "0" — high degree hub
@@ -121,7 +121,7 @@ class TestCluster:
 
 class TestSplitCommunity:
     def test_no_edges_splits_into_singles(self) -> None:
-        from backend.context_graph.cluster import _split_community
+        from backend.memory.context_graph.cluster import _split_community
 
         G = nx.Graph()
         G.add_nodes_from(["a", "b", "c"])
@@ -129,7 +129,7 @@ class TestSplitCommunity:
         assert len(parts) == 3
 
     def test_connected_community_may_split(self) -> None:
-        from backend.context_graph.cluster import _split_community
+        from backend.memory.context_graph.cluster import _split_community
 
         G = _make_connected_graph(4)
         parts = _split_community(G, ["0", "1", "2", "3"])
@@ -140,7 +140,7 @@ class TestSplitCommunity:
 
 class TestRemapCommunitiesToPrevious:
     def test_preserves_ids_with_high_overlap(self) -> None:
-        from backend.context_graph.cluster import remap_communities_to_previous
+        from backend.memory.context_graph.cluster import remap_communities_to_previous
 
         communities = {0: ["a", "b", "c"], 1: ["d", "e"]}
         previous = {"a": 5, "b": 5, "c": 5, "d": 7, "e": 7}
@@ -151,12 +151,12 @@ class TestRemapCommunitiesToPrevious:
         assert node_cid["d"] == node_cid["e"]
 
     def test_empty_communities_returns_empty(self) -> None:
-        from backend.context_graph.cluster import remap_communities_to_previous
+        from backend.memory.context_graph.cluster import remap_communities_to_previous
 
         assert remap_communities_to_previous({}, {}) == {}
 
     def test_all_unmatched_gets_fresh_ids(self) -> None:
-        from backend.context_graph.cluster import remap_communities_to_previous
+        from backend.memory.context_graph.cluster import remap_communities_to_previous
 
         communities = {0: ["x", "y"], 1: ["z"]}
         previous: dict[str, int] = {}  # no overlap
@@ -167,7 +167,7 @@ class TestRemapCommunitiesToPrevious:
 
 class TestLabelCommunitiesByHub:
     def test_labels_by_highest_degree_member(self) -> None:
-        from backend.context_graph.cluster import label_communities_by_hub
+        from backend.memory.context_graph.cluster import label_communities_by_hub
 
         G = nx.Graph()
         G.add_node("a", label="auth")
@@ -182,7 +182,7 @@ class TestLabelCommunitiesByHub:
         assert labels == {0: "auth"}
 
     def test_ties_broken_by_node_id_deterministically(self) -> None:
-        from backend.context_graph.cluster import label_communities_by_hub
+        from backend.memory.context_graph.cluster import label_communities_by_hub
 
         G = nx.Graph()
         G.add_node("a", label="A")
@@ -195,7 +195,7 @@ class TestLabelCommunitiesByHub:
     def test_community_absent_from_graph_falls_back_to_generic_name(self) -> None:
         # Erro/borda: todos os membros de uma comunidade sumiram do grafo
         # (rebuild removeu esses nós) — nunca lança, cai no nome genérico.
-        from backend.context_graph.cluster import label_communities_by_hub
+        from backend.memory.context_graph.cluster import label_communities_by_hub
 
         G = nx.Graph()
         G.add_node("real", label="real")
@@ -205,7 +205,7 @@ class TestLabelCommunitiesByHub:
         assert labels == {0: "Community 0"}
 
     def test_strips_trailing_call_parens_from_function_labels(self) -> None:
-        from backend.context_graph.cluster import label_communities_by_hub
+        from backend.memory.context_graph.cluster import label_communities_by_hub
 
         G = nx.Graph()
         G.add_node("fn", label="log_action()")
@@ -215,14 +215,14 @@ class TestLabelCommunitiesByHub:
         assert labels[0] == "log_action"
 
     def test_empty_communities_returns_empty_dict(self) -> None:
-        from backend.context_graph.cluster import label_communities_by_hub
+        from backend.memory.context_graph.cluster import label_communities_by_hub
 
         assert label_communities_by_hub(nx.Graph(), {}) == {}
 
 
 class TestCommunityMemberSigs:
     def test_deterministic_across_node_order(self) -> None:
-        from backend.context_graph.cluster import community_member_sigs
+        from backend.memory.context_graph.cluster import community_member_sigs
 
         sigs_a = community_member_sigs({0: ["a", "b", "c"]})
         sigs_b = community_member_sigs({0: ["c", "a", "b"]})
@@ -232,7 +232,7 @@ class TestCommunityMemberSigs:
     def test_different_membership_yields_different_sig(self) -> None:
         # Erro/borda: essa é a checagem que evita reusar um label antigo
         # numa comunidade que já não é mais a mesma (stale label bug).
-        from backend.context_graph.cluster import community_member_sigs
+        from backend.memory.context_graph.cluster import community_member_sigs
 
         sigs_before = community_member_sigs({0: ["a", "b", "c"]})
         sigs_after = community_member_sigs({0: ["a", "b", "d"]})
@@ -240,7 +240,7 @@ class TestCommunityMemberSigs:
         assert sigs_before[0] != sigs_after[0]
 
     def test_independent_of_cid_index(self) -> None:
-        from backend.context_graph.cluster import community_member_sigs
+        from backend.memory.context_graph.cluster import community_member_sigs
 
         sigs_a = community_member_sigs({0: ["a", "b"]})
         sigs_b = community_member_sigs({7: ["a", "b"]})
@@ -248,6 +248,6 @@ class TestCommunityMemberSigs:
         assert sigs_a[0] == sigs_b[7]
 
     def test_empty_communities_returns_empty_dict(self) -> None:
-        from backend.context_graph.cluster import community_member_sigs
+        from backend.memory.context_graph.cluster import community_member_sigs
 
         assert community_member_sigs({}) == {}

@@ -15,8 +15,8 @@ from unittest.mock import patch
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers.auth import SetupLocalRequest, setup_local_endpoint
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.auth.http.handlers.auth import SetupLocalRequest, setup_local_endpoint
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +24,7 @@ def _isolated_runtime_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> RuntimeSettings:
     """Isola cada teste com um RuntimeSettings próprio (nunca toca o real)."""
-    from backend.workspace import runtime_settings as rs_module
+    from backend.settings.workspace import runtime_settings as rs_module
 
     fresh = RuntimeSettings(path=tmp_path / "checkpoints.db")
     monkeypatch.setattr(rs_module, "runtime_settings", fresh)
@@ -39,14 +39,14 @@ def _async_bool(value: bool) -> Coroutine[None, None, bool]:
 
 
 def test_setup_local_exige_ausencia_de_usuarios() -> None:
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(True)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(True)):
         with pytest.raises(HTTPException) as exc:
             asyncio.run(setup_local_endpoint(SetupLocalRequest(name="Bruno")))
     assert exc.value.status_code == 409
 
 
 def test_setup_local_nome_obrigatorio() -> None:
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         with pytest.raises(HTTPException) as exc:
             asyncio.run(setup_local_endpoint(SetupLocalRequest(name="   ")))
     assert exc.value.status_code == 422
@@ -55,7 +55,7 @@ def test_setup_local_nome_obrigatorio() -> None:
 def test_setup_local_persiste_e_desabilita_auth(
     _isolated_runtime_settings: RuntimeSettings,
 ) -> None:
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         result = asyncio.run(
             setup_local_endpoint(SetupLocalRequest(name="Bruno", company="Vectora"))
         )
@@ -71,7 +71,7 @@ def test_setup_local_nao_toca_env_file(
 ) -> None:
     """auth_required e nome/empresa vão só pro app_settings — nada no .env."""
     env_file = tmp_path / ".env"
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         asyncio.run(setup_local_endpoint(SetupLocalRequest(name="Bruno")))
     assert not env_file.exists()
 
@@ -79,7 +79,7 @@ def test_setup_local_nao_toca_env_file(
 def test_setup_local_empresa_opcional_vai_pro_store(
     _isolated_runtime_settings: RuntimeSettings,
 ) -> None:
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         result = asyncio.run(setup_local_endpoint(SetupLocalRequest(name="Bruno")))
 
     assert result.ok is True
@@ -90,7 +90,7 @@ def test_setup_local_empresa_opcional_vai_pro_store(
 def test_setup_local_persiste_username_normalizado(
     _isolated_runtime_settings: RuntimeSettings,
 ) -> None:
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         result = asyncio.run(
             setup_local_endpoint(
                 SetupLocalRequest(name="Bruno", username="Bruno Soares!")
@@ -105,7 +105,7 @@ def test_setup_local_username_ausente_nao_quebra(
     _isolated_runtime_settings: RuntimeSettings,
 ) -> None:
     """Regressão: request sem username continua funcionando (fallback pro slugify)."""
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         result = asyncio.run(setup_local_endpoint(SetupLocalRequest(name="Bruno")))
 
     assert result.ok is True
@@ -119,9 +119,9 @@ def test_setup_local_username_ausente_nao_quebra(
 
 def test_setup_complete_falso_em_instalacao_virgem() -> None:
     """Sem usuários E sem perfil local: o wizard ainda precisa rodar."""
-    from backend.rbac.auth import setup_complete
+    from backend.auth.rbac.auth import setup_complete
 
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         assert asyncio.run(setup_complete()) is False
 
 
@@ -132,9 +132,9 @@ def test_setup_complete_verdadeiro_apos_setup_local(
     docstring de `setup_local_endpoint`), então `has_users()` sozinho diz
     "não configurado" para sempre — e o boot repetia o aviso de setup
     pendente em toda inicialização, mesmo com o wizard já concluído."""
-    from backend.rbac.auth import setup_complete
+    from backend.auth.rbac.auth import setup_complete
 
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         asyncio.run(
             setup_local_endpoint(SetupLocalRequest(name="Bruno", company="Vectora"))
         )
@@ -143,9 +143,9 @@ def test_setup_complete_verdadeiro_apos_setup_local(
 
 def test_setup_complete_verdadeiro_com_usuarios_cadastrados() -> None:
     """Modo servidor/VPS: existe usuário na tabela, nada de perfil local."""
-    from backend.rbac.auth import setup_complete
+    from backend.auth.rbac.auth import setup_complete
 
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(True)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(True)):
         assert asyncio.run(setup_complete()) is True
 
 
@@ -154,8 +154,8 @@ def test_setup_complete_ignora_perfil_local_vazio(
 ) -> None:
     """Erro/borda: chave gravada com nome em branco não conta como setup
     concluído — senão um write parcial silenciaria o wizard para sempre."""
-    from backend.rbac.auth import setup_complete
+    from backend.auth.rbac.auth import setup_complete
 
     _isolated_runtime_settings.set_local_user("", "")
-    with patch("backend.rbac.auth.has_users", lambda: _async_bool(False)):
+    with patch("backend.auth.rbac.auth.has_users", lambda: _async_bool(False)):
         assert asyncio.run(setup_complete()) is False

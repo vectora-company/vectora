@@ -17,8 +17,8 @@ import pytest
 from aiosqlite import Connection
 from fastapi.testclient import TestClient
 
-from backend.rbac.token_auth import ServiceToken
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.auth.rbac.token_auth import ServiceToken
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 # ---------------------------------------------------------------------------
 # _is_public_route
@@ -27,7 +27,7 @@ from backend.workspace.runtime_settings import RuntimeSettings
 
 class TestIsPublicRoute:
     def test_auth_prefix_is_public(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/auth/signin") is True
         assert _is_public_route("/auth/signup") is True
@@ -35,18 +35,18 @@ class TestIsPublicRoute:
         assert _is_public_route("/auth/refresh") is True
 
     def test_health_is_public(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/health") is True
 
     def test_docs_is_public(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/docs") is True
         assert _is_public_route("/openapi.json") is True
 
     def test_static_files_are_public(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/static/app.js") is True
         assert _is_public_route("/favicon.ico") is True
@@ -55,23 +55,23 @@ class TestIsPublicRoute:
         assert _is_public_route("/assets/logo.png") is True
 
     def test_chat_endpoints_are_private(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/vectora.chat.v1.ChatService/StreamChat") is False
         assert _is_public_route("/vectora.chat.v1.ThreadService/ListThreads") is False
 
     def test_metrics_is_private(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/metrics") is False
 
     def test_provider_routing_is_private(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/provider-routing/llama-cpp/status") is False
 
     def test_update_changelog_is_private(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/api/updates/changelog") is False
 
@@ -80,7 +80,7 @@ class TestIsPublicRoute:
         segundo plano (`/sessions/{thread_id}/background/*`, ver
         backend/api/handlers/background.py) exigem token em modo servidor —
         não caem no fallback "não é rota de API → SPA → pública"."""
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/sessions/thread-1/background/tasks") is False
         assert _is_public_route("/sessions/thread-1/background/tasks/task-1") is False
@@ -89,13 +89,13 @@ class TestIsPublicRoute:
     def test_session_artifacts_and_boards_are_private_even_with_dotted_names(
         self,
     ) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/artifacts/thread-1/media/image.png") is False
         assert _is_public_route("/boards") is False
 
     def test_agent_run_routes_are_private(self) -> None:
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/runs/run-1") is False
         assert _is_public_route("/runs/run-1/timeline") is False
@@ -104,7 +104,7 @@ class TestIsPublicRoute:
         # Paths fora dos prefixos de API são proxy para o Next.js e
         # portanto públicos do ponto de vista do middleware Python —
         # o frontend cuida da sua própria autenticação via cookie.
-        from backend.api.middleware.auth import _is_public_route
+        from backend.host.http.middleware.auth import _is_public_route
 
         assert _is_public_route("/") is True
 
@@ -119,8 +119,8 @@ def _isolated_runtime_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> RuntimeSettings:
     """Isola _auth_enabled()/runtime_settings de cada teste (nunca toca o real)."""
-    from backend.workspace import runtime_settings as rs_module
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.settings.workspace import runtime_settings as rs_module
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
     fresh = RuntimeSettings(path=tmp_path / "checkpoints.db")
     monkeypatch.setattr(rs_module, "runtime_settings", fresh)
@@ -133,31 +133,31 @@ class TestAuthEnabled:
         monkeypatch: pytest.MonkeyPatch,
         _isolated_runtime_settings: RuntimeSettings,
     ) -> None:
-        from backend.api.middleware import auth as m
+        from backend.host.http.middleware import auth as m
 
         monkeypatch.delenv("VECTORA_AUTH_REQUIRED", raising=False)
         assert m._auth_enabled() is True
 
     def test_false_when_set_false(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        from backend.api.middleware import auth as m
+        from backend.host.http.middleware import auth as m
 
         monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "false")
         assert m._auth_enabled() is False
 
     def test_false_when_set_0(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        from backend.api.middleware import auth as m
+        from backend.host.http.middleware import auth as m
 
         monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "0")
         assert m._auth_enabled() is False
 
     def test_true_when_set_true(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        from backend.api.middleware import auth as m
+        from backend.host.http.middleware import auth as m
 
         monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "true")
         assert m._auth_enabled() is True
 
     def test_case_insensitive(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        from backend.api.middleware import auth as m
+        from backend.host.http.middleware import auth as m
 
         monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "FALSE")
         assert m._auth_enabled() is False
@@ -170,7 +170,7 @@ class TestAuthEnabled:
         """Sem VECTORA_AUTH_REQUIRED no ambiente, o valor persistido pelo
         wizard (setup-local) em app_settings é a fonte de verdade — não mais
         o .env."""
-        from backend.api.middleware import auth as m
+        from backend.host.http.middleware import auth as m
 
         monkeypatch.delenv("VECTORA_AUTH_REQUIRED", raising=False)
         _isolated_runtime_settings.auth_required = False
@@ -183,7 +183,7 @@ class TestAuthEnabled:
     ) -> None:
         """Env var é override de operador (Docker/CI/testes) — ganha mesmo
         se app_settings diz o contrário."""
-        from backend.api.middleware import auth as m
+        from backend.host.http.middleware import auth as m
 
         _isolated_runtime_settings.auth_required = False
         monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "true")
@@ -199,7 +199,7 @@ class TestGetVirtualLocalUser:
     def test_sem_nome_configurado_usa_fallback(
         self, _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.middleware.auth import _get_virtual_local_user
+        from backend.host.http.middleware.auth import _get_virtual_local_user
 
         user = _get_virtual_local_user()
         assert user.name == "Local User"
@@ -209,7 +209,7 @@ class TestGetVirtualLocalUser:
     def test_usa_nome_persistido_em_runtime_settings(
         self, _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.middleware.auth import _get_virtual_local_user
+        from backend.host.http.middleware.auth import _get_virtual_local_user
 
         _isolated_runtime_settings.set_local_user("Bruno", "Vectora")
         user = _get_virtual_local_user()
@@ -221,7 +221,7 @@ class TestGetVirtualLocalUser:
     ) -> None:
         """Username escolhido no onboarding tem prioridade sobre o slugify
         do nome."""
-        from backend.api.middleware.auth import _get_virtual_local_user
+        from backend.host.http.middleware.auth import _get_virtual_local_user
 
         _isolated_runtime_settings.set_local_user(
             "Bruno", "Vectora", username="brunosoares"
@@ -232,7 +232,7 @@ class TestGetVirtualLocalUser:
     def test_sem_username_cai_no_slugify_do_nome(
         self, _isolated_runtime_settings: RuntimeSettings
     ) -> None:
-        from backend.api.middleware.auth import _get_virtual_local_user
+        from backend.host.http.middleware.auth import _get_virtual_local_user
 
         _isolated_runtime_settings.set_local_user("Ada Lovelace", "")
         user = _get_virtual_local_user()
@@ -253,7 +253,7 @@ def auth_client(
 
     import aiosqlite
 
-    import backend.rbac.auth as auth_mod
+    import backend.auth.rbac.auth as auth_mod
 
     auth_mod._db_conn = None
     original_get_secret = auth_mod._get_secret
@@ -275,7 +275,7 @@ def auth_client(
 
     from fastapi.testclient import TestClient
 
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     client = TestClient(app, raise_server_exceptions=False)
@@ -375,7 +375,7 @@ class TestAuthMiddlewareIntegration:
         assert signup.status_code == 200
         access_token = signup.json()["access_token"]
 
-        import backend.api.handlers.tools as tools_handler
+        import backend.tools.http.handlers.tools as tools_handler
 
         monkeypatch.setattr(
             tools_handler, "_all_tool_names", lambda: ["file_read", "terminal"]
@@ -387,7 +387,7 @@ class TestAuthMiddlewareIntegration:
             observed_user_ids.append(user_id)
             return {"file_read": 3}
 
-        from backend.services import tool_usage
+        from backend.tools import tool_usage
 
         monkeypatch.setattr(tool_usage, "aggregate_last_7d", fake_aggregate)
 
@@ -419,12 +419,12 @@ class TestAuthMiddlewareIntegration:
         assert signup.status_code == 200
         access_token = signup.json()["access_token"]
 
-        import backend.api.handlers.tools as tools_handler
+        import backend.tools.http.handlers.tools as tools_handler
 
         monkeypatch.setattr(
             tools_handler, "_all_tool_names", lambda: ["file_read", "terminal"]
         )
-        from backend.services import tool_usage
+        from backend.tools import tool_usage
 
         async def no_events(_user_id: str) -> dict[str, int]:
             return {}
@@ -469,8 +469,8 @@ class TestAuthMiddlewareIntegration:
         inválido."""
         import asyncio
 
-        import backend.rbac.auth as auth_mod
-        from backend.rbac import token_auth
+        import backend.auth.rbac.auth as auth_mod
+        from backend.auth.rbac import token_auth
 
         async def _criar_token() -> tuple[ServiceToken, str]:
             db = await auth_mod._get_db()
@@ -500,8 +500,8 @@ class TestAuthMiddlewareIntegration:
     ) -> None:
         import asyncio
 
-        import backend.rbac.auth as auth_mod
-        from backend.rbac import token_auth
+        import backend.auth.rbac.auth as auth_mod
+        from backend.auth.rbac import token_auth
 
         async def _create(scopes: list[str]) -> str:
             db = await auth_mod._get_db()
@@ -534,8 +534,8 @@ class TestAuthMiddlewareIntegration:
     ) -> None:
         import asyncio
 
-        import backend.rbac.auth as auth_mod
-        from backend.rbac import token_auth
+        import backend.auth.rbac.auth as auth_mod
+        from backend.auth.rbac import token_auth
 
         async def _create() -> str:
             db = await auth_mod._get_db()
@@ -550,7 +550,7 @@ class TestAuthMiddlewareIntegration:
 
 
 def test_rotas_do_protocolo_exigem_autenticacao() -> None:
-    from backend.api.middleware.auth import _is_public_route
+    from backend.host.http.middleware.auth import _is_public_route
 
     assert not _is_public_route("/protocol/capabilities")
     assert not _is_public_route("/protocol/engine/contracts")

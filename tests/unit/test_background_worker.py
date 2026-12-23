@@ -8,14 +8,9 @@ from typing import NoReturn
 
 import pytest
 
-import backend.embedding.background as _bg_mod
-from backend.embedding.background import (
-    BackgroundEmbeddingWorker,
-    _is_rate_limit_error,
-    get_background_worker,
-    get_worker_pause_state,
-)
-from backend.embedding.queue import EmbeddingQueueRecord
+import backend.models.embedding.background as _bg_mod
+from backend.models.embedding.background import BackgroundEmbeddingWorker, _is_rate_limit_error, get_background_worker, get_worker_pause_state
+from backend.models.embedding.queue import EmbeddingQueueRecord
 from backend.storage import factory as _storage_factory
 from backend.storage.factory import EmbeddingDimensionMismatchError
 from backend.storage.vectorstore.base import VectorRow

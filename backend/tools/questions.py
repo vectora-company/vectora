@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 
-from backend.engine.stream_events import StructuredQuestionRequested
-from backend.services.structured_questions import structured_question_store
+from backend.chat.streaming.stream_events import StructuredQuestionRequested
+from backend.chat.structured_questions import structured_question_store
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 

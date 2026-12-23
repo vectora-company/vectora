@@ -210,7 +210,7 @@ repos:
 
       - id: contracts
         name: Regenera os contratos (backend/contracts)
-        entry: uv run --no-sync python -m backend.contracts export
+        entry: uv run --no-sync python -m backend.core.contracts export
         language: system
         files: ^backend/.*\.py$
         pass_filenames: false

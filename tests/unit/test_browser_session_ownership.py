@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.browser import session
+from backend.workbenches.browser import session
 
 
 def _page(target_id: str | None = "default-tab-1") -> MagicMock:

@@ -19,29 +19,13 @@ import pytest
 from fastapi import BackgroundTasks, HTTPException, Request
 
 import backend
-from backend.api.handlers import threads as thread_handler
-from backend.api.handlers.background import (
-    CreateLinkRequest,
-    CreateTaskRequest,
-    ResumeRunRequest,
-    UpdateTaskRequest,
-    add_link_endpoint,
-    approve_review_endpoint,
-    delete_task_endpoint,
-    get_board,
-    get_runs,
-    get_tasks,
-    patch_task,
-    post_task,
-    remove_link_endpoint,
-    resume_run_endpoint,
-    run_task_endpoint,
-)
-from backend.engine.hitl import ApprovalGate
-from backend.persistence.native.session_store import SessionStore
+from backend.conversations.http.handlers import threads as thread_handler
+from backend.scheduling.http.handlers.background import CreateLinkRequest, CreateTaskRequest, ResumeRunRequest, UpdateTaskRequest, add_link_endpoint, approve_review_endpoint, delete_task_endpoint, get_board, get_runs, get_tasks, patch_task, post_task, remove_link_endpoint, resume_run_endpoint, run_task_endpoint
+from backend.chat.hitl.hitl import ApprovalGate
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.scheduling import background_tasks as bg
-from backend.services import agent_factory
-from backend.services.agent_factory import NativeAgent
+from backend.chat import agent_factory
+from backend.chat.agent_factory import NativeAgent
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.registry import ToolRegistry
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
@@ -100,7 +84,7 @@ async def db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
         return _SyntheticSessionStore()
 
     monkeypatch.setattr(
-        "backend.services.agent_factory.get_session_store",
+        "backend.chat.agent_factory.get_session_store",
         _get_synthetic_session_store,
     )
     return db_path
@@ -466,7 +450,7 @@ async def test_first_workspace_task_persists_workspace_on_session(
         del workspace_id, request
 
     monkeypatch.setattr(
-        "backend.api.handlers.workspaces.require_workspace_access",
+        "backend.files.http.handlers.workspaces.require_workspace_access",
         _allow_workspace_access,
     )
     thread_id = "thread-first-workspace-task"
@@ -836,7 +820,7 @@ async def test_manual_run_creates_run_and_registers_thread(
     ) -> None:
         upserts.append(thread_id)
 
-    monkeypatch.setattr("backend.api.handlers.threads._upsert_session", _upsert)
+    monkeypatch.setattr("backend.conversations.http.handlers.threads._upsert_session", _upsert)
 
     created = await post_task(
         _req(),

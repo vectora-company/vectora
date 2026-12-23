@@ -13,7 +13,7 @@ do loop de conversa
 
 from __future__ import annotations
 
-from backend.vtypes.context import VectoraContext as ToolContext
-from backend.vtypes.context import ctx_from_config
+from backend.chat.types.context import VectoraContext as ToolContext
+from backend.chat.types.context import ctx_from_config
 
 __all__ = ["ToolContext", "ctx_from_config"]

@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from starlette.requests import Request
 
-from backend.api.handlers.workspaces import _to_info
-from backend.vtypes import Workspace
-from backend.workspace.workspace import WorkspaceRegistry
+from backend.files.http.handlers.workspaces import _to_info
+from backend.core.types import Workspace
+from backend.files.workspace.workspace import WorkspaceRegistry
 
 RULE = '[[hooks.rules]]\nid = "guarda"\nevent = "pre_tool"\ncommand = ["true"]\n'
 
@@ -86,9 +86,9 @@ async def test_endpoint_lista_as_regras_e_o_estado_da_aprovacao(
 ) -> None:
     from fastapi import HTTPException
 
-    from backend.api.handlers import workspaces as handlers
+    from backend.files.http.handlers import workspaces as handlers
 
-    monkeypatch.setattr("backend.workspace.workspace.workspace_registry", registry)
+    monkeypatch.setattr("backend.files.workspace.workspace.workspace_registry", registry)
     monkeypatch.setattr(handlers, "require_workspace_access", lambda *_a, **_k: None)
     request = _request()
     ws = _workspace(registry, tmp_path, RULE)
@@ -114,9 +114,9 @@ async def test_endpoint_sem_regras_responde_no_rules(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import workspaces as handlers
+    from backend.files.http.handlers import workspaces as handlers
 
-    monkeypatch.setattr("backend.workspace.workspace.workspace_registry", registry)
+    monkeypatch.setattr("backend.files.workspace.workspace.workspace_registry", registry)
     monkeypatch.setattr(handlers, "require_workspace_access", lambda *_a, **_k: None)
     ws = _workspace(registry, tmp_path, "[hooks]\n")
     response = await handlers.get_workspace_hooks(

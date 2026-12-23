@@ -15,7 +15,7 @@ import pytest
 from fastapi import HTTPException, Request
 
 import backend
-from backend.api.handlers import background as bg_api
+from backend.scheduling.http.handlers import background as bg_api
 from backend.scheduling import background_tasks as bg
 from backend.scheduling import kanban
 

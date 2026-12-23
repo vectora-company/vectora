@@ -24,7 +24,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
 
     import aiosqlite
 
-    import backend.rbac.auth as auth_mod
+    import backend.auth.rbac.auth as auth_mod
 
     monkeypatch.setattr(auth_mod, "_db_conn", None)
     monkeypatch.setattr(auth_mod, "_get_secret", lambda: "api-username-test-secret-xx")
@@ -41,7 +41,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
 
     monkeypatch.setattr(auth_mod, "_get_db", _patched_get_db)
 
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     yield TestClient(app, raise_server_exceptions=False)
@@ -100,7 +100,7 @@ def test_signup_username_em_uso_retorna_409(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Par de erro: username já em uso no signup → 409 (não 400 nem 200)."""
-    import backend.rbac.auth as auth_mod
+    import backend.auth.rbac.auth as auth_mod
 
     # Libera o 2º signup sem convite (o gate de convite é do handler; aqui só
     # queremos exercer o mapeamento UsernameTakenError → 409).

@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from backend.services import image_token_cost as cost
-from backend.services.context_compaction import _message_tokens, count_previews_for
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+from backend.models.media import image_token_cost as cost
+from backend.chat.context.context_compaction import _message_tokens, count_previews_for
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 
 @pytest.fixture(autouse=True)

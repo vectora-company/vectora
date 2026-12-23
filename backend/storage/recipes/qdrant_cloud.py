@@ -25,8 +25,8 @@ import logging
 from typing import TYPE_CHECKING, NotRequired, TypedDict, Unpack
 
 if TYPE_CHECKING:
-    from backend.settings import Settings
-    from backend.vtypes.storage import QdrantCloudConfig, RecipeHealth
+    from backend.settings.settings import Settings
+    from backend.storage.types.storage import QdrantCloudConfig, RecipeHealth
 
 logger = logging.getLogger(__name__)
 

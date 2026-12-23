@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.services import agent_factory
-from backend.vtypes.message import ContentBlock, MessageRole, ToolCall
+from backend.chat import agent_factory
+from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall
 
 
 class _SnapshotMessage:

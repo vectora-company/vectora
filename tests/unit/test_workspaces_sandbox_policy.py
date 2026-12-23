@@ -10,22 +10,10 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.api.handlers.workspaces import (
-    SandboxCredentialWrite,
-    SandboxPolicyBody,
-    put_sandbox_credential,
-    update_workspace_sandbox_policy,
-    workspace_sandbox_policy,
-    workspace_sandbox_status,
-)
+from backend.files.http.handlers.workspaces import SandboxCredentialWrite, SandboxPolicyBody, put_sandbox_credential, update_workspace_sandbox_policy, workspace_sandbox_policy, workspace_sandbox_status
 from backend.sandbox import policy as policy_module
-from backend.sandbox.policy import (
-    SandboxPolicy,
-    parse_policy,
-    trusted_policy_path,
-    write_trusted_policy,
-)
-from backend.vtypes.contracts import JsonObject
+from backend.sandbox.policy import SandboxPolicy, parse_policy, trusted_policy_path, write_trusted_policy
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -36,8 +24,8 @@ def _sem_deteccao_do_ambiente(monkeypatch: pytest.MonkeyPatch) -> None:
 def _register(
     monkeypatch: pytest.MonkeyPatch, cwd: Path, *, trusted: bool = True
 ) -> None:
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     ws = Workspace(
         id="ws-1",
@@ -229,8 +217,8 @@ async def test_put_grava_rede_e_destinos_e_get_devolve(
 async def test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     workspace = Workspace(
         id="ws-1",
@@ -265,7 +253,7 @@ async def test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(
             self.values.pop(key, None)
 
     vault = Vault()
-    monkeypatch.setattr("backend.secrets.get_secrets_provider", lambda: vault)
+    monkeypatch.setattr("backend.auth.secrets.get_secrets_provider", lambda: vault)
     request = cast("Request", SimpleNamespace(state=SimpleNamespace(user=None)))
 
     result = await put_sandbox_credential(

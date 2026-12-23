@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.embedding.queue import EmbeddingQueue, EmbeddingQueueRecord
+from backend.models.embedding.queue import EmbeddingQueue, EmbeddingQueueRecord
 
 
 @pytest.mark.stress

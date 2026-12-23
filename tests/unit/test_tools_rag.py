@@ -11,9 +11,9 @@ import pytest
 
 from backend.storage.vectorstore.base import VectorHit
 from backend.tools.context import ToolContext
-from backend.vtypes import Document
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.rerank import RagHit
+from backend.core.types import Document
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.models.types.rerank import RagHit
 from tests.json_values import as_str
 
 
@@ -42,9 +42,9 @@ class TestVectorSearch:
         mock_embeddings = MagicMock()
         mock_embeddings.return_value.embed_query.return_value = [0.1, 0.2, 0.3]
 
-        from backend.tools.rag import vector_search
+        from backend.memory.tools.rag import vector_search
 
-        with patch("backend.tools.rag.settings") as ms:
+        with patch("backend.memory.tools.rag.settings") as ms:
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed-english-v3.0"
             ms.reranker_type = "none"
@@ -82,9 +82,9 @@ class TestVectorSearch:
         mock_embeddings = MagicMock()
         mock_embeddings.return_value.embed_query.return_value = [0.1, 0.2]
 
-        from backend.tools.rag import vector_search
+        from backend.memory.tools.rag import vector_search
 
-        with patch("backend.tools.rag.settings") as ms:
+        with patch("backend.memory.tools.rag.settings") as ms:
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed-english-v3.0"
             with (
@@ -106,10 +106,10 @@ class TestVectorSearch:
     @pytest.mark.asyncio
     async def test_missing_dependencies_returns_message(self) -> None:
         """Verifica o comportamento de missing dependencies returns message."""
-        from backend.tools.rag import vector_search
+        from backend.memory.tools.rag import vector_search
 
-        with patch("backend.tools.rag.settings") as mock_settings:
-            with patch("backend.tools.rag.lancedb", None):
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
+            with patch("backend.memory.tools.rag.lancedb", None):
                 result = await vector_search(
                     ctx=ToolContext(), query="test", collection="articles", limit=5
                 )
@@ -118,12 +118,12 @@ class TestVectorSearch:
     @pytest.mark.asyncio
     async def test_missing_api_key_returns_error(self) -> None:
         """Verifica o comportamento de missing api key returns error."""
-        from backend.tools.rag import vector_search
+        from backend.memory.tools.rag import vector_search
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.get_cohere_api_key.return_value = None
             with (
-                patch("backend.tools.rag.lancedb", MagicMock()),
+                patch("backend.memory.tools.rag.lancedb", MagicMock()),
                 patch("backend.storage.factory._build_lc_embeddings", lambda: None),
             ):
                 result = await vector_search(
@@ -136,7 +136,7 @@ class TestVectorSearch:
     async def test_rerank_preserva_id_colecao_e_score_de_retrieval(self) -> None:
         """Verifica o comportamento de rerank preserva id colecao e score de retrieval."""
         from backend.storage.vectorstore.base import VectorHit
-        from backend.tools.rag import vector_search
+        from backend.memory.tools.rag import vector_search
 
         backend = AsyncMock()
         backend.search = AsyncMock(
@@ -155,19 +155,19 @@ class TestVectorSearch:
 
         embeddings = MagicMock()
         embeddings.return_value.embed_query.return_value = [0.1]
-        with patch("backend.tools.rag.settings") as ms:
+        with patch("backend.memory.tools.rag.settings") as ms:
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed"
             ms.rag_hybrid_enabled = False
             with (
-                patch("backend.tools.rag.lancedb", MagicMock()),
+                patch("backend.memory.tools.rag.lancedb", MagicMock()),
                 patch("backend.storage.factory._build_lc_embeddings", embeddings),
                 patch(
                     "backend.storage.factory.get_vector_store_backend",
                     AsyncMock(return_value=backend),
                 ),
                 patch(
-                    "backend.tools.rag._build_reranker", return_value=_ReverseReranker()
+                    "backend.memory.tools.rag._build_reranker", return_value=_ReverseReranker()
                 ),
             ):
                 data = json.loads(
@@ -184,25 +184,25 @@ class TestVectorSearch:
     @pytest.mark.asyncio
     async def test_no_results_emite_telemetria_com_contagem_zero(self) -> None:
         """Verifica o comportamento de no results emite telemetria com contagem zero."""
-        from backend.tools.rag import vector_search
+        from backend.memory.tools.rag import vector_search
 
         backend = AsyncMock()
         backend.search = AsyncMock(return_value=[])
         embeddings = MagicMock()
         embeddings.return_value.embed_query.return_value = [0.1]
         telemetry_mock = AsyncMock()
-        with patch("backend.tools.rag.settings") as ms:
+        with patch("backend.memory.tools.rag.settings") as ms:
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed"
             ms.rag_hybrid_enabled = False
             with (
-                patch("backend.tools.rag.lancedb", MagicMock()),
+                patch("backend.memory.tools.rag.lancedb", MagicMock()),
                 patch("backend.storage.factory._build_lc_embeddings", embeddings),
                 patch(
                     "backend.storage.factory.get_vector_store_backend",
                     AsyncMock(return_value=backend),
                 ),
-                patch("backend.persistence.telemetry.telemetry", telemetry_mock),
+                patch("backend.core.observability.telemetry.telemetry", telemetry_mock),
             ):
                 data = json.loads(
                     await vector_search(
@@ -229,7 +229,7 @@ class TestReciprocalRankFusion:
 
     def test_documento_presente_nos_dois_rankings_sobe_de_posicao(self) -> None:
         """Verifica o comportamento de documento presente nos dois rankings sobe de posicao."""
-        from backend.tools.rag import _reciprocal_rank_fusion
+        from backend.memory.tools.rag import _reciprocal_rank_fusion
 
         vector_results: list[RagHit] = [
             {"id": "a", "collection": "c", "score": 0.1, "content": "", "metadata": {}},
@@ -247,7 +247,7 @@ class TestReciprocalRankFusion:
 
     def test_documento_presente_so_em_uma_lista_ainda_aparece(self) -> None:
         """Verifica o comportamento de documento presente so em uma lista ainda aparece."""
-        from backend.tools.rag import _reciprocal_rank_fusion
+        from backend.memory.tools.rag import _reciprocal_rank_fusion
 
         vector_results: list[RagHit] = [
             {"id": "a", "collection": "c", "score": 0.1, "content": "", "metadata": {}},
@@ -260,13 +260,13 @@ class TestReciprocalRankFusion:
 
     def test_ambas_listas_vazias_retorna_lista_vazia(self) -> None:
         """Verifica o comportamento de ambas listas vazias retorna lista vazia."""
-        from backend.tools.rag import _reciprocal_rank_fusion
+        from backend.memory.tools.rag import _reciprocal_rank_fusion
 
         assert _reciprocal_rank_fusion([], [], limit=5) == []
 
     def test_respeita_o_limit(self) -> None:
         """Verifica o comportamento de respeita o limit."""
-        from backend.tools.rag import _reciprocal_rank_fusion
+        from backend.memory.tools.rag import _reciprocal_rank_fusion
 
         vector_results: list[RagHit] = [
             {
@@ -287,7 +287,7 @@ class TestReciprocalRankFusion:
 class TestRetrievalProvenance:
     def test_attach_preserva_resultado_e_registra_rank(self) -> None:
         """Verifica o comportamento de attach preserva resultado e registra rank."""
-        from backend.tools.rag import _attach_retrieval_provenance
+        from backend.memory.tools.rag import _attach_retrieval_provenance
 
         result = _attach_retrieval_provenance(
             [
@@ -315,7 +315,7 @@ class TestRetrievalProvenance:
 
     def test_attach_preserva_identidade_depois_de_reordenar(self) -> None:
         """Verifica o comportamento de attach preserva identidade depois de reordenar."""
-        from backend.tools.rag import _attach_retrieval_provenance
+        from backend.memory.tools.rag import _attach_retrieval_provenance
 
         result = _attach_retrieval_provenance(
             [
@@ -352,7 +352,7 @@ class TestVectorSearchHybrid:
     async def test_hybrid_enabled_chama_search_text_e_funde_resultados(self) -> None:
         """Verifica o comportamento de hybrid enabled chama search text e funde resultados."""
         from backend.storage.vectorstore.base import VectorHit
-        from backend.tools.rag import vector_search
+        from backend.memory.tools.rag import vector_search
 
         mock_backend = AsyncMock()
         mock_backend.search = AsyncMock(
@@ -380,7 +380,7 @@ class TestVectorSearchHybrid:
         mock_embeddings = MagicMock()
         mock_embeddings.return_value.embed_query.return_value = [0.1, 0.2, 0.3]
 
-        with patch("backend.tools.rag.settings") as ms:
+        with patch("backend.memory.tools.rag.settings") as ms:
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed-english-v3.0"
             ms.reranker_type = "none"
@@ -410,7 +410,7 @@ class TestVectorSearchHybrid:
     async def test_hybrid_disabled_nao_chama_search_text(self) -> None:
         """Verifica o comportamento de hybrid disabled nao chama search text."""
         from backend.storage.vectorstore.base import VectorHit
-        from backend.tools.rag import vector_search
+        from backend.memory.tools.rag import vector_search
 
         mock_backend = AsyncMock()
         mock_backend.search = AsyncMock(
@@ -428,7 +428,7 @@ class TestVectorSearchHybrid:
         mock_embeddings = MagicMock()
         mock_embeddings.return_value.embed_query.return_value = [0.1, 0.2, 0.3]
 
-        with patch("backend.tools.rag.settings") as ms:
+        with patch("backend.memory.tools.rag.settings") as ms:
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed-english-v3.0"
             ms.reranker_type = "none"
@@ -493,9 +493,9 @@ class TestVectorSearchBucketFanout:
         self, tmp_path: Path
     ) -> None:
         """Verifica o comportamento de searches only active buckets of workspace."""
-        from backend.services import rag_buckets
-        from backend.tools.rag import vector_search
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.memory import rag_buckets
+        from backend.memory.tools.rag import vector_search
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         rs = RuntimeSettings(path=tmp_path / "checkpoints.db")
         active = rag_buckets.create_bucket(rs, workspace_id="ws1", name="Godot")
@@ -516,8 +516,8 @@ class TestVectorSearchBucketFanout:
         mock_embeddings.return_value.embed_query.return_value = [0.1, 0.2, 0.3]
 
         with (
-            patch("backend.tools.rag.settings") as ms,
-            patch("backend.workspace.runtime_settings.runtime_settings", rs),
+            patch("backend.memory.tools.rag.settings") as ms,
+            patch("backend.settings.workspace.runtime_settings.runtime_settings", rs),
         ):
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed-english-v3.0"
@@ -544,8 +544,8 @@ class TestVectorSearchBucketFanout:
         self, tmp_path: Path
     ) -> None:
         """Verifica o comportamento de no active buckets falls back to legacy articles table."""
-        from backend.tools.rag import vector_search
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.memory.tools.rag import vector_search
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         rs = RuntimeSettings(path=tmp_path / "checkpoints.db")
         tables = {
@@ -558,8 +558,8 @@ class TestVectorSearchBucketFanout:
         mock_embeddings.return_value.embed_query.return_value = [0.1, 0.2, 0.3]
 
         with (
-            patch("backend.tools.rag.settings") as ms,
-            patch("backend.workspace.runtime_settings.runtime_settings", rs),
+            patch("backend.memory.tools.rag.settings") as ms,
+            patch("backend.settings.workspace.runtime_settings.runtime_settings", rs),
         ):
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed-english-v3.0"
@@ -588,9 +588,9 @@ class TestVectorSearchBucketFanout:
     ) -> None:
         """Passar `collection` manualmente ignora os buckets ativos —
         comportamento avançado preservado (regressão)."""
-        from backend.services import rag_buckets
-        from backend.tools.rag import vector_search
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.memory import rag_buckets
+        from backend.memory.tools.rag import vector_search
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         rs = RuntimeSettings(path=tmp_path / "checkpoints.db")
         bucket = rag_buckets.create_bucket(rs, workspace_id="ws1", name="Godot")
@@ -608,8 +608,8 @@ class TestVectorSearchBucketFanout:
         mock_embeddings.return_value.embed_query.return_value = [0.1, 0.2, 0.3]
 
         with (
-            patch("backend.tools.rag.settings") as ms,
-            patch("backend.workspace.runtime_settings.runtime_settings", rs),
+            patch("backend.memory.tools.rag.settings") as ms,
+            patch("backend.settings.workspace.runtime_settings.runtime_settings", rs),
         ):
             ms.get_cohere_api_key.return_value = "test-key"
             ms.embedding_model = "embed-english-v3.0"
@@ -638,9 +638,9 @@ class TestEmbedding:
     @pytest.mark.asyncio
     async def test_queue_not_enabled_returns_error(self) -> None:
         """Verifica o comportamento de queue not enabled returns error."""
-        from backend.tools.rag import embedding
+        from backend.memory.tools.rag import embedding
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.embedding_queue_enabled = False
             result = await embedding(text="doc", collection="articles")
         data = json.loads(result)
@@ -649,16 +649,16 @@ class TestEmbedding:
     @pytest.mark.asyncio
     async def test_enqueue_success_returns_fire_and_forget(self) -> None:
         """Verifica o comportamento de enqueue success returns fire and forget."""
-        from backend.tools.rag import embedding
+        from backend.memory.tools.rag import embedding
 
         mock_queue = AsyncMock()
         mock_queue.enqueue.return_value = "queue-id-123"
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.embedding_queue_enabled = True
             mock_settings.embedding_queue_dsn = "sqlite:///test.db"
             with patch(
-                "backend.tools.rag.get_embedding_queue",
+                "backend.memory.tools.rag.get_embedding_queue",
                 new_callable=AsyncMock,
                 return_value=mock_queue,
             ):
@@ -671,13 +671,13 @@ class TestEmbedding:
     @pytest.mark.asyncio
     async def test_enqueue_exception_returns_error(self) -> None:
         """Verifica o comportamento de enqueue exception returns error."""
-        from backend.tools.rag import embedding
+        from backend.memory.tools.rag import embedding
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.embedding_queue_enabled = True
             mock_settings.embedding_queue_dsn = "sqlite:///test.db"
             with patch(
-                "backend.tools.rag.get_embedding_queue",
+                "backend.memory.tools.rag.get_embedding_queue",
                 new_callable=AsyncMock,
                 side_effect=Exception("DB connection failed"),
             ):
@@ -692,16 +692,16 @@ class TestIngestDocs:
     async def test_sensitive_files_are_filtered_before_ingestion(
         self, tmp_path: Path
     ) -> None:
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
         secret = tmp_path / ".env"
         secret.write_text("API_TOKEN=must-not-be-indexed")
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
                 with patch(
-                    "backend.services.ignore.walk_files", return_value=([secret], 0)
+                    "backend.files.ignore.walk_files", return_value=([secret], 0)
                 ):
                     result = await ingest_docs(
                         ctx=ToolContext(),
@@ -717,12 +717,12 @@ class TestIngestDocs:
     @pytest.mark.asyncio
     async def test_unsafe_path_denied(self) -> None:
         """Verifica o comportamento de unsafe path denied."""
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
             with patch(
-                "backend.tools.fs._confine",
+                "backend.workbenches.files.tools.fs._confine",
                 return_value=(None, "Access denied: outside allowed directory"),
             ):
                 result = await ingest_docs(
@@ -733,14 +733,14 @@ class TestIngestDocs:
     @pytest.mark.asyncio
     async def test_not_a_directory_returns_error(self, tmp_path: Path) -> None:
         """Verifica o comportamento de not a directory returns error."""
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
         not_dir = tmp_path / "file.txt"
         not_dir.write_text("I am a file")
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(not_dir, "")):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(not_dir, "")):
                 result = await ingest_docs(
                     ctx=ToolContext(),
                     directory_path=str(not_dir),
@@ -751,13 +751,13 @@ class TestIngestDocs:
     @pytest.mark.asyncio
     async def test_no_files_found_returns_no_files(self, tmp_path: Path) -> None:
         """Verifica o comportamento de no files found returns no files."""
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
                 with patch(
-                    "backend.services.ignore.load_ignore_spec", return_value=None
+                    "backend.files.ignore.load_ignore_spec", return_value=None
                 ):
                     result = await ingest_docs(
                         ctx=ToolContext(),
@@ -771,21 +771,21 @@ class TestIngestDocs:
     @pytest.mark.asyncio
     async def test_chunk_fail_counts_as_failure(self, tmp_path: Path) -> None:
         """Verifica o comportamento de chunk fail counts as failure."""
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
         md_file = tmp_path / "doc.md"
         md_file.write_text("# Content")
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
-                with patch("backend.services.ignore.is_ignored", return_value=False):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+                with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
-                        "backend.services.ignore.load_ignore_spec",
+                        "backend.files.ignore.load_ignore_spec",
                         return_value=None,
                     ):
                         with patch(
-                            "backend.tools.rag.embedding",
+                            "backend.memory.tools.rag.embedding",
                             AsyncMock(side_effect=Exception("embedding fail")),
                         ):
                             result = await ingest_docs(
@@ -801,19 +801,19 @@ class TestIngestDocs:
     @pytest.mark.asyncio
     async def test_gitignore_skip_counts_as_ignored(self, tmp_path: Path) -> None:
         """Covers is_ignored=True branch (lines 283-288)."""
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
         md_file = tmp_path / "ignored.md"
         md_file.write_text("# Ignored")
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
                 with patch(
-                    "backend.services.ignore.load_ignore_spec", return_value=None
+                    "backend.files.ignore.load_ignore_spec", return_value=None
                 ):
                     # All files are ignored → no_files result
-                    with patch("backend.services.ignore.is_ignored", return_value=True):
+                    with patch("backend.files.ignore.is_ignored", return_value=True):
                         result = await ingest_docs(
                             ctx=ToolContext(),
                             directory_path=str(tmp_path),
@@ -832,8 +832,8 @@ class TestIngestDocs:
         nem é varrida) e conta como 1 em skipped_ignored — antes do fix de
         performance, rglob varria a árvore inteira e contava arquivo a arquivo.
         """
-        from backend.services.ignore import ALWAYS_SKIP_DIRS
-        from backend.tools.rag import ingest_docs
+        from backend.files.ignore import ALWAYS_SKIP_DIRS
+        from backend.memory.tools.rag import ingest_docs
 
         # Cria um arquivo .py dentro de __pycache__ (dir em ALWAYS_SKIP_DIRS)
         cache_dir = tmp_path / "__pycache__"
@@ -843,15 +843,15 @@ class TestIngestDocs:
         # Cria também um arquivo .py legítimo fora de dirs ignorados
         (tmp_path / "app.py").write_text("# main app")
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
                 with patch(
-                    "backend.services.ignore.load_ignore_spec", return_value=None
+                    "backend.files.ignore.load_ignore_spec", return_value=None
                 ):
                     # Não mockamos is_ignored — usa a implementação real
                     with patch(
-                        "backend.tools.rag.embedding",
+                        "backend.memory.tools.rag.embedding",
                         AsyncMock(
                             return_value=json.dumps(
                                 {"status": "fire_and_forget", "queue_id": "q1"}
@@ -877,17 +877,17 @@ class TestIngestDocs:
         """Covers file read exception path (lines 310-316)."""
         from unittest.mock import mock_open, patch
 
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
         md_file = tmp_path / "unreadable.md"
         md_file.write_text("content")
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
-                with patch("backend.services.ignore.is_ignored", return_value=False):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+                with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
-                        "backend.services.ignore.load_ignore_spec",
+                        "backend.files.ignore.load_ignore_spec",
                         return_value=None,
                     ):
                         with patch(
@@ -909,7 +909,7 @@ class TestIngestDocs:
         self, tmp_path: Path
     ) -> None:
         """Covers else branch when embedding returns unexpected status (line 340)."""
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
         md_file = tmp_path / "doc.md"
         md_file.write_text("# Content for embedding")
@@ -917,16 +917,16 @@ class TestIngestDocs:
         # Return something that is NOT fire_and_forget
         mock_result = json.dumps({"status": "error", "reason": "queue full"})
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
-                with patch("backend.services.ignore.is_ignored", return_value=False):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+                with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
-                        "backend.services.ignore.load_ignore_spec",
+                        "backend.files.ignore.load_ignore_spec",
                         return_value=None,
                     ):
                         with patch(
-                            "backend.tools.rag.embedding",
+                            "backend.memory.tools.rag.embedding",
                             AsyncMock(return_value=mock_result),
                         ):
                             result = await ingest_docs(
@@ -943,7 +943,7 @@ class TestIngestDocs:
     async def test_ingest_chama_embedding_diretamente(self, tmp_path: Path) -> None:
         """`ingest_docs` chama `embedding` como função async direta — sem
         passar por adapter compatível com o motor de execução antigo."""
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
         md_file = tmp_path / "test.md"
         md_file.write_text("# Test\nConteúdo de teste para embedding.")
@@ -951,16 +951,16 @@ class TestIngestDocs:
         mock_result = json.dumps({"status": "fire_and_forget", "queue_id": "q1"})
         mock_emb = AsyncMock(return_value=mock_result)
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
             mock_settings.embedding_queue_enabled = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
-                with patch("backend.services.ignore.is_ignored", return_value=False):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+                with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
-                        "backend.services.ignore.load_ignore_spec",
+                        "backend.files.ignore.load_ignore_spec",
                         return_value=None,
                     ):
-                        with patch("backend.tools.rag.embedding", mock_emb):
+                        with patch("backend.memory.tools.rag.embedding", mock_emb):
                             result = await ingest_docs(
                                 ctx=ToolContext(),
                                 directory_path=str(tmp_path),
@@ -994,7 +994,7 @@ class TestIngestDocs:
         shutil.copy(assets / "sample.xlsx", tmp_path / "sample.xlsx")
         shutil.copy(assets / "corrupted.pdf", tmp_path / "corrupted.pdf")
 
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
         capturado: list[str] = []
 
@@ -1005,15 +1005,15 @@ class TestIngestDocs:
             capturado.append(text)
             return json.dumps({"status": "fire_and_forget", "queue_id": "q1"})
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.tools.fs._confine", return_value=(tmp_path, "")):
-                with patch("backend.services.ignore.is_ignored", return_value=False):
+            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+                with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
-                        "backend.services.ignore.load_ignore_spec",
+                        "backend.files.ignore.load_ignore_spec",
                         return_value=None,
                     ):
-                        with patch("backend.tools.rag.embedding", _fake_embedding):
+                        with patch("backend.memory.tools.rag.embedding", _fake_embedding):
                             result = await ingest_docs(
                                 ctx=ToolContext(),
                                 directory_path=str(tmp_path),
@@ -1039,8 +1039,8 @@ class TestIngestDocs:
         (`resolve_within_workspace`), não a checagem leve de
         `is_safe_file_path`. Sem mockar `_confine`: workspace real
         confinado a `tmp_path`, tenta escapar via `..` de verdade."""
-        from backend.vtypes import Workspace
-        from backend.workspace import workspace as ws_mod
+        from backend.core.types import Workspace
+        from backend.files.workspace import workspace as ws_mod
 
         ws = Workspace(
             id="testws",
@@ -1056,9 +1056,9 @@ class TestIngestDocs:
             lambda wid: ws if wid == "testws" else None,
         )
 
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
             result = await ingest_docs(
                 ctx=ToolContext(workspace_id="testws"),
@@ -1075,8 +1075,8 @@ class TestIngestDocs:
         """Regressão: path legítimo (relativo, dentro do workspace) segue
         indexando normalmente com a defesa forte — não é só o caminho de
         rejeição que muda."""
-        from backend.vtypes import Workspace
-        from backend.workspace import workspace as ws_mod
+        from backend.core.types import Workspace
+        from backend.files.workspace import workspace as ws_mod
 
         (tmp_path / "docs").mkdir()
         (tmp_path / "docs" / "a.md").write_text("# A")
@@ -1095,12 +1095,12 @@ class TestIngestDocs:
             lambda wid: ws if wid == "testws" else None,
         )
 
-        from backend.tools.rag import ingest_docs
+        from backend.memory.tools.rag import ingest_docs
 
-        with patch("backend.tools.rag.settings") as mock_settings:
+        with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
             with patch(
-                "backend.tools.rag.embedding",
+                "backend.memory.tools.rag.embedding",
                 AsyncMock(
                     return_value=json.dumps(
                         {"status": "fire_and_forget", "queue_id": "q1"}
@@ -1125,7 +1125,7 @@ class TestManageRetriever:
     @pytest.mark.asyncio
     async def test_delete_without_source_errors_early(self) -> None:
         """Verifica o comportamento de delete without source errors early."""
-        from backend.tools.rag import manage_retriever
+        from backend.memory.tools.rag import manage_retriever
 
         result = await manage_retriever(action="delete", collection="web_cache")
         data = json.loads(result)
@@ -1135,7 +1135,7 @@ class TestManageRetriever:
     @pytest.mark.asyncio
     async def test_purge_drops_table(self) -> None:
         """Verifica o comportamento de purge drops table."""
-        from backend.tools.rag import manage_retriever
+        from backend.memory.tools.rag import manage_retriever
 
         mock_backend = AsyncMock()
         with patch(
@@ -1150,7 +1150,7 @@ class TestManageRetriever:
     @pytest.mark.asyncio
     async def test_list_missing_collection(self) -> None:
         """Verifica o comportamento de list missing collection."""
-        from backend.tools.rag import manage_retriever
+        from backend.memory.tools.rag import manage_retriever
 
         mock_backend = AsyncMock()
         mock_backend.list_rows = AsyncMock(return_value=[])
@@ -1184,7 +1184,7 @@ class TestManageRetriever:
     async def test_list_returns_documents_via_pandas(self) -> None:
         """Erro/borda coberto no mesmo teste: metadata sem 'source' cai no
         fallback vazio em vez de KeyError."""
-        from backend.tools.rag import manage_retriever
+        from backend.memory.tools.rag import manage_retriever
 
         mock_backend = self._mock_backend_with_rows(
             [
@@ -1212,7 +1212,7 @@ class TestManageRetriever:
     @pytest.mark.asyncio
     async def test_delete_matches_by_source_via_pandas(self) -> None:
         """Delete filtra por substring case-insensitive no source/url/title."""
-        from backend.tools.rag import manage_retriever
+        from backend.memory.tools.rag import manage_retriever
 
         mock_backend = self._mock_backend_with_rows(
             [
@@ -1239,7 +1239,7 @@ class TestManageRetriever:
     @pytest.mark.asyncio
     async def test_delete_no_match_via_pandas(self) -> None:
         """Delete sem match retorna no_match, sem chamar backend.delete."""
-        from backend.tools.rag import manage_retriever
+        from backend.memory.tools.rag import manage_retriever
 
         mock_backend = self._mock_backend_with_rows([{"source": "guides/manual.md"}])
         with patch(
@@ -1262,12 +1262,12 @@ class TestManageRetriever:
 class TestBuildReranker:
     def test_cohere_without_key_returns_none(self) -> None:
         """Verifica o comportamento de cohere without key returns none."""
-        from backend.tools.rag import _build_reranker
+        from backend.memory.tools.rag import _build_reranker
 
         with (
-            patch("backend.tools.rag.settings") as ms,
+            patch("backend.memory.tools.rag.settings") as ms,
             patch(
-                "backend.tools.rag._rag_runtime",
+                "backend.memory.tools.rag._rag_runtime",
                 return_value={
                     "reranker_enabled": True,
                     "rerank_model": "cohere:rerank-v4",
@@ -1280,12 +1280,12 @@ class TestBuildReranker:
 
     def test_voyage_without_key_returns_none(self) -> None:
         """Verifica o comportamento de voyage without key returns none."""
-        from backend.tools.rag import _build_reranker
+        from backend.memory.tools.rag import _build_reranker
 
         with (
-            patch("backend.tools.rag.settings") as ms,
+            patch("backend.memory.tools.rag.settings") as ms,
             patch(
-                "backend.tools.rag._rag_runtime",
+                "backend.memory.tools.rag._rag_runtime",
                 return_value={
                     "reranker_enabled": True,
                     "rerank_model": "voyage:rerank-2",
@@ -1298,12 +1298,12 @@ class TestBuildReranker:
 
     def test_unknown_type_returns_none(self) -> None:
         """Verifica o comportamento de unknown type returns none."""
-        from backend.tools.rag import _build_reranker
+        from backend.memory.tools.rag import _build_reranker
 
         with (
-            patch("backend.tools.rag.settings"),
+            patch("backend.memory.tools.rag.settings"),
             patch(
-                "backend.tools.rag._rag_runtime",
+                "backend.memory.tools.rag._rag_runtime",
                 return_value={
                     "reranker_enabled": True,
                     "rerank_model": "desconhecido:modelo",
@@ -1316,12 +1316,12 @@ class TestBuildReranker:
         """Erro/borda: qualquer falha ao montar o client nativo (ex.: key
         vazia detectada dentro do construtor) é capturada e vira None, nunca
         propaga pro chamador de `_build_reranker`."""
-        from backend.tools.rag import _build_reranker
+        from backend.memory.tools.rag import _build_reranker
 
         with (
-            patch("backend.tools.rag.settings") as ms,
+            patch("backend.memory.tools.rag.settings") as ms,
             patch(
-                "backend.tools.rag._rag_runtime",
+                "backend.memory.tools.rag._rag_runtime",
                 return_value={
                     "reranker_enabled": True,
                     "rerank_model": "cohere:rerank-v4",
@@ -1337,13 +1337,13 @@ class TestBuildReranker:
 
     def test_voyage_with_key_returns_voyage_reranker(self) -> None:
         """Verifica o comportamento de voyage with key returns voyage reranker."""
-        from backend.llm.voyage.rerank import VectoraVoyageRerank
-        from backend.tools.rag import _build_reranker
+        from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
+        from backend.memory.tools.rag import _build_reranker
 
         with (
-            patch("backend.tools.rag.settings") as ms,
+            patch("backend.memory.tools.rag.settings") as ms,
             patch(
-                "backend.tools.rag._rag_runtime",
+                "backend.memory.tools.rag._rag_runtime",
                 return_value={
                     "reranker_enabled": True,
                     "rerank_model": "voyage:rerank-2",
@@ -1363,11 +1363,11 @@ class TestBuildReranker:
     def test_reranker_disabled_returns_none(self) -> None:
         # reranker_enabled=False nos settings de runtime → sem rerank (None).
         """Verifica o comportamento de reranker disabled returns none."""
-        from backend.tools import rag as rag_mod
-        from backend.tools.rag import _build_reranker
+        from backend.memory.tools import rag as rag_mod
+        from backend.memory.tools.rag import _build_reranker
 
         with (
-            patch("backend.tools.rag.settings") as ms,
+            patch("backend.memory.tools.rag.settings") as ms,
             patch.object(
                 rag_mod,
                 "_rag_runtime",
@@ -1379,12 +1379,12 @@ class TestBuildReranker:
             assert _build_reranker() is None
 
     def test_model_id_selects_provider_without_provider_preference(self) -> None:
-        from backend.tools import rag as rag_mod
-        from backend.tools.rag import _build_reranker
+        from backend.memory.tools import rag as rag_mod
+        from backend.memory.tools.rag import _build_reranker
 
         cohere_reranker = object()
         with (
-            patch("backend.tools.rag.settings"),
+            patch("backend.memory.tools.rag.settings"),
             patch.object(
                 rag_mod,
                 "_rag_runtime",

@@ -13,8 +13,8 @@ from typing import NoReturn
 
 import pytest
 
-from backend.api import server as server_mod
-from backend.services.license import LicenseError, LicenseStatusInfo
+from backend.host.http import server as server_mod
+from backend.onboarding.license import LicenseError, LicenseStatusInfo
 
 
 def _run_one_iteration(
@@ -22,7 +22,7 @@ def _run_one_iteration(
     validate: Callable[..., Awaitable[LicenseStatusInfo]],
 ) -> list[str]:
     """Executa exatamente 1 iteração do loop (cancela no primeiro sleep)."""
-    from backend.services import license as lic
+    from backend.onboarding import license as lic
 
     monkeypatch.setattr(lic, "validate_license_async", validate)
 
@@ -43,7 +43,7 @@ def _run_one_iteration(
 
 
 def test_loop_sucesso_dorme_6h(monkeypatch: pytest.MonkeyPatch) -> None:
-    from backend.services.license import LicenseStatusInfo
+    from backend.onboarding.license import LicenseStatusInfo
 
     async def ok[**P](*_args: P.args, **kw: P.kwargs) -> LicenseStatusInfo:
         return LicenseStatusInfo(

@@ -8,7 +8,7 @@ import tomllib
 from pathlib import Path
 from typing import TypedDict
 
-from backend.version import __version__
+from backend.core.version import __version__
 
 _MONOREPO_ROOT = Path(__file__).resolve().parents[2]
 _RELEASE_LINES = _MONOREPO_ROOT / ".github" / "release-lines.json"

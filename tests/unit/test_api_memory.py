@@ -21,8 +21,8 @@ from fastapi import Response
 from fastapi.testclient import TestClient
 from starlette.middleware.base import _StreamingResponse
 
-from backend.persistence.native.store import Item
-from backend.testing.mocks import NativeInMemoryStore
+from backend.storage.persistence.native.store import Item
+from backend.core.testing.mocks import NativeInMemoryStore
 from tests.json_values import dig
 
 
@@ -45,9 +45,9 @@ def client(
         """Executa a operação  fake get store."""
         return store
 
-    monkeypatch.setattr("backend.services.agent_factory.get_store", _fake_get_store)
+    monkeypatch.setattr("backend.chat.agent_factory.get_store", _fake_get_store)
 
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     tc = TestClient(app)
@@ -205,9 +205,9 @@ class TestMemorySharedStoreWithAgent:
     ) -> None:
         """Verifica o comportamento de memory saved via agent tool appears in api."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import save_memory
+        from backend.memory.tools.memory import save_memory
 
-        monkeypatch.setattr("backend.tools.memory._get_store", lambda ctx: store)
+        monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: store)
 
         await save_memory(
             ctx=ToolContext(user_id="local"),
@@ -230,9 +230,9 @@ class TestMemorySharedStoreWithAgent:
         painel, ao informar o workspace ativo, precisa listar essa memória
         (antes ficava vazio por ler o namespace ``local``)."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import save_memory
+        from backend.memory.tools.memory import save_memory
 
-        monkeypatch.setattr("backend.tools.memory._get_store", lambda ctx: store)
+        monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: store)
 
         await save_memory(
             ctx=ToolContext(user_id="local", workspace_id="40af66d6"),
@@ -261,9 +261,9 @@ class TestMemorySharedStoreWithAgent:
     ) -> None:
         """Verifica o comportamento de memory created via api is visible to agent tool."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import get_memory
+        from backend.memory.tools.memory import get_memory
 
-        monkeypatch.setattr("backend.tools.memory._get_store", lambda ctx: store)
+        monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: store)
 
         client.post("/memory", json={"key": "from_api", "content": "salvo pelo painel"})
 
@@ -277,9 +277,9 @@ class TestMemorySharedStoreWithAgent:
     ) -> None:
         """Conteúdo marcado como não confiável permanece não confiável."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import save_memory
+        from backend.memory.tools.memory import save_memory
 
-        monkeypatch.setattr("backend.tools.memory._get_store", lambda ctx: store)
+        monkeypatch.setattr("backend.memory.tools.memory._get_store", lambda ctx: store)
         ctx = ToolContext(user_id="local", _extra={"untrusted_content": True})
         result = await save_memory(
             ctx=ctx,
@@ -309,7 +309,7 @@ async def test_scoped_dashboard_reads_and_deletes_legacy_memories(
 
     from fastapi import FastAPI, Request
 
-    from backend.api.handlers import memory
+    from backend.memory.http.handlers import memory
 
     app = FastAPI()
     app.include_router(memory.router)
@@ -327,7 +327,7 @@ async def test_scoped_dashboard_reads_and_deletes_legacy_memories(
         return store
 
     monkeypatch.setattr(memory, "_store", get_store)
-    monkeypatch.setattr("backend.workspace.skills.list_skills", lambda _uid: [])
+    monkeypatch.setattr("backend.mcp.skills.skills.list_skills", lambda _uid: [])
     scoped = ["user", "alice"]
     if org_id:
         scoped.extend(("org", org_id))
@@ -399,7 +399,7 @@ async def test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_sc
 
     from fastapi import FastAPI, Request
 
-    from backend.api.handlers import memory
+    from backend.memory.http.handlers import memory
 
     app = FastAPI()
     app.include_router(memory.router)
@@ -459,7 +459,7 @@ async def test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(
 
     from fastapi import FastAPI, Request
 
-    from backend.api.handlers import memory
+    from backend.memory.http.handlers import memory
 
     app = FastAPI()
     app.include_router(memory.router)

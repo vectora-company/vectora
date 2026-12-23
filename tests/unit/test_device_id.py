@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from backend.rbac.device_id import validate_device_id
+from backend.identity.device_id import validate_device_id
 
 
 def test_validate_device_id_accepts_only_opaque_uuid_format() -> None:

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from backend.services import win_job_object
+from backend.host.desktop import win_job_object
 
 
 def test_create_job_object_happy_path() -> None:

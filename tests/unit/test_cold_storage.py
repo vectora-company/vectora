@@ -5,11 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.services.cold_storage import (
-    ColdArchive,
-    export_cold_archive,
-    read_cold_archive,
-)
+from backend.storage.cold_storage import ColdArchive, export_cold_archive, read_cold_archive
 
 
 def test_cold_archive_round_trip_is_hashed_and_rehydratable(tmp_path: Path) -> None:

@@ -1,7 +1,7 @@
 """Testes unitários para sanitização e mascaramento de segredos em contratos."""
 
-from backend.contracts.redaction import redact_payload, redact_string
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.core.contracts.redaction import redact_payload, redact_string
+from backend.core.types.contracts import JsonObject, JsonValue
 from tests.json_values import as_object, dig
 
 

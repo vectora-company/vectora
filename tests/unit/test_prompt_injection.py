@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-from backend.services.prompt_injection import (
-    envelope_untrusted,
-    envelope_workspace_context,
-)
+from backend.chat.prompt_injection import envelope_untrusted, envelope_workspace_context
 
 
 class TestEnvelopeUntrusted:

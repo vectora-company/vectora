@@ -24,7 +24,7 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.tools import homeassistant as ha
+from backend.integrations.homeassistant.tools import homeassistant as ha
 from tests.json_values import as_object
 
 _RealAsyncClient = httpx.AsyncClient
@@ -238,14 +238,14 @@ class TestAprovacaoHumana:
         `ha_call_service` destranca porta e desliga alarme — não há "desfazer"
         no mundo físico, ao contrário de um arquivo que volta pelo git.
         """
-        from backend.engine.hitl import REQUIRE_APPROVAL
+        from backend.chat.hitl.hitl import REQUIRE_APPROVAL
 
         assert "ha_call_service" in REQUIRE_APPROVAL
         for leitura in ("ha_list_entities", "ha_get_state", "ha_list_services"):
             assert leitura not in REQUIRE_APPROVAL
 
     def test_as_quatro_tools_chegam_no_agente(self) -> None:
-        from backend.nodes.tools import ALL_TOOLS
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         nomes = {t.name for t in ALL_TOOLS}
         assert {
@@ -260,7 +260,7 @@ class TestAprovacaoHumana:
         pro schema OpenAI-function exposto ao LLM/providers — um parâmetro
         `Any` sem `type` resolvido quebra o Cohere v2, que exige `type`
         sempre presente (string ou array de strings)."""
-        from backend.nodes.tools import ALL_TOOLS
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         alvo = {
             "ha_list_entities",
@@ -288,7 +288,7 @@ class TestCatalogoDeIntegracao:
     def test_home_assistant_aparece_com_os_dois_campos(self) -> None:
         """Sem `extra_vars` a UI pediria só o token e a URL ficaria sem onde
         ser preenchida — a integração nasceria inutilizável."""
-        from backend.api.handlers.oauth import INTEGRATIONS_REGISTRY
+        from backend.auth.http.handlers.oauth import INTEGRATIONS_REGISTRY
 
         entrada = next(i for i in INTEGRATIONS_REGISTRY if i["id"] == "home-assistant")
 
@@ -299,7 +299,7 @@ class TestCatalogoDeIntegracao:
     def test_credencial_salva_pela_ui_chega_no_processo(self) -> None:
         """Erro/borda do bug do Connect: gravar só no banco por-usuário deixa
         `os.environ` sem a credencial e a tool segue "não configurada"."""
-        from backend.services.env_keys import RUNTIME_ENV_KEYS
+        from backend.auth.env_keys import RUNTIME_ENV_KEYS
 
         assert "HOME_ASSISTANT_TOKEN" in RUNTIME_ENV_KEYS
         assert "HOME_ASSISTANT_URL" in RUNTIME_ENV_KEYS

@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from backend.tools import jira
+from backend.integrations.jira.tools import jira
 from backend.tools.context import ToolContext
 
 
@@ -15,7 +15,7 @@ from backend.tools.context import ToolContext
 async def test_jira_oauth_seleciona_site_sem_enviar_token_ao_dominio_configurado(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.rbac import auth
+    from backend.auth.rbac import auth
 
     monkeypatch.setattr(
         jira, "integration_token", AsyncMock(return_value=("token", True))
@@ -56,7 +56,7 @@ async def test_jira_oauth_seleciona_site_sem_enviar_token_ao_dominio_configurado
 async def test_jira_oauth_recusa_sites_ambiguos(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.rbac import auth
+    from backend.auth.rbac import auth
 
     monkeypatch.setattr(
         jira, "integration_token", AsyncMock(return_value=("token", True))
