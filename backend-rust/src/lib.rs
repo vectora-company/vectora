@@ -122,6 +122,7 @@ impl Host {
             vectora_scheduling::MODULE,
             vectora_sandbox::MODULE,
             vectora_onboarding::MODULE,
+            vectora_integrations::MODULE,
         ])
         .expect("registro de módulos sem duplicatas")
     }
