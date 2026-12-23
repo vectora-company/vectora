@@ -20,6 +20,7 @@ vectora-protocol = { path = "../protocol/vectora" }
 vectora-transfer = { path = "../protocol/transfer/rust" }
 base64 = "0.22"
 vectora-core = { path = "crates/vectora-core" }
+vectora-auth = { path = "crates/vectora-auth" }
 vectora-settings = { path = "crates/vectora-settings" }
 
 [target.'cfg(unix)'.dependencies]
