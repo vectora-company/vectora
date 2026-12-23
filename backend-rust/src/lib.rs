@@ -106,7 +106,7 @@ impl Host {
     /// Cada crate de módulo entra aqui no seu PR; capacidade com dono
     /// Python continua terceirizada pela ponte até a crate amadurecer.
     pub fn module_registry() -> vectora_core::Registry {
-        vectora_core::Registry::new(vec![vectora_core::registry::MODULE])
+        vectora_core::Registry::new(vec![vectora_core::registry::MODULE, vectora_settings::MODULE])
             .expect("registro de módulos sem duplicatas")
     }
 
