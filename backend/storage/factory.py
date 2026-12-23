@@ -207,22 +207,33 @@ async def get_vector_store(
     return table
 
 
+def _engine_embeddings(
+    provider: str, model: str, *, base_url: str | None = None, api_key: str | None = None
+) -> _ConfiguredEmbeddings:
+    """Embeddings executados pela Engine; Google segue lacuna declarada."""
+    from backend.engine_binding.core import provider_settings
+    from backend.engine_binding.llm import EMBEDDING_PROTOCOLS, EngineEmbeddings
+
+    protocol = EMBEDDING_PROTOCOLS[provider]
+    embeddings = EngineEmbeddings(
+        model=model,
+        settings=provider_settings(protocol, base_url=base_url, api_key=api_key),
+    )
+    return _ConfiguredEmbeddings(embeddings, provider, model)
+
+
 def _build_cohere_embeddings(
     model_override: str | None = None,
 ) -> _ConfiguredEmbeddings | None:
     """``VectoraCohereEmbeddings`` (nativo) se a key Cohere estiver configurada."""
     try:
-        from backend.llm.cohere.client import CohereClient
-        from backend.llm.cohere.embeddings import VectoraCohereEmbeddings
         from backend.settings import settings as _s
 
         key = _s.get_cohere_api_key()
         model = model_override or _s.embedding_model
         if not key or not model:
             return None
-
-        embeddings = VectoraCohereEmbeddings(model=model, client=CohereClient(key))
-        return _ConfiguredEmbeddings(embeddings, "cohere", model)
+        return _engine_embeddings("cohere", model, api_key=key)
     except Exception:
         return None
 
@@ -232,18 +243,12 @@ def _build_openai_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """Embeddings via a credencial OpenAI já usada pelo provider de chat."""
     try:
-        from backend.llm.openai.client import OpenAIClient
-        from backend.llm.openai.embeddings import VectoraOpenAIEmbeddings
         from backend.settings import settings as _s
 
         model = model_override or _s.openai_embedding_model
         if not _s.openai_api_key or not model:
             return None
-        return _ConfiguredEmbeddings(
-            VectoraOpenAIEmbeddings(model, OpenAIClient(_s.openai_api_key)),
-            "openai",
-            model,
-        )
+        return _engine_embeddings("openai", model, api_key=_s.openai_api_key)
     except Exception:
         logger.warning(
             "storage/factory: falha ao montar embeddings OpenAI", exc_info=True
@@ -280,17 +285,13 @@ def _build_voyage_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """``VectoraVoyageEmbeddings`` (nativo) se a key VoyageAI estiver configurada."""
     try:
-        from backend.llm.voyage.client import VoyageClient
-        from backend.llm.voyage.embeddings import VectoraVoyageEmbeddings
         from backend.settings import settings as _s
 
         key = _s.voyage_api_key
         model = model_override or _s.voyage_embedding_model
         if not key or not model:
             return None
-
-        embeddings = VectoraVoyageEmbeddings(model=model, client=VoyageClient(key))
-        return _ConfiguredEmbeddings(embeddings, "voyage", model)
+        return _engine_embeddings("voyage", model, api_key=key)
     except Exception:
         return None
 
@@ -302,21 +303,17 @@ def _build_ollama_embeddings(
     ``ollama_embedding_model`` (ou ``model_override``, vindo de
     ``rag_settings.embed_model`` em runtime) estiver configurado."""
     try:
-        from backend.llm.ollama.client import OllamaClient
-        from backend.llm.ollama.embeddings import OllamaEmbeddings
         from backend.settings import settings as _s
 
         model = model_override or _s.ollama_embedding_model
         if not model:
             return None
-
-        embeddings = OllamaEmbeddings(
-            model=model,
-            client=OllamaClient(
-                base_url=_s.ollama_base_url or "http://127.0.0.1:11434"
-            ),
+        return _engine_embeddings(
+            "ollama",
+            model,
+            base_url=_s.ollama_base_url or "http://127.0.0.1:11434",
+            api_key=_s.ollama_api_key,
         )
-        return _ConfiguredEmbeddings(embeddings, "ollama", model)
     except Exception:
         return None
 
@@ -329,20 +326,13 @@ def _build_openrouter_embeddings(
     `usage.cost`, que o `OpenAIEmbeddings` com base_url trocado descartava.
     ``model_override`` vem de ``rag_settings.embed_model`` em runtime."""
     try:
-        from backend.llm.openrouter.client import OpenRouterClient
-        from backend.llm.openrouter.embeddings import OpenRouterEmbeddings
         from backend.settings import settings as _s
 
         key = _s.openrouter_api_key
         model = model_override or _s.openrouter_embedding_model
         if not key or not model:
             return None
-
-        embeddings = OpenRouterEmbeddings(
-            model=model,
-            client=OpenRouterClient(api_key=key),
-        )
-        return _ConfiguredEmbeddings(embeddings, "openrouter", model)
+        return _engine_embeddings("openrouter", model, api_key=key)
     except Exception:
         return None
 
@@ -352,8 +342,6 @@ def _build_llamacpp_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """Usa o endpoint OpenAI-compatible de embeddings do llama.cpp."""
     try:
-        from backend.llm.openai.client import OpenAIClient
-        from backend.llm.openai.embeddings import VectoraOpenAIEmbeddings
         from backend.settings import settings as _s
 
         model = model_override
@@ -363,9 +351,8 @@ def _build_llamacpp_embeddings(
         base_url = base_url.rstrip("/")
         if not base_url.endswith("/v1"):
             base_url += "/v1"
-        client = OpenAIClient(_s.llamacpp_api_key or "local", base_url=base_url)
-        return _ConfiguredEmbeddings(
-            VectoraOpenAIEmbeddings(model, client), "llamacpp", model
+        return _engine_embeddings(
+            "llamacpp", model, base_url=base_url, api_key=_s.llamacpp_api_key
         )
     except Exception:
         logger.warning(
@@ -380,12 +367,8 @@ def _build_openai_compatible_embeddings(
     """Adapter de embeddings OpenAI-compatible para routers/runtime locais."""
     if not base_url or not model:
         return None
-    from backend.llm.openai.client import OpenAIClient
-    from backend.llm.openai.embeddings import VectoraOpenAIEmbeddings
-
-    client = OpenAIClient(api_key or "local", base_url=base_url.rstrip("/"))
-    return _ConfiguredEmbeddings(
-        VectoraOpenAIEmbeddings(model, client), provider, model
+    return _engine_embeddings(
+        provider, model, base_url=base_url.rstrip("/"), api_key=api_key or None
     )
 
 

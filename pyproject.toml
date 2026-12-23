@@ -112,6 +112,7 @@ dependencies = [
     "psutil>=7.2.2",
     # Métrica NVIDIA por processo do Evaluation Lab; NVML indisponível é reportado como tal.
     "nvidia-ml-py>=13.615.71",
+    "vectora-engine==0.1.0",
 ]
 
 [project.scripts]
@@ -504,3 +505,6 @@ constraint-dependencies = [
     "pyasn1>=0.6.5",
     "setuptools>=84.1.0",
 ]
+
+[tool.uv.sources]
+vectora-engine = { git = "https://github.com/vectora-company/engine", rev = "31d66eb", subdirectory = "bindings/python" }

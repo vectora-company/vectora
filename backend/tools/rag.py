@@ -29,15 +29,14 @@ from backend.vtypes.services import RagSettings
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from backend.engine_binding.llm import EngineRerank
     from backend.llm.cohere.rerank import VectoraCohereRerank
     from backend.llm.openrouter.rerank import OpenRouterRerank
     from backend.llm.voyage.rerank import VectoraVoyageRerank
     from backend.storage.vectorstore.base import VectorStoreBackend
     from backend.vtypes.rerank import RagHit
 
-    type Reranker = (
-        SystemOneRerank | VectoraCohereRerank | VectoraVoyageRerank | OpenRouterRerank
-    )
+    type Reranker = SystemOneRerank | EngineRerank
     from backend.llm.systemone.harness import SystemOneHarness
 
 try:
@@ -61,20 +60,18 @@ def _is_quota_error(err: str) -> bool:
     )
 
 
-def _build_cohere_reranker(
-    model_override: str | None = None,
-) -> VectoraCohereRerank | None:
-    """``VectoraCohereRerank`` (nativo) se a key Cohere estiver configurada."""
+def _build_cohere_reranker(model_override: str | None = None) -> EngineRerank | None:
+    """Rerank Cohere executado pela Engine."""
     try:
-        from backend.llm.cohere.client import CohereClient
-        from backend.llm.cohere.rerank import VectoraCohereRerank
+        from backend.engine_binding.core import provider_settings
+        from backend.engine_binding.llm import EngineRerank
 
         key = settings.get_cohere_api_key()
         if not key:
             return None
-        return VectoraCohereRerank(
+        return EngineRerank(
             model=model_override or settings.reranker_model,
-            client=CohereClient(key),
+            settings=provider_settings("cohere", api_key=key),
             top_n=int(_rag_runtime().get("reranker_top_k", settings.reranker_top_k)),
         )
     except Exception:
@@ -82,46 +79,36 @@ def _build_cohere_reranker(
         return None
 
 
-def _build_voyage_reranker(
-    model_override: str | None = None,
-) -> VectoraVoyageRerank | None:
-    """``VectoraVoyageRerank`` (nativo) se a key Voyage estiver configurada."""
+def _build_voyage_reranker(model_override: str | None = None) -> EngineRerank | None:
+    """Rerank Voyage executado pela Engine."""
     try:
-        from backend.llm.voyage.client import VoyageClient
-        from backend.llm.voyage.rerank import VectoraVoyageRerank
+        from backend.engine_binding.core import provider_settings
+        from backend.engine_binding.llm import EngineRerank
 
-        key = settings.voyage_api_key
-        if not key:
+        if not settings.voyage_api_key:
             return None
-        return VectoraVoyageRerank(
+        return EngineRerank(
             model=model_override or settings.voyage_rerank_model,
-            client=VoyageClient(key),
-            top_k=int(_rag_runtime().get("reranker_top_k", settings.reranker_top_k)),
+            settings=provider_settings("voyage", api_key=settings.voyage_api_key),
+            top_n=int(_rag_runtime().get("reranker_top_k", settings.reranker_top_k)),
         )
     except Exception:
         logger.warning("rag: falha ao montar reranker Voyage", exc_info=True)
         return None
 
 
-def _build_openrouter_reranker(
-    model_override: str | None = None,
-) -> OpenRouterRerank | None:
-    """``OpenRouterRerank`` se a key e o modelo estão configurados, senão None.
-
-    O modelo vem de ``configured_gateway_model`` (escolha da UI ganha do env),
-    mesmo caminho das demais capacidades de gateway.
-    """
+def _build_openrouter_reranker(model_override: str | None = None) -> EngineRerank | None:
+    """Rerank OpenRouter executado pela Engine."""
     try:
-        from backend.llm.openrouter.client import OpenRouterClient
-        from backend.llm.openrouter.rerank import OpenRouterRerank
+        from backend.engine_binding.core import provider_settings
+        from backend.engine_binding.llm import EngineRerank
 
-        key = settings.openrouter_api_key
         model = model_override or settings.openrouter_rerank_model
-        if not key or not model:
+        if not settings.openrouter_api_key or not model:
             return None
-        return OpenRouterRerank(
+        return EngineRerank(
             model=model,
-            client=OpenRouterClient(api_key=key),
+            settings=provider_settings("open_router", api_key=settings.openrouter_api_key),
             top_n=int(_rag_runtime().get("reranker_top_k", settings.reranker_top_k)),
         )
     except Exception:
@@ -129,29 +116,21 @@ def _build_openrouter_reranker(
         return None
 
 
-def _build_llamacpp_reranker(
-    model_override: str | None = None,
-) -> OpenRouterRerank | None:
-    """Consome o endpoint Jina-compatible /v1/rerank do llama-server."""
+def _build_llamacpp_reranker(model_override: str | None = None) -> EngineRerank | None:
+    """Rerank llama-server executado pela Engine."""
     try:
-        from backend.llm.openrouter.client import OpenRouterClient
-        from backend.llm.openrouter.rerank import OpenRouterRerank
+        from backend.engine_binding.core import provider_settings
+        from backend.engine_binding.llm import EngineRerank
 
-        base_url = settings.llamacpp_base_url
-        model = model_override
-        if not base_url or not model:
+        if not settings.llamacpp_base_url or not model_override:
             return None
-        # llama.cpp aceita autenticação opcional; sem chave configurada, o
-        # bearer local é ignorado por servidores sem autenticação habilitada.
-        client = OpenRouterClient(
-            api_key=settings.llamacpp_api_key or "local",
-            base_url=base_url.rstrip("/").removesuffix("/v1") + "/v1",
-            require_api_key=False,
-            include_attribution=False,
-        )
-        return OpenRouterRerank(
-            model=model,
-            client=client,
+        return EngineRerank(
+            model=model_override,
+            settings=provider_settings(
+                "llama_server",
+                base_url=settings.llamacpp_base_url,
+                api_key=settings.llamacpp_api_key,
+            ),
             top_n=int(_rag_runtime().get("reranker_top_k", settings.reranker_top_k)),
         )
     except Exception:

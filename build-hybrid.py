@@ -41,6 +41,7 @@ COLLECT_ALL = [
     # A análise estática do PyInstaller não enxerga essa descoberta.
     "tiktoken",
     "tiktoken_ext",
+    "vectora_engine",
 ]
 
 # Módulos que precisam de hidden-import adicional além do collect-all.

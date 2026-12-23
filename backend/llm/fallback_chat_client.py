@@ -118,172 +118,81 @@ async def _ensure_managed_llamacpp() -> None:
         )
 
 
-def load_chat_client(model_id: str) -> ChatClient:  # noqa: PLR0911
-    """Resolve `"provider:model"` pro chat client nativo do provider.
+def load_chat_client(model_id: str) -> ChatClient:
+    """Resolve ``provider:model`` para o cliente de chat da Engine.
 
-    Espelha `backend/services/utils.py::_build_concrete_model`, mas devolve
-    um `ChatClient` (Protocol nativo) em vez de `BaseChatModel`.
+    Protocolos nativos e transporte compatível com OpenAI são executados
+    pela Engine. Seleção de modelo, credenciais, sidecar gerenciado e a
+    troca explícita de visão continuam no host.
     """
-
+    from backend.engine_binding.core import provider_settings
+    from backend.engine_binding.llm import NATIVE_CHAT_PROTOCOLS, EngineChatClient
     from backend.services.env import get_env
+    from backend.settings import settings
 
     provider, _sep, model_name = model_id.partition(":")
     provider = provider.replace("-", "_")
-
-    match provider:
-        case "openai":
-            from backend.llm.openai.chat_client import OpenAIChatClient
-            from backend.llm.openai.client import OpenAIClient
-
-            return OpenAIChatClient(
-                model=model_name,
-                client=OpenAIClient(
-                    api_key=get_env("OPENAI_API_KEY"),
-                    organization=os.getenv("OPENAI_ORGANIZATION") or None,
-                    project=os.getenv("OPENAI_PROJECT") or None,
-                ),
+    native = NATIVE_CHAT_PROTOCOLS.get(provider)
+    if native is not None:
+        keys = {
+            "openai": get_env("OPENAI_API_KEY"),
+            "anthropic": get_env("ANTHROPIC_API_KEY"),
+            "cohere": get_env("COHERE_API_KEY"),
+            "google_genai": get_env("GOOGLE_API_KEY"),
+            "ollama": settings.ollama_api_key,
+        }
+        base_url = (
+            settings.ollama_base_url or "http://127.0.0.1:11434"
+            if provider == "ollama"
+            else None
+        )
+        return EngineChatClient(
+            model=model_name,
+            settings=provider_settings(
+                native, base_url=base_url, api_key=keys.get(provider)
+            ),
+            native=True,
+            media_model_id=model_id,
+        )
+    compatible: dict[str, tuple[str | None, str | None]] = {
+        "openrouter": ("https://openrouter.ai/api/v1", get_env("OPENROUTER_API_KEY")),
+        "nine_router": (settings.nine_router_base_url, settings.nine_router_api_key),
+        "llamacpp": (
+            settings.llamacpp_base_url or "http://127.0.0.1:18080/v1",
+            settings.llamacpp_api_key,
+        ),
+        "dmr": (settings.dmr_base_url, None),
+    }
+    if provider in compatible:
+        base_url, api_key = compatible[provider]
+        if provider == "openrouter" and not api_key:
+            raise ValueError(
+                "OPENROUTER_API_KEY não configurado. Adicione ao seu .env "
+                "para usar o provider openrouter."
             )
-        case "anthropic":
-            from backend.llm.anthropic.chat_client import AnthropicChatClient
-            from backend.llm.anthropic.client import AnthropicClient
-
-            return AnthropicChatClient(
-                model=model_name,
-                client=AnthropicClient(api_key=get_env("ANTHROPIC_API_KEY")),
+        if provider == "nine_router" and (not base_url or not api_key):
+            raise ValueError(
+                "9Router não configurado. Defina nine_router_base_url e "
+                "nine_router_api_key nas Settings (Environment Router) "
+                "para usar o provider nine_router."
             )
-        case "cohere":
-            from backend.llm.cohere.chat_client import CohereChatClient
-            from backend.llm.cohere.client import CohereClient
-
-            return CohereChatClient(
-                model=model_name,
-                client=CohereClient(api_key=get_env("COHERE_API_KEY")),
-            )
-        case "google_genai":
-            from backend.llm.google.chat_client import GoogleChatClient
-            from backend.llm.google.client import GoogleGenAIClient
-
-            return GoogleChatClient(
-                model=model_name,
-                client=GoogleGenAIClient(api_key=get_env("GOOGLE_API_KEY")),
-            )
-        case "ollama":
-            from backend.llm.ollama.chat_client import OllamaChatClient
-            from backend.llm.ollama.client import OllamaClient
-            from backend.settings import settings
-
-            return OllamaChatClient(
-                model=model_name,
-                client=OllamaClient(
-                    base_url=settings.ollama_base_url or "http://127.0.0.1:11434",
-                    api_key=settings.ollama_api_key or "",
-                ),
-            )
-        case "openrouter":
-            from backend.llm.openrouter.chat_client import OpenRouterChatClient
-            from backend.llm.openrouter.client import OpenRouterClient
-
-            api_key = get_env("OPENROUTER_API_KEY")
-            if not api_key:
-                msg = (
-                    "OPENROUTER_API_KEY não configurado. Adicione ao seu .env "
-                    "para usar o provider openrouter."
-                )
-                raise ValueError(msg)
-            return OpenRouterChatClient(
-                model=model_name,
-                client=OpenRouterClient(api_key=api_key),
-                media_model_id=f"openrouter:{model_name}",
-            )
-        case "nine_router":
-            from backend.llm.openrouter.chat_client import OpenRouterChatClient
-            from backend.llm.openrouter.client import OpenRouterClient
-            from backend.settings import settings
-
-            # Reusa o client do OpenRouter com base_url trocada: o 9Router
-            # fala o mesmo protocolo OpenAI-compatível — mesma decisão já
-            # tomada em _build_concrete_model.
-            base_url = settings.nine_router_base_url
-            api_key = settings.nine_router_api_key
-            if not base_url or not api_key:
-                msg = (
-                    "9Router não configurado. Defina nine_router_base_url e "
-                    "nine_router_api_key nas Settings (Environment Router) "
-                    "para usar o provider nine_router."
-                )
-                raise ValueError(msg)
-            return OpenRouterChatClient(
-                model=model_name,
-                client=OpenRouterClient(api_key=api_key, base_url=base_url),
-                media_model_id=f"nine_router:{model_name}",
-            )
-        case "llamacpp":
-            from backend.llm.openrouter.chat_client import OpenRouterChatClient
-            from backend.llm.openrouter.client import OpenRouterClient
-            from backend.settings import settings
-
-            mode = os.getenv("LLAMACPP_MODE", "external")
-            base_url = settings.llamacpp_base_url or "http://127.0.0.1:18080/v1"
-            api_key = settings.llamacpp_api_key or ""
-            if mode == "managed":
-                from backend.services.llamacpp_sidecar import llamacpp_status
-
-                sidecar = llamacpp_status()
-                if not sidecar.get("running"):
-                    raise ValueError(
-                        "sidecar llama.cpp gerenciado não está em execução"
-                    )
-                host = str(sidecar.get("host") or "127.0.0.1")
-                port = sidecar.get("port")
-                if not isinstance(port, int):
-                    raise ValueError("sidecar llama.cpp sem porta válida")
-                base_url = f"http://{f'[{host}]' if ':' in host else host}:{port}/v1"
-                api_key = ""
-
-            return OpenRouterChatClient(
-                model=model_name,
-                client=OpenRouterClient(
-                    api_key=api_key,
-                    base_url=base_url,
-                    require_api_key=False,
-                    include_attribution=False,
-                ),
-                media_model_id=f"llamacpp:{model_name}",
-            )
-        case "dmr":
-            from backend.llm.openrouter.chat_client import OpenRouterChatClient
-            from backend.llm.openrouter.client import OpenRouterClient
+        if provider == "dmr" and base_url:
             from backend.services.docker_model_runner import normalize_base_url
-            from backend.settings import settings
 
-            base_url = normalize_base_url(settings.dmr_base_url)
-            contract = settings.dmr_contract or "openai"
-            if contract == "ollama":
-                from backend.llm.ollama.chat_client import OllamaChatClient
-                from backend.llm.ollama.client import OllamaClient
-
-                return OllamaChatClient(
-                    model=model_name,
-                    client=OllamaClient(base_url=base_url),
-                    media_model_id=f"dmr:{model_name}",
-                )
-            return OpenRouterChatClient(
-                model=model_name,
-                client=OpenRouterClient(
-                    api_key="",
-                    base_url=f"{base_url}/engines/v1",
-                    require_api_key=False,
-                    include_attribution=False,
-                ),
-                media_model_id=f"dmr:{model_name}",
-            )
-        case _:
-            msg = (
-                f"Provider de LLM nativo desconhecido: {provider!r}. Suportados: "
-                "openai, anthropic, google_genai, cohere, ollama, openrouter, "
-                "nine_router, llamacpp, dmr."
-            )
-            raise ValueError(msg)
+            base_url = f"{normalize_base_url(base_url)}/engines/v1"
+        return EngineChatClient(
+            model=model_name,
+            settings=provider_settings(
+                "open_ai_compatible", base_url=base_url, api_key=api_key
+            ),
+            native=False,
+            media_model_id=model_id,
+        )
+    raise ValueError(
+        f"Provider de LLM nativo desconhecido: {provider!r}. Suportados: "
+        "openai, anthropic, google_genai, cohere, ollama, openrouter, "
+        "nine_router, llamacpp, dmr."
+    )
 
 
 async def _emit_switch(
