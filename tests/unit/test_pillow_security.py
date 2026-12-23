@@ -3,7 +3,16 @@
 import subprocess
 import sys
 
+import pytest
 
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "CVE-2026-137940: Pillow 13.0.0 é a última release do PyPI; "
+        "remover o xfail ao atualizar para 13.1.0 ou posterior"
+    ),
+)
 def test_integer_image_math_handles_minimum_divided_by_negative_one() -> None:
     # Uma regressão nativa pode encerrar o processo com SIGFPE.
     program = """

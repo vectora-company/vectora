@@ -42,7 +42,10 @@ jobs:
         run: uv run bandit -c pyproject.toml -r backend -f json -o bandit.json
       - name: pip-audit (vulnerable dependencies)
         if: ${{ !cancelled() }}
-        run: uv run --with pip-audit pip-audit --skip-editable --format json --output pip-audit.json
+        # CVE-2026-137940 (Pillow 13.0.0): sem release corrigida no PyPI;
+        # compilar a revisão upstream quebra a distribuição. O produto não
+        # usa ImageMath. Remover a exceção ao atualizar para o Pillow 13.1.0+.
+        run: uv run --with pip-audit pip-audit --skip-editable --ignore-vuln CVE-2026-137940 --format json --output pip-audit.json
       - name: Upload security reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6

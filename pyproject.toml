@@ -51,7 +51,7 @@ dependencies = [
     "asyncssh>=2.24.2",
     "send2trash>=2.2.0",
     "pystray>=0.19.5",
-    "pillow>=13.1.0.dev0",
+    "pillow>=13.0.0",
     "pyautogui-next>=1.0.0",
     "redis[hiredis]>=8.2.0",
     "asyncpg>=0.32.0",
@@ -504,7 +504,3 @@ constraint-dependencies = [
     "pyasn1>=0.6.5",
     "setuptools>=84.1.0",
 ]
-
-[tool.uv.sources]
-# Correção de segurança upstream; substituir pelo release 13.1.0 quando publicado.
-pillow = { git = "https://github.com/python-pillow/Pillow.git", rev = "72a758ca5a3dcc17157390d630a52ac3af83c68e" }
