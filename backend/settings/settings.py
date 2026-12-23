@@ -822,7 +822,7 @@ class Settings(BaseSettings):
 
         # Level 5 (lowest): Load embedded defaults.env via setdefault
         try:
-            defaults_env = resources.files("backend").joinpath("defaults.env")
+            defaults_env = resources.files("backend.core.config").joinpath("defaults.env")
             defaults_text = defaults_env.read_text(encoding="utf-8")
 
             for line in defaults_text.split("\n"):
