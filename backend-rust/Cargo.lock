@@ -6982,6 +6982,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
+name = "vectora-auth"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
 name = "vectora-backend"
 version = "0.0.0"
 dependencies = [
@@ -7003,9 +7010,38 @@ dependencies = [
  "tokio",
  "toml_edit",
  "uuid",
+ "vectora-auth",
+ "vectora-chat",
+ "vectora-conversations",
  "vectora-core",
+ "vectora-files",
+ "vectora-identity",
+ "vectora-integrations",
+ "vectora-mcp",
+ "vectora-memory",
+ "vectora-models",
+ "vectora-onboarding",
  "vectora-protocol",
+ "vectora-sandbox",
+ "vectora-scheduling",
+ "vectora-settings",
+ "vectora-storage",
+ "vectora-tools",
  "vectora-transfer",
+]
+
+[[package]]
+name = "vectora-chat"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
+name = "vectora-conversations"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
 ]
 
 [[package]]
@@ -7060,10 +7096,98 @@ dependencies = [
 ]
 
 [[package]]
+name = "vectora-files"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
+name = "vectora-identity"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
+name = "vectora-integrations"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
+name = "vectora-mcp"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+ "vectora-engine",
+]
+
+[[package]]
+name = "vectora-memory"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
+name = "vectora-models"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+ "vectora-engine",
+]
+
+[[package]]
+name = "vectora-onboarding"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
 name = "vectora-protocol"
 version = "0.1.0"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "vectora-sandbox"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+ "vectora-engine",
+]
+
+[[package]]
+name = "vectora-scheduling"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
+name = "vectora-settings"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+]
+
+[[package]]
+name = "vectora-storage"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
+ "vectora-engine",
+]
+
+[[package]]
+name = "vectora-tools"
+version = "0.0.0"
+dependencies = [
+ "vectora-core",
 ]
 
 [[package]]
