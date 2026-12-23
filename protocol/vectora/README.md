@@ -10,7 +10,7 @@ autorização confirmadas. O backend verifica a autorização em cada operação
 
 A identidade do backend serve para diagnóstico. O frontend usa os identificadores de capacidade para decidir quais operações oferecer. O endpoint mantém a autenticação normal da API.
 
-O contrato HTTP e os eventos SSE existentes continuam documentados em `backend/contracts/http` e `backend/contracts/sse`. A evolução desses contratos deve preservar os clientes existentes e ser validada por testes de conformidade entre os backends.
+O contrato HTTP e os eventos SSE existentes continuam documentados em `backend/core/contracts/http` e `backend/core/contracts/sse`. A evolução desses contratos deve preservar os clientes existentes e ser validada por testes de conformidade entre os backends.
 
 ## Projeção nativa de contexto
 
