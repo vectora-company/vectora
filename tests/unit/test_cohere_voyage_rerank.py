@@ -10,12 +10,12 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.cohere.client import CohereClient
-from backend.llm.cohere.rerank import VectoraCohereRerank
-from backend.llm.voyage.client import VoyageClient
-from backend.llm.voyage.rerank import VectoraVoyageRerank
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.documents import Document
+from backend.providers.cohere.client import CohereClient
+from backend.models.rerank.cohere.rerank import VectoraCohereRerank
+from backend.providers.voyage.client import VoyageClient
+from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
+from backend.core.types.contracts import JsonObject
+from backend.files.types.documents import Document
 from tests.json_values import dig
 
 
@@ -169,7 +169,7 @@ class TestVoyageRerank:
 
     @pytest.mark.asyncio
     async def test_erro_de_rede_vira_excecao_tipada(self) -> None:
-        from backend.llm.voyage.client import VoyageServerError
+        from backend.providers.voyage.client import VoyageServerError
 
         def handler(_req: Request) -> Response:
             return httpx.Response(500, json={"detail": "internal error"})

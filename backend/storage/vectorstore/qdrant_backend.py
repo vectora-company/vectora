@@ -17,11 +17,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from qdrant_client import AsyncQdrantClient, models
 
-from backend.storage.vectorstore.base import (
-    VectorHit,
-    VectorRow,
-    VectorStoreHealth,
-)
+from backend.storage.vectorstore.base import VectorHit, VectorRow, VectorStoreHealth
 
 if TYPE_CHECKING:
     from qdrant_client.conversions.common_types import PointId

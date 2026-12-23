@@ -14,7 +14,7 @@ from typing import NoReturn
 
 import pytest
 
-from backend.services.pty_session import PtySession
+from backend.workbenches.terminal.pty_session import PtySession
 
 
 class _FakeProc:

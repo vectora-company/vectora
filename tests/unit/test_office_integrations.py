@@ -3,8 +3,8 @@
 import httpx
 import pytest
 
-from backend.services import oauth_http
-from backend.tools import office
+from backend.auth.oauth import oauth_http
+from backend.integrations.office.tools import office
 from backend.tools.context import ToolContext
 
 

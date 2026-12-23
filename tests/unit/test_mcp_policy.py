@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.services import mcp_policy
+from backend.mcp import mcp_policy
 
 
 def test_workspace_rule_overrides_instance_and_empty_blocks(
@@ -44,7 +44,7 @@ def test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
     published: list[str] = []
     monkeypatch.setattr(mcp_policy, "_policy_file", lambda: first_path)
     monkeypatch.setattr(
-        "backend.persistence.kv.publish_soon",
+        "backend.storage.persistence.kv.publish_soon",
         lambda channel, payload: published.append(payload),
     )
     mcp_policy._reset_for_tests()
@@ -62,7 +62,7 @@ def test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
 
     invalidations: list[bool] = []
     monkeypatch.setattr(
-        "backend.workspace.plugins.invalidate_mcp_cache",
+        "backend.mcp.plugins.plugins.invalidate_mcp_cache",
         lambda: invalidations.append(True),
     )
     mcp_policy.apply_remote_version(

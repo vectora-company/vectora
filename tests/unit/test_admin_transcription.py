@@ -10,8 +10,8 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers import admin
-from backend.services import speech_to_text as stt
+from backend.host.http.handlers import admin
+from backend.models.transcription import speech_to_text as stt
 from tests.fake_programs import python_shebang
 
 if TYPE_CHECKING:
@@ -37,7 +37,7 @@ def store(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
         def set(self, value: str) -> None:
             values[self.name] = value
 
-    monkeypatch.setattr("backend.config.registry.get_field", _Field)
+    monkeypatch.setattr("backend.settings.config.registry.get_field", _Field)
     return values
 
 
@@ -142,7 +142,7 @@ def test_modelos_em_cache_so_com_model_bin(
 def test_ditado_local_usa_o_idioma_configurado(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.llm import transcription
+    from backend.models.transcription import transcription
 
     received: list[str] = []
     monkeypatch.setattr(

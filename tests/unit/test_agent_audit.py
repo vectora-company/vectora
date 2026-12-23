@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from backend.services import agent_audit
-from backend.services.agent_audit import _redact, enabled, record
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+from backend.chat import agent_audit
+from backend.chat.agent_audit import _redact, enabled, record
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 
 def test_record_is_opt_in(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

@@ -18,7 +18,7 @@ def test_subagent_types_bate_com_o_catalogo_real() -> None:
     """SUBAGENT_TYPES é um literal estático (evita ciclo de import
     nodes.tools -> background -> subagent_runner -> souls -> nodes.tools) —
     esse teste é o que garante que ele nunca fica desatualizado."""
-    from backend.agents.souls import SOUL_CATALOG
+    from backend.chat.agents.souls import SOUL_CATALOG
 
     assert set(SUBAGENT_TYPES) == set(SOUL_CATALOG)
     assert "coder" in SUBAGENT_TYPES
@@ -32,7 +32,7 @@ def test_spec_for_retorna_a_soul_certa_do_catalogo_pra_todas_as_10(nome: str) ->
     outras 8 SOULs (ex.: `SOUL_CATALOG.get(nome.replace("-", "_"))`) passaria
     despercebido, já que o teste de paridade acima só compara os NOMES das
     chaves, não que `_spec_for` resolve cada uma pra entrada certa."""
-    from backend.agents.souls import SOUL_CATALOG
+    from backend.chat.agents.souls import SOUL_CATALOG
 
     assert _spec_for(nome) is SOUL_CATALOG[nome]
 

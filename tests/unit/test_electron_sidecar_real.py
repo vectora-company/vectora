@@ -21,8 +21,8 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from backend.services import electron_sidecar
-from backend.services.electron_launcher import resolve_electron_launch
+from backend.host.desktop import electron_sidecar
+from backend.host.desktop.electron_launcher import resolve_electron_launch
 
 pytestmark = [
     pytest.mark.skipif(

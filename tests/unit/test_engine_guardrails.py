@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from backend.engine.guardrails import LoopCapConfig, TurnBudget
+from backend.chat.loop.guardrails import LoopCapConfig, TurnBudget
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec, vtool
 

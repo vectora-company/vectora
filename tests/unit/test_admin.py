@@ -17,7 +17,7 @@ import pytest
 from aiosqlite import Connection
 from starlette.requests import Request
 
-from backend.vtypes.contracts import JsonValue, as_int
+from backend.core.types.contracts import JsonValue, as_int
 from tests.json_values import (
     as_container,
     as_list,
@@ -31,35 +31,35 @@ class TestAdminHandlerExists:
     """src/api/handlers/admin.py deve existir com os endpoints esperados."""
 
     def test_module_exists(self) -> None:
-        import backend.api.handlers.admin as mod
+        import backend.host.http.handlers.admin as mod
 
         assert mod is not None
 
     def test_router_exists(self) -> None:
-        from backend.api.handlers.admin import router
+        from backend.host.http.handlers.admin import router
 
         assert router is not None
 
     def test_list_users_route_registered(self) -> None:
-        from backend.api.handlers.admin import router
+        from backend.host.http.handlers.admin import router
 
         paths = [r.path for r in router.routes]  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         assert any("users" in p for p in paths)
 
     def test_system_info_route_registered(self) -> None:
-        from backend.api.handlers.admin import router
+        from backend.host.http.handlers.admin import router
 
         paths = [r.path for r in router.routes]  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         assert any("system" in p for p in paths)
 
     def test_config_route_registered(self) -> None:
-        from backend.api.handlers.admin import router
+        from backend.host.http.handlers.admin import router
 
         paths = [r.path for r in router.routes]  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         assert any("config" in p for p in paths)
 
     def test_tools_override_route_registered(self) -> None:
-        from backend.api.handlers.admin import router
+        from backend.host.http.handlers.admin import router
 
         paths = [r.path for r in router.routes]  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         assert any("tools" in p for p in paths)
@@ -69,7 +69,7 @@ class TestAdminRequiresAdminRole:
     """Endpoints admin devem checar permissão de role."""
 
     def test_require_admin_decorator_exists(self) -> None:
-        from backend.api.handlers.admin import require_admin
+        from backend.host.http.handlers.admin import require_admin
 
         assert callable(require_admin)
 
@@ -77,7 +77,7 @@ class TestAdminRequiresAdminRole:
         """member não tem acesso a endpoints admin."""
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.api.handlers.admin import require_admin
+        from backend.host.http.handlers.admin import require_admin
 
         mock_user = MagicMock()
         mock_user.role = "member"
@@ -90,7 +90,7 @@ class TestAdminRequiresAdminRole:
     def test_require_admin_passes_for_root(self) -> None:
         from unittest.mock import MagicMock
 
-        from backend.api.handlers.admin import require_admin
+        from backend.host.http.handlers.admin import require_admin
 
         mock_user = MagicMock()
         mock_user.role = "root"
@@ -102,7 +102,7 @@ class TestAdminRequiresAdminRole:
     def test_require_admin_passes_for_admin(self) -> None:
         from unittest.mock import MagicMock
 
-        from backend.api.handlers.admin import require_admin
+        from backend.host.http.handlers.admin import require_admin
 
         mock_user = MagicMock()
         mock_user.role = "admin"
@@ -115,7 +115,7 @@ class TestAdminSystemInfo:
     """Estrutura do sistema info."""
 
     def test_system_info_fields_exist(self) -> None:
-        from backend.api.handlers.admin import _build_system_info
+        from backend.host.http.handlers.admin import _build_system_info
 
         info = _build_system_info()
         assert "version" in info
@@ -127,7 +127,7 @@ class TestAdminSystemInfo:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Sem VECTORA_BUILD_VERSION (dev local, sem build oficial), cai pra semver puro."""
-        from backend.api.handlers.admin import _build_system_info
+        from backend.host.http.handlers.admin import _build_system_info
 
         monkeypatch.delenv("VECTORA_BUILD_VERSION", raising=False)
         info = _build_system_info()
@@ -137,7 +137,7 @@ class TestAdminSystemInfo:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Com VECTORA_BUILD_VERSION setado (pipeline de release), usa o valor com hash."""
-        from backend.api.handlers.admin import _build_system_info
+        from backend.host.http.handlers.admin import _build_system_info
 
         monkeypatch.setenv("VECTORA_BUILD_VERSION", "0.1.1.11325")
         info = _build_system_info()
@@ -148,7 +148,7 @@ class TestApiKeysMaskKey:
     """_mask_key oculta segredos mantendo prefixo e sufixo."""
 
     def test_mask_key_long(self) -> None:
-        from backend.api.handlers.admin import _mask_key
+        from backend.host.http.handlers.admin import _mask_key
 
         masked = _mask_key("AIzaSyDEADBEEF12345XYZ")
         assert masked.startswith("AIzaSy")
@@ -156,13 +156,13 @@ class TestApiKeysMaskKey:
         assert "•" in masked
 
     def test_mask_key_short(self) -> None:
-        from backend.api.handlers.admin import _mask_key
+        from backend.host.http.handlers.admin import _mask_key
 
         masked = _mask_key("abc")
         assert masked == "•••"
 
     def test_mask_key_empty(self) -> None:
-        from backend.api.handlers.admin import _mask_key
+        from backend.host.http.handlers.admin import _mask_key
 
         assert _mask_key("") == ""
 
@@ -186,7 +186,7 @@ class TestApiKeysEndpoints:
                 "TAVILY_API_KEY": "tvly-secretkey987",
             },
         ):
-            from backend.api.handlers.admin import get_api_keys
+            from backend.host.http.handlers.admin import get_api_keys
 
             result = await get_api_keys(request)
 
@@ -208,7 +208,7 @@ class TestApiKeysEndpoints:
 
         raw = "AIzaSyDEADBEEFSECRET9999"
         with patch.dict(os.environ, {"GOOGLE_API_KEY": raw}):
-            from backend.api.handlers.admin import get_api_keys
+            from backend.host.http.handlers.admin import get_api_keys
 
             result = await get_api_keys(request)
 
@@ -218,7 +218,7 @@ class TestApiKeysEndpoints:
     async def test_test_api_key_empty_returns_error(self) -> None:
         from unittest.mock import MagicMock
 
-        from backend.api.handlers.admin import TestApiKeyBody, test_api_key
+        from backend.host.http.handlers.admin import TestApiKeyBody, test_api_key
 
         request = MagicMock()
         request.state.user = MagicMock(role="root")
@@ -232,7 +232,7 @@ class TestApiKeysEndpoints:
     async def test_test_api_key_unknown_provider(self) -> None:
         from unittest.mock import MagicMock
 
-        from backend.api.handlers.admin import TestApiKeyBody, test_api_key
+        from backend.host.http.handlers.admin import TestApiKeyBody, test_api_key
 
         request = MagicMock()
         request.state.user = MagicMock(role="root")
@@ -245,14 +245,14 @@ class TestApiKeysEndpoints:
     async def test_patch_api_keys_calls_upsert(self) -> None:
         from unittest.mock import MagicMock, patch
 
-        from backend.api.handlers.admin import PatchApiKeysBody, patch_api_keys
+        from backend.host.http.handlers.admin import PatchApiKeysBody, patch_api_keys
 
         request = MagicMock()
         request.state.user = MagicMock(role="root", id="u1")
 
         with (
-            patch("backend.cli.keys.upsert_env_key") as mock_upsert,
-            patch("backend.api.handlers.admin._env_file", return_value=MagicMock()),
+            patch("backend.host.cli.keys.upsert_env_key") as mock_upsert,
+            patch("backend.host.http.handlers.admin._env_file", return_value=MagicMock()),
         ):
             body = PatchApiKeysBody(
                 google_api_key="AIzaSyNEW", cohere_api_key=None, tavily_api_key=None
@@ -271,7 +271,7 @@ class TestApiKeysEndpoints:
         os.environ direto — mesma fonte usada por CLI/outros handlers."""
         from unittest.mock import MagicMock
 
-        from backend.config import registry
+        from backend.settings.config import registry
 
         captured: list[str] = []
 
@@ -308,7 +308,7 @@ class TestApiKeysEndpoints:
         request = MagicMock()
         request.state.user = MagicMock(role="root")
 
-        from backend.api.handlers.admin import get_api_keys
+        from backend.host.http.handlers.admin import get_api_keys
 
         result = await get_api_keys(request)
 
@@ -326,8 +326,8 @@ class TestCreateInvite:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.api.handlers.admin import CreateInviteBody, create_invite
-        from backend.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
+        from backend.auth.rbac import auth as auth_svc
 
         expires_at = "2026-11-12T00:00:00+00:00"
         create_invite_mock = AsyncMock(return_value=("invite-token", expires_at))
@@ -351,8 +351,8 @@ class TestCreateInvite:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.api.handlers.admin import CreateInviteBody, create_invite
-        from backend.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
+        from backend.auth.rbac import auth as auth_svc
 
         create_invite_mock = AsyncMock()
         monkeypatch.setattr(auth_svc, "create_invite", create_invite_mock)
@@ -387,8 +387,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.admin import CreateInviteBody, create_invite
-        from backend.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
+        from backend.auth.rbac import auth as auth_svc
 
         monkeypatch.delenv("VECTORA_FRONTEND_URL", raising=False)
         monkeypatch.setattr(
@@ -405,8 +405,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.admin import CreateInviteBody, create_invite
-        from backend.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
+        from backend.auth.rbac import auth as auth_svc
 
         monkeypatch.setenv("VECTORA_FRONTEND_URL", "http://localhost:3000/")
         monkeypatch.setattr(
@@ -420,7 +420,7 @@ class TestInviteLinkAndTypedResponses:
     def test_validade_fora_de_1_a_720_horas_e_recusada(self) -> None:
         from pydantic import ValidationError
 
-        from backend.api.handlers.admin import CreateInviteBody
+        from backend.host.http.handlers.admin import CreateInviteBody
 
         for hours in (0, 721, -5):
             with pytest.raises(ValidationError):
@@ -433,8 +433,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.admin import CreateInviteBody, create_invite
-        from backend.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import CreateInviteBody, create_invite
+        from backend.auth.rbac import auth as auth_svc
 
         create_mock = AsyncMock()
         monkeypatch.setattr(auth_svc, "create_invite", create_mock)
@@ -451,8 +451,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.admin import list_invites
-        from backend.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import list_invites
+        from backend.auth.rbac import auth as auth_svc
 
         row = {
             "token_hash": "h1",
@@ -476,8 +476,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        from backend.api.handlers.admin import list_invites, revoke_invite
-        from backend.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import list_invites, revoke_invite
+        from backend.auth.rbac import auth as auth_svc
 
         list_mock = AsyncMock(return_value=[])
         revoke_mock = AsyncMock(return_value=True)
@@ -499,8 +499,8 @@ class TestInviteLinkAndTypedResponses:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers.admin import revoke_invite
-        from backend.rbac import auth as auth_svc
+        from backend.host.http.handlers.admin import revoke_invite
+        from backend.auth.rbac import auth as auth_svc
 
         monkeypatch.setattr(auth_svc, "revoke_invite", AsyncMock(return_value=True))
         result = await revoke_invite(self._admin_request(), "h1")
@@ -523,7 +523,7 @@ class TestToggleToolGlobal:
 
     @pytest.fixture(autouse=True)
     def iso_dir(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         monkeypatch.setattr(tool_policy, "_policy_dir", lambda: tmp_path / "tools")
 
@@ -537,7 +537,7 @@ class TestToggleToolGlobal:
 
     @pytest.mark.asyncio
     async def test_list_tools_all_enabled_by_default(self) -> None:
-        from backend.api.handlers.admin import list_tools_admin
+        from backend.host.http.handlers.admin import list_tools_admin
 
         result = await list_tools_admin(self._admin_request())
         assert as_int(result["total"]) > 0
@@ -545,12 +545,8 @@ class TestToggleToolGlobal:
 
     @pytest.mark.asyncio
     async def test_toggle_off_persists_and_reflects_in_list(self) -> None:
-        from backend.api.handlers.admin import (
-            ToolToggleBody,
-            list_tools_admin,
-            toggle_tool,
-        )
-        from backend.nodes.tools import ALL_TOOLS
+        from backend.host.http.handlers.admin import ToolToggleBody, list_tools_admin, toggle_tool
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         target = ALL_TOOLS[0].name
 
@@ -568,9 +564,9 @@ class TestToggleToolGlobal:
     @pytest.mark.asyncio
     async def test_toggle_persists_via_tool_policy_global_scope(self) -> None:
         """A persistência real é tool_policy — não um dict/atributo local do handler."""
-        from backend.api.handlers.admin import ToolToggleBody, toggle_tool
-        from backend.nodes.tools import ALL_TOOLS
-        from backend.rbac import tool_policy
+        from backend.host.http.handlers.admin import ToolToggleBody, toggle_tool
+        from backend.tools.nodes.tools import ALL_TOOLS
+        from backend.tools import tool_policy
 
         target = ALL_TOOLS[0].name
         await toggle_tool(self._admin_request(), target, ToolToggleBody(enabled=False))
@@ -580,9 +576,9 @@ class TestToggleToolGlobal:
 
     @pytest.mark.asyncio
     async def test_toggle_back_on_reenables(self) -> None:
-        from backend.api.handlers.admin import ToolToggleBody, toggle_tool
-        from backend.nodes.tools import ALL_TOOLS
-        from backend.rbac import tool_policy
+        from backend.host.http.handlers.admin import ToolToggleBody, toggle_tool
+        from backend.tools.nodes.tools import ALL_TOOLS
+        from backend.tools import tool_policy
 
         target = ALL_TOOLS[0].name
         await toggle_tool(self._admin_request(), target, ToolToggleBody(enabled=False))
@@ -594,7 +590,7 @@ class TestToggleToolGlobal:
     async def test_toggle_unknown_tool_404(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.admin import ToolToggleBody, toggle_tool
+        from backend.host.http.handlers.admin import ToolToggleBody, toggle_tool
 
         with pytest.raises(HTTPException) as exc:
             await toggle_tool(
@@ -610,8 +606,8 @@ class TestToggleToolGlobal:
 
         from fastapi import HTTPException
 
-        from backend.api.handlers.admin import ToolToggleBody, toggle_tool
-        from backend.nodes.tools import ALL_TOOLS
+        from backend.host.http.handlers.admin import ToolToggleBody, toggle_tool
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         request = MagicMock()
         request.state.user = MagicMock(role="member", id="u1")
@@ -627,7 +623,7 @@ class TestTimezoneEndpoint:
     tem como expor o campo."""
 
     def test_rotas_registradas(self) -> None:
-        from backend.api.handlers.admin import router
+        from backend.host.http.handlers.admin import router
 
         paths = [r.path for r in router.routes]  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         assert any("timezone" in p for p in paths)
@@ -638,8 +634,8 @@ class TestTimezoneEndpoint:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers import admin
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.host.http.handlers import admin
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         gravados: list[str] = []
         monkeypatch.setattr(admin, "require_admin", lambda _u: None)
@@ -683,7 +679,7 @@ class TestTimezoneEndpoint:
     async def test_get_devolve_lista_de_zonas_para_o_seletor(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import admin
+        from backend.host.http.handlers import admin
 
         monkeypatch.setattr(admin, "require_admin", lambda _u: None)
 
@@ -708,7 +704,7 @@ class TestServiceTokenEndpoints:
     ) -> AsyncIterator[None]:
         import aiosqlite
 
-        import backend.rbac.auth as auth_mod
+        import backend.auth.rbac.auth as auth_mod
 
         auth_mod._db_conn = None
         db_file = str(tmp_path / "admin_service_tokens.db")
@@ -734,7 +730,7 @@ class TestServiceTokenEndpoints:
         return request
 
     async def test_root_cria_lista_e_revoga_token(self) -> None:
-        from backend.api.handlers import admin
+        from backend.host.http.handlers import admin
 
         criado = await admin.create_service_token_endpoint(
             self._req(), admin.CreateServiceTokenBody(name="ci-bot", scopes=["*"])
@@ -758,7 +754,7 @@ class TestServiceTokenEndpoints:
         tokens de serviço — mesmo peso de criar um usuário novo."""
         from fastapi import HTTPException
 
-        from backend.api.handlers import admin
+        from backend.host.http.handlers import admin
 
         with pytest.raises(HTTPException) as exc:
             await admin.create_service_token_endpoint(
@@ -788,7 +784,7 @@ class TestResolveAgent:
 
     @pytest.mark.asyncio
     async def test_admin_resolve_devolve_tools_prompt_e_subagentes(self) -> None:
-        from backend.api.handlers.admin import resolve_agent
+        from backend.host.http.handlers.admin import resolve_agent
 
         result = await resolve_agent(self._req(), user_id="alice", chat_mode=True)
 
@@ -806,7 +802,7 @@ class TestResolveAgent:
 
     @pytest.mark.asyncio
     async def test_sem_workspace_e_user_id_usa_defaults(self) -> None:
-        from backend.api.handlers.admin import resolve_agent
+        from backend.host.http.handlers.admin import resolve_agent
 
         result = await resolve_agent(self._req())
 
@@ -818,7 +814,7 @@ class TestResolveAgent:
     async def test_usuario_nao_admin_recebe_403(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.admin import resolve_agent
+        from backend.host.http.handlers.admin import resolve_agent
 
         with pytest.raises(HTTPException) as exc:
             await resolve_agent(self._req(role="member"), user_id="alice")
@@ -841,8 +837,8 @@ class TestTracerAdministration:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers import admin
-        from backend.persistence.tracer import tracer
+        from backend.host.http.handlers import admin
+        from backend.core.observability.tracer import tracer
 
         spans = [
             {
@@ -885,8 +881,8 @@ class TestTracerAdministration:
 
         from fastapi import HTTPException
 
-        from backend.api.handlers import admin
-        from backend.persistence.tracer import tracer
+        from backend.host.http.handlers import admin
+        from backend.core.observability.tracer import tracer
 
         get_recent = AsyncMock()
         clear_all = AsyncMock()
@@ -906,7 +902,7 @@ class TestTracerAdministration:
     async def test_clear_traces_requires_confirmation(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers import admin
+        from backend.host.http.handlers import admin
 
         with pytest.raises(HTTPException) as exc:
             await admin.clear_traces(self._request(), confirm=False)
@@ -919,8 +915,8 @@ class TestTracerAdministration:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.api.handlers import admin
-        from backend.persistence.tracer import tracer
+        from backend.host.http.handlers import admin
+        from backend.core.observability.tracer import tracer
 
         clear_session = AsyncMock(return_value=3)
         clear_all = AsyncMock()
@@ -941,7 +937,7 @@ class TestToolAccessByRole:
 
     @pytest.fixture(autouse=True)
     def iso_dir(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         monkeypatch.setattr(tool_policy, "_policy_dir", lambda: tmp_path / "tools")
 
@@ -955,7 +951,7 @@ class TestToolAccessByRole:
 
     @pytest.mark.asyncio
     async def test_lista_todas_as_tools_liberadas_para_todos_os_roles(self) -> None:
-        from backend.api.handlers.admin import get_tool_access
+        from backend.host.http.handlers.admin import get_tool_access
 
         result = await get_tool_access(self._request())
 
@@ -968,12 +964,8 @@ class TestToolAccessByRole:
 
     @pytest.mark.asyncio
     async def test_put_restringe_e_a_leitura_reflete(self) -> None:
-        from backend.api.handlers.admin import (
-            ToolAccessBody,
-            get_tool_access,
-            put_tool_access,
-        )
-        from backend.nodes.tools import ALL_TOOLS
+        from backend.host.http.handlers.admin import ToolAccessBody, get_tool_access, put_tool_access
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         target = ALL_TOOLS[0].name
         await put_tool_access(
@@ -991,11 +983,7 @@ class TestToolAccessByRole:
     async def test_apenas_admin_pode_ler_e_gravar(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.admin import (
-            ToolAccessBody,
-            get_tool_access,
-            put_tool_access,
-        )
+        from backend.host.http.handlers.admin import ToolAccessBody, get_tool_access, put_tool_access
 
         with pytest.raises(HTTPException) as read_error:
             await get_tool_access(self._request("member"))
@@ -1008,8 +996,8 @@ class TestToolAccessByRole:
     async def test_rejeita_tool_e_role_desconhecidos(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.admin import ToolAccessBody, put_tool_access
-        from backend.nodes.tools import ALL_TOOLS
+        from backend.host.http.handlers.admin import ToolAccessBody, put_tool_access
+        from backend.tools.nodes.tools import ALL_TOOLS
 
         with pytest.raises(HTTPException) as unknown_tool:
             await put_tool_access(

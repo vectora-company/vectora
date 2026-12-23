@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.persistence.kv import NatsKV
+from backend.storage.persistence.kv import NatsKV
 from backend.scheduling.mq import NatsMQ, StreamMessage
 
 
@@ -177,7 +177,7 @@ async def test_erro_borda_ponto_literal_tambem_e_escapado() -> None:
     `"a:b"` (`:` → `.3a`, virando `"a.3ab"`) colidiria com a chave
     literal `"a.3ab"` (que já é válida por si só). Escapar `.` também
     (`.2e`) elimina essa ambiguidade."""
-    from backend.persistence.kv import _nats_safe_key
+    from backend.storage.persistence.kv import _nats_safe_key
 
     assert _nats_safe_key(".") == ".2e"
     assert _nats_safe_key("a.3ab") != _nats_safe_key("a:b")
@@ -192,7 +192,7 @@ async def test_erro_borda_codificacao_e_injetiva_mesmo_para_chaves_que_colidiria
     MESMA chave do bucket real — um `set` de uma sobrescreveria
     silenciosamente o registro da outra. A codificação atual (`:` →
     `.3a`) nunca produz esse tipo de colisão."""
-    from backend.persistence.kv import _nats_safe_key
+    from backend.storage.persistence.kv import _nats_safe_key
 
     assert _nats_safe_key("a:b") != _nats_safe_key("a_b")
     # Sanidade adicional: chaves visivelmente diferentes nunca colidem.
@@ -209,7 +209,7 @@ async def test_erro_borda_surrogate_isolado_nao_lanca_unicodeencodeerror() -> No
     `UnicodeEncodeError`, derrubando `NatsKV.set` por completo (`get`
     passaria a devolver `None` sempre — não porque a chave não existe,
     mas porque a sanitização quebra antes de tentar o bucket real)."""
-    from backend.persistence.kv import _nats_safe_key
+    from backend.storage.persistence.kv import _nats_safe_key
 
     encoded = _nats_safe_key("partial:\ud800")
     assert encoded.startswith("partial.3a")

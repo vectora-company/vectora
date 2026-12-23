@@ -16,9 +16,9 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.llm.openrouter.media import generate_image_bytes, synthesize_speech_bytes
-from backend.vtypes.contracts import JsonObject
+from backend.providers.openrouter.client import OpenRouterClient, OpenRouterResponseError
+from backend.models.media.openrouter.media import generate_image_bytes, synthesize_speech_bytes
+from backend.core.types.contracts import JsonObject
 
 #: PNG mínimo válido — o conteúdo importa: o teste de formato compara bytes.
 _PNG = base64.b64decode(
@@ -158,7 +158,7 @@ class TestTTS:
     async def test_429_vira_erro_tipado_e_nao_arquivo_com_json_de_erro(self) -> None:
         """Erro/borda: sem checar status, o corpo de erro (JSON) seria gravado
         como se fosse áudio — arquivo que abre e não toca."""
-        from backend.llm.openrouter.client import OpenRouterRateLimitError
+        from backend.providers.openrouter.client import OpenRouterRateLimitError
 
         def handler(_req: Request) -> Response:
             return httpx.Response(429, json={"error": {"message": "slow down"}})

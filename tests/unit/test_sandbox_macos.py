@@ -11,11 +11,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from backend.sandbox import macos as macos_mod
-from backend.sandbox.macos import (
-    _sbpl_escape,
-    build_seatbelt_profile,
-    run_macos_sandboxed,
-)
+from backend.sandbox.macos import _sbpl_escape, build_seatbelt_profile, run_macos_sandboxed
 from backend.sandbox.policy import SandboxPolicy
 
 

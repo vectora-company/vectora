@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers import workspaces
-from backend.transport.base import DirEntry, RunResult
+from backend.files.http.handlers import workspaces
+from backend.sandbox.transport.base import DirEntry, RunResult
 
 
 @pytest.fixture
@@ -226,7 +226,7 @@ async def test_remote_search_returns_relative_matches(
 
 
 async def test_remote_path_resolver_rejects_traversal_without_transport_call() -> None:
-    from backend.workspace.remote_fs import resolve_remote_workspace_path
+    from backend.files.workspace.remote_fs import resolve_remote_workspace_path
 
     transport = AsyncMock()
     ws = MagicMock(remote_path="/workspaces/project")
@@ -239,7 +239,7 @@ async def test_remote_path_resolver_rejects_traversal_without_transport_call() -
 
 
 async def test_remote_path_resolver_checks_canonical_symlink_target() -> None:
-    from backend.workspace.remote_fs import resolve_remote_workspace_path
+    from backend.files.workspace.remote_fs import resolve_remote_workspace_path
 
     transport = AsyncMock()
     transport.run.return_value = RunResult(2, "", "")

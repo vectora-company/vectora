@@ -11,17 +11,13 @@ from typing import NoReturn
 
 import pytest
 
-from backend.tools.search_registry import (
-    SearchBackendUnavailableError,
-    available_backends,
-    resolve_backend,
-)
+from backend.tools.search_registry import SearchBackendUnavailableError, available_backends, resolve_backend
 
 
 def _escolhe(monkeypatch: pytest.MonkeyPatch, valor: str) -> None:
     """`rag_settings` é property — o patch vai na classe, pra exercitar o
     mesmo caminho de leitura que roda em produção."""
-    from backend.workspace.runtime_settings import runtime_settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
 
     monkeypatch.setattr(
         type(runtime_settings),
@@ -145,7 +141,7 @@ class TestExecucao:
         def _fake(query: str, max_results: int = 5) -> list[dict[str, str]]:
             return [{"title": "r", "url": "https://x.test", "content": "c"}]
 
-        monkeypatch.setattr("backend.browser.search_fallback.search_fallback", _fake)
+        monkeypatch.setattr("backend.workbenches.browser.search_fallback.search_fallback", _fake)
 
         backend = resolve_backend()
         resultados = await backend.search("q")
@@ -162,7 +158,7 @@ class TestExecucao:
         def _explode(query: str, max_results: int = 5) -> NoReturn:
             raise RuntimeError("rede fora")
 
-        monkeypatch.setattr("backend.browser.search_fallback.search_fallback", _explode)
+        monkeypatch.setattr("backend.workbenches.browser.search_fallback.search_fallback", _explode)
 
         backend = resolve_backend()
         with pytest.raises(RuntimeError, match="rede fora"):

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.persistence.native.store import VectoraStore
+from backend.storage.persistence.native.store import VectoraStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 
 

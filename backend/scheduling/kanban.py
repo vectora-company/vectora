@@ -31,13 +31,13 @@ from typing import TYPE_CHECKING, NoReturn
 
 import aiosqlite
 
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.sql import SqlRow, SqlValue, optional_text
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.storage.types.sql import SqlRow, SqlValue, optional_text
 
 if TYPE_CHECKING:
     from aiosqlite import Connection as SQLiteConnection
 
-    from backend.llm.systemone.harness import SystemOneHarness
+    from backend.models.decision.systemone.harness import SystemOneHarness
 
 logger = logging.getLogger(__name__)
 
@@ -195,7 +195,7 @@ async def _emit_kanban_event(
     propagar e desfazer o que já aconteceu no banco.
     """
     try:
-        from backend.api.handlers.webhooks import _emit_sse_event
+        from backend.integrations.http.handlers.webhooks import _emit_sse_event
 
         # `board_id` não chega por parâmetro dos callers (set_status,
         # unblock_task, block_task) — uma query pequena aqui, não um

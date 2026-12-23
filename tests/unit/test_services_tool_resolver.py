@@ -10,7 +10,7 @@ from typing import NoReturn
 
 import pytest
 
-from backend.services import tool_resolver
+from backend.tools import tool_resolver
 from backend.tools.registry import ToolSpec
 
 
@@ -44,7 +44,7 @@ async def test_filters_disabled_tools(
     fake_all_tools: list[_FakeTool], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        "backend.rbac.tool_policy.is_allowed",
+        "backend.tools.tool_policy.is_allowed",
         lambda uid, name: name != "terminal",
     )
 
@@ -64,7 +64,7 @@ async def test_filters_disabled_tools(
 async def test_appends_mcp_tools(
     fake_all_tools: list[_FakeTool], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("backend.rbac.tool_policy.is_allowed", lambda uid, name: True)
+    monkeypatch.setattr("backend.tools.tool_policy.is_allowed", lambda uid, name: True)
 
     async def _mcp(_uid: str) -> list[_FakeTool]:
         return [_FakeTool("mcp_search")]
@@ -83,7 +83,7 @@ async def test_appends_mcp_tools(
 async def test_mcp_failure_degrades_to_builtins(
     fake_all_tools: list[_FakeTool], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("backend.rbac.tool_policy.is_allowed", lambda uid, name: True)
+    monkeypatch.setattr("backend.tools.tool_policy.is_allowed", lambda uid, name: True)
 
     async def _boom(_uid: str) -> NoReturn:
         raise RuntimeError("mcp down")
@@ -99,7 +99,7 @@ async def test_mcp_failure_degrades_to_builtins(
 async def test_workspace_skill_resolution_usa_diretorio_autorizado(
     fake_all_tools: list[_FakeTool], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("backend.rbac.tool_policy.is_allowed", lambda uid, name: True)
+    monkeypatch.setattr("backend.tools.tool_policy.is_allowed", lambda uid, name: True)
 
     async def _no_mcp[**P](
         _uid: str, *_args: P.args, **_kwargs: P.kwargs
@@ -115,7 +115,7 @@ async def test_workspace_skill_resolution_usa_diretorio_autorizado(
     monkeypatch.setattr(tool_resolver, "get_user_mcp_tools", _no_mcp)
     monkeypatch.setattr(tool_resolver, "list_skill_paths", _list_paths)
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry.get",
+        "backend.files.workspace.workspace.workspace_registry.get",
         lambda workspace_id: _FakeWorkspace() if workspace_id == "ws-public" else None,
     )
 

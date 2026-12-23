@@ -22,9 +22,9 @@ from uuid import uuid4
 
 import pytest
 
-from backend.llm.openrouter import OpenRouterClient
-from backend.services.media_quota import media_quota
-from backend.settings import provider_supports
+from backend.providers.openrouter import OpenRouterClient
+from backend.models.media.media_quota import media_quota
+from backend.settings.settings import provider_supports
 from backend.tools import media
 from backend.tools.context import ToolContext
 
@@ -347,7 +347,7 @@ def test_provider_vem_do_config_da_sessao_nao_do_global(
         active_provider = "cohere"
 
     monkeypatch.setattr(
-        "backend.workspace.runtime_settings.runtime_settings", _Global()
+        "backend.settings.workspace.runtime_settings.runtime_settings", _Global()
     )
 
     # Happy: ctx manda.
@@ -393,8 +393,9 @@ def test_escolha_da_ui_vence_a_env_var(monkeypatch: pytest.MonkeyPatch) -> None:
     """Sem essa precedência, quem configurou por env nunca conseguiria trocar
     de modelo pela interface: a env sempre ganharia e a UI pareceria não
     salvar."""
-    from backend.settings import configured_gateway_model, settings
-    from backend.workspace.runtime_settings import runtime_settings
+    from backend.settings.settings import configured_gateway_model
+    from backend.settings import settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
 
     monkeypatch.setattr(settings, "ollama_image_model", "modelo-da-env", raising=False)
 
@@ -427,7 +428,7 @@ def test_escolha_da_ui_vence_a_env_var(monkeypatch: pytest.MonkeyPatch) -> None:
         type(runtime_settings), "media_settings", property(lambda _s: {})
     )
     assert configured_gateway_model("ollama", "image") == ""
-    from backend.settings import provider_supports
+    from backend.settings.settings import provider_supports
 
     assert provider_supports("ollama", "image") is False
 
@@ -437,7 +438,7 @@ def test_runtime_settings_indisponivel_cai_na_env_sem_estourar(
 ) -> None:
     """Erro/borda: uma checagem de capacidade não pode explodir só porque o
     runtime_settings ainda não subiu (boot muito cedo, teste isolado)."""
-    import backend.settings as settings_mod
+    import backend.settings.settings as settings_mod
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "openrouter_tts_model", "voz-da-env", raising=False)
@@ -447,7 +448,7 @@ def test_runtime_settings_indisponivel_cai_na_env_sem_estourar(
         def media_settings(self) -> NoReturn:
             raise RuntimeError("runtime_settings não inicializado")
 
-    monkeypatch.setattr("backend.workspace.runtime_settings.runtime_settings", _Boom())
+    monkeypatch.setattr("backend.settings.workspace.runtime_settings.runtime_settings", _Boom())
     assert settings_mod.configured_gateway_model("openrouter", "tts") == "voz-da-env"
 
 
@@ -460,7 +461,7 @@ def test_reranker_type_recusa_provider_sem_api_de_rerank() -> None:
     """
     import pydantic
 
-    from backend.settings import Settings
+    from backend.settings.settings import Settings
 
     # Happy: os providers que de fato têm API de rerank.
     assert Settings(reranker_type="cohere").reranker_type == "cohere"
@@ -492,7 +493,7 @@ class TestOpenRouterLigadoNasTools:
 
         monkeypatch.setattr(_s, "openrouter_api_key", "sk-or-test", raising=False)
         monkeypatch.setattr(
-            "backend.settings.configured_gateway_model",
+            "backend.settings.settings.configured_gateway_model",
             lambda _p, _c: "openai/gpt-image-1",
         )
 
@@ -507,7 +508,7 @@ class TestOpenRouterLigadoNasTools:
             assert prompt == "um gato"
             return b"\x89PNG-fake"
 
-        monkeypatch.setattr("backend.llm.openrouter.media.generate_image_bytes", _fake)
+        monkeypatch.setattr("backend.models.media.openrouter.media.generate_image_bytes", _fake)
 
         assert media._generate_image_bytes("openrouter", "um gato") == b"\x89PNG-fake"
 
@@ -519,7 +520,7 @@ class TestOpenRouterLigadoNasTools:
 
         monkeypatch.setattr(_s, "openrouter_api_key", "sk-or-test", raising=False)
         monkeypatch.setattr(
-            "backend.settings.configured_gateway_model",
+            "backend.settings.settings.configured_gateway_model",
             lambda _p, _c: "openai/gpt-4o-mini-tts",
         )
 
@@ -535,7 +536,7 @@ class TestOpenRouterLigadoNasTools:
             return b"audio-cru"
 
         monkeypatch.setattr(
-            "backend.llm.openrouter.media.synthesize_speech_bytes", _fake
+            "backend.models.media.openrouter.media.synthesize_speech_bytes", _fake
         )
 
         assert (
@@ -550,7 +551,7 @@ class TestOpenRouterLigadoNasTools:
         from backend.tools import media
 
         monkeypatch.setattr(
-            "backend.settings.configured_gateway_model", lambda _p, _c: "algum-modelo"
+            "backend.settings.settings.configured_gateway_model", lambda _p, _c: "algum-modelo"
         )
 
         with pytest.raises(NotImplementedError, match="ollama"):

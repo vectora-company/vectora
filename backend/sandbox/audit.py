@@ -36,7 +36,7 @@ EVENTS = frozenset(
 )
 
 
-from backend.vtypes.contracts import JsonObject, JsonValue, as_int
+from backend.core.types.contracts import JsonObject, JsonValue, as_int
 
 
 def audit_file_path() -> Path:

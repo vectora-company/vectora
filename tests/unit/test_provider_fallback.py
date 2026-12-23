@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.llm import provider_fallback as pf
+from backend.providers import provider_fallback as pf
 
 # ---------------------------------------------------------------------------
 # is_quota_error
@@ -51,7 +51,7 @@ class TestIsQuotaError:
     def test_openrouter_rate_limit_error_reconhecida_por_tipo(self) -> None:
         """Reconhece por `isinstance`, não por substring — mensagem sem
         nenhum marker de `_QUOTA_MARKERS` ainda é detectada como quota."""
-        from backend.llm.openrouter.client import OpenRouterRateLimitError
+        from backend.providers.openrouter.client import OpenRouterRateLimitError
 
         exc = OpenRouterRateLimitError("too many requests, slow down")
         assert pf.is_quota_error(exc) is True
@@ -217,7 +217,7 @@ class TestProviderHasKey:
         with (
             patch.object(settings, "llamacpp_base_url", None),
             patch(
-                "backend.services.llamacpp_sidecar.llamacpp_status",
+                "backend.providers.local.llamacpp_sidecar.llamacpp_status",
                 return_value={"running": True},
             ),
         ):
@@ -231,7 +231,7 @@ class TestProviderHasKey:
 
 class TestGetFallbackChain:
     def test_global_chat_fallback_is_disabled_even_with_legacy_setting(self) -> None:
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         with patch.object(
             runtime_settings,

@@ -16,7 +16,7 @@ import time
 
 import pytest
 
-from backend.services.text import text_service
+from backend.core.text import text_service
 
 
 @pytest.mark.stress

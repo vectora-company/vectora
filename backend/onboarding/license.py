@@ -1,0 +1,396 @@
+"""Validação de licença Vectora.
+
+Cada instalação comercial precisa de um ``VECTORA_TOKEN`` (gerado pelo dashboard
+Vectora Company). O Launcher (``src/launcher.py``)
+chama ``validate_license_async`` antes de subir qualquer subprocesso; o backend
+expõe ``GET /license/status`` para o chat web mostrar trial banner / bloqueio.
+
+Modelo de validação:
+
+1. Lê ``VECTORA_TOKEN`` do env (override por ``--token`` no Launcher).
+2. POSTa em ``${VECTORA_LICENSE_URL}`` (default: edge function Supabase
+   ``validate-license``) com ``{token, vectora_version}``.
+3. Resposta esperada: ``{tier: "free"|"pro", status: "active"|"trial"|...,
+   days_remaining: int, expires_at: str}``.
+4. Sucesso → cacheia em ``~/.vectora/license_cache.json`` (TTL 6h online,
+   48h em modo offline graceful). Falha → tenta cache; se cache expirou,
+   ``LicenseError``.
+
+Sem ``VECTORA_TOKEN`` configurado → tier ``free`` direto (uso local solo, sem
+conta) — **não é erro**. ``LicenseError`` só ocorre quando HÁ um token mas ele
+é inválido/expirado/revogado, ou a validação remota falha sem cache utilizável.
+
+**Auditoria**: cada validação grava em ``license_checks`` no Supabase.
+Sem logging local — alinhado com "self-hosted no dado, centralizado na
+licença".
+
+**Modo dev/CI**: ``VECTORA_LICENSE_BYPASS=1`` pula a validação (uso interno
+apenas; nunca documentar em produção).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import json
+import logging
+import os
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Literal, get_args
+
+import httpx
+
+from backend.host.runtime.runtime_profile import resolve_runtime_home
+from backend.host.availability import require_services, services_enabled
+from backend.core.types.contracts import JsonObject, int_or_zero, text_or_empty
+
+logger = logging.getLogger(__name__)
+
+LicenseTier = Literal["free", "pro"]
+LicenseStatus = Literal["active", "trial", "expired", "revoked", "unknown"]
+
+DEFAULT_LICENSE_URL = "https://services.vectora.company/license/validate"
+
+
+def _bootstrap_vectora_home() -> Path:
+    """Resolve a home sem importar o singleton de settings.
+
+    O cache de licença permanece no mesmo perfil das demais partes do backend.
+    """
+    return resolve_runtime_home()
+
+
+CACHE_PATH = _bootstrap_vectora_home() / "license_cache.json"
+CONFIG_PATH = _bootstrap_vectora_home() / "config.toml"
+
+CACHE_TTL_ONLINE = timedelta(hours=6)
+CACHE_TTL_OFFLINE = timedelta(hours=48)
+HTTP_TIMEOUT = 10.0
+
+
+class LicenseError(RuntimeError):
+    """Token inválido, expirado, revogado ou inexistente."""
+
+
+@dataclass(frozen=True)
+class LicenseStatusInfo:
+    """Resultado da validação de licença."""
+
+    tier: LicenseTier
+    status: LicenseStatus
+    days_remaining: int
+    expires_at: str
+    validated_at: str
+    cached: bool
+
+    def to_dict(self) -> JsonObject:
+        return {
+            "tier": self.tier,
+            "status": self.status,
+            "days_remaining": self.days_remaining,
+            "expires_at": self.expires_at,
+            "validated_at": self.validated_at,
+            "cached": self.cached,
+        }
+
+
+# ---------------------------------------------------------------------------
+# Cache local
+# ---------------------------------------------------------------------------
+
+
+def _read_cache() -> JsonObject | None:
+    if not CACHE_PATH.is_file():
+        return None
+    try:
+        return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        logger.warning("license: cache corrompido — ignorando")
+        return None
+
+
+def _info_from_cache(cache: JsonObject) -> LicenseStatusInfo:
+    """Reconstrói o status gravado; valores fora do contrato viram o seguro."""
+    tier: LicenseTier = "pro" if cache.get("tier") == "pro" else "free"
+    raw_status = cache.get("status", "active")
+    status: LicenseStatus = next(
+        (known for known in get_args(LicenseStatus) if known == raw_status),
+        "unknown",
+    )
+    return LicenseStatusInfo(
+        tier=tier,
+        status=status,
+        days_remaining=int_or_zero(cache.get("days_remaining")),
+        expires_at=text_or_empty(cache.get("expires_at")),
+        validated_at=text_or_empty(cache.get("validated_at")),
+        cached=True,
+    )
+
+
+def _write_cache(info: LicenseStatusInfo) -> None:
+    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CACHE_PATH.write_text(json.dumps(info.to_dict(), indent=2), encoding="utf-8")
+
+
+def clear_license_cache() -> None:
+    """Remove o cache local — chamado ao trocar o token para que o status
+    antigo não mascare a validação do token novo."""
+    with contextlib.suppress(OSError):
+        CACHE_PATH.unlink(missing_ok=True)
+
+
+def _cache_is_fresh(payload: JsonObject, ttl: timedelta) -> bool:
+    try:
+        validated_at = datetime.fromisoformat(str(payload["validated_at"]))
+    except (KeyError, ValueError):
+        return False
+    return datetime.now(UTC) - validated_at < ttl
+
+
+# ---------------------------------------------------------------------------
+# Validação remota
+# ---------------------------------------------------------------------------
+
+
+def load_token_from_config() -> str | None:
+    """Lê o token persistido em ``~/.vectora/config.toml`` (``[license].token``).
+
+    Fonte de verdade quando a env var não está setada — permite que o token
+    salvo pela UI (setup wizard / admin) sobreviva a reinícios sem exigir
+    export manual de ``VECTORA_TOKEN``.
+    """
+    if not CONFIG_PATH.is_file():
+        return None
+    try:
+        import tomllib
+
+        data = tomllib.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        logger.warning("license: config.toml ilegível — ignorando")
+        return None
+    token = str(data.get("license", {}).get("token", "")).strip()
+    return token or None
+
+
+def _get_token() -> str | None:
+    token = os.getenv("VECTORA_TOKEN", "").strip()
+    if token:
+        return token
+    token = load_token_from_config()
+    if token:
+        # Espelha no environ para que consumidores existentes (ex: /license/portal)
+        # continuem lendo de VECTORA_TOKEN.
+        os.environ["VECTORA_TOKEN"] = token
+        return token
+    return None
+
+
+def get_license_token() -> str | None:
+    """Retorna o token de conta configurado, se houver."""
+    return _get_token()
+
+
+def _get_license_url() -> str:
+    return os.getenv("VECTORA_LICENSE_URL", DEFAULT_LICENSE_URL).strip()
+
+
+def _vectora_version() -> str:
+    """Versão atual — lida de ``importlib.metadata`` (sem ciclo de import)."""
+    with contextlib.suppress(Exception):
+        from importlib.metadata import version
+
+        return version("vectora")
+    return "0.0.0"
+
+
+async def _validate_remote(token: str) -> LicenseStatusInfo:
+    url = _get_license_url()
+    payload = {"token": token, "vectora_version": _vectora_version()}
+    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as client:
+        resp = await client.post(url, json=payload)
+        if resp.status_code == 401:
+            raise LicenseError(
+                "Token Vectora inválido. Verifique em "
+                "https://vectora.company/dashboard."
+            )
+        if resp.status_code == 403:
+            raise LicenseError(
+                "Token revogado ou licença expirada. Renove em "
+                "https://vectora.company/pricing."
+            )
+        resp.raise_for_status()
+        data = resp.json()
+
+    # A edge function `validate-license` responde 200 com
+    # ``{valid: bool, reason, tier, status?, days_remaining?, expires_at?}``.
+    # ``valid: false`` é falha de licença mesmo com HTTP 200 — sem este check
+    # um token inexistente passava como "active" (bug do parsing antigo).
+    if "valid" in data and not data["valid"]:
+        reason = str(data.get("reason", "invalid"))
+        if reason in ("not_found", "invalid"):
+            raise LicenseError(
+                "Token Vectora inválido. Verifique em "
+                "https://vectora.company/dashboard."
+            )
+        raise LicenseError(
+            "Licença expirada ou cancelada. Renove em https://vectora.company/pricing."
+        )
+
+    status = data.get("status")
+    if status is None:
+        # Compat com a resposta enxuta {valid, reason, tier}.
+        status = "trial" if data.get("reason") == "trialing" else "active"
+    return LicenseStatusInfo(
+        tier=data.get("tier") or "free",
+        status=status,
+        days_remaining=int(data.get("days_remaining", 0)),
+        expires_at=data.get("expires_at", "") or "",
+        validated_at=datetime.now(UTC).isoformat(),
+        cached=False,
+    )
+
+
+# ---------------------------------------------------------------------------
+# API pública
+# ---------------------------------------------------------------------------
+
+
+async def validate_license_async(*, force: bool = False) -> LicenseStatusInfo:
+    """Valida a licença e devolve o status atual.
+
+    Política de cache:
+
+    - Se a edge function respondeu recente (<6h) e a chamada falhou agora
+      por network, devolve o cache (modo offline graceful, até 48h).
+    - Se nada respondeu desde o boot e o cache é >48h, levanta
+      ``LicenseError``.
+
+    ``force=True`` ignora o cache fresco e revalida no servidor — usado ao
+    salvar um token novo (setup wizard) e pelo loop periódico de 6h.
+
+    ``VECTORA_LICENSE_BYPASS=1`` pula a validação inteira (modo dev).
+
+    Sem ``VECTORA_TOKEN`` configurado, a Vectora roda no tier ``free``
+    (uso local solo, sem conta) — não é mais erro. Só levanta
+    ``LicenseError`` quando HÁ um token mas ele é inválido/expirado/
+    revogado, ou quando a validação remota falha sem cache utilizável.
+    """
+    if not services_enabled():
+        return _offline_status()
+
+    if os.getenv("VECTORA_LICENSE_BYPASS", "").strip() == "1":
+        logger.info("license: bypass via VECTORA_LICENSE_BYPASS=1")
+        return LicenseStatusInfo(
+            tier="pro",
+            status="active",
+            days_remaining=365,
+            expires_at=(datetime.now(UTC) + timedelta(days=365)).isoformat(),
+            validated_at=datetime.now(UTC).isoformat(),
+            cached=False,
+        )
+
+    token = _get_token()
+    if not token:
+        # Escreve no cache mesmo sem token: `get_current_tier()` (usado nos
+        # gates de subscription) e `GET /license/status` leem via
+        # `read_cached_status()` — sem isto, um usuário free que nunca
+        # configurou token veria `tier=None` em vez de `free` até a primeira
+        # tentativa de validação, quebrando o gating antes do primeiro boot.
+        info = LicenseStatusInfo(
+            tier="free",
+            status="active",
+            days_remaining=0,
+            expires_at="",
+            validated_at=datetime.now(UTC).isoformat(),
+            cached=False,
+        )
+        _write_cache(info)
+        return info
+
+    cache = _read_cache()
+    cache_fresh = (
+        not force and cache is not None and _cache_is_fresh(cache, CACHE_TTL_ONLINE)
+    )
+
+    if cache_fresh and cache is not None:
+        return _info_from_cache(cache)
+
+    try:
+        info = await _validate_remote(token)
+        _write_cache(info)
+        return info
+    except LicenseError:
+        raise
+    except Exception as exc:
+        logger.warning("license: falha na validação remota (%s)", exc)
+        # Cache graceful — aceita ate CACHE_TTL_OFFLINE quando offline.
+        if cache is not None and _cache_is_fresh(cache, CACHE_TTL_OFFLINE):
+            logger.info("license: usando cache offline (TTL 48h).")
+            return _info_from_cache(cache)
+        raise LicenseError(
+            "Falha ao validar licença e cache local expirou. Verifique sua "
+            "conexão ou renove o token em https://vectora.company/dashboard."
+        ) from exc
+
+
+def validate_license_sync() -> LicenseStatusInfo:
+    """Versão síncrona — usada pelo Launcher antes do uvicorn subir."""
+    return asyncio.run(validate_license_async())
+
+
+def write_config_section(
+    section: str, values: dict[str, str | int | bool | None]
+) -> None:
+    """Persiste configuração local com bloqueio e substituição atômica."""
+    from backend.settings.config.server_file import update_section
+
+    update_section(CONFIG_PATH, section, values)
+
+
+def write_token_to_config(token: str) -> None:
+    """Persiste ``VECTORA_TOKEN`` em ``~/.vectora/config.toml`` (seção
+    ``[license]``).
+
+    O arquivo é lido em todo boot pelo launcher antes da validação remota;
+    isto é, o operador pode trocar o token via UI sem precisar exportar
+    a env var manualmente. Outras seções do TOML são preservadas.
+    """
+    write_config_section("license", {"token": token or None})
+
+
+def _offline_status() -> LicenseStatusInfo:
+    cache = _read_cache()
+    if cache is not None and _cache_is_fresh(cache, CACHE_TTL_OFFLINE):
+        return _info_from_cache(cache)
+    return LicenseStatusInfo(
+        tier="free",
+        status="active",
+        days_remaining=0,
+        expires_at="",
+        validated_at=datetime.now(UTC).isoformat(),
+        cached=False,
+    )
+
+
+def read_cached_status() -> LicenseStatusInfo | None:
+    """Lê o cache local sem validar remoto — usado pelo endpoint /license/status."""
+    if not services_enabled():
+        return _offline_status()
+    cache = _read_cache()
+    if cache is None:
+        return None
+    return _info_from_cache(cache)
+
+
+def get_effective_storage_mode() -> str:
+    """Retorna o modo de storage escolhido pelo operador, sem gate de assinatura."""
+    from backend.settings import settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
+
+    return (
+        runtime_settings.storage_mode
+        if runtime_settings.has("storage_mode")
+        else settings.storage_mode
+    )

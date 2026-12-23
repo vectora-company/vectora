@@ -26,11 +26,7 @@ import socket
 
 import pytest
 
-from backend.api.handlers.workspaces import (
-    _is_port_open,
-    _wait_port_open,
-    _wait_port_open_or_exit,
-)
+from backend.files.http.handlers.workspaces import _is_port_open, _wait_port_open, _wait_port_open_or_exit
 
 
 def _free_port() -> int:
@@ -143,7 +139,7 @@ class TestPreviewStatus:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         cfg = MagicMock()
         cfg.configurations = [MagicMock(name="web", port=5173)]
@@ -164,7 +160,7 @@ class TestPreviewStatus:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         cfg = MagicMock()
         cfg.configurations = [MagicMock(name="web", port=5173)]
@@ -194,7 +190,7 @@ class TestPreviewStatus:
         # `stop` desse processo específico via PID).
         from unittest.mock import AsyncMock, MagicMock
 
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         cfg = MagicMock()
         cfg.configurations = [MagicMock(name="web", port=5173)]
@@ -220,7 +216,7 @@ class TestPreviewStatus:
 
 @pytest.mark.asyncio
 async def test_event_queue_full_drops_change_without_spawning_put_task() -> None:
-    import backend.api.handlers.workspaces as ws_mod
+    import backend.files.http.handlers.workspaces as ws_mod
 
     queue: asyncio.Queue[list[str]] = asyncio.Queue(maxsize=1)
     ws_mod._enqueue_workspace_event(queue, ["first.txt"])
@@ -246,9 +242,9 @@ class TestPreviewStart:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        import backend.api.handlers.workspaces as ws_mod
-        import backend.workspace.workspace as workspace_mod
-        from backend.vtypes import Workspace
+        import backend.files.http.handlers.workspaces as ws_mod
+        import backend.files.workspace.workspace as workspace_mod
+        from backend.core.types import Workspace
 
         ws = Workspace(
             id="ws1",
@@ -304,7 +300,7 @@ class TestPreviewLogsEndpoint:
     async def test_returns_empty_list_when_never_started(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(ws_mod, "_browser_log_buffers", {})
 
@@ -318,7 +314,7 @@ class TestPreviewLogsEndpoint:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         proc = MagicMock(returncode=None)
         log_task = asyncio.create_task(asyncio.sleep(60))
@@ -347,7 +343,7 @@ class TestPreviewLogsEndpoint:
     ) -> None:
         import collections
 
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         buf: collections.deque[str] = collections.deque(["line1", "line2"], maxlen=500)
         monkeypatch.setattr(ws_mod, "_browser_log_buffers", {"ws1::web": buf})
@@ -366,7 +362,7 @@ class TestPreviewLogsEndpoint:
         import collections
         from unittest.mock import AsyncMock, MagicMock
 
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         buf: collections.deque[str] = collections.deque(["boom: error"], maxlen=500)
         proc = MagicMock(returncode=None)
@@ -396,7 +392,7 @@ class TestPreviewLogsEndpoint:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         proc = MagicMock(returncode=None)
         log_task = asyncio.create_task(asyncio.sleep(0))
@@ -421,9 +417,9 @@ class TestPreviewStartPopulatesLogBuffer:
     ) -> None:
         from unittest.mock import AsyncMock, MagicMock
 
-        import backend.api.handlers.workspaces as ws_mod
-        import backend.workspace.workspace as workspace_mod
-        from backend.vtypes import Workspace
+        import backend.files.http.handlers.workspaces as ws_mod
+        import backend.files.workspace.workspace as workspace_mod
+        from backend.core.types import Workspace
 
         ws = Workspace(
             id="ws1",

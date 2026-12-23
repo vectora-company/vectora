@@ -37,7 +37,7 @@ class TestSearchMemoryTool:
     @pytest.mark.asyncio
     async def test_search_with_scores_is_semantic(self) -> None:
         """Itens com score (store indexado) → semantic=True e score exposto."""
-        from backend.tools.memory import search_memory
+        from backend.memory.tools.memory import search_memory
 
         ctx = ToolContext(thread_id="t1")
         store = AsyncMock()
@@ -45,7 +45,7 @@ class TestSearchMemoryTool:
             return_value=[_FakeStoreItem("k1", "resultado semântico", score=0.9)]
         )
 
-        with patch("backend.tools.memory._get_store", return_value=store):
+        with patch("backend.memory.tools.memory._get_store", return_value=store):
             raw = await search_memory(ctx=ctx, query="jwt auth", limit=5)
 
         data = json.loads(raw)
@@ -58,7 +58,7 @@ class TestSearchMemoryTool:
     @pytest.mark.asyncio
     async def test_search_without_scores_is_not_semantic(self) -> None:
         """Itens sem score (store sem índice) → semantic=False, sem ranqueamento."""
-        from backend.tools.memory import search_memory
+        from backend.memory.tools.memory import search_memory
 
         ctx = ToolContext(thread_id="t2")
         store = AsyncMock()
@@ -66,7 +66,7 @@ class TestSearchMemoryTool:
             return_value=[_FakeStoreItem("k1", "m1"), _FakeStoreItem("k2", "m2")]
         )
 
-        with patch("backend.tools.memory._get_store", return_value=store):
+        with patch("backend.memory.tools.memory._get_store", return_value=store):
             raw = await search_memory(ctx=ctx, query="qualquer coisa", limit=5)
 
         data = json.loads(raw)
@@ -77,13 +77,13 @@ class TestSearchMemoryTool:
     @pytest.mark.asyncio
     async def test_search_empty_results(self) -> None:
         """Store vazio → success com count 0."""
-        from backend.tools.memory import search_memory
+        from backend.memory.tools.memory import search_memory
 
         ctx = ToolContext(thread_id="t3")
         store = AsyncMock()
         store.asearch = AsyncMock(return_value=[])
 
-        with patch("backend.tools.memory._get_store", return_value=store):
+        with patch("backend.memory.tools.memory._get_store", return_value=store):
             raw = await search_memory(ctx=ctx, query="teste", limit=5)
 
         data = json.loads(raw)
@@ -93,7 +93,7 @@ class TestSearchMemoryTool:
     @pytest.mark.asyncio
     async def test_search_ignora_expiradas_sem_consumir_limit(self) -> None:
         """Verifica o comportamento de search ignora expiradas sem consumir limit."""
-        from backend.tools.memory import search_memory
+        from backend.memory.tools.memory import search_memory
 
         ctx = ToolContext(thread_id="t5")
         store = AsyncMock()
@@ -106,7 +106,7 @@ class TestSearchMemoryTool:
             ]
         )
 
-        with patch("backend.tools.memory._get_store", return_value=store):
+        with patch("backend.memory.tools.memory._get_store", return_value=store):
             data = json.loads(await search_memory(ctx=ctx, query="x", limit=1))
 
         assert data["count"] == 1
@@ -118,7 +118,7 @@ class TestSearchMemoryTool:
     @pytest.mark.asyncio
     async def test_search_expande_janela_quando_primeira_pagina_expira(self) -> None:
         """Verifica o comportamento de search expande janela quando primeira pagina expira."""
-        from backend.tools.memory import search_memory
+        from backend.memory.tools.memory import search_memory
 
         ctx = ToolContext(thread_id="t6")
         expired = [
@@ -142,7 +142,7 @@ class TestSearchMemoryTool:
 
         store.asearch.side_effect = paged_search
 
-        with patch("backend.tools.memory._get_store", return_value=store):
+        with patch("backend.memory.tools.memory._get_store", return_value=store):
             data = json.loads(await search_memory(ctx=ctx, query="x", limit=1))
 
         assert data["count"] == 1
@@ -155,12 +155,12 @@ class TestSearchMemoryTool:
     @pytest.mark.asyncio
     async def test_error_returns_failed(self) -> None:
         """Exceção ao obter o store retorna status failed com a mensagem."""
-        from backend.tools.memory import search_memory
+        from backend.memory.tools.memory import search_memory
 
         ctx = ToolContext(thread_id="t4")
 
         with patch(
-            "backend.tools.memory._get_store",
+            "backend.memory.tools.memory._get_store",
             side_effect=Exception("db error"),
         ):
             raw = await search_memory(ctx=ctx, query="teste", limit=5)
@@ -172,11 +172,11 @@ class TestSearchMemoryTool:
     @pytest.mark.asyncio
     async def test_search_limit_zero_nao_retorna_memorias(self) -> None:
         """Verifica o comportamento de search limit zero nao retorna memorias."""
-        from backend.tools.memory import search_memory
+        from backend.memory.tools.memory import search_memory
 
         ctx = ToolContext(thread_id="t7")
         store = AsyncMock()
-        with patch("backend.tools.memory._get_store", return_value=store):
+        with patch("backend.memory.tools.memory._get_store", return_value=store):
             data = json.loads(await search_memory(ctx=ctx, query="x", limit=0))
 
         assert data["status"] == "success"
@@ -186,12 +186,12 @@ class TestSearchMemoryTool:
     @pytest.mark.asyncio
     async def test_search_limit_muito_alto_tem_teto_deterministico(self) -> None:
         """Verifica o comportamento de search limit muito alto tem teto deterministico."""
-        from backend.tools.memory import search_memory
+        from backend.memory.tools.memory import search_memory
 
         ctx = ToolContext(thread_id="t8")
         store = AsyncMock()
         store.asearch = AsyncMock(return_value=[])
-        with patch("backend.tools.memory._get_store", return_value=store):
+        with patch("backend.memory.tools.memory._get_store", return_value=store):
             data = json.loads(await search_memory(ctx=ctx, query="x", limit=200_000))
 
         assert data["status"] == "success"

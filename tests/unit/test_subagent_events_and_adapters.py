@@ -13,8 +13,8 @@ from typing import NoReturn
 
 import pytest
 
-from backend.engine.stream_events import EventSink
-from backend.vtypes.contracts import JsonObject
+from backend.chat.streaming.stream_events import EventSink
+from backend.core.types.contracts import JsonObject
 from tests.json_values import as_container
 
 
@@ -38,12 +38,12 @@ class TestSubagentOutputEventSchema:
 
     def test_thinking_event_foi_removido(self) -> None:
         """Erro/borda: o ThinkingEvent legado não existe mais no schema."""
-        from backend.api import schemas
+        from backend.host.http import schemas
 
         assert not hasattr(schemas, "ThinkingEvent")
 
     def test_campos_e_defaults(self) -> None:
-        from backend.api.schemas import SubagentOutputEvent
+        from backend.host.http.schemas import SubagentOutputEvent
 
         e = SubagentOutputEvent(subagent_type="coder")
         assert e.subagent_type == "coder"
@@ -64,7 +64,7 @@ class TestSubagentOutputEventSchema:
         assert full.is_delta is True
 
     def test_encode_tem_type_subagent_output(self) -> None:
-        from backend.api.schemas import SubagentOutputEvent, encode_event
+        from backend.host.http.schemas import SubagentOutputEvent, encode_event
 
         line = encode_event(
             SubagentOutputEvent(subagent_type="coder", status="complete")
@@ -74,7 +74,7 @@ class TestSubagentOutputEventSchema:
         assert data["subagent_type"] == "coder"
 
     def test_no_stream_payload_union(self) -> None:
-        from backend.api.schemas import StreamChatEventPayload, SubagentOutputEvent
+        from backend.host.http.schemas import StreamChatEventPayload, SubagentOutputEvent
 
         e: StreamChatEventPayload = SubagentOutputEvent(subagent_type="coder")
         assert e is not None
@@ -87,8 +87,8 @@ class TestSubagentOutputEventSchema:
         e 'complete' (fim, com o resultado) — identidade do subagente pro
         card. Cobertura da emissão SSE em si (o registro na aba Tarefas é
         testado em ``test_adapters_subagent_delegation.py``)."""
-        from backend.api.native_stream import stream_engine_events
-        from backend.engine.stream_events import SubagentOutput
+        from backend.host.http.native_stream import stream_engine_events
+        from backend.chat.streaming.stream_events import SubagentOutput
 
         async def run(on_event: EventSink) -> str:
             await on_event(
@@ -131,8 +131,8 @@ class TestSubagentOutputEventSchema:
         """Erro/borda: quando a delegação falha (``SubagentOutput`` final com
         status='error'), o evento sai com status='error' (não 'complete') —
         o card precisa distinguir falha de sucesso."""
-        from backend.api.native_stream import stream_engine_events
-        from backend.engine.stream_events import SubagentOutput
+        from backend.host.http.native_stream import stream_engine_events
+        from backend.chat.streaming.stream_events import SubagentOutput
 
         async def run(on_event: EventSink) -> str:
             await on_event(
@@ -172,33 +172,33 @@ class TestNodeLabels:
     """node_labels.py mapeia nome interno de nó para label legível."""
 
     def test_node_labels_module_importable(self) -> None:
-        from backend.api import node_labels
+        from backend.memory.http import node_labels
 
     def test_get_node_label_returns_string(self) -> None:
-        from backend.api.node_labels import get_node_label
+        from backend.memory.http.node_labels import get_node_label
 
         label = get_node_label("orchestrator")
         assert isinstance(label, str)
         assert len(label) > 0
 
     def test_get_node_label_model(self) -> None:
-        from backend.api.node_labels import get_node_label
+        from backend.memory.http.node_labels import get_node_label
 
         assert get_node_label("model") == "Analisando..."
 
     def test_get_node_label_search(self) -> None:
-        from backend.api.node_labels import get_node_label
+        from backend.memory.http.node_labels import get_node_label
 
         assert get_node_label("search") == "Pesquisando…"
 
     def test_get_node_label_tools(self) -> None:
-        from backend.api.node_labels import get_node_label
+        from backend.memory.http.node_labels import get_node_label
 
         label = get_node_label("tools")
         assert "ferramenta" in label.lower()
 
     def test_get_node_label_coder(self) -> None:
-        from backend.api.node_labels import get_node_label
+        from backend.memory.http.node_labels import get_node_label
 
         label = get_node_label("coder")
         assert (
@@ -208,21 +208,21 @@ class TestNodeLabels:
         )
 
     def test_get_node_label_main_agent(self) -> None:
-        from backend.api.node_labels import get_node_label
+        from backend.memory.http.node_labels import get_node_label
 
         label = get_node_label("vectora")
         assert isinstance(label, str)
         assert len(label) > 0
 
     def test_get_node_label_unknown_returns_generic(self) -> None:
-        from backend.api.node_labels import get_node_label
+        from backend.memory.http.node_labels import get_node_label
 
         label = get_node_label("nó_desconhecido_xyz")
         assert isinstance(label, str)
         assert len(label) > 0
 
     def test_node_labels_dict_exported(self) -> None:
-        from backend.api.node_labels import NODE_LABELS
+        from backend.memory.http.node_labels import NODE_LABELS
 
         assert isinstance(NODE_LABELS, dict)
         assert "model" in NODE_LABELS
@@ -230,7 +230,7 @@ class TestNodeLabels:
 
     def test_node_label_routing_decision(self) -> None:
         """Label especial quando o agente delega ao sub-agent de busca."""
-        from backend.api.node_labels import get_routing_label
+        from backend.memory.http.node_labels import get_routing_label
 
         label = get_routing_label("search")
         assert (
@@ -240,14 +240,14 @@ class TestNodeLabels:
         )
 
     def test_get_routing_label_rag(self) -> None:
-        from backend.api.node_labels import get_routing_label
+        from backend.memory.http.node_labels import get_routing_label
 
         label = get_routing_label("rag_agent")
         assert isinstance(label, str)
         assert len(label) > 0
 
     def test_get_routing_label_unknown(self) -> None:
-        from backend.api.node_labels import get_routing_label
+        from backend.memory.http.node_labels import get_routing_label
 
         label = get_routing_label("agente_desconhecido")
         assert isinstance(label, str)
@@ -257,8 +257,8 @@ class TestNodeLabels:
         """Achado real: node_labels.py só cobria coder/search, as outras 8
         SOULs caíam no genérico "Processando…"/"Roteando para X…" cru. Toda
         entrada de SOUL_CATALOG precisa de label específico dos dois dicts."""
-        from backend.agents.souls import SOUL_CATALOG
-        from backend.api.node_labels import _ROUTING_LABELS, NODE_LABELS
+        from backend.chat.agents.souls import SOUL_CATALOG
+        from backend.memory.http.node_labels import _ROUTING_LABELS, NODE_LABELS
 
         for name in SOUL_CATALOG:
             assert name in NODE_LABELS, f"{name} sem entrada em NODE_LABELS"
@@ -272,7 +272,7 @@ class TestNodeLabels:
 
     def test_node_event_with_label_in_sse(self) -> None:
         """NodeEvent com started deve emitir label semântico no campo node_label."""
-        from backend.api.schemas import NodeEvent, encode_event
+        from backend.host.http.schemas import NodeEvent, encode_event
 
         e = NodeEvent(node="search_agent", status="started")
         data = json.loads(encode_event(e).removeprefix("data: ").strip())
@@ -295,7 +295,7 @@ class TestNodeLabels:
 
 class TestNodeEventDuration:
     def test_node_event_duration_schema(self) -> None:
-        from backend.api.schemas import NodeEvent
+        from backend.host.http.schemas import NodeEvent
 
         e = NodeEvent(node="n", status="finished", duration_ms=1337)
         assert e.duration_ms == 1337
@@ -315,7 +315,7 @@ class TestAdaptersRegression:
 
     @pytest.mark.asyncio
     async def test_stream_always_starts_with_thread_event(self) -> None:
-        from backend.api.native_stream import stream_engine_events
+        from backend.host.http.native_stream import stream_engine_events
 
         async def run(on_event: EventSink) -> str:
             return "stop"
@@ -329,7 +329,7 @@ class TestAdaptersRegression:
 
     @pytest.mark.asyncio
     async def test_stream_always_ends_with_done_event(self) -> None:
-        from backend.api.native_stream import stream_engine_events
+        from backend.host.http.native_stream import stream_engine_events
 
         async def run(on_event: EventSink) -> str:
             return "stop"
@@ -343,7 +343,7 @@ class TestAdaptersRegression:
 
     @pytest.mark.asyncio
     async def test_stream_emits_error_event_on_exception(self) -> None:
-        from backend.api.native_stream import stream_engine_events
+        from backend.host.http.native_stream import stream_engine_events
 
         async def run(on_event: EventSink) -> NoReturn:
             raise RuntimeError("erro simulado")

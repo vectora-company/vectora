@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import HTTPException, Request
 
-from backend.api.handlers import oauth
-from backend.services.oauth_credentials import integration_token
-from backend.services.oauth_products import oauth_products
+from backend.auth.http.handlers import oauth
+from backend.auth.oauth.oauth_credentials import integration_token
+from backend.auth.oauth.oauth_products import oauth_products
 from backend.tools.context import ToolContext
 
 
@@ -30,7 +30,7 @@ def test_catalogo_tem_ids_unicos_e_destinos_validos() -> None:
 async def test_desconectar_slack_preserva_token_do_bot(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.rbac import auth
+    from backend.auth.rbac import auth
 
     delete = AsyncMock()
     monkeypatch.setattr(auth, "update_env_overrides", delete)
@@ -58,7 +58,7 @@ async def test_desconectar_slack_preserva_token_do_bot(
 async def test_token_oauth_isola_usuarios_e_preserva_chave_manual(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.rbac import auth
+    from backend.auth.rbac import auth
 
     async def values(user_id: str) -> dict[str, str]:
         return (
@@ -84,8 +84,8 @@ async def test_renova_token_expirado_sem_expor_segredos(
 ) -> None:
     import httpx
 
-    from backend.rbac import auth
-    from backend.services import oauth_credentials
+    from backend.auth.rbac import auth
+    from backend.auth.oauth import oauth_credentials
 
     monkeypatch.setattr(oauth_credentials, "services_enabled", lambda: True)
     monkeypatch.setattr(

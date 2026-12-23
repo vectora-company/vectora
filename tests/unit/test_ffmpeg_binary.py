@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import backend.services.ffmpeg_binary as mod
+import backend.files.media.ffmpeg_binary as mod
 
 
 class TestResolveFfmpeg:

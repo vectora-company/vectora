@@ -22,7 +22,7 @@ from aiosqlite import Connection
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture
@@ -32,7 +32,7 @@ def app_and_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fast
 
     import aiosqlite
 
-    import backend.rbac.auth as auth_mod
+    import backend.auth.rbac.auth as auth_mod
 
     auth_mod._db_conn = None
     monkeypatch.setattr(auth_mod, "_get_secret", lambda: "oidc-api-test-secret-xxxxx")
@@ -49,7 +49,7 @@ def app_and_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fast
 
     monkeypatch.setattr(auth_mod, "_get_db", _patched_get_db)
 
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     yield app
@@ -77,8 +77,8 @@ class TestOidcStatus:
         assert r.json() == {"enabled": False}
 
     def test_habilitado_com_config_completa(self, client: TestClient) -> None:
-        from backend.api.handlers import oidc as oidc_handler
-        from backend.rbac.oidc import OIDCConfig
+        from backend.auth.http.handlers import oidc as oidc_handler
+        from backend.auth.rbac.oidc import OIDCConfig
 
         fake_config = OIDCConfig(
             client_id="cid", client_secret="csecret", issuer_url="https://idp.test"
@@ -94,8 +94,8 @@ class TestOidcLogin:
         assert r.status_code == 404
 
     def test_idp_fora_do_ar_na_descoberta_vira_502(self, client: TestClient) -> None:
-        from backend.api.handlers import oidc as oidc_handler
-        from backend.rbac.oidc import OIDCConfig, OIDCError
+        from backend.auth.http.handlers import oidc as oidc_handler
+        from backend.auth.rbac.oidc import OIDCConfig, OIDCError
 
         fake_config = OIDCConfig(
             client_id="cid", client_secret="csecret", issuer_url="https://idp.test"
@@ -103,7 +103,7 @@ class TestOidcLogin:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.rbac.oidc.discover",
+                "backend.auth.rbac.oidc.discover",
                 new=AsyncMock(side_effect=OIDCError("timeout")),
             ),
         ):
@@ -111,8 +111,8 @@ class TestOidcLogin:
         assert r.status_code == 502
 
     def test_feliz_redireciona_pro_idp_com_pkce(self, client: TestClient) -> None:
-        from backend.api.handlers import oidc as oidc_handler
-        from backend.rbac.oidc import OIDCConfig, OIDCDiscovery
+        from backend.auth.http.handlers import oidc as oidc_handler
+        from backend.auth.rbac.oidc import OIDCConfig, OIDCDiscovery
 
         fake_config = OIDCConfig(
             client_id="cid", client_secret="csecret", issuer_url="https://idp.test"
@@ -125,7 +125,7 @@ class TestOidcLogin:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
+                "backend.auth.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
             ),
         ):
             r = client.get("/auth/oidc/login", follow_redirects=False)
@@ -159,8 +159,8 @@ class TestOidcCallback:
         assert r.status_code == 404
 
     def test_id_token_sem_claim_email_vira_401(self, client: TestClient) -> None:
-        from backend.api.handlers import oidc as oidc_handler
-        from backend.rbac.oidc import OIDCConfig, OIDCDiscovery
+        from backend.auth.http.handlers import oidc as oidc_handler
+        from backend.auth.rbac.oidc import OIDCConfig, OIDCDiscovery
 
         fake_config = OIDCConfig(
             client_id="cid", client_secret="csecret", issuer_url="https://idp.test"
@@ -173,10 +173,10 @@ class TestOidcCallback:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
+                "backend.auth.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
             ),
             patch(
-                "backend.rbac.oidc.complete_login",
+                "backend.auth.rbac.oidc.complete_login",
                 new=AsyncMock(return_value={"sub": "u1"}),
             ),
         ):
@@ -188,8 +188,8 @@ class TestOidcCallback:
         assert r.status_code == 401
 
     def test_feliz_provisiona_usuario_e_grava_cookies(self, client: TestClient) -> None:
-        from backend.api.handlers import oidc as oidc_handler
-        from backend.rbac.oidc import OIDCConfig, OIDCDiscovery
+        from backend.auth.http.handlers import oidc as oidc_handler
+        from backend.auth.rbac.oidc import OIDCConfig, OIDCDiscovery
 
         fake_config = OIDCConfig(
             client_id="cid", client_secret="csecret", issuer_url="https://idp.test"
@@ -202,10 +202,10 @@ class TestOidcCallback:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
+                "backend.auth.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
             ),
             patch(
-                "backend.rbac.oidc.complete_login",
+                "backend.auth.rbac.oidc.complete_login",
                 new=AsyncMock(
                     return_value={
                         "sub": "u1",
@@ -236,8 +236,8 @@ class TestOidcCallback:
     def test_email_nao_verificado_rejeita_e_nao_provisiona(
         self, client: TestClient, email_verified: bool | None
     ) -> None:
-        from backend.api.handlers import oidc as oidc_handler
-        from backend.rbac.oidc import OIDCConfig, OIDCDiscovery
+        from backend.auth.http.handlers import oidc as oidc_handler
+        from backend.auth.rbac.oidc import OIDCConfig, OIDCDiscovery
 
         fake_config = OIDCConfig(
             client_id="cid", client_secret="csecret", issuer_url="https://idp.test"
@@ -258,13 +258,13 @@ class TestOidcCallback:
         with (
             patch.object(oidc_handler, "_load_config", return_value=fake_config),
             patch(
-                "backend.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
+                "backend.auth.rbac.oidc.discover", new=AsyncMock(return_value=fake_discovery)
             ),
             patch(
-                "backend.rbac.oidc.complete_login",
+                "backend.auth.rbac.oidc.complete_login",
                 new=AsyncMock(return_value=claims),
             ),
-            patch("backend.rbac.auth.provision_or_login_sso", new=provision),
+            patch("backend.auth.rbac.auth.provision_or_login_sso", new=provision),
         ):
             response = client.get(
                 "/auth/oidc/callback",

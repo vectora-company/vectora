@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.transport.base import RunResult
-from backend.transport.ssh import SshTransport
+from backend.sandbox.transport.base import RunResult
+from backend.sandbox.transport.ssh import SshTransport
 
 
 @pytest.fixture

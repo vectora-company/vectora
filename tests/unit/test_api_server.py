@@ -32,7 +32,7 @@ def headless_app() -> FastAPI:
     dependam de um banco de dados de usuários real.
     """
     os.environ["VECTORA_AUTH_REQUIRED"] = "false"
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     return create_app()
 
@@ -58,7 +58,7 @@ class TestLifespan:
         self, headless_app: FastAPI, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de lifespan starts embedding worker."""
-        import backend.embedding.background as bg
+        import backend.models.embedding.background as bg
 
         started = {"value": False}
 
@@ -95,7 +95,7 @@ class TestLifespan:
         cleanup_empty_threads (uma thread real com message_count zerado por
         alguma falha não pode ser apagada antes da reconciliação ter a
         chance de corrigir a contagem — ver server.py)."""
-        import backend.api.handlers.threads as threads_handler
+        import backend.conversations.http.handlers.threads as threads_handler
 
         call_count = {"value": 0}
         events: list[str] = []
@@ -138,7 +138,7 @@ class TestLifespan:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de gateway forwards to configured backend port."""
-        from backend.api.server import _gateway_local_url
+        from backend.host.http.server import _gateway_local_url
 
         monkeypatch.setenv("VECTORA_PORT", "49152")
 
@@ -345,7 +345,7 @@ class TestGetTools:
 class TestChatModeWithoutStaticDir:
     def test_chat_mode_with_frontend_proxy(self) -> None:
         """create_app(serve_static=True) registra o proxy do frontend sem explodir."""
-        from backend.api.server import create_app
+        from backend.host.http.server import create_app
 
         app = create_app(serve_static=True)
         c = TestClient(app, raise_server_exceptions=False)
@@ -357,7 +357,7 @@ class TestChatModeWithStaticDir:
     def test_root_serves_the_spa_entrypoint(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        from backend.api import server
+        from backend.host.http import server
 
         static_root = tmp_path / "frontend-dist"
         (static_root / "assets").mkdir(parents=True)

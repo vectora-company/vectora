@@ -6,7 +6,7 @@ planning_mode no configurable e instrução de planejamento no contexto.
 
 from __future__ import annotations
 
-from backend.api.handlers.chat import _detect_planning_mode
+from backend.chat.http.handlers.chat import _detect_planning_mode
 
 
 def test_plan_prefix_detectado() -> None:

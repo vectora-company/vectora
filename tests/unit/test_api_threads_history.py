@@ -18,32 +18,30 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
-from backend.api.handlers import threads as threads_handlers
-from backend.api.schemas import Thread
-from backend.persistence.native.agent_run import AgentRun, AgentRunTimelineEntry
-from backend.vtypes.contracts import (
-    JsonObject,
-)
-from backend.vtypes.history import ThreadHistoryEntry
+from backend.conversations.http.handlers import threads as threads_handlers
+from backend.host.http.schemas import Thread
+from backend.storage.persistence.native.agent_run import AgentRun, AgentRunTimelineEntry
+from backend.core.types.contracts import JsonObject
+from backend.conversations.types.history import ThreadHistoryEntry
 
 os.environ.setdefault("VECTORA_AUTH_REQUIRED", "false")
 
 
 def _make_app() -> FastAPI:
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     return create_app()
 
 
 def _fake_thread() -> Thread:
-    from backend.api.schemas import Thread
+    from backend.host.http.schemas import Thread
 
     return Thread(id="t1", created_at="", updated_at="", workspace_id="")
 
 
 def _patch_get_thread() -> _patch:
     return patch(
-        "backend.api.handlers.threads.get_thread",
+        "backend.conversations.http.handlers.threads.get_thread",
         new_callable=AsyncMock,
         return_value=_fake_thread(),
     )
@@ -62,7 +60,7 @@ def _history_entries(
     pairs: list[tuple[str, str, str, list[JsonObject]]],
 ) -> list[ThreadHistoryEntry]:
     """Converte fixtures legadas no contrato atual de histórico com arquivos."""
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     return [
         ThreadHistoryEntry(
@@ -141,7 +139,7 @@ async def test_history_retorna_todas_quando_menos_de_200() -> None:
     with (
         _patch_get_thread(),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new_callable=AsyncMock,
             return_value=_history_entries(pairs),
         ),
@@ -164,7 +162,7 @@ async def test_history_limita_a_limit_quando_especificado() -> None:
     with (
         _patch_get_thread(),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new_callable=AsyncMock,
             return_value=_history_entries(pairs),
         ),
@@ -187,7 +185,7 @@ async def test_history_offset_pula_mensagens_recentes() -> None:
     with (
         _patch_get_thread(),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new_callable=AsyncMock,
             return_value=_history_entries(pairs),
         ),
@@ -211,7 +209,7 @@ async def test_history_cap_200_quando_sem_limit() -> None:
     with (
         _patch_get_thread(),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new_callable=AsyncMock,
             return_value=_history_entries(pairs),
         ),
@@ -233,7 +231,7 @@ async def test_history_thread_sem_mensagens_retorna_vazio() -> None:
     with (
         _patch_get_thread(),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new_callable=AsyncMock,
             return_value=[],
         ),
@@ -254,8 +252,8 @@ async def test_history_cursor_capturado_antes_da_leitura_nao_pula_mensagem(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Uma gravação concorrente não pode fazer o cursor exceder a página lida."""
-    from backend.api.schemas import GetHistoryRequest
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.host.http.schemas import GetHistoryRequest
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -274,19 +272,19 @@ async def test_history_cursor_capturado_antes_da_leitura_nao_pula_mensagem(
     with (
         _patch_get_thread(),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=pairs),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_todos",
+            "backend.chat.agent_factory.aget_thread_todos",
             new=AsyncMock(return_value=[]),
         ),
     ):
-        from backend.api.handlers.threads import get_history
+        from backend.conversations.http.handlers.threads import get_history
 
         response = await get_history(GetHistoryRequest(thread_id="t1"))
 
@@ -297,9 +295,9 @@ async def test_history_cursor_capturado_antes_da_leitura_nao_pula_mensagem(
 @pytest.mark.asyncio
 async def test_history_cursor_nunca_avanca_alem_da_mensagem_lida() -> None:
     """Um evento concorrente posterior permanece disponível para replay SSE."""
-    from backend.api.handlers.threads import get_history
-    from backend.api.schemas import GetHistoryRequest
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_history
+    from backend.host.http.schemas import GetHistoryRequest
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -314,19 +312,19 @@ async def test_history_cursor_nunca_avanca_alem_da_mensagem_lida() -> None:
     ]
     with (
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=messages),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_todos",
+            "backend.chat.agent_factory.aget_thread_todos",
             new=AsyncMock(return_value=[]),
         ),
     ):
@@ -341,9 +339,9 @@ async def test_history_cursor_nunca_avanca_alem_da_mensagem_lida() -> None:
 @pytest.mark.asyncio
 async def test_history_interleaving_preserva_evento_para_replay_sse() -> None:
     """Uma gravação entre resumo e mensagens continua elegível ao replay."""
-    from backend.api.handlers.threads import get_history
-    from backend.api.schemas import GetHistoryRequest
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_history
+    from backend.host.http.schemas import GetHistoryRequest
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     replayed: list[JsonObject] = []
     store = SimpleNamespace(
@@ -373,19 +371,19 @@ async def test_history_interleaving_preserva_evento_para_replay_sse() -> None:
 
     with (
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(side_effect=_read_messages),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_todos",
+            "backend.chat.agent_factory.aget_thread_todos",
             new=AsyncMock(return_value=[]),
         ),
     ):
@@ -402,18 +400,18 @@ async def test_get_history_preserva_404_de_thread_de_outro_usuario() -> None:
     """Histórico HTTP não converte falha de posse em 500 nem lê mensagens."""
     from fastapi import HTTPException
 
-    from backend.api.handlers.threads import get_history
-    from backend.api.schemas import GetHistoryRequest
+    from backend.conversations.http.handlers.threads import get_history
+    from backend.host.http.schemas import GetHistoryRequest
 
     with (
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(
                 side_effect=HTTPException(status_code=404, detail="not found")
             ),
         ) as load_thread,
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(),
         ) as load_messages,
     ):
@@ -434,9 +432,9 @@ async def test_get_history_preserva_404_de_thread_de_outro_usuario() -> None:
 @pytest.mark.asyncio
 async def test_get_history_isola_resumo_para_usuario_autenticado() -> None:
     """O resumo do histórico usa o mesmo usuário validado pela posse da thread."""
-    from backend.api.handlers.threads import get_history
-    from backend.api.schemas import GetHistoryRequest
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_history
+    from backend.host.http.schemas import GetHistoryRequest
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -454,19 +452,19 @@ async def test_get_history_isola_resumo_para_usuario_autenticado() -> None:
     ]
     with (
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=messages),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_todos",
+            "backend.chat.agent_factory.aget_thread_todos",
             new=AsyncMock(return_value=[]),
         ),
     ):
@@ -483,9 +481,9 @@ async def test_get_history_isola_resumo_para_usuario_autenticado() -> None:
 @pytest.mark.asyncio
 async def test_get_history_preserva_mensagens_se_resumo_falhar() -> None:
     """A telemetria do resumo é opcional para o histórico principal."""
-    from backend.api.handlers.threads import get_history
-    from backend.api.schemas import GetHistoryRequest
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_history
+    from backend.host.http.schemas import GetHistoryRequest
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(side_effect=RuntimeError("store indisponível")),
@@ -504,19 +502,19 @@ async def test_get_history_preserva_mensagens_se_resumo_falhar() -> None:
     ]
     with (
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=messages),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_todos",
+            "backend.chat.agent_factory.aget_thread_todos",
             new=AsyncMock(return_value=[]),
         ),
     ):
@@ -534,9 +532,9 @@ async def test_get_history_preserva_mensagens_se_store_nao_puder_ser_resolvido()
     None
 ):
     """Falha ao abrir o store não pode apagar o snapshot já carregável."""
-    from backend.api.handlers.threads import get_history
-    from backend.api.schemas import GetHistoryRequest
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_history
+    from backend.host.http.schemas import GetHistoryRequest
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     messages = [
         ThreadHistoryEntry(
@@ -549,19 +547,19 @@ async def test_get_history_preserva_mensagens_se_store_nao_puder_ser_resolvido()
     ]
     with (
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(side_effect=RuntimeError("store indisponível")),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=messages),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_todos",
+            "backend.chat.agent_factory.aget_thread_todos",
             new=AsyncMock(return_value=[]),
         ),
     ):
@@ -579,8 +577,8 @@ async def test_historico_paginado_projeta_run_failed_apos_falha_terminal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """GetHistory e a página HTTP expõem a falha persistida do AgentRun."""
-    from backend.api.handlers.threads import get_thread_history_paginated
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_thread_history_paginated
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     store = SimpleNamespace(
         get_session=AsyncMock(return_value={"user_id": "local"}),
@@ -599,17 +597,17 @@ async def test_historico_paginado_projeta_run_failed_apos_falha_terminal(
     ]
 
     with (
-        patch("backend.api.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=failed),
         ),
     ):
@@ -623,17 +621,17 @@ async def test_historico_paginado_projeta_run_failed_apos_falha_terminal(
     assert response.messages[0].is_error is True
 
     with (
-        patch("backend.api.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=failed),
         ),
     ):
@@ -646,9 +644,9 @@ async def test_historico_paginado_projeta_run_failed_apos_falha_terminal(
 @pytest.mark.asyncio
 async def test_get_history_projeta_run_failed_apos_falha_terminal() -> None:
     """O endpoint RPC e a página HTTP usam o mesmo evento terminal."""
-    from backend.api.handlers.threads import get_history
-    from backend.api.schemas import GetHistoryRequest
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_history
+    from backend.host.http.schemas import GetHistoryRequest
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -668,19 +666,19 @@ async def test_get_history_projeta_run_failed_apos_falha_terminal() -> None:
 
     with (
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=messages),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_todos",
+            "backend.chat.agent_factory.aget_thread_todos",
             new=AsyncMock(return_value=[]),
         ),
     ):
@@ -694,8 +692,8 @@ async def test_get_history_projeta_run_failed_apos_falha_terminal() -> None:
 @pytest.mark.asyncio
 async def test_historico_paginado_nao_avanca_cursor_alem_da_pagina() -> None:
     """Um evento gravado durante a leitura permanece disponível para replay."""
-    from backend.api.handlers.threads import get_thread_history_paginated
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_thread_history_paginated
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(
@@ -709,17 +707,17 @@ async def test_historico_paginado_nao_avanca_cursor_alem_da_pagina() -> None:
         )
     ]
     with (
-        patch("backend.api.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=messages),
         ),
     ):
@@ -734,8 +732,8 @@ async def test_historico_paginado_nao_avanca_cursor_alem_da_pagina() -> None:
 @pytest.mark.asyncio
 async def test_historico_paginado_preserva_mensagens_se_resumo_falhar() -> None:
     """A falha de telemetria do resumo não pode apagar o histórico carregado."""
-    from backend.api.handlers.threads import get_thread_history_paginated
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_thread_history_paginated
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     store = SimpleNamespace(
         get_thread_summaries=AsyncMock(side_effect=RuntimeError("store indisponível")),
@@ -751,17 +749,17 @@ async def test_historico_paginado_preserva_mensagens_se_resumo_falhar() -> None:
         )
     ]
     with (
-        patch("backend.api.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=messages),
         ),
     ):
@@ -779,8 +777,8 @@ async def test_historico_paginado_preserva_mensagens_se_store_nao_puder_ser_reso
     None
 ):
     """A página continua útil quando a resolução do store falha antes do resumo."""
-    from backend.api.handlers.threads import get_thread_history_paginated
-    from backend.vtypes.history import ThreadHistoryEntry
+    from backend.conversations.http.handlers.threads import get_thread_history_paginated
+    from backend.conversations.types.history import ThreadHistoryEntry
 
     messages = [
         ThreadHistoryEntry(
@@ -792,17 +790,17 @@ async def test_historico_paginado_preserva_mensagens_se_store_nao_puder_ser_reso
         )
     ]
     with (
-        patch("backend.api.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=_fake_thread()),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(side_effect=RuntimeError("store indisponível")),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=messages),
         ),
     ):
@@ -827,7 +825,7 @@ async def test_history_mensagens_na_ordem_cronologica() -> None:
     with (
         _patch_get_thread(),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new_callable=AsyncMock,
             return_value=_history_entries(pairs),
         ),
@@ -848,17 +846,17 @@ async def test_history_exige_posse_para_usuario_autenticado() -> None:
     store.get_session.return_value = {"user_id": "owner"}
     with (
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new_callable=AsyncMock,
         ) as load_history,
     ):
         from fastapi import HTTPException
 
-        from backend.api.handlers.threads import get_thread_history_paginated
+        from backend.conversations.http.handlers.threads import get_thread_history_paginated
 
         with pytest.raises(HTTPException) as exc:
             await get_thread_history_paginated("t1", _request_for_user("other"))
@@ -872,12 +870,12 @@ async def test_history_propaga_404_de_thread_inexistente() -> None:
     """Thread inexistente não vira página vazia com status 200."""
     from fastapi import HTTPException
 
-    from backend.api.handlers.threads import get_thread_history_paginated
+    from backend.conversations.http.handlers.threads import get_thread_history_paginated
 
     with (
-        patch("backend.api.handlers.threads._assert_owns_thread", new=AsyncMock()),
+        patch("backend.conversations.http.handlers.threads._assert_owns_thread", new=AsyncMock()),
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(side_effect=HTTPException(status_code=404)),
         ),
     ):
@@ -892,11 +890,11 @@ async def test_branches_lista_compara_e_seleciona_ponta() -> None:
     store = _branch_store()
     with (
         patch(
-            "backend.api.handlers.threads._require_existing_thread",
+            "backend.conversations.http.handlers.threads._require_existing_thread",
             new_callable=AsyncMock,
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new_callable=AsyncMock,
             return_value=store,
         ),
@@ -926,11 +924,11 @@ async def test_branches_rejeita_ponta_inexistente_com_404() -> None:
     store.set_branch_head.side_effect = ValueError("não pertence")
     with (
         patch(
-            "backend.api.handlers.threads._require_existing_thread",
+            "backend.conversations.http.handlers.threads._require_existing_thread",
             new_callable=AsyncMock,
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new_callable=AsyncMock,
             return_value=store,
         ),
@@ -964,7 +962,7 @@ async def test_safe_history_cursor_uses_latest_available_sequence(
     expected_message_ids: list[int],
 ) -> None:
     """Skip missing IDs and sequences, stopping at the first represented event."""
-    from backend.api.handlers.threads import _safe_history_cursor
+    from backend.conversations.http.handlers.threads import _safe_history_cursor
 
     store = MagicMock(get_event_seq_by_message_id=AsyncMock(side_effect=sequences))
     entries = [
@@ -980,7 +978,7 @@ async def test_safe_history_cursor_uses_latest_available_sequence(
 
 async def test_safe_history_cursor_without_message_ids_or_lookup() -> None:
     """An empty page returns zero; old stores retain the provided fallback."""
-    from backend.api.handlers.threads import _safe_history_cursor
+    from backend.conversations.http.handlers.threads import _safe_history_cursor
 
     store = MagicMock(get_event_seq_by_message_id=AsyncMock())
     assert await _safe_history_cursor(store, "t1", [MagicMock(spec=[])], 99) == 0

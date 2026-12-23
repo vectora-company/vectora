@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.api.handlers.autopsy import AutopsyClientEvent
-from backend.services import autopsy
+from backend.chat.http.handlers.autopsy import AutopsyClientEvent
+from backend.chat import autopsy
 
 
 def test_autopsy_is_opt_in_and_strips_url_parameters(

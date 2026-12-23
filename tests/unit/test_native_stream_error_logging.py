@@ -18,16 +18,11 @@ from typing import cast
 
 import pytest
 
-from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import (
-    ErrorSignal,
-    EventSink,
-    MessageBreak,
-    MessageChunk,
-)
-from backend.persistence.native.ledger import LedgerEventTypeLiteral, ThreadLedgerEvent
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import MessageRole, VMessage, text_message
+from backend.host.http.native_stream import stream_engine_events
+from backend.chat.streaming.stream_events import ErrorSignal, EventSink, MessageBreak, MessageChunk
+from backend.storage.persistence.native.ledger import LedgerEventTypeLiteral, ThreadLedgerEvent
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.conversations.types.message import MessageRole, VMessage, text_message
 
 
 def _parse(sse: str) -> JsonObject:
@@ -43,7 +38,7 @@ class TestErroDeExecucaoFicaLogado:
         """Persistência lenta não deve reter tokens já produzidos pelo provider."""
         import asyncio
 
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         persist_started = asyncio.Event()
         allow_persist = asyncio.Event()
@@ -142,7 +137,7 @@ class TestErroDeExecucaoFicaLogado:
                 self.ledger_events[event.event_key] = event
 
         store = _LegacyStore()
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         async def _get_store() -> _LegacyStore:
             return store
@@ -172,7 +167,7 @@ class TestErroDeExecucaoFicaLogado:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """Duas execuções deixam um único evento RUN_FAILED completo no ledger."""
-        from backend.persistence.native.session_store import SessionStore
+        from backend.storage.persistence.native.session_store import SessionStore
         from backend.storage.sqlite.pool import AsyncConnectionPool
 
         db_path = Path(str(tmp_path)) / "sessions.db"
@@ -181,7 +176,7 @@ class TestErroDeExecucaoFicaLogado:
         store = SessionStore(pool)
         await store.setup()
         await store.create_session("t-real-ledger", user_id="u1")
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         async def _get_store() -> SessionStore:
             return store
@@ -219,8 +214,8 @@ class TestErroDeExecucaoFicaLogado:
     ) -> None:
         """Uma mensagem terminal gravada sem o evento nem o status final é
         reparada pela repetição, sem duplicar a mensagem nem o evento."""
-        from backend.persistence.native.session_store import SessionStore
-        from backend.services import agent_factory
+        from backend.storage.persistence.native.session_store import SessionStore
+        from backend.chat import agent_factory
         from backend.storage.sqlite.pool import AsyncConnectionPool
 
         pool = AsyncConnectionPool(
@@ -331,7 +326,7 @@ class TestErroDeExecucaoFicaLogado:
                 self.ledger_events.setdefault(key, {"thread_id": thread_id, **kwargs})
 
         store = _Store()
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         async def _get_store() -> _Store:
             """Executa a operação get store."""
@@ -377,7 +372,7 @@ class TestErroDeExecucaoFicaLogado:
         Erro/borda (o ponto real desta regressão): o `run_error` original
         precisa aparecer no log, com o traceback, não só a mensagem
         amigável classificada."""
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         store = await agent_factory.get_session_store()
         await store.create_session("t1", user_id="u1")
@@ -388,7 +383,7 @@ class TestErroDeExecucaoFicaLogado:
             """Executa a operação run que falha."""
             raise RuntimeError("boom: provider explodiu de verdade")
 
-        with caplog.at_level(logging.ERROR, logger="backend.api.native_stream"):
+        with caplog.at_level(logging.ERROR, logger="backend.host.http.native_stream"):
             events = [
                 _parse(sse)
                 async for sse in stream_engine_events(_run_que_falha, thread_id="t1")
@@ -409,7 +404,7 @@ class TestErroDeExecucaoFicaLogado:
         self, caplog: pytest.LogCaptureFixture
     ) -> None:
         """Verifica o comportamento de evento de resposta vazia fica logado com codigo."""
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         store = await agent_factory.get_session_store()
         await store.create_session("t-empty", user_id="u1")
@@ -427,7 +422,7 @@ class TestErroDeExecucaoFicaLogado:
             await on_event(MessageBreak())
             return "stop"
 
-        with caplog.at_level("WARNING", logger="backend.api.native_stream"):
+        with caplog.at_level("WARNING", logger="backend.host.http.native_stream"):
             events = [
                 _parse(sse)
                 async for sse in stream_engine_events(
@@ -451,7 +446,7 @@ class TestErroDeExecucaoFicaLogado:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """Duas execuções persistem um único ``run_failed`` completo no ledger real."""
-        from backend.persistence.native.session_store import SessionStore
+        from backend.storage.persistence.native.session_store import SessionStore
         from backend.storage.sqlite.pool import AsyncConnectionPool
 
         pool = AsyncConnectionPool(
@@ -461,7 +456,7 @@ class TestErroDeExecucaoFicaLogado:
         store = SessionStore(pool)
         await store.setup()
         await store.create_session("t-empty-fail", user_id="u1")
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         async def _get_store() -> SessionStore:
             """Executa a operação get store."""

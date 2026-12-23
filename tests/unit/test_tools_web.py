@@ -28,7 +28,7 @@ class TestWebSearchFallback:
         monkeypatch.setattr(_s, "ollama_api_key", "", raising=False)
 
         with patch(
-            "backend.browser.search_fallback.search_fallback",
+            "backend.workbenches.browser.search_fallback.search_fallback",
             return_value=[{"title": "t", "content": "c", "url": "u"}],
         ) as mock_fallback:
             result = await web_search(query="python")
@@ -49,7 +49,7 @@ class TestWebSearchFallback:
         with (
             patch("backend.tools.web.settings") as ms,
             patch(
-                "backend.browser.search_fallback.search_fallback",
+                "backend.workbenches.browser.search_fallback.search_fallback",
                 side_effect=RuntimeError("chromium ausente"),
             ),
         ):
@@ -77,7 +77,7 @@ class TestWebSearchFallback:
                 return_value=type("TavilyBackend", (), {"name": "tavily"})(),
             ),
             patch("backend.tools.web._tavily_client", return_value=mock_client),
-            patch("backend.browser.search_fallback.search_fallback") as mock_fallback,
+            patch("backend.workbenches.browser.search_fallback.search_fallback") as mock_fallback,
         ):
             result = await web_search(query="python")
 
@@ -94,9 +94,9 @@ class TestFetchUrlFallback:
             patch(
                 "backend.tools.web._check_egress_url", new=AsyncMock(return_value=None)
             ),
-            patch("backend.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
             patch(
-                "backend.browser.search_fallback.fetch_fallback",
+                "backend.workbenches.browser.search_fallback.fetch_fallback",
                 return_value="conteúdo extraído",
             ) as mock_fallback,
         ):
@@ -127,10 +127,10 @@ class TestFetchUrlFallback:
             patch(
                 "backend.tools.web._check_egress_url", new=AsyncMock(return_value=None)
             ) as preflight,
-            patch("backend.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
             patch("backend.tools.web._get_extract_tool", return_value=backend),
             patch(
-                "backend.browser.search_fallback.fetch_fallback",
+                "backend.workbenches.browser.search_fallback.fetch_fallback",
                 return_value="fallback content",
             ) as fallback,
         ):
@@ -147,13 +147,13 @@ class TestFetchUrlFallback:
             assert "fallback content" in result
 
     async def test_localhost_allowlist_does_not_bypass_fetch_ssrf_guard(self) -> None:
-        from backend.services.egress_policy import EgressPolicy
+        from backend.sandbox.egress_policy import EgressPolicy
 
         policy = EgressPolicy(allow_localhost_dev_ports=[3000])
         with (
             patch("backend.tools.web._egress_policy", return_value=policy),
             patch(
-                "backend.services.egress_policy.socket.getaddrinfo",
+                "backend.sandbox.egress_policy.socket.getaddrinfo",
                 return_value=[(2, 1, 6, "", ("127.0.0.1", 3000))],
             ),
             patch("backend.tools.web._get_extract_tool") as extract,
@@ -175,9 +175,9 @@ class TestFetchUrlFallback:
             patch(
                 "backend.tools.web._check_egress_url", new=AsyncMock(return_value=None)
             ),
-            patch("backend.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
             patch(
-                "backend.browser.search_fallback.fetch_fallback",
+                "backend.workbenches.browser.search_fallback.fetch_fallback",
                 side_effect=RuntimeError("chromium ausente"),
             ),
         ):
@@ -197,9 +197,9 @@ class TestFetchUrlSsrfGuard:
     ) -> None:
         with (
             patch("backend.tools.web.settings") as ms,
-            patch("backend.browser.ssrf_guard.is_url_ssrf_safe", return_value=False),
+            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=False),
             patch("backend.tools.web._get_extract_tool") as mock_extract,
-            patch("backend.browser.search_fallback.fetch_fallback") as mock_fallback,
+            patch("backend.workbenches.browser.search_fallback.fetch_fallback") as mock_fallback,
         ):
             ms.tavily_api_key = "real-key"
             result = await fetch_url(url="http://169.254.169.254/latest/")
@@ -215,7 +215,7 @@ class TestFetchUrlSsrfGuard:
             patch(
                 "backend.tools.web._check_egress_url", new=AsyncMock(return_value=None)
             ),
-            patch("backend.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
             patch("backend.tools.web._get_extract_tool", return_value=mock_client),
             patch(
                 "backend.tools.web._invoke_backend",
@@ -234,7 +234,7 @@ class TestFetchUrlSsrfGuard:
         backend = MagicMock(name="tavily")
         with (
             patch("backend.tools.web.settings") as ms,
-            patch("backend.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
+            patch("backend.workbenches.browser.ssrf_guard.is_url_ssrf_safe", return_value=True),
             patch("backend.tools.web._get_extract_tool", return_value=backend),
             patch(
                 "backend.tools.web._invoke_backend",
