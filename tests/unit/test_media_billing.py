@@ -2,11 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from backend.services.media_billing import (
-    apply_media_billing_source,
-    resolve_media_billing_source,
-)
-from backend.vtypes.context import VectoraContext
+from backend.models.media.media_billing import apply_media_billing_source, resolve_media_billing_source
+from backend.chat.types.context import VectoraContext
 
 
 @pytest.mark.asyncio
@@ -26,7 +23,7 @@ async def test_resolve_media_billing_source_usa_credencial_do_usuario(
     async def _overrides(_user_id: str) -> dict[str, str]:
         return overrides
 
-    monkeypatch.setattr("backend.rbac.auth.get_env_overrides", _overrides)
+    monkeypatch.setattr("backend.auth.rbac.auth.get_env_overrides", _overrides)
     assert await resolve_media_billing_source("user-1", "openai:gpt-5") == expected
 
 
@@ -41,7 +38,7 @@ async def test_resolve_media_billing_source_nao_confia_no_usuario_local(
         called = True
         return {"OPENAI_API_KEY": "sk-user"}
 
-    monkeypatch.setattr("backend.rbac.auth.get_env_overrides", _overrides)
+    monkeypatch.setattr("backend.auth.rbac.auth.get_env_overrides", _overrides)
     assert await resolve_media_billing_source("local", "openai:gpt-5") is None
     assert called is False
 
@@ -57,7 +54,7 @@ async def test_apply_media_billing_source_remove_marcador_nao_confirmado(
         return None
 
     monkeypatch.setattr(
-        "backend.services.media_billing.resolve_media_billing_source", _none
+        "backend.models.media.media_billing.resolve_media_billing_source", _none
     )
     await apply_media_billing_source(ctx)
     assert "media_billing_source" not in ctx._extra
@@ -72,9 +69,9 @@ async def test_apply_media_billing_source_usa_provider_runtime_quando_modelo_vaz
     async def _overrides(_user_id: str) -> dict[str, str]:
         return {"OPENAI_API_KEY": "sk-user"}
 
-    monkeypatch.setattr("backend.rbac.auth.get_env_overrides", _overrides)
+    monkeypatch.setattr("backend.auth.rbac.auth.get_env_overrides", _overrides)
     runtime_settings = __import__(
-        "backend.workspace.runtime_settings", fromlist=["runtime_settings"]
+        "backend.settings.workspace.runtime_settings", fromlist=["runtime_settings"]
     ).runtime_settings
     original_get = runtime_settings.get
     monkeypatch.setattr(

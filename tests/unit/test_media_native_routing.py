@@ -9,16 +9,12 @@ from typing import NoReturn
 
 import pytest
 
-from backend.engine.stream_events import EngineEvent
-from backend.llm.fallback_chat_client import FallbackChatClient
-from backend.llm.media_parts import (
-    downgrade_to_text,
-    media_routing_evidence,
-    prepare_content,
-)
-from backend.services.media_hydration import hydrate_media_blocks
+from backend.chat.streaming.stream_events import EngineEvent
+from backend.providers.fallback_chat_client import FallbackChatClient
+from backend.models.media.media_parts import downgrade_to_text, media_routing_evidence, prepare_content
+from backend.models.media.media_hydration import hydrate_media_blocks
 from backend.tools.registry import ToolSpec
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage, VMessageChunk
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, VMessageChunk
 from tests.json_values import dig
 
 PDF = b"%PDF-1.7\nconteudo"
@@ -100,7 +96,7 @@ class TestPrepareContent:
 
 class TestProviderPayloads:
     def test_anthropic_document_block(self) -> None:
-        from backend.llm.anthropic.chat_client import _to_anthropic_messages
+        from backend.providers.anthropic.chat_client import _to_anthropic_messages
 
         _system, messages = _to_anthropic_messages([_user(_pdf_block())])
         document = dig(messages[0], "content", 1)
@@ -113,7 +109,7 @@ class TestProviderPayloads:
         assert dig(document, "title") == "r.pdf"
 
     def test_gemini_inline_data(self) -> None:
-        from backend.llm.google.chat_client import _to_google_user_parts
+        from backend.providers.google.chat_client import _to_google_user_parts
 
         parts = _to_google_user_parts(_user(_pdf_block()).content)
         assert parts[1] == {
@@ -124,7 +120,7 @@ class TestProviderPayloads:
         }
 
     def test_openai_input_file(self) -> None:
-        from backend.llm.openai.chat_client import _to_openai_input
+        from backend.providers.openai.chat_client import _to_openai_input
 
         [item] = _to_openai_input([_user(_pdf_block())])
         assert dig(item, "content", 1) == {
@@ -134,13 +130,13 @@ class TestProviderPayloads:
         }
 
     def test_openrouter_recebe_a_forma_textual(self) -> None:
-        from backend.llm.openrouter.chat_client import _to_openrouter_message
+        from backend.providers.openrouter.chat_client import _to_openrouter_message
 
         message = _to_openrouter_message(_user(_pdf_block()))
         assert message["content"] == "resuma[Documento: r.pdf]\ntexto extraído"
 
     def test_ollama_recebe_a_forma_textual(self) -> None:
-        from backend.llm.ollama.chat_client import _split_conteudo
+        from backend.providers.ollama.chat_client import _split_conteudo
 
         text, images = _split_conteudo(_user(_pdf_block()))
         assert "texto extraído" in text
@@ -226,16 +222,16 @@ async def _collect(
 async def test_recusa_do_arquivo_repete_com_texto_no_mesmo_modelo(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.llm.fallback_chat_client import FallbackChatClient
+    from backend.providers.fallback_chat_client import FallbackChatClient
 
     script = _Script(RuntimeError("400: document type not supported"), "ok")
 
     async def candidates[**P](*_args: P.args, **_kwargs: P.kwargs) -> list[str]:
         return ["anthropic:claude"]
 
-    monkeypatch.setattr("backend.llm.fallback_chat_client._candidates", candidates)
+    monkeypatch.setattr("backend.providers.fallback_chat_client._candidates", candidates)
     monkeypatch.setattr(
-        "backend.llm.fallback_chat_client.load_chat_client", lambda _mid: script
+        "backend.providers.fallback_chat_client.load_chat_client", lambda _mid: script
     )
     client = FallbackChatClient("anthropic:claude")
     chunks = await _collect(client, [_user(_pdf_block())])
@@ -249,16 +245,16 @@ async def test_recusa_do_arquivo_repete_com_texto_no_mesmo_modelo(
 async def test_erro_sem_relacao_com_anexo_nao_repete(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.llm.fallback_chat_client import FallbackChatClient
+    from backend.providers.fallback_chat_client import FallbackChatClient
 
     script = _Script(ValueError("chave inválida"))
 
     async def candidates[**P](*_args: P.args, **_kwargs: P.kwargs) -> list[str]:
         return ["anthropic:claude"]
 
-    monkeypatch.setattr("backend.llm.fallback_chat_client._candidates", candidates)
+    monkeypatch.setattr("backend.providers.fallback_chat_client._candidates", candidates)
     monkeypatch.setattr(
-        "backend.llm.fallback_chat_client.load_chat_client", lambda _mid: script
+        "backend.providers.fallback_chat_client.load_chat_client", lambda _mid: script
     )
     client = FallbackChatClient("anthropic:claude")
     with pytest.raises(ValueError, match="chave inválida"):
@@ -269,9 +265,9 @@ async def test_erro_sem_relacao_com_anexo_nao_repete(
 async def test_loop_registra_e_emite_o_envio_dos_anexos(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.engine.conversation_loop import LoopConfig, run_conversation
-    from backend.engine.stream_events import MediaRouted
-    from backend.persistence.native.session_store import SessionStore
+    from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
+    from backend.chat.streaming.stream_events import MediaRouted
+    from backend.storage.persistence.native.session_store import SessionStore
     from backend.storage.sqlite.pool import AsyncConnectionPool
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolRegistry
@@ -284,7 +280,7 @@ async def test_loop_registra_e_emite_o_envio_dos_anexos(
         await store.create_session("t1", user_id="alice")
         await store.append_message("t1", _user(_pdf_block(data_url=None)))
         monkeypatch.setattr(
-            "backend.services.media_hydration._default_reader",
+            "backend.models.media.media_hydration._default_reader",
             lambda: lambda *_a, **_k: (object(), PDF),
         )
         received: list[list[VMessage]] = []
@@ -344,7 +340,7 @@ async def test_loop_registra_e_emite_o_envio_dos_anexos(
 
 
 async def _history(tmp_path: Path) -> list[VMessage]:
-    from backend.persistence.native.session_store import SessionStore
+    from backend.storage.persistence.native.session_store import SessionStore
     from backend.storage.sqlite.pool import AsyncConnectionPool
 
     pool = AsyncConnectionPool(str(tmp_path / "s.db"), min_size=1, max_size=2)
@@ -358,8 +354,8 @@ async def _history(tmp_path: Path) -> list[VMessage]:
 def test_evento_sse_media_routed() -> None:
     import json
 
-    from backend.engine.sse_adapter import to_sse_line
-    from backend.engine.stream_events import MediaRoute, MediaRouted
+    from backend.chat.streaming.sse_adapter import to_sse_line
+    from backend.chat.streaming.stream_events import MediaRoute, MediaRouted
 
     line = to_sse_line(
         MediaRouted(

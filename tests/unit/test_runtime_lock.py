@@ -4,11 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.runtime_lock import (
-    RuntimeHomeAlreadyRunningError,
-    lock_runtime_home,
-    unix_socket_is_active,
-)
+from backend.host.runtime.runtime_lock import RuntimeHomeAlreadyRunningError, lock_runtime_home, unix_socket_is_active
 
 
 def test_runtime_home_lock_rejects_a_concurrent_owner_and_releases_afterward(

@@ -7,12 +7,7 @@ from typing import cast
 
 import pytest
 
-from backend.services.llamacpp_sidecar import (
-    _health_url,
-    _readiness_url,
-    llamacpp_status,
-    start_llamacpp,
-)
+from backend.providers.local.llamacpp_sidecar import _health_url, _readiness_url, llamacpp_status, start_llamacpp
 
 
 def test_llamacpp_status_is_stopped_by_default() -> None:
@@ -60,7 +55,7 @@ async def test_start_llamacpp_rejects_different_configuration_while_running(
         returncode = None
         pid = 123
 
-    import backend.services.llamacpp_sidecar as sidecar
+    import backend.providers.local.llamacpp_sidecar as sidecar
 
     monkeypatch.setattr(sidecar, "_process", RunningProcess())
     monkeypatch.setattr(
@@ -78,7 +73,7 @@ async def test_start_llamacpp_rejects_different_configuration_while_running(
 async def test_sidecar_persists_and_clears_identity(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import backend.services.llamacpp_sidecar as sidecar
+    import backend.providers.local.llamacpp_sidecar as sidecar
 
     class RunningProcess:
         pid = 456

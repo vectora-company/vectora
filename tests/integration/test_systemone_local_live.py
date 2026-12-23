@@ -16,19 +16,13 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from backend.llm.ollama.chat_client import OllamaChatClient
-from backend.llm.ollama.client import OllamaClient
-from backend.llm.systemone.laya_local import LayaLocalAdapter
-from backend.llm.systemone.settings import DecisionProviderType
-from backend.llm.systemone.types import (
-    ChoiceQuestion,
-    NoulQuestion,
-    ScoreAnswer,
-    ScoreQuestion,
-    SystemOneRequest,
-)
+from backend.providers.ollama.chat_client import OllamaChatClient
+from backend.providers.ollama.client import OllamaClient
+from backend.models.decision.systemone.laya_local import LayaLocalAdapter
+from backend.models.decision.systemone.settings import DecisionProviderType
+from backend.models.decision.systemone.types import ChoiceQuestion, NoulQuestion, ScoreAnswer, ScoreQuestion, SystemOneRequest
 from backend.tools.registry import ToolExtras, ToolSpec
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 pytestmark = [pytest.mark.local_llm, pytest.mark.asyncio, pytest.mark.live]
 
@@ -330,7 +324,7 @@ async def test_selected_decision_adapter_live_contract(
     import time
 
     from backend.settings import settings
-    from backend.tools.systemone_tools import _build_default_harness
+    from backend.models.decision.tools import _build_default_harness
 
     configured = {
         "clef-local": bool(os.getenv("VECTORA_CLEF_BASE_URL")),

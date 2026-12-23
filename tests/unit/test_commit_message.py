@@ -10,9 +10,9 @@ import git
 import pytest
 from git import Repo
 
-from backend.services import commit_message as cm
-from backend.services.commit_message import ChangeContext, ChangedFile
-from backend.vtypes.message import VMessage
+from backend.workbenches.git import commit_message as cm
+from backend.workbenches.git.commit_message import ChangeContext, ChangedFile
+from backend.conversations.types.message import VMessage
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -264,7 +264,7 @@ class TestGenerate:
 
     async def test_uses_the_model_answer(self, monkeypatch: pytest.MonkeyPatch) -> None:
         llm = _FakeLLM('{"title": "fix(app): corrige retorno", "description": "d"}')
-        monkeypatch.setattr("backend.services.utils.load_native_llm", lambda *_: llm)
+        monkeypatch.setattr("backend.core.utils.load_native_llm", lambda *_: llm)
 
         suggestion = await cm.generate_commit_suggestion(self._ctx())
 
@@ -274,7 +274,7 @@ class TestGenerate:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         llm = _FakeLLM('{"title": "x"}')
-        monkeypatch.setattr("backend.services.utils.load_native_llm", lambda *_: llm)
+        monkeypatch.setattr("backend.core.utils.load_native_llm", lambda *_: llm)
 
         await cm.generate_commit_suggestion(self._ctx())
 
@@ -290,7 +290,7 @@ class TestGenerate:
         def boom[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
             raise RuntimeError("sem provider")
 
-        monkeypatch.setattr("backend.services.utils.load_native_llm", boom)
+        monkeypatch.setattr("backend.core.utils.load_native_llm", boom)
 
         suggestion = await cm.generate_commit_suggestion(self._ctx())
 
@@ -301,7 +301,7 @@ class TestGenerate:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.services.utils.load_native_llm", lambda *_: _FakeLLM("lixo")
+            "backend.core.utils.load_native_llm", lambda *_: _FakeLLM("lixo")
         )
 
         suggestion = await cm.generate_commit_suggestion(self._ctx())
@@ -312,7 +312,7 @@ class TestGenerate:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.services.utils.load_native_llm",
+            "backend.core.utils.load_native_llm",
             lambda *_: _FakeLLM(TimeoutError("lento")),
         )
 
@@ -325,7 +325,7 @@ class TestGenerate:
     ) -> None:
         called = []
         monkeypatch.setattr(
-            "backend.services.utils.load_native_llm",
+            "backend.core.utils.load_native_llm",
             lambda *_: called.append(1) or _FakeLLM("{}"),
         )
 
@@ -337,7 +337,7 @@ class TestGenerate:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         llm = _FakeLLM('{"title": "x"}')
-        monkeypatch.setattr("backend.services.utils.load_native_llm", lambda *_: llm)
+        monkeypatch.setattr("backend.core.utils.load_native_llm", lambda *_: llm)
         big = cm.ChangeContext(
             files=[cm.ChangedFile(f"f{i}.py", "M", 1, 0, "x" * 4000) for i in range(30)]
         )

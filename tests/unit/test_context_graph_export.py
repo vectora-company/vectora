@@ -12,7 +12,7 @@ from pathlib import Path
 import networkx as nx
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 from tests.json_values import as_list, dig
 
 
@@ -34,53 +34,53 @@ def _simple_graph() -> nx.Graph:
 
 class TestObsidianTag:
     def test_plain_name(self) -> None:
-        from backend.context_graph.export import _obsidian_tag
+        from backend.memory.context_graph.export import _obsidian_tag
 
         assert _obsidian_tag("MyTag") == "MyTag"
 
     def test_spaces_to_underscore(self) -> None:
-        from backend.context_graph.export import _obsidian_tag
+        from backend.memory.context_graph.export import _obsidian_tag
 
         assert _obsidian_tag("My Tag") == "My_Tag"
 
     def test_strips_invalid_chars(self) -> None:
-        from backend.context_graph.export import _obsidian_tag
+        from backend.memory.context_graph.export import _obsidian_tag
 
         result = _obsidian_tag("Auth*System!")
         assert "*" not in result
         assert "!" not in result
 
     def test_allows_hyphens_and_slashes(self) -> None:
-        from backend.context_graph.export import _obsidian_tag
+        from backend.memory.context_graph.export import _obsidian_tag
 
         result = _obsidian_tag("auth/service-tag")
         assert "auth" in result
         assert "-" in result
 
     def test_empty_string(self) -> None:
-        from backend.context_graph.export import _obsidian_tag
+        from backend.memory.context_graph.export import _obsidian_tag
 
         assert _obsidian_tag("") == ""
 
 
 class TestStripDiacritics:
     def test_removes_accents(self) -> None:
-        from backend.context_graph.export import _strip_diacritics
+        from backend.memory.context_graph.export import _strip_diacritics
 
         assert _strip_diacritics("café") == "cafe"
 
     def test_plain_ascii_unchanged(self) -> None:
-        from backend.context_graph.export import _strip_diacritics
+        from backend.memory.context_graph.export import _strip_diacritics
 
         assert _strip_diacritics("hello") == "hello"
 
     def test_none_returns_empty(self) -> None:
-        from backend.context_graph.export import _strip_diacritics
+        from backend.memory.context_graph.export import _strip_diacritics
 
         assert _strip_diacritics(None) == ""
 
     def test_unicode_string(self) -> None:
-        from backend.context_graph.export import _strip_diacritics
+        from backend.memory.context_graph.export import _strip_diacritics
 
         result = _strip_diacritics("über")
         assert isinstance(result, str)
@@ -88,42 +88,42 @@ class TestStripDiacritics:
 
 class TestYamlStr:
     def test_plain_text(self) -> None:
-        from backend.context_graph.export import _yaml_str
+        from backend.memory.context_graph.export import _yaml_str
 
         assert _yaml_str("hello") == "hello"
 
     def test_escapes_backslash(self) -> None:
-        from backend.context_graph.export import _yaml_str
+        from backend.memory.context_graph.export import _yaml_str
 
         assert _yaml_str("a\\b") == "a\\\\b"
 
     def test_escapes_double_quote(self) -> None:
-        from backend.context_graph.export import _yaml_str
+        from backend.memory.context_graph.export import _yaml_str
 
         assert _yaml_str('say "hi"') == 'say \\"hi\\"'
 
     def test_escapes_newline(self) -> None:
-        from backend.context_graph.export import _yaml_str
+        from backend.memory.context_graph.export import _yaml_str
 
         assert _yaml_str("line1\nline2") == "line1\\nline2"
 
     def test_escapes_carriage_return(self) -> None:
-        from backend.context_graph.export import _yaml_str
+        from backend.memory.context_graph.export import _yaml_str
 
         assert _yaml_str("a\rb") == "a\\rb"
 
     def test_nul_escaped(self) -> None:
-        from backend.context_graph.export import _yaml_str
+        from backend.memory.context_graph.export import _yaml_str
 
         assert _yaml_str("a\x00b") == "a\\0b"
 
     def test_line_separator_escaped(self) -> None:
-        from backend.context_graph.export import _yaml_str
+        from backend.memory.context_graph.export import _yaml_str
 
         assert _yaml_str("a b") == "a\\Lb"
 
     def test_control_char_hex_escaped(self) -> None:
-        from backend.context_graph.export import _yaml_str
+        from backend.memory.context_graph.export import _yaml_str
 
         result = _yaml_str("a\x01b")
         assert "\\x01" in result
@@ -131,7 +131,7 @@ class TestYamlStr:
 
 class TestPruneDanglingEdges:
     def test_removes_dangling_edges(self) -> None:
-        from backend.context_graph.export import prune_dangling_edges
+        from backend.memory.context_graph.export import prune_dangling_edges
 
         data: JsonObject = {
             "nodes": [{"id": "a"}, {"id": "b"}],
@@ -148,7 +148,7 @@ class TestPruneDanglingEdges:
         )
 
     def test_no_dangling_no_pruning(self) -> None:
-        from backend.context_graph.export import prune_dangling_edges
+        from backend.memory.context_graph.export import prune_dangling_edges
 
         data: JsonObject = {
             "nodes": [{"id": "a"}, {"id": "b"}],
@@ -159,7 +159,7 @@ class TestPruneDanglingEdges:
         assert len(as_list(result["links"])) == 1
 
     def test_empty_graph(self) -> None:
-        from backend.context_graph.export import prune_dangling_edges
+        from backend.memory.context_graph.export import prune_dangling_edges
 
         data: JsonObject = {"nodes": [], "links": []}
         _, count = prune_dangling_edges(data)
@@ -170,7 +170,7 @@ class TestToJson:
     def test_creates_json_file(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.context_graph.export import to_json
+        from backend.memory.context_graph.export import to_json
 
         G = _simple_graph()
         output = str(tmp_path / "graph.json")
@@ -180,7 +180,7 @@ class TestToJson:
     def test_json_has_nodes_and_links(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.context_graph.export import to_json
+        from backend.memory.context_graph.export import to_json
 
         G = _simple_graph()
         output = str(tmp_path / "graph.json")
@@ -192,7 +192,7 @@ class TestToJson:
     def test_no_overwrite_when_existing_graph_is_larger(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.context_graph.export import to_json
+        from backend.memory.context_graph.export import to_json
 
         # Create a larger existing graph (more nodes than our new one)
         big_graph = {
@@ -209,7 +209,7 @@ class TestToJson:
     def test_overwrite_when_force_true(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.context_graph.export import to_json
+        from backend.memory.context_graph.export import to_json
 
         G = _simple_graph()
         output = str(tmp_path / "graph.json")
@@ -221,36 +221,36 @@ class TestToJson:
 
 class TestCypherHelpers:
     def test_cypher_escape_plain(self) -> None:
-        from backend.context_graph.export import _cypher_escape
+        from backend.memory.context_graph.export import _cypher_escape
 
         assert _cypher_escape("hello") == "hello"
 
     def test_cypher_escape_backslash(self) -> None:
-        from backend.context_graph.export import _cypher_escape
+        from backend.memory.context_graph.export import _cypher_escape
 
         result = _cypher_escape("a\\b")
         assert "\\\\" in result
 
     def test_cypher_escape_single_quote(self) -> None:
-        from backend.context_graph.export import _cypher_escape
+        from backend.memory.context_graph.export import _cypher_escape
 
         result = _cypher_escape("it's")
         assert "\\'" in result or '"' in result
 
     def test_cypher_label_plain(self) -> None:
-        from backend.context_graph.export import _cypher_label
+        from backend.memory.context_graph.export import _cypher_label
 
         result = _cypher_label("AuthService", "fallback")
         assert "AuthService" in result
 
     def test_cypher_label_fallback_when_empty(self) -> None:
-        from backend.context_graph.export import _cypher_label
+        from backend.memory.context_graph.export import _cypher_label
 
         result = _cypher_label("", "Fallback")
         assert "Fallback" in result
 
     def test_cypher_label_strips_invalid(self) -> None:
-        from backend.context_graph.export import _cypher_label
+        from backend.memory.context_graph.export import _cypher_label
 
         result = _cypher_label("My Label With Spaces", "X")
         assert " " not in result
@@ -260,7 +260,7 @@ class TestToHtml:
     def test_creates_html_file(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.context_graph.export import to_html
+        from backend.memory.context_graph.export import to_html
 
         G = _simple_graph()
         output = str(tmp_path / "graph.html")
@@ -273,7 +273,7 @@ class TestToHtml:
     def test_html_contains_node_label(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.context_graph.export import to_html
+        from backend.memory.context_graph.export import to_html
 
         G = _simple_graph()
         output = str(tmp_path / "graph.html")

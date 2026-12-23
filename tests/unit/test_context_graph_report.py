@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import networkx as nx
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 def _minimal_graph() -> nx.Graph:
@@ -28,28 +28,28 @@ def _minimal_graph() -> nx.Graph:
 
 class TestSafeCommunityName:
     def test_strips_invalid_chars(self) -> None:
-        from backend.context_graph.report import _safe_community_name
+        from backend.memory.context_graph.report import _safe_community_name
 
         assert _safe_community_name("My*Community") == "MyCommunity"
 
     def test_strips_md_extension(self) -> None:
-        from backend.context_graph.report import _safe_community_name
+        from backend.memory.context_graph.report import _safe_community_name
 
         assert _safe_community_name("topic.md") == "topic"
 
     def test_empty_label_returns_unnamed(self) -> None:
-        from backend.context_graph.report import _safe_community_name
+        from backend.memory.context_graph.report import _safe_community_name
 
         assert _safe_community_name("") == "unnamed"
         assert _safe_community_name("***") == "unnamed"
 
     def test_normal_label_unchanged(self) -> None:
-        from backend.context_graph.report import _safe_community_name
+        from backend.memory.context_graph.report import _safe_community_name
 
         assert _safe_community_name("AuthSystem") == "AuthSystem"
 
     def test_newlines_replaced_with_space(self) -> None:
-        from backend.context_graph.report import _safe_community_name
+        from backend.memory.context_graph.report import _safe_community_name
 
         result = _safe_community_name("line1\nline2")
         assert "\n" not in result
@@ -72,7 +72,7 @@ class TestGenerate:
         min_community_size: int = 3,
         built_at_commit: str | None = None,
     ) -> str:
-        from backend.context_graph.report import generate
+        from backend.memory.context_graph.report import generate
 
         return generate(
             graph or _minimal_graph(),

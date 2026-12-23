@@ -39,13 +39,13 @@ class TestGetClientIp:
         return req
 
     def test_returns_forwarded_for_when_present(self) -> None:
-        from backend.api.middleware.rate_limit import _get_client_ip
+        from backend.host.http.middleware.rate_limit import _get_client_ip
 
         req = self._make_request(headers={"X-Forwarded-For": "10.0.0.1, 192.168.0.1"})
         assert _get_client_ip(req) == "10.0.0.1"
 
     def test_returns_client_host_when_no_forwarded(self) -> None:
-        from backend.api.middleware.rate_limit import _get_client_ip
+        from backend.host.http.middleware.rate_limit import _get_client_ip
 
         req = self._make_request(headers={}, client_host="192.168.1.5")
         assert _get_client_ip(req) == "192.168.1.5"
@@ -53,7 +53,7 @@ class TestGetClientIp:
     def test_returns_unknown_when_no_client(self) -> None:
         from unittest.mock import MagicMock
 
-        from backend.api.middleware.rate_limit import _get_client_ip
+        from backend.host.http.middleware.rate_limit import _get_client_ip
 
         req = MagicMock()
         req.headers = {}
@@ -70,7 +70,7 @@ class TestAttachLimiter:
     def test_attach_does_not_raise(self) -> None:
         from fastapi import FastAPI
 
-        from backend.api.middleware.rate_limit import attach_limiter
+        from backend.host.http.middleware.rate_limit import attach_limiter
 
         app = FastAPI()
         attach_limiter(app)  # Não deve levantar exceção
@@ -78,7 +78,7 @@ class TestAttachLimiter:
     def test_limiter_attached_to_app_state(self) -> None:
         from fastapi import FastAPI
 
-        from backend.api.middleware.rate_limit import attach_limiter
+        from backend.host.http.middleware.rate_limit import attach_limiter
 
         app = FastAPI()
         attach_limiter(app)
@@ -96,7 +96,7 @@ class TestGetLimiter:
     def test_returns_none_when_no_limiter(self) -> None:
         from unittest.mock import MagicMock
 
-        from backend.api.middleware.rate_limit import get_limiter
+        from backend.host.http.middleware.rate_limit import get_limiter
 
         req = MagicMock()
         req.app.state = MagicMock(spec=[])  # sem atributo limiter
@@ -106,7 +106,7 @@ class TestGetLimiter:
     def test_returns_limiter_when_present(self) -> None:
         from unittest.mock import MagicMock
 
-        from backend.api.middleware.rate_limit import get_limiter
+        from backend.host.http.middleware.rate_limit import get_limiter
 
         req = MagicMock()
         fake_limiter = object()

@@ -27,7 +27,7 @@ from aiosqlite import Connection
 def isolate_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     db_file = str(tmp_path / "test_auth_name.db")
 
-    import backend.rbac.auth as auth_mod
+    import backend.auth.rbac.auth as auth_mod
 
     monkeypatch.setattr(auth_mod, "_db_conn", None)
     monkeypatch.setattr(
@@ -64,14 +64,14 @@ class TestSignupWithName:
     @pytest.mark.asyncio
     async def test_name_defaults_to_empty(self) -> None:
         """Backward-compat: chamadas antigas sem name continuam funcionando."""
-        from backend.rbac.auth import signup
+        from backend.auth.rbac.auth import signup
 
         user, _, _ = await signup("noname@example.com", "senhasegura1234")
         assert user.name == ""
 
     @pytest.mark.asyncio
     async def test_accepts_simple_name(self) -> None:
-        from backend.rbac.auth import signup
+        from backend.auth.rbac.auth import signup
 
         user, _, _ = await signup(
             "bruno@example.com", "senhasegura1234", name="Bruno Soares"
@@ -80,7 +80,7 @@ class TestSignupWithName:
 
     @pytest.mark.asyncio
     async def test_strips_whitespace(self) -> None:
-        from backend.rbac.auth import signup
+        from backend.auth.rbac.auth import signup
 
         user, _, _ = await signup(
             "trim@example.com", "senhasegura1234", name="  Bruno  "
@@ -90,7 +90,7 @@ class TestSignupWithName:
     @pytest.mark.asyncio
     async def test_collapses_internal_whitespace(self) -> None:
         """Espaços/tabs internos múltiplos viram um espaço só."""
-        from backend.rbac.auth import signup
+        from backend.auth.rbac.auth import signup
 
         user, _, _ = await signup(
             "spaces@example.com",
@@ -102,7 +102,7 @@ class TestSignupWithName:
     @pytest.mark.asyncio
     async def test_caps_at_100_chars(self) -> None:
         """Nome muito longo é truncado em 100 caracteres."""
-        from backend.rbac.auth import signup
+        from backend.auth.rbac.auth import signup
 
         huge = "A" * 500
         user, _, _ = await signup("huge@example.com", "senhasegura1234", name=huge)
@@ -112,7 +112,7 @@ class TestSignupWithName:
     @pytest.mark.asyncio
     async def test_accepts_utf8_accents_and_special_chars(self) -> None:
         """Acentos, ç, apóstrofo, espaços, kanji — tudo entra cru."""
-        from backend.rbac.auth import signup
+        from backend.auth.rbac.auth import signup
 
         cases = [
             ("a@x.com", "João D'Ávila"),
@@ -128,7 +128,7 @@ class TestSignupWithName:
     @pytest.mark.asyncio
     async def test_name_persists_across_signin(self) -> None:
         """Após signup, signin devolve o mesmo name persistido."""
-        from backend.rbac.auth import signin, signup
+        from backend.auth.rbac.auth import signin, signup
 
         await signup("persist@example.com", "senhasegura1234", name="Bruno Soares")
         user, _, _ = await signin("persist@example.com", "senhasegura1234")
@@ -143,7 +143,7 @@ class TestSignupWithName:
 class TestUpdateProfile:
     @pytest.mark.asyncio
     async def test_updates_name(self) -> None:
-        from backend.rbac.auth import signup, update_profile
+        from backend.auth.rbac.auth import signup, update_profile
 
         user, _, _ = await signup("upd@example.com", "senhasegura1234", name="Velho")
         updated = await update_profile(user.id, name="Novo Nome")
@@ -153,7 +153,7 @@ class TestUpdateProfile:
 
     @pytest.mark.asyncio
     async def test_sanitizes_on_update(self) -> None:
-        from backend.rbac.auth import signup, update_profile
+        from backend.auth.rbac.auth import signup, update_profile
 
         user, _, _ = await signup("upd2@example.com", "senhasegura1234")
         updated = await update_profile(user.id, name="   Bruno  Soares   ")
@@ -162,7 +162,7 @@ class TestUpdateProfile:
     @pytest.mark.asyncio
     async def test_can_clear_name(self) -> None:
         """Atualizar com string vazia → name fica vazio (não rejeita)."""
-        from backend.rbac.auth import signup, update_profile
+        from backend.auth.rbac.auth import signup, update_profile
 
         user, _, _ = await signup(
             "clear@example.com", "senhasegura1234", name="Tinha Nome"
@@ -172,7 +172,7 @@ class TestUpdateProfile:
 
     @pytest.mark.asyncio
     async def test_caps_at_100_chars_on_update(self) -> None:
-        from backend.rbac.auth import signup, update_profile
+        from backend.auth.rbac.auth import signup, update_profile
 
         user, _, _ = await signup("cap@example.com", "senhasegura1234")
         updated = await update_profile(user.id, name="B" * 500)
@@ -180,7 +180,7 @@ class TestUpdateProfile:
 
     @pytest.mark.asyncio
     async def test_raises_for_unknown_user(self) -> None:
-        from backend.rbac.auth import update_profile
+        from backend.auth.rbac.auth import update_profile
 
         with pytest.raises(ValueError):
             await update_profile("nope-uuid", name="Ninguém")
@@ -188,7 +188,7 @@ class TestUpdateProfile:
     @pytest.mark.asyncio
     async def test_persists_across_get_user_by_id(self) -> None:
         """Após update, get_user_by_id devolve o name novo (não cache stale)."""
-        from backend.rbac.auth import get_user_by_id, signup, update_profile
+        from backend.auth.rbac.auth import get_user_by_id, signup, update_profile
 
         user, _, _ = await signup("fetch@example.com", "senhasegura1234", name="Antigo")
         await update_profile(user.id, name="Atual")
@@ -206,7 +206,7 @@ class TestSchemaMigration:
     @pytest.mark.asyncio
     async def test_alter_table_is_idempotent(self) -> None:
         """Rodar _ensure_schema duas vezes não quebra (ALTER ADD COLUMN x2)."""
-        import backend.rbac.auth as auth_mod
+        import backend.auth.rbac.auth as auth_mod
 
         db = await auth_mod._get_db()
         # Primeira chamada já rodou via fixture; rodar de novo deve passar.
@@ -214,7 +214,7 @@ class TestSchemaMigration:
         await auth_mod._ensure_schema(db)
 
         # E ainda assim signup funciona com name.
-        from backend.rbac.auth import signup
+        from backend.auth.rbac.auth import signup
 
         user, _, _ = await signup("mig@example.com", "senhasegura1234", name="OK")
         assert user.name == "OK"

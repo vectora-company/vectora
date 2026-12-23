@@ -12,8 +12,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.middleware.base import _CachedRequest
 
-from backend.api.handlers.oauth import router
-from backend.services import oauth_state
+from backend.auth.http.handlers.oauth import router
+from backend.auth.oauth import oauth_state
 
 
 @pytest.fixture(autouse=True)
@@ -119,7 +119,7 @@ def test_callback_with_the_user_id_as_state_is_refused(client: TestClient) -> No
     """O ataque antigo: state igual ao id da vítima com o code do atacante."""
     with (
         patch.dict("os.environ", _GITHUB_ENV),
-        patch("backend.rbac.auth.set_env_override", new_callable=AsyncMock) as save,
+        patch("backend.auth.rbac.auth.set_env_override", new_callable=AsyncMock) as save,
     ):
         response = client.get("/auth/github/callback?code=atacante&state=user-123")
 
@@ -132,7 +132,7 @@ def test_state_cannot_be_replayed(client: TestClient) -> None:
     ok.json.return_value = {"access_token": "tok"}
     with (
         patch.dict("os.environ", _GITHUB_ENV),
-        patch("backend.rbac.auth.set_env_override", new_callable=AsyncMock) as save,
+        patch("backend.auth.rbac.auth.set_env_override", new_callable=AsyncMock) as save,
         patch("httpx.AsyncClient") as http,
     ):
         context = AsyncMock()
@@ -155,7 +155,7 @@ def test_token_exchange_sends_the_pkce_verifier(client: TestClient) -> None:
     ok.json.return_value = {"access_token": "tok"}
     with (
         patch.dict("os.environ", _GITHUB_ENV),
-        patch("backend.rbac.auth.set_env_override", new_callable=AsyncMock) as save,
+        patch("backend.auth.rbac.auth.set_env_override", new_callable=AsyncMock) as save,
         patch("httpx.AsyncClient") as http,
     ):
         context = AsyncMock()

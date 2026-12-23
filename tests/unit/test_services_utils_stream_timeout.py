@@ -14,15 +14,15 @@ from __future__ import annotations
 
 import pytest
 
-from backend.llm.fallback_chat_client import load_chat_client
-from backend.services.env import GetEnvError
+from backend.providers.fallback_chat_client import load_chat_client
+from backend.core.config.env import GetEnvError
 
 
 def test_openai_usa_cliente_nativo_e_nao_chat_openai(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de openai usa cliente nativo e nao chat openai."""
-    from backend.llm.openai.chat_client import OpenAIChatClient
+    from backend.providers.openai.chat_client import OpenAIChatClient
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
 
@@ -35,7 +35,7 @@ def test_openrouter_usa_cliente_nativo_e_nao_chat_openai(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de openrouter usa cliente nativo e nao chat openai."""
-    from backend.llm.openrouter.chat_client import OpenRouterChatClient
+    from backend.providers.openrouter.chat_client import OpenRouterChatClient
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
 
@@ -61,7 +61,7 @@ def test_nine_router_reusa_cliente_nativo_do_openrouter_com_base_url_trocada(
     do OpenRouter já implementa — reusa ``OpenRouterChatClient``/
     ``OpenRouterClient`` com ``base_url`` apontando pro 9Router, em vez da
     Responses API que ``OpenAIChatClient`` consome (9Router não a expõe)."""
-    from backend.llm.openrouter.chat_client import OpenRouterChatClient
+    from backend.providers.openrouter.chat_client import OpenRouterChatClient
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "nine_router_base_url", "http://localhost:20128/v1")
@@ -91,7 +91,7 @@ def test_ollama_usa_cliente_nativo_e_nao_init_chat_model(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de ollama usa cliente nativo e nao init chat model."""
-    from backend.llm.ollama.chat_client import OllamaChatClient
+    from backend.providers.ollama.chat_client import OllamaChatClient
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "ollama_base_url", "https://ollama.example/v1")
@@ -107,7 +107,7 @@ def test_ollama_usa_cliente_nativo_e_nao_init_chat_model(
 def test_llamacpp_uses_the_native_local_chat_adapter(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.llm.openrouter.chat_client import OpenRouterChatClient
+    from backend.providers.openrouter.chat_client import OpenRouterChatClient
     from backend.settings import settings
 
     monkeypatch.setenv("LLAMACPP_MODE", "external")

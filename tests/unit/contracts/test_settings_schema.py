@@ -6,13 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from backend.contracts.models import (
-    AppearanceSettings,
-    EditorSettings,
-    FileSettings,
-    LocaleSettings,
-    UserSettingsV1,
-)
+from backend.core.contracts.models import AppearanceSettings, EditorSettings, FileSettings, LocaleSettings, UserSettingsV1
 
 
 def test_user_settings_v1_defaults() -> None:

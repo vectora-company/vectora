@@ -12,8 +12,8 @@ import os
 import pytest
 
 from backend.tools.context import ToolContext
-from backend.tools.gh import gh_pr_view
-from backend.tools.github import github_fetch_pr_diff
+from backend.integrations.gh.tools.gh import gh_pr_view
+from backend.integrations.github.tools.github import github_fetch_pr_diff
 from backend.tools.web import fetch_url
 from tests.live_github import live_pull_request_target
 

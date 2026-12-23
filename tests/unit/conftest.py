@@ -43,7 +43,7 @@ def _no_thread_persistence(monkeypatch: pytest.MonkeyPatch) -> None:
     já encerrado, travando ``TestClient.__enter__`` de testes de lifespan bem
     mais adiante na suíte.
     """
-    from backend.api.handlers import threads
+    from backend.conversations.http.handlers import threads
 
     monkeypatch.setattr(
         threads, "_increment_message_count", AsyncMock(return_value=None)
@@ -70,7 +70,7 @@ def sem_bwrap_automatico(monkeypatch: pytest.MonkeyPatch) -> None:
 def _limpa_cache_de_leituras_do_gh() -> Iterator[None]:
     """O handler do GitHub guarda leituras por alguns segundos; sem limpar, um
     teste veria a resposta simulada do anterior."""
-    from backend.api.handlers import github
+    from backend.integrations.http.handlers import github
 
     github._gh_cache.clear()
     github._gh_inflight.clear()

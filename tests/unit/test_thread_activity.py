@@ -11,7 +11,7 @@ import aiosqlite
 import pytest
 from fastapi import HTTPException, Request
 
-from backend.persistence import thread_activity
+from backend.conversations import thread_activity
 
 
 def _request(user_id: str | None = "alice") -> Request:
@@ -96,7 +96,7 @@ async def test_revoke_propagates_falha_de_persistencia(
 async def test_endpoint_revoke_valida_dispositivo_e_usuario(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers.threads import revoke_current_device
+    from backend.conversations.http.handlers.threads import revoke_current_device
 
     called: list[tuple[str, str]] = []
 

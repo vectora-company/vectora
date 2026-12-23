@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from backend.cli import runtime_tests
+from backend.host.cli import runtime_tests
 
 
 def test_missing_bundled_suite_fails_before_downloading_tools(

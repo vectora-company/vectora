@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from backend.services.text import text_service
+from backend.core.text import text_service
 
 
 class TestTextService:

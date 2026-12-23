@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from backend.engine.conversation_loop import _parse_todos_result
+from backend.chat.loop.conversation_loop import _parse_todos_result
 from backend.tools.context import ToolContext
-from backend.tools.planning import TodoItemArg, write_todos
+from backend.workbenches.plan.tools.planning import TodoItemArg, write_todos
 
 
 @pytest.fixture

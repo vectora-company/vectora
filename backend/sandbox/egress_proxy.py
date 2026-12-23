@@ -23,14 +23,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from backend.sandbox import audit
-from backend.sandbox.policy import (
-    CredentialBinding,
-    SandboxPolicy,
-    effective_allow_hosts,
-    effective_network,
-)
+from backend.sandbox.policy import CredentialBinding, SandboxPolicy, effective_allow_hosts, effective_network
 from backend.sandbox.tls_interception import WorkspaceTLSAuthority
-from backend.services.egress_policy import EgressPolicy, async_is_url_allowed
+from backend.sandbox.egress_policy import EgressPolicy, async_is_url_allowed
 
 logger = logging.getLogger(__name__)
 
@@ -283,7 +278,7 @@ class EgressProxy:
             if user_id is None:
                 logger.debug("egress: workspace sem dono confiável para %s", host)
                 return
-            from backend.secrets import get_secrets_provider
+            from backend.auth.secrets import get_secrets_provider
 
             secret = await get_secrets_provider().get(
                 user_id, f"sandbox:{self._workspace_id}:{binding.name}"
@@ -359,7 +354,7 @@ class EgressProxy:
 def _workspace_credential_user(workspace_id: str | None) -> str | None:
     if not workspace_id:
         return None
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     workspace = workspace_registry.get(workspace_id)
     if workspace is None or not workspace.trusted_by:

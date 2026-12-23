@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "utils"))
 

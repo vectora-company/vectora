@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.services import service_auth
+from backend.auth import service_auth
 
 
 def test_sends_account_token_only_to_official_services_host(

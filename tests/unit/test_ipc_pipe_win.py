@@ -16,12 +16,7 @@ from typing import NoReturn
 
 import pytest
 
-from backend.services.ipc_pipe_win import (
-    PIPE_ENV_VAR,
-    _PipeSide,
-    _TCPSide,
-    pipe_name,
-)
+from backend.host.desktop.ipc_pipe_win import PIPE_ENV_VAR, _PipeSide, _TCPSide, pipe_name
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -283,7 +278,7 @@ def test_tcp_side_fecha_pipe_ao_perder_conexao() -> None:
 @pytest.mark.asyncio
 async def test_serve_pipe_inicia_e_cancela() -> None:
     """serve_pipe inicia sem erros e pode ser cancelado graciosamente."""
-    from backend.services.ipc_pipe_win import serve_pipe
+    from backend.host.desktop.ipc_pipe_win import serve_pipe
 
     _pipe = pipe_name()
     task = asyncio.create_task(serve_pipe(_pipe, "127.0.0.1", 65000))
@@ -308,7 +303,7 @@ async def test_serve_pipe_inicia_e_cancela() -> None:
 @pytest.mark.asyncio
 async def test_serve_pipe_proxies_http() -> None:
     """Conexão à named pipe recebe resposta do handler TCP real."""
-    from backend.services.ipc_pipe_win import serve_pipe
+    from backend.host.desktop.ipc_pipe_win import serve_pipe
 
     HTTP_OK = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK"
 

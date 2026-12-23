@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.services import structured_questions
-from backend.services.structured_questions import StructuredQuestionStore
+from backend.chat import structured_questions
+from backend.chat.structured_questions import StructuredQuestionStore
 
 
 @pytest.fixture(autouse=True)

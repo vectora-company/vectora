@@ -23,9 +23,9 @@ from aiosqlite import Connection
 from fastapi import FastAPI
 from starlette.routing import BaseRoute
 
-from backend.persistence.native.session_store import SessionStore
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.sql import SqlValue
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.storage.types.sql import SqlValue
 from tests.json_values import as_str
 
 
@@ -41,8 +41,8 @@ def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
     módulo (decorators de rota, imports de terceiros como `lancedb` que
     inicializam threads de background) toda vez, acumulando ao longo da
     suíte inteira. Patchar o destino certo direto elimina a necessidade."""
-    from backend.engine.conversation_loop import LoopResult
-    from backend.services.agent_factory import NativeAgent
+    from backend.chat.loop.conversation_loop import LoopResult
+    from backend.chat.agent_factory import NativeAgent
     from backend.tools.registry import ToolRegistry
 
     fake_agent = NativeAgent(
@@ -56,23 +56,23 @@ def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
 
     return [
         patch(
-            "backend.services.agent_factory.get_native_agent",
+            "backend.chat.agent_factory.get_native_agent",
             new=AsyncMock(return_value=fake_agent),
         ),
         patch(
-            "backend.services.agent_factory.get_session_store",
+            "backend.chat.agent_factory.get_session_store",
             new=AsyncMock(return_value=session_store),
         ),
         patch(
-            "backend.services.agent_factory.get_approval_gate",
+            "backend.chat.agent_factory.get_approval_gate",
             new=AsyncMock(return_value=AsyncMock()),
         ),
         patch(
-            "backend.services.agent_factory.get_store",
+            "backend.chat.agent_factory.get_store",
             new=AsyncMock(return_value=None),
         ),
         patch(
-            "backend.api.handlers.chat.run_conversation",
+            "backend.chat.http.handlers.chat.run_conversation",
             new=AsyncMock(return_value=LoopResult(stopped_reason="stop")),
         ),
     ]
@@ -233,7 +233,7 @@ class TestGetDbConcurrency:
     ) -> None:
         import asyncio
 
-        import backend.api.handlers.threads as t_mod
+        import backend.conversations.http.handlers.threads as t_mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -254,16 +254,16 @@ class TestUpsertSession:
     @pytest.mark.asyncio
     async def test_upsert_session_exists(self) -> None:
         """_upsert_session deve ser importável de vectora.api.handlers.threads."""
-        from backend.api.handlers.threads import _upsert_session
+        from backend.conversations.http.handlers.threads import _upsert_session
 
     @pytest.mark.asyncio
     async def test_upsert_creates_row(self) -> None:
         """_upsert_session escreve INSERT ... ON CONFLICT no banco."""
-        from backend.api.handlers.threads import _upsert_session
+        from backend.conversations.http.handlers.threads import _upsert_session
 
         db = FakeDB()
         with patch(
-            "backend.api.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
         ):
             await _upsert_session("thread-abc")
 
@@ -275,11 +275,11 @@ class TestUpsertSession:
     @pytest.mark.asyncio
     async def test_upsert_stores_thread_id(self) -> None:
         """O thread_id passado aparece como parâmetro SQL e é armazenado."""
-        from backend.api.handlers.threads import _upsert_session
+        from backend.conversations.http.handlers.threads import _upsert_session
 
         db = FakeDB()
         with patch(
-            "backend.api.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
         ):
             await _upsert_session("thread-xyz")
 
@@ -290,11 +290,11 @@ class TestUpsertSession:
     @pytest.mark.asyncio
     async def test_upsert_with_title_stores_in_extra(self) -> None:
         """Quando title é fornecido, deve aparecer no JSON do campo extra."""
-        from backend.api.handlers.threads import _upsert_session
+        from backend.conversations.http.handlers.threads import _upsert_session
 
         db = FakeDB()
         with patch(
-            "backend.api.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
         ):
             await _upsert_session("thread-titled", title="Minha Conversa")
 
@@ -304,11 +304,11 @@ class TestUpsertSession:
     @pytest.mark.asyncio
     async def test_upsert_idempotent(self) -> None:
         """Chamar duas vezes com o mesmo thread_id não lança exceção."""
-        from backend.api.handlers.threads import _upsert_session
+        from backend.conversations.http.handlers.threads import _upsert_session
 
         db = FakeDB()
         with patch(
-            "backend.api.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
         ):
             await _upsert_session("thread-dup")
             await _upsert_session("thread-dup")  # segunda chamada não deve falhar
@@ -316,14 +316,14 @@ class TestUpsertSession:
     @pytest.mark.asyncio
     async def test_upsert_calls_commit(self) -> None:
         """_upsert_session deve chamar commit() após executar."""
-        from backend.api.handlers.threads import _upsert_session
+        from backend.conversations.http.handlers.threads import _upsert_session
 
         db = MagicMock()
         db.execute = MagicMock(return_value=_CursorProxy(FakeCursor(FakeDB())))
         db.commit = AsyncMock()
 
         with patch(
-            "backend.api.handlers.threads._get_db", new=AsyncMock(return_value=db)
+            "backend.conversations.http.handlers.threads._get_db", new=AsyncMock(return_value=db)
         ):
             await _upsert_session("thread-commit-test")
 
@@ -351,7 +351,7 @@ class TestStreamChatRegistersThread:
         ) -> None:
             upsert_calls.append(thread_id)
 
-        from backend.api.schemas import StreamChatRequest
+        from backend.host.http.schemas import StreamChatRequest
 
         mock_ws = MagicMock()
         mock_ws.id = "test-ws-explicit"
@@ -365,17 +365,17 @@ class TestStreamChatRegistersThread:
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     side_effect=mock_upsert,
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace.workspace_registry",
+                    "backend.files.workspace.workspace.workspace_registry",
                     mock_registry,
                 )
             )
-            import backend.api.handlers.chat as chat_mod
+            import backend.chat.http.handlers.chat as chat_mod
 
             request = StreamChatRequest(content="Olá", thread_id="explicit-thread-id")
             http_request = MagicMock()
@@ -399,7 +399,7 @@ class TestStreamChatRegistersThread:
         ) -> None:
             upsert_calls.append(thread_id)
 
-        from backend.api.schemas import StreamChatRequest
+        from backend.host.http.schemas import StreamChatRequest
 
         mock_ws2 = MagicMock()
         mock_ws2.id = "test-ws-empty"
@@ -413,17 +413,17 @@ class TestStreamChatRegistersThread:
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     side_effect=mock_upsert,
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace.workspace_registry",
+                    "backend.files.workspace.workspace.workspace_registry",
                     mock_registry2,
                 )
             )
-            import backend.api.handlers.chat as chat_mod
+            import backend.chat.http.handlers.chat as chat_mod
 
             request = StreamChatRequest(content="Sem thread id")
             http_request = MagicMock()
@@ -445,7 +445,7 @@ class TestStreamChatRegistersThread:
         chat continua funcionando (nunca deve propagar pro usuário), mas o
         log precisa ser ERROR + exc_info, com o thread_id explícito, pra
         aparecer alto o bastante no terminal e ser encontrável depois."""
-        from backend.api.schemas import StreamChatRequest
+        from backend.host.http.schemas import StreamChatRequest
 
         mock_ws = MagicMock()
         mock_ws.id = "test-ws-upsert-fails"
@@ -456,23 +456,23 @@ class TestStreamChatRegistersThread:
 
         with (
             ExitStack() as stack,
-            caplog.at_level(logging.ERROR, logger="backend.api.handlers.chat"),
+            caplog.at_level(logging.ERROR, logger="backend.chat.http.handlers.chat"),
         ):
             for p in _native_dispatch_patches():
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     side_effect=RuntimeError("disco cheio"),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace.workspace_registry",
+                    "backend.files.workspace.workspace.workspace_registry",
                     mock_registry,
                 )
             )
-            import backend.api.handlers.chat as chat_mod
+            import backend.chat.http.handlers.chat as chat_mod
 
             request = StreamChatRequest(
                 content="Olá", thread_id="thread-com-falha-upsert"
@@ -517,7 +517,7 @@ class TestStreamChatRegistersThread:
         async def mock_increment(thread_id: str) -> None:
             increment_calls.append(thread_id)
 
-        from backend.api.schemas import StreamChatRequest
+        from backend.host.http.schemas import StreamChatRequest
 
         mock_ws3 = MagicMock()
         mock_ws3.id = "test-ws-fail"
@@ -528,25 +528,25 @@ class TestStreamChatRegistersThread:
 
         with (
             patch(
-                "backend.services.agent_factory.get_native_agent",
+                "backend.chat.agent_factory.get_native_agent",
                 new=AsyncMock(side_effect=RuntimeError("sem provider configurado")),
             ),
             patch(
-                "backend.api.handlers.threads._upsert_session",
+                "backend.conversations.http.handlers.threads._upsert_session",
                 side_effect=mock_upsert,
             ),
             patch(
-                "backend.api.handlers.threads._increment_message_count",
+                "backend.conversations.http.handlers.threads._increment_message_count",
                 side_effect=mock_increment,
             ),
             patch(
-                "backend.workspace.workspace.workspace_registry",
+                "backend.files.workspace.workspace.workspace_registry",
                 mock_registry3,
             ),
         ):
             from fastapi import HTTPException
 
-            import backend.api.handlers.chat as chat_mod
+            import backend.chat.http.handlers.chat as chat_mod
 
             request = StreamChatRequest(content="oi", thread_id="failed-init-thread")
             http_request = MagicMock()
@@ -575,7 +575,7 @@ class TestStreamChatRegistersThread:
         async def mock_increment(thread_id: str) -> None:
             increment_calls.append(thread_id)
 
-        from backend.api.schemas import StreamChatRequest
+        from backend.host.http.schemas import StreamChatRequest
 
         mock_ws4 = MagicMock()
         mock_ws4.id = "test-ws-no-reply"
@@ -589,23 +589,23 @@ class TestStreamChatRegistersThread:
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     new=AsyncMock(),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._increment_message_count",
+                    "backend.conversations.http.handlers.threads._increment_message_count",
                     side_effect=mock_increment,
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace.workspace_registry",
+                    "backend.files.workspace.workspace.workspace_registry",
                     mock_registry4,
                 )
             )
-            import backend.api.handlers.chat as chat_mod
+            import backend.chat.http.handlers.chat as chat_mod
 
             request = StreamChatRequest(
                 content="oi, ninguém vai responder", thread_id="no-reply-thread"
@@ -635,7 +635,7 @@ def _make_app_with_db(
 ]:
     """Cria app FastAPI com um banco (FakeDB ou aiosqlite real) injetado em
     threads._get_db."""
-    import backend.api.handlers.threads as t_mod
+    import backend.conversations.http.handlers.threads as t_mod
 
     original_get_db = t_mod._get_db
     original_db_conn = t_mod._db_conn
@@ -646,7 +646,7 @@ def _make_app_with_db(
 
     t_mod._get_db = patched_get_db  # type: ignore[assignment]  # ty: ignore[invalid-assignment]
 
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     return app, original_get_db, original_db_conn, t_mod
@@ -763,7 +763,7 @@ class TestListThreadsIncludesUpserted:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> AsyncIterator[SessionStore]:
         """Provide isolated native ownership for the HTTP listing tests."""
-        from backend.persistence.native.session_store import SessionStore
+        from backend.storage.persistence.native.session_store import SessionStore
         from backend.storage.sqlite.pool import AsyncConnectionPool
 
         pool = AsyncConnectionPool(
@@ -773,7 +773,7 @@ class TestListThreadsIncludesUpserted:
         store = SessionStore(pool)
         await store.setup()
         monkeypatch.setattr(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             AsyncMock(return_value=store),
         )
         try:
@@ -811,11 +811,7 @@ class TestListThreadsIncludesUpserted:
         import aiosqlite
         from fastapi.testclient import TestClient
 
-        from backend.api.handlers.threads import (
-            _ensure_schema,
-            _increment_message_count,
-            _upsert_session,
-        )
+        from backend.conversations.http.handlers.threads import _ensure_schema, _increment_message_count, _upsert_session
 
         db = await aiosqlite.connect(":memory:")
         await _ensure_schema(db)
@@ -851,7 +847,7 @@ class TestListThreadsIncludesUpserted:
         import aiosqlite
         from fastapi.testclient import TestClient
 
-        from backend.api.handlers.threads import _ensure_schema, _upsert_session
+        from backend.conversations.http.handlers.threads import _ensure_schema, _upsert_session
 
         db = await aiosqlite.connect(":memory:")
         await _ensure_schema(db)
@@ -881,11 +877,7 @@ class TestListThreadsIncludesUpserted:
         import aiosqlite
         from fastapi.testclient import TestClient
 
-        from backend.api.handlers.threads import (
-            _ensure_schema,
-            _increment_message_count,
-            _upsert_session,
-        )
+        from backend.conversations.http.handlers.threads import _ensure_schema, _increment_message_count, _upsert_session
 
         db = await aiosqlite.connect(":memory:")
         await _ensure_schema(db)
@@ -919,32 +911,32 @@ class TestListThreadsIncludesUpserted:
 
 class TestNormalizeMode:
     def test_dev_becomes_code(self) -> None:
-        from backend.api.handlers.threads import _normalize_mode
+        from backend.conversations.http.handlers.threads import _normalize_mode
 
         assert _normalize_mode("dev") == "code"
 
     def test_code_stays_code(self) -> None:
-        from backend.api.handlers.threads import _normalize_mode
+        from backend.conversations.http.handlers.threads import _normalize_mode
 
         assert _normalize_mode("code") == "code"
 
     def test_chat_preserved(self) -> None:
-        from backend.api.handlers.threads import _normalize_mode
+        from backend.conversations.http.handlers.threads import _normalize_mode
 
         assert _normalize_mode("chat") == "chat"
 
     def test_none_defaults_to_code(self) -> None:
-        from backend.api.handlers.threads import _normalize_mode
+        from backend.conversations.http.handlers.threads import _normalize_mode
 
         assert _normalize_mode(None) == "code"
 
     def test_empty_defaults_to_code(self) -> None:
-        from backend.api.handlers.threads import _normalize_mode
+        from backend.conversations.http.handlers.threads import _normalize_mode
 
         assert _normalize_mode("") == "code"
 
     def test_unknown_defaults_to_code(self) -> None:
-        from backend.api.handlers.threads import _normalize_mode
+        from backend.conversations.http.handlers.threads import _normalize_mode
 
         assert _normalize_mode("qualquer") == "code"
 
@@ -955,32 +947,32 @@ def _row(extra: JsonObject) -> tuple[SqlValue, ...]:
 
 class TestRowToThreadMode:
     def test_legacy_dev_read_as_code(self) -> None:
-        from backend.api.handlers.threads import _row_to_thread
+        from backend.conversations.http.handlers.threads import _row_to_thread
 
         t = _row_to_thread(_row({"mode": "dev", "title": "X"}))
         assert t.mode == "code"
         assert t.title == "X"
 
     def test_chat_mode_preserved(self) -> None:
-        from backend.api.handlers.threads import _row_to_thread
+        from backend.conversations.http.handlers.threads import _row_to_thread
 
         t = _row_to_thread(_row({"mode": "chat"}))
         assert t.mode == "chat"
 
     def test_code_mode_preserved(self) -> None:
-        from backend.api.handlers.threads import _row_to_thread
+        from backend.conversations.http.handlers.threads import _row_to_thread
 
         t = _row_to_thread(_row({"mode": "code"}))
         assert t.mode == "code"
 
     def test_missing_mode_defaults_code(self) -> None:
-        from backend.api.handlers.threads import _row_to_thread
+        from backend.conversations.http.handlers.threads import _row_to_thread
 
         t = _row_to_thread(_row({"title": "sem modo"}))
         assert t.mode == "code"
 
     def test_malformed_extra_defaults_code(self) -> None:
-        from backend.api.handlers.threads import _row_to_thread
+        from backend.conversations.http.handlers.threads import _row_to_thread
 
         bad_row = ("tid", "human", "2026-01-01", "2026-01-02", 0, "NOTJSON{")
         t = _row_to_thread(bad_row)
@@ -998,7 +990,7 @@ class TestModeColumn:
     async def _fresh_db(self) -> Connection:
         import aiosqlite
 
-        from backend.api.handlers.threads import _ensure_schema
+        from backend.conversations.http.handlers.threads import _ensure_schema
 
         db = await aiosqlite.connect(":memory:")
         await _ensure_schema(db)
@@ -1008,7 +1000,7 @@ class TestModeColumn:
     async def test_migrate_adds_column_and_backfills_dev_to_code(self) -> None:
         import aiosqlite
 
-        from backend.api.handlers.threads import _migrate_mode_column
+        from backend.conversations.http.handlers.threads import _migrate_mode_column
 
         db = await aiosqlite.connect(":memory:")
         # Schema ANTIGO (sem coluna mode), com modos em extra.
@@ -1042,7 +1034,7 @@ class TestModeColumn:
 
     @pytest.mark.asyncio
     async def test_migrate_is_idempotent(self) -> None:
-        from backend.api.handlers.threads import _migrate_mode_column
+        from backend.conversations.http.handlers.threads import _migrate_mode_column
 
         db = await self._fresh_db()
         # Rodar de novo num schema que já tem a coluna não deve quebrar.
@@ -1060,7 +1052,7 @@ class TestModeColumn:
         replica o par (_upsert_session + _increment_message_count) que
         stream_chat executa a cada turno de verdade.
         """
-        from backend.api.handlers import threads as th
+        from backend.conversations.http.handlers import threads as th
 
         db = await self._fresh_db()
         with patch.object(th, "_get_db", new=AsyncMock(return_value=db)):
@@ -1069,7 +1061,7 @@ class TestModeColumn:
             await th._upsert_session("t-chat", mode="chat")
             await th._increment_message_count("t-chat")
 
-            from backend.api.schemas import ListThreadsRequest
+            from backend.host.http.schemas import ListThreadsRequest
 
             all_threads = await th.list_threads(ListThreadsRequest(limit=50))
             only_chat = await th.list_threads(ListThreadsRequest(limit=50, mode="chat"))
@@ -1085,8 +1077,8 @@ class TestModeColumn:
     async def test_upsert_without_message_never_lists(self) -> None:
         """Par de erro do teste acima — sem _increment_message_count (nenhuma
         mensagem trocada), a thread nunca aparece em ListThreads."""
-        from backend.api.handlers import threads as th
-        from backend.api.schemas import ListThreadsRequest
+        from backend.conversations.http.handlers import threads as th
+        from backend.host.http.schemas import ListThreadsRequest
 
         db = await self._fresh_db()
         with patch.object(th, "_get_db", new=AsyncMock(return_value=db)):
@@ -1098,7 +1090,7 @@ class TestModeColumn:
 
     @pytest.mark.asyncio
     async def test_upsert_normalizes_dev_to_code_in_column(self) -> None:
-        from backend.api.handlers import threads as th
+        from backend.conversations.http.handlers import threads as th
 
         db = await self._fresh_db()
         with patch.object(th, "_get_db", new=AsyncMock(return_value=db)):
@@ -1123,7 +1115,7 @@ class TestPinnedColumn:
     async def _fresh_db(self) -> Connection:
         import aiosqlite
 
-        from backend.api.handlers.threads import _ensure_schema
+        from backend.conversations.http.handlers.threads import _ensure_schema
 
         db = await aiosqlite.connect(":memory:")
         await _ensure_schema(db)
@@ -1133,7 +1125,7 @@ class TestPinnedColumn:
     async def test_migrate_adds_column_on_old_schema(self) -> None:
         import aiosqlite
 
-        from backend.api.handlers.threads import _migrate_pinned_column
+        from backend.conversations.http.handlers.threads import _migrate_pinned_column
 
         db = await aiosqlite.connect(":memory:")
         # Schema antigo (sem coluna pinned).
@@ -1163,7 +1155,7 @@ class TestPinnedColumn:
 
     @pytest.mark.asyncio
     async def test_migrate_pinned_is_idempotent(self) -> None:
-        from backend.api.handlers.threads import _migrate_pinned_column
+        from backend.conversations.http.handlers.threads import _migrate_pinned_column
 
         db = await self._fresh_db()
         # Rodar de novo num schema que já tem a coluna não deve quebrar.
@@ -1175,8 +1167,8 @@ class TestPinnedColumn:
 
     @pytest.mark.asyncio
     async def test_list_threads_orders_pinned_before_last_activity(self) -> None:
-        from backend.api.handlers import threads as th
-        from backend.api.schemas import ListThreadsRequest, UpdateThreadRequest
+        from backend.conversations.http.handlers import threads as th
+        from backend.host.http.schemas import ListThreadsRequest, UpdateThreadRequest
 
         db = await self._fresh_db()
         with patch.object(th, "_get_db", new=AsyncMock(return_value=db)):
@@ -1202,8 +1194,8 @@ class TestPinnedColumn:
     async def test_update_thread_pin_only_does_not_touch_title(self) -> None:
         """Erro/borda: fixar uma sessão não deve resetar o título já gravado
         (title vem `None` no request quando só se quer fixar)."""
-        from backend.api.handlers import threads as th
-        from backend.api.schemas import UpdateThreadRequest
+        from backend.conversations.http.handlers import threads as th
+        from backend.host.http.schemas import UpdateThreadRequest
 
         db = await self._fresh_db()
         with patch.object(th, "_get_db", new=AsyncMock(return_value=db)):
@@ -1221,8 +1213,8 @@ class TestPinnedColumn:
     async def test_update_thread_nonexistent_returns_404_when_pinning(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers import threads as th
-        from backend.api.schemas import UpdateThreadRequest
+        from backend.conversations.http.handlers import threads as th
+        from backend.host.http.schemas import UpdateThreadRequest
 
         db = await self._fresh_db()
         with patch.object(th, "_get_db", new=AsyncMock(return_value=db)):

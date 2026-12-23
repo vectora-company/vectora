@@ -14,21 +14,15 @@ from typing import (
 import pytest
 from pydantic import BaseModel
 
-from backend.engine.subagents import (
-    LivenessConfig,
-    SubagentSpec,
-    request_hard_interrupt,
-    run_subagent,
-    subagent_capability_token,
-)
-from backend.persistence.native.session_store import SessionStore
-from backend.services.policy_compiler import PolicySnapshot
+from backend.chat.subagents.subagents import LivenessConfig, SubagentSpec, request_hard_interrupt, run_subagent, subagent_capability_token
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.tools.policy_compiler import PolicySnapshot
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.ids import CapabilityToken, CorrelationId
-from backend.vtypes.message import VMessage, VMessageChunk
+from backend.core.types.contracts import JsonObject
+from backend.core.types.ids import CapabilityToken, CorrelationId
+from backend.conversations.types.message import VMessage, VMessageChunk
 from tests.native_engine import RunConversationKwargs
 
 
@@ -226,7 +220,7 @@ async def test_subagent_reuses_parent_policy_snapshot(
         )
 
     monkeypatch.setattr(
-        "backend.engine.subagents.run_conversation", fake_run_conversation
+        "backend.chat.subagents.subagents.run_conversation", fake_run_conversation
     )
     parent_policy = PolicySnapshot(
         user_id="user1",
@@ -336,7 +330,7 @@ async def test_subagent_liveness_marks_child_cancelled(
         started.set()
         await asyncio.Future()
 
-    monkeypatch.setattr("backend.engine.subagents.run_conversation", stalled)
+    monkeypatch.setattr("backend.chat.subagents.subagents.run_conversation", stalled)
     spec = SubagentSpec(
         name="stalled",
         description="stalled",
@@ -385,7 +379,7 @@ async def test_subagent_hard_interrupt_marks_child_cancelled(
         started.set()
         await asyncio.Future()
 
-    monkeypatch.setattr("backend.engine.subagents.run_conversation", stalled)
+    monkeypatch.setattr("backend.chat.subagents.subagents.run_conversation", stalled)
     correlation = CorrelationId("corr-hard-interrupt")
     spec = SubagentSpec(
         name="interruptible",
@@ -432,7 +426,7 @@ async def test_subagent_exception_marks_child_failed_and_propagates(
     async def failing[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
         raise RuntimeError("boom")
 
-    monkeypatch.setattr("backend.engine.subagents.run_conversation", failing)
+    monkeypatch.setattr("backend.chat.subagents.subagents.run_conversation", failing)
     spec = SubagentSpec(
         name="failing",
         description="failing",

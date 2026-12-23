@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
-from backend.vtypes.message import ToolCallChunk, VMessage, VMessageChunk
+from backend.conversations.types.message import ToolCallChunk, VMessage, VMessageChunk
 
 
 class ScriptedChatClient:

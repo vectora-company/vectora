@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from backend.tools import todoist
+from backend.integrations.todoist.tools import todoist
 
 
 @pytest.mark.asyncio

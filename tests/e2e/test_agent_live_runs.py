@@ -23,7 +23,7 @@ import httpx
 import pytest
 
 from backend.settings import settings
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 from tests.json_values import as_str
 
 pytestmark = pytest.mark.live
@@ -179,7 +179,7 @@ async def test_leitura_escrita_arquivo_real(live_backend: str, tmp_path: Path) -
     finally:
         # Self-cleanup: mesmo padrão de tmp_git_repo/real_workspace em
         # tests/conftest.py — remove a entrada de teste do registry.
-        from backend.workspace.workspace import workspace_registry
+        from backend.files.workspace.workspace import workspace_registry
 
         workspace_registry.delete(workspace_id)
 
@@ -249,6 +249,6 @@ async def test_erro_recuperavel_tool_args_invalidos_real(
         assert not any(e.get("type") == "error" for e in events)
         assert _assembled_text(events).strip()
     finally:
-        from backend.workspace.workspace import workspace_registry
+        from backend.files.workspace.workspace import workspace_registry
 
         workspace_registry.delete(workspace_id)

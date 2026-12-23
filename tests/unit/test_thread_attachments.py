@@ -18,9 +18,9 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.api.schemas import GetThreadRequest, Thread
-from backend.vtypes.history import ThreadHistoryEntry
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+from backend.host.http.schemas import GetThreadRequest, Thread
+from backend.conversations.types.history import ThreadHistoryEntry
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 
 def _request() -> Request:
@@ -46,7 +46,7 @@ async def test_history_paginated_propaga_attachments(
 ) -> None:
     """Regressão: `_att` era descartado na list comprehension — attachments
     do histórico nunca chegavam no frontend, mesmo já persistidos."""
-    from backend.api.handlers import threads as threads_mod
+    from backend.conversations.http.handlers import threads as threads_mod
 
     async def _fake_get_thread[**P](
         request: GetThreadRequest, *_args: P.args, **_kwargs: P.kwargs
@@ -65,7 +65,7 @@ async def test_history_paginated_propaga_attachments(
         }
     ]
     monkeypatch.setattr(
-        "backend.services.agent_factory.aget_thread_messages_with_files",
+        "backend.chat.agent_factory.aget_thread_messages_with_files",
         AsyncMock(
             return_value=[
                 ThreadHistoryEntry(
@@ -88,7 +88,7 @@ async def test_history_paginated_propaga_attachments(
 async def test_history_paginated_mensagem_sem_attachments_fica_vazia(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import threads as threads_mod
+    from backend.conversations.http.handlers import threads as threads_mod
 
     async def _fake_get_thread[**P](
         request: GetThreadRequest, *_args: P.args, **_kwargs: P.kwargs
@@ -97,7 +97,7 @@ async def test_history_paginated_mensagem_sem_attachments_fica_vazia(
 
     monkeypatch.setattr(threads_mod, "get_thread", _fake_get_thread)
     monkeypatch.setattr(
-        "backend.services.agent_factory.aget_thread_messages_with_files",
+        "backend.chat.agent_factory.aget_thread_messages_with_files",
         AsyncMock(
             return_value=[
                 ThreadHistoryEntry(role="human", text="oi", checkpoint_id="cp1")
@@ -114,7 +114,7 @@ async def test_history_paginated_mensagem_sem_attachments_fica_vazia(
 async def test_reidrata_metadados_completos_do_anexo(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import agent_factory
+    from backend.chat import agent_factory
 
     class Store:
         async def get_history_with_ids(
@@ -173,7 +173,7 @@ class TestGetThreadAttachment:
     async def test_serve_arquivo_existente(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import threads as threads_mod
+        from backend.conversations.http.handlers import threads as threads_mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -195,7 +195,7 @@ class TestGetThreadAttachment:
     async def test_arquivo_inexistente_retorna_404(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import threads as threads_mod
+        from backend.conversations.http.handlers import threads as threads_mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -214,7 +214,7 @@ class TestGetThreadAttachment:
     async def test_rejeita_symlink_dentro_da_pasta_da_thread(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import threads as threads_mod
+        from backend.conversations.http.handlers import threads as threads_mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -242,7 +242,7 @@ class TestGetThreadAttachment:
     ) -> None:
         """Erro/borda de segurança: `thread_id`/`filename` vêm direto da URL —
         sem sanitização, `../../` escaparia de `chat-attachments/`."""
-        from backend.api.handlers import threads as threads_mod
+        from backend.conversations.http.handlers import threads as threads_mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -264,7 +264,7 @@ class TestGetThreadAttachment:
     async def test_path_traversal_no_filename_e_sanitizado(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import threads as threads_mod
+        from backend.conversations.http.handlers import threads as threads_mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -284,7 +284,7 @@ class TestGetThreadAttachment:
     async def test_rejeita_anexo_que_seja_symlink(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import threads as threads_mod
+        from backend.conversations.http.handlers import threads as threads_mod
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "vectora_home", tmp_path)
@@ -310,7 +310,7 @@ class TestGetThreadAttachment:
     async def test_rejeita_usuario_sem_posse(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import threads as threads_mod
+        from backend.conversations.http.handlers import threads as threads_mod
 
         async def reject(_thread_id: str, _request: Request) -> NoReturn:
             raise HTTPException(status_code=404, detail="Thread não encontrada")
@@ -324,7 +324,7 @@ class TestGetThreadAttachment:
     async def test_rejeita_anexo_sem_sessao_registrada(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import threads as threads_mod
+        from backend.conversations.http.handlers import threads as threads_mod
 
         class EmptyStore:
             async def get_session(self, _thread_id: str) -> None:

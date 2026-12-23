@@ -6,12 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from backend.contracts.models import (
-    ArtifactRef,
-    CheckpointRef,
-    MemoryRecord,
-    ProviderCapability,
-)
+from backend.core.contracts.models import ArtifactRef, CheckpointRef, MemoryRecord, ProviderCapability
 
 _HASH = "a" * 64
 

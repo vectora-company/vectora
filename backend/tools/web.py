@@ -21,22 +21,17 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
-from backend.services.egress_policy import EgressPolicy, async_is_url_allowed
-from backend.services.policy_compiler import PolicySnapshot
+from backend.sandbox.egress_policy import EgressPolicy, async_is_url_allowed
+from backend.tools.policy_compiler import PolicySnapshot
 from backend.settings import settings
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 from backend.tools.search_registry import SearchBackend
-from backend.vtypes.tools import (
-    BackendResult,
-    ExtractingBackend,
-    InvokableBackend,
-    SearchingBackend,
-)
+from backend.tools.types.tools import BackendResult, ExtractingBackend, InvokableBackend, SearchingBackend
 
 if TYPE_CHECKING:
-    from backend.tools.tavily.client import TavilyClient
-    from backend.vtypes.contracts import JsonObject
+    from backend.integrations.tavily.tools.client import TavilyClient
+    from backend.core.types.contracts import JsonObject
 
     type SearchTool = SearchBackend | TavilyClient | InvokableBackend
 
@@ -51,7 +46,7 @@ _MAX_TOOL_CONTENT = 120_000
 def _tavily_client() -> TavilyClient:
     """Cliente Tavily novo por chamada — barato (só monta o httpx sob demanda)
     e evita segurar conexão entre turnos do agente."""
-    from backend.tools.tavily.client import TavilyClient
+    from backend.integrations.tavily.tools.client import TavilyClient
 
     return TavilyClient(api_key=settings.tavily_api_key or "")
 
@@ -146,7 +141,7 @@ async def _search_via_fallback(query: str) -> str:
     que já existia sem Tavily configurado.
     """
     try:
-        from backend.browser.search_fallback import search_fallback
+        from backend.workbenches.browser.search_fallback import search_fallback
 
         results = await asyncio.to_thread(search_fallback, query)
         logger.info(
@@ -172,8 +167,8 @@ async def _fetch_via_fallback(url: str) -> str:
     """Fallback sem API key para `fetch_url`: Chromium do Electron via CDP.
     Mesmo contrato de `_search_via_fallback` — nunca propaga."""
     try:
-        from backend.browser.search_fallback import fetch_fallback
-        from backend.services.prompt_injection import envelope_untrusted
+        from backend.workbenches.browser.search_fallback import fetch_fallback
+        from backend.chat.prompt_injection import envelope_untrusted
 
         content = await asyncio.to_thread(fetch_fallback, url)
         logger.info(
@@ -191,8 +186,8 @@ async def _fetch_via_fallback(url: str) -> str:
 
 async def _fetch_via_http(url: str, ctx: ToolContext | None = None) -> str:
     """Busca uma URL diretamente quando o backend de extração falha."""
-    from backend.browser.ssrf_guard import is_url_ssrf_safe
-    from backend.services.prompt_injection import envelope_untrusted
+    from backend.workbenches.browser.ssrf_guard import is_url_ssrf_safe
+    from backend.chat.prompt_injection import envelope_untrusted
 
     headers = {
         "User-Agent": "Vectora/1.0",
@@ -203,7 +198,7 @@ async def _fetch_via_http(url: str, ctx: ToolContext | None = None) -> str:
     token: str | None = None
     if urlparse(url).scheme == "https" and host in github_hosts and ctx is not None:
         try:
-            from backend.tools.github import _github_token
+            from backend.integrations.github.tools.github import _github_token
 
             token = await _github_token(ctx)
             if token:
@@ -364,7 +359,7 @@ async def web_search(
 
     t0 = time.perf_counter()
     try:
-        from backend.persistence.tracer import tracer as _tracer
+        from backend.core.observability.tracer import tracer as _tracer
     except Exception:
         _tracer = None  # type: ignore[assignment]
 
@@ -448,7 +443,7 @@ async def fetch_url(url: str, ctx: ToolContext | None = None) -> str:
         logger.warning("fetch_url refused by egress policy", extra={"url": url})
         return f"Error: URL recusada pela política de egress: {egress_error}"
 
-    from backend.browser.ssrf_guard import is_url_ssrf_safe
+    from backend.workbenches.browser.ssrf_guard import is_url_ssrf_safe
 
     if not is_url_ssrf_safe(url):
         logger.warning("fetch_url refused SSRF-unsafe URL", extra={"url": url})
@@ -480,7 +475,7 @@ async def fetch_url(url: str, ctx: ToolContext | None = None) -> str:
 
     t0 = time.perf_counter()
     try:
-        from backend.persistence.tracer import tracer as _tracer
+        from backend.core.observability.tracer import tracer as _tracer
     except Exception:
         _tracer = None  # type: ignore[assignment]
 
@@ -521,7 +516,7 @@ async def fetch_url(url: str, ctx: ToolContext | None = None) -> str:
                 time.perf_counter() - t0,
                 {"url": url[:120], "content_length": len(content)},
             )
-        from backend.services.prompt_injection import envelope_untrusted
+        from backend.chat.prompt_injection import envelope_untrusted
 
         return envelope_untrusted(content, source=url)
 

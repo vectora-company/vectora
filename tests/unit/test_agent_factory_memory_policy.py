@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from backend.services.agent_factory import _ORCHESTRATOR_PROMPT
+from backend.chat.agent_factory import _ORCHESTRATOR_PROMPT
 
 
 def test_prompts_do_not_copy_codex_host_instructions() -> None:

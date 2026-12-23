@@ -487,9 +487,7 @@ class TestDataMigrationDryRun:
         """Banco sem tabela 'memories' retorna total=0 sem erro."""
         import aiosqlite
 
-        from backend.storage.migrations.data_migration import (
-            migrate_memory_to_native_store,
-        )
+        from backend.storage.migrations.data_migration import migrate_memory_to_native_store
 
         db_path = str(tmp_path / "no_memories.db")
         async with aiosqlite.connect(db_path) as conn:
@@ -507,9 +505,7 @@ class TestDataMigrationDryRun:
         """dry-run conta registros sem chamar store."""
         import aiosqlite
 
-        from backend.storage.migrations.data_migration import (
-            migrate_memory_to_native_store,
-        )
+        from backend.storage.migrations.data_migration import migrate_memory_to_native_store
 
         db_path = str(tmp_path / "memories.db")
         async with aiosqlite.connect(db_path) as conn:

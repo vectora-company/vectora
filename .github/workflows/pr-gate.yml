@@ -418,13 +418,13 @@ jobs:
           --show-diff-on-failure --color=always
           --from-ref "$BASE_SHA" --to-ref "$HEAD_SHA"
       # Falha quando backend/contracts ou frontend/lib/contracts/index.ts não
-      # correspondem ao código: rode `uv run python -m backend.contracts export`.
+      # correspondem ao código: rode `uv run python -m backend.core.contracts export`.
       - name: Verifica o drift dos contratos
         if: ${{ !cancelled() }}
         env:
           VECTORA_CONTRACT_BASE_REF: origin/${{ github.event.pull_request.base.ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: uv run python -m backend.contracts check
+        run: uv run python -m backend.core.contracts check
       - name: Executa testes das utilidades de release
         if: ${{ !cancelled() }}
         run: >-

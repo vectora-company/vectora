@@ -20,8 +20,8 @@ from mcp import StdioServerParameters
 from mcp.client._transport import ReadStream, WriteStream
 from mcp.shared.message import SessionMessage
 
-from backend.tools import mcp as mcp_tool_module
-from backend.tools.mcp import VectoraMCPClient, _safe_subprocess_env, call_mcp_tool
+from backend.mcp.tools import mcp as mcp_tool_module
+from backend.mcp.tools.mcp import VectoraMCPClient, _safe_subprocess_env, call_mcp_tool
 
 _DUMMY_SERVER = str(
     Path(__file__).resolve().parent.parent / "fixtures" / "dummy_mcp_server.py"

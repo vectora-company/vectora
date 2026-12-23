@@ -17,9 +17,9 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.storage import HealthResult
-from backend.vtypes.store import AgentStore
+from backend.core.types.contracts import JsonObject
+from backend.storage.types.storage import HealthResult
+from backend.storage.types.store import AgentStore
 
 
 def _ok() -> HealthResult:
@@ -56,11 +56,7 @@ class StoreBackend(AgentStore, Protocol):
 # ---------------------------------------------------------------------------
 
 
-from backend.storage.vectorstore.base import (
-    VectorHit,
-    VectorRow,
-    VectorStoreBackend,
-)
+from backend.storage.vectorstore.base import VectorHit, VectorRow, VectorStoreBackend
 
 # ---------------------------------------------------------------------------
 # AuthDB — usuários, tokens, audit, invites

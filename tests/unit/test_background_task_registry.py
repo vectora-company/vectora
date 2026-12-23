@@ -6,11 +6,8 @@ import asyncio
 
 import pytest
 
-from backend.services import background_task_registry
-from backend.services.background_task_registry import (
-    close_background_tasks,
-    spawn_background,
-)
+from backend.scheduling import background_task_registry
+from backend.scheduling.background_task_registry import close_background_tasks, spawn_background
 
 
 @pytest.mark.asyncio

@@ -14,7 +14,7 @@ from uuid import uuid4
 import pytest
 from asyncpg.pool import PoolConnectionProxy
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
     import asyncpg
@@ -73,10 +73,7 @@ class TestPostgresMigrationRunner:
         self, pg_conn: PoolConnectionProxy
     ) -> None:
         """status() retorna um único MigrationStatus refletindo o banco."""
-        from backend.storage.migrations.postgres_runner import (
-            MigrationStatus,
-            PostgresMigrationRunner,
-        )
+        from backend.storage.migrations.postgres_runner import MigrationStatus, PostgresMigrationRunner
 
         runner = PostgresMigrationRunner(pg_conn)
 
@@ -103,7 +100,7 @@ class TestMediaQuotaPostgres:
         monkeypatch: pytest.MonkeyPatch,
         previous_state: str,
     ) -> None:
-        from backend.services.media_quota import MediaQuota
+        from backend.models.media.media_quota import MediaQuota
 
         user_id = f"quota-{uuid4().hex}"
         key = f"retry-{uuid4().hex}"
@@ -265,7 +262,7 @@ class TestPostgresPool:
         if not _storage_stack_ok:
             pytest.skip("Docker indisponível — Postgres não iniciado")
 
-        import backend.settings as _s
+        import backend.settings.settings as _s
         import backend.storage.factory as _fac
 
         # Postgres é feature Pro (backend/services/subscription.py::require_pro).
@@ -304,7 +301,7 @@ class TestPostgresPool:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """get_pg_pool() exige DSN, sem depender do plano da conta."""
-        import backend.settings as _s
+        import backend.settings.settings as _s
         import backend.storage.factory as _fac
 
         monkeypatch.setenv("VECTORA_LICENSE_BYPASS", "1")
@@ -330,9 +327,9 @@ class TestPostgresPool:
         import json
         from datetime import UTC, datetime
 
-        import backend.settings as _s
+        import backend.settings.settings as _s
         import backend.storage.factory as _fac
-        from backend.services import license as lic
+        from backend.onboarding import license as lic
 
         monkeypatch.delenv("VECTORA_LICENSE_BYPASS", raising=False)
         cache_path = tmp_path / "license_cache.json"

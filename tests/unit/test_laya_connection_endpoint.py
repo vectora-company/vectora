@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.testclient import TestClient
 from starlette.middleware.base import RequestResponseEndpoint
 
-from backend.api.handlers import provider_routing
+from backend.providers.http.handlers import provider_routing
 
 
 @pytest.mark.parametrize(

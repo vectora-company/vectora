@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from backend.api.handlers.workspaces import _python_text_search
+from backend.files.http.handlers.workspaces import _python_text_search
 
 
 def test_search_finds_matches(tmp_path: Path) -> None:

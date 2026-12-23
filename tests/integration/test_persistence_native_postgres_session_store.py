@@ -15,14 +15,8 @@ from uuid import uuid4
 import asyncpg
 import pytest
 
-from backend.persistence.native.postgres_session_store import PostgresSessionStore
-from backend.vtypes.message import (
-    ContentBlock,
-    MessageRole,
-    ToolCall,
-    VMessage,
-    text_message,
-)
+from backend.storage.persistence.native.postgres_session_store import PostgresSessionStore
+from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
 
 
 def _thread_id() -> str:

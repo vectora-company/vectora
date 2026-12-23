@@ -11,16 +11,10 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from backend.llm.fallback_chat_client import FallbackChatClient, OnModelSwitch
-from backend.llm.provider_fallback import QuotaExhaustedError
+from backend.providers.fallback_chat_client import FallbackChatClient, OnModelSwitch
+from backend.providers.provider_fallback import QuotaExhaustedError
 from backend.tools.registry import ToolSpec
-from backend.vtypes.message import (
-    ContentBlock,
-    MessageRole,
-    VMessage,
-    VMessageChunk,
-    text_message,
-)
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, VMessageChunk, text_message
 
 
 class _FakeChatClient:
@@ -85,11 +79,11 @@ def _make_client(
     on_model_switch: OnModelSwitch | None = None,
 ) -> FallbackChatClient:
     monkeypatch.setattr(
-        "backend.llm.fallback_chat_client.get_fallback_chain",
+        "backend.providers.fallback_chat_client.get_fallback_chain",
         lambda _mid: fallback_chain,
     )
     monkeypatch.setattr(
-        "backend.llm.fallback_chat_client.load_chat_client",
+        "backend.providers.fallback_chat_client.load_chat_client",
         lambda mid: clients_por_modelo[mid],
     )
     return FallbackChatClient("openai:gpt-4o", on_model_switch=on_model_switch)
@@ -107,10 +101,10 @@ class TestAgenerate:
 
         monkeypatch.setenv("LLAMACPP_MODE", "managed")
         monkeypatch.setattr(
-            "backend.llm.fallback_chat_client._ensure_managed_llamacpp", garantir
+            "backend.providers.fallback_chat_client._ensure_managed_llamacpp", garantir
         )
         monkeypatch.setattr(
-            "backend.llm.fallback_chat_client._candidates",
+            "backend.providers.fallback_chat_client._candidates",
             lambda *_args, **_kwargs: _async_value(["llamacpp:qwen"]),
         )
         cliente = FallbackChatClient("llamacpp:qwen")
@@ -216,27 +210,27 @@ class TestAgenerate:
     async def test_ignora_fallback_de_imagem_sem_credencial(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.settings import CapabilityState
+        from backend.settings.settings import CapabilityState
 
         async def _supported(_model: str) -> CapabilityState:
             return CapabilityState.SUPPORTED
 
         monkeypatch.setattr(
-            "backend.llm.fallback_chat_client._vision_state",
+            "backend.providers.fallback_chat_client._vision_state",
             _supported,
         )
         monkeypatch.setattr(
-            "backend.llm.provider_fallback._provider_has_key",
+            "backend.providers.provider_fallback._provider_has_key",
             lambda _provider: False,
         )
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings.get",
+            "backend.settings.workspace.runtime_settings.runtime_settings.get",
             lambda key, default=None: (
                 "openai:gpt-4o" if key == "image_fallback_model" else default
             ),
         )
 
-        from backend.llm.fallback_chat_client import _candidates
+        from backend.providers.fallback_chat_client import _candidates
 
         assert await _candidates("cohere:command-a", has_images=True) == [
             "cohere:command-a"

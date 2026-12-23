@@ -20,14 +20,14 @@ import pytest
 
 def test_has_display_windows_sempre_true(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "platform", "win32")
-    from backend.services.tray import has_display
+    from backend.host.desktop.tray import has_display
 
     assert has_display() is True
 
 
 def test_has_display_darwin_sempre_true(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "platform", "darwin")
-    from backend.services.tray import has_display
+    from backend.host.desktop.tray import has_display
 
     assert has_display() is True
 
@@ -36,7 +36,7 @@ def test_has_display_linux_sem_env_false(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
-    from backend.services.tray import has_display
+    from backend.host.desktop.tray import has_display
 
     assert has_display() is False
 
@@ -45,7 +45,7 @@ def test_has_display_linux_com_display_true(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setenv("DISPLAY", ":0")
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
-    from backend.services.tray import has_display
+    from backend.host.desktop.tray import has_display
 
     assert has_display() is True
 
@@ -54,7 +54,7 @@ def test_has_display_linux_com_wayland_true(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
-    from backend.services.tray import has_display
+    from backend.host.desktop.tray import has_display
 
     assert has_display() is True
 
@@ -73,10 +73,10 @@ def test_build_icon_image_carrega_png_real(tmp_path: Path) -> None:
     img_src.save(png)
 
     with (
-        patch("backend.services.tray._ICON_PNG", png),
-        patch("backend.services.tray._ICON_ICO", tmp_path / "vectora.ico"),
+        patch("backend.host.desktop.tray._ICON_PNG", png),
+        patch("backend.host.desktop.tray._ICON_ICO", tmp_path / "vectora.ico"),
     ):
-        from backend.services.tray import _build_icon_image
+        from backend.host.desktop.tray import _build_icon_image
 
         result = _build_icon_image()
 
@@ -87,10 +87,10 @@ def test_build_icon_image_carrega_png_real(tmp_path: Path) -> None:
 def test_build_icon_image_fallback_sem_arquivo(tmp_path: Path) -> None:
     """Sem arquivos de ícone, retorna o quadrado roxo de fallback 64x64."""
     with (
-        patch("backend.services.tray._ICON_PNG", tmp_path / "nope.png"),
-        patch("backend.services.tray._ICON_ICO", tmp_path / "nope.ico"),
+        patch("backend.host.desktop.tray._ICON_PNG", tmp_path / "nope.png"),
+        patch("backend.host.desktop.tray._ICON_ICO", tmp_path / "nope.ico"),
     ):
-        from backend.services.tray import _build_icon_image
+        from backend.host.desktop.tray import _build_icon_image
 
         result = _build_icon_image()
 
@@ -108,10 +108,10 @@ def test_build_icon_image_fallback_arquivo_corrompido(tmp_path: Path) -> None:
     bad.write_bytes(b"isto nao e png")
 
     with (
-        patch("backend.services.tray._ICON_PNG", bad),
-        patch("backend.services.tray._ICON_ICO", tmp_path / "nope.ico"),
+        patch("backend.host.desktop.tray._ICON_PNG", bad),
+        patch("backend.host.desktop.tray._ICON_ICO", tmp_path / "nope.ico"),
     ):
-        from backend.services.tray import _build_icon_image
+        from backend.host.desktop.tray import _build_icon_image
 
         result = _build_icon_image()
 
@@ -130,7 +130,7 @@ def test_enable_dark_mode_noop_em_nao_windows(monkeypatch: pytest.MonkeyPatch) -
     with patch(
         "ctypes.WinDLL", side_effect=AssertionError("não deve chamar"), create=True
     ):
-        from backend.services.tray import _enable_dark_mode_win32
+        from backend.host.desktop.tray import _enable_dark_mode_win32
 
         _enable_dark_mode_win32()  # não deve levantar
 
@@ -144,7 +144,7 @@ def test_enable_dark_mode_swallows_exception(monkeypatch: pytest.MonkeyPatch) ->
         side_effect=OSError("uxtheme.dll não encontrado"),
         create=True,
     ):
-        from backend.services.tray import _enable_dark_mode_win32
+        from backend.host.desktop.tray import _enable_dark_mode_win32
 
         _enable_dark_mode_win32()  # deve engolir o OSError
 
@@ -153,8 +153,8 @@ def test_enable_dark_mode_delegates_to_windows_module(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(sys, "platform", "win32")
-    from backend.services import tray_win32
-    from backend.services.tray import _enable_dark_mode_win32
+    from backend.host.desktop import tray_win32
+    from backend.host.desktop.tray import _enable_dark_mode_win32
 
     with patch.object(tray_win32, "enable_dark_mode") as enable_dark_mode:
         _enable_dark_mode_win32()
@@ -179,7 +179,7 @@ def test_run_server_modo_electron(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("VECTORA_DESKTOP", "1")
     srv = _fake_server()
 
-    from backend.services.tray import run_server_with_tray
+    from backend.host.desktop.tray import run_server_with_tray
 
     run_server_with_tray(srv, "http://localhost:8080", headless=False)
 
@@ -194,7 +194,7 @@ def test_run_server_sem_display(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
     srv = _fake_server()
 
-    from backend.services.tray import run_server_with_tray
+    from backend.host.desktop.tray import run_server_with_tray
 
     run_server_with_tray(srv, "http://localhost:8080", headless=False)
 
@@ -211,7 +211,7 @@ def test_run_server_sem_pystray(monkeypatch: pytest.MonkeyPatch) -> None:
     with patch.dict("sys.modules", {"pystray": None}):
         from importlib import reload
 
-        import backend.services.tray as tray_mod
+        import backend.host.desktop.tray as tray_mod
 
         reload(tray_mod)
         tray_mod.run_server_with_tray(srv, "http://localhost:8080", headless=False)
@@ -232,7 +232,7 @@ def test_run_server_sem_pillow(monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         from importlib import reload
 
-        import backend.services.tray as tray_mod
+        import backend.host.desktop.tray as tray_mod
 
         reload(tray_mod)
         tray_mod.run_server_with_tray(srv, "http://localhost:8080", headless=False)
@@ -268,13 +268,13 @@ def test_run_server_com_tray_fullstack(monkeypatch: pytest.MonkeyPatch) -> None:
     fake_img = Image.new("RGBA", (64, 64))
 
     with (
-        patch("backend.services.tray._build_icon_image", return_value=fake_img),
-        patch("backend.services.tray._enable_dark_mode_win32"),
+        patch("backend.host.desktop.tray._build_icon_image", return_value=fake_img),
+        patch("backend.host.desktop.tray._enable_dark_mode_win32"),
         patch.dict("sys.modules", {"pystray": fake_pystray}),
     ):
         from importlib import reload
 
-        import backend.services.tray as tray_mod
+        import backend.host.desktop.tray as tray_mod
 
         reload(tray_mod)
 

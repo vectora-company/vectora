@@ -9,12 +9,7 @@ from pathlib import Path
 import aiosqlite
 import pytest
 
-from backend.scheduling.dag import (
-    DAGStage,
-    DAGStore,
-    DAGValidationError,
-    validate_stages,
-)
+from backend.scheduling.dag import DAGStage, DAGStore, DAGValidationError, validate_stages
 
 
 def test_validate_rejects_cycle_and_unknown_dependency() -> None:

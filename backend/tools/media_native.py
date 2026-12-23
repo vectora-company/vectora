@@ -17,10 +17,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from backend.services.ffmpeg_binary import resolve_ffmpeg, resolve_ffprobe
+from backend.files.media.ffmpeg_binary import resolve_ffmpeg, resolve_ffprobe
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -28,8 +28,8 @@ if TYPE_CHECKING:
     import numpy as np
     from numpy.typing import NDArray
 
-    from backend.vtypes.contracts import JsonObject, JsonValue
-    from backend.vtypes.services import ToolImage
+    from backend.core.types.contracts import JsonObject, JsonValue
+    from backend.integrations.types.services import ToolImage
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +63,7 @@ async def _run(*args: str) -> tuple[int, str, str]:
 def _resolve_media_path(path: str, ctx: ToolContext) -> tuple[Path | None, str]:
     """Mesma defesa anti-traversal que `file_read`/`ingest_docs` usam —
     `path` vem do modelo (tool call), não pode escapar do workspace."""
-    from backend.tools.fs import _confine
+    from backend.workbenches.files.tools.fs import _confine
 
     resolved, err = _confine(path, ctx)
     if resolved is None:
@@ -289,7 +289,7 @@ def _transcribe_local_sync(audio_path: str, language: str | None) -> JsonObject:
     # Padrão "base" (multilíngue, ~150MB): equilíbrio precisão/velocidade em
     # CPU sem GPU dedicada. Modelos maiores melhoram idiomas além do inglês.
     # Baixado sob demanda na primeira transcrição, cacheado aqui.
-    from backend.services.speech_to_text import local_model_size
+    from backend.models.transcription.speech_to_text import local_model_size
 
     model = WhisperModel(
         local_model_size(),
@@ -364,11 +364,7 @@ def _ctx_image_result(
     (página ou instante) da imagem ``i``. O resultado leva ``url`` para a
     interface e ``model_images`` para o modelo ver as imagens.
     """
-    from backend.services.tool_media import (
-        MODEL_IMAGE_KEY,
-        MODEL_IMAGES_KEY,
-        save_tool_image,
-    )
+    from backend.tools.tool_media import MODEL_IMAGE_KEY, MODEL_IMAGES_KEY, save_tool_image
 
     entries: list[JsonObject] = []
     refs: list[ToolImage] = []
@@ -434,12 +430,8 @@ async def pdf_to_images(
         JSON com `pages` (número e url de cada página), `total_pages` e
         `returned`, ou `error`.
     """
-    from backend.services.media_limits import media_limits
-    from backend.services.media_previews import (
-        image_options,
-        pdf_page_count,
-        render_pdf_pages,
-    )
+    from backend.models.media.media_limits import media_limits
+    from backend.models.media.media_previews import image_options, pdf_page_count, render_pdf_pages
 
     resolved, err = _resolve_media_path(path, ctx)
     if resolved is None:
@@ -523,13 +515,8 @@ async def video_to_frames(
         `duration_ms`, `returned` e `truncated` (true se o intervalo pedido
         geraria mais quadros que o limite), ou `error`.
     """
-    from backend.services.media_limits import media_limits
-    from backend.services.media_previews import (
-        extract_video_frames,
-        frame_timestamps,
-        image_options,
-        video_duration_s,
-    )
+    from backend.models.media.media_limits import media_limits
+    from backend.models.media.media_previews import extract_video_frames, frame_timestamps, image_options, video_duration_s
 
     resolved, err = _resolve_media_path(path, ctx)
     if resolved is None:

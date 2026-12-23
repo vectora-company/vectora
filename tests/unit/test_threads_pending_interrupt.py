@@ -14,14 +14,14 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi import HTTPException, Request
 
-from backend.api.handlers.threads import thread_pending_interrupt
+from backend.conversations.http.handlers.threads import thread_pending_interrupt
 
 
 class TestThreadPendingInterrupt:
     @pytest.mark.asyncio
     async def test_no_pending_interrupt_returns_none(self) -> None:
         with patch(
-            "backend.services.agent_factory.aget_thread_pending_interrupt",
+            "backend.chat.agent_factory.aget_thread_pending_interrupt",
             AsyncMock(return_value=None),
         ):
             result = await thread_pending_interrupt("thread-1")
@@ -37,11 +37,11 @@ class TestThreadPendingInterrupt:
         }
         with (
             patch(
-                "backend.services.agent_factory.aget_thread_pending_interrupt",
+                "backend.chat.agent_factory.aget_thread_pending_interrupt",
                 AsyncMock(return_value=pending),
             ),
             patch(
-                "backend.services.smart_approval.evaluate_command",
+                "backend.chat.smart_approval.evaluate_command",
                 AsyncMock(return_value=False),
             ),
         ):
@@ -59,11 +59,11 @@ class TestThreadPendingInterrupt:
         pending = {"tool_name": "git_status", "args": {}, "interrupt_id": "intr-2"}
         with (
             patch(
-                "backend.services.agent_factory.aget_thread_pending_interrupt",
+                "backend.chat.agent_factory.aget_thread_pending_interrupt",
                 AsyncMock(return_value=pending),
             ),
             patch(
-                "backend.services.smart_approval.evaluate_command",
+                "backend.chat.smart_approval.evaluate_command",
                 AsyncMock(side_effect=RuntimeError("indisponível")),
             ),
         ):
@@ -85,15 +85,15 @@ class TestThreadPendingInterrupt:
         )
         with (
             patch(
-                "backend.api.handlers.threads._assert_existing_thread_ownership",
+                "backend.conversations.http.handlers.threads._assert_existing_thread_ownership",
                 new=AsyncMock(),
             ) as ownership,
             patch(
-                "backend.services.agent_factory.aget_thread_pending_interrupt",
+                "backend.chat.agent_factory.aget_thread_pending_interrupt",
                 new=AsyncMock(return_value=pending),
             ) as pending_lookup,
             patch(
-                "backend.services.smart_approval.evaluate_command",
+                "backend.chat.smart_approval.evaluate_command",
                 new=AsyncMock(return_value=False),
             ),
         ):
@@ -112,7 +112,7 @@ class TestThreadPendingInterrupt:
         pending_lookup = AsyncMock()
         with (
             patch(
-                "backend.api.handlers.threads._assert_existing_thread_ownership",
+                "backend.conversations.http.handlers.threads._assert_existing_thread_ownership",
                 new=AsyncMock(
                     side_effect=HTTPException(
                         status_code=404, detail="Thread não encontrada"
@@ -120,7 +120,7 @@ class TestThreadPendingInterrupt:
                 ),
             ),
             patch(
-                "backend.services.agent_factory.aget_thread_pending_interrupt",
+                "backend.chat.agent_factory.aget_thread_pending_interrupt",
                 new=pending_lookup,
             ),
         ):

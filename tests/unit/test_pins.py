@@ -19,8 +19,8 @@ import aiosqlite
 import pytest
 from aiosqlite import Connection
 
-from backend.api.handlers import threads
-from backend.vtypes.contracts import JsonObject
+from backend.conversations.http.handlers import threads
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture
@@ -110,7 +110,7 @@ class TestSessionPinsPersistence:
 
 class TestThreadPinsEndpoints:
     async def test_set_and_get_via_rpc(self, fake_db: Connection) -> None:
-        from backend.api.schemas import GetThreadPinsRequest, SetThreadPinsRequest
+        from backend.host.http.schemas import GetThreadPinsRequest, SetThreadPinsRequest
 
         with patch.object(threads, "_get_db", AsyncMock(return_value=fake_db)):
             set_resp = await threads.set_thread_pins(
@@ -124,7 +124,7 @@ class TestThreadPinsEndpoints:
         assert get_resp.pins == ["x.py"]
 
     async def test_get_via_rpc_missing_thread(self, fake_db: Connection) -> None:
-        from backend.api.schemas import GetThreadPinsRequest
+        from backend.host.http.schemas import GetThreadPinsRequest
 
         with patch.object(threads, "_get_db", AsyncMock(return_value=fake_db)):
             resp = await threads.get_thread_pins(GetThreadPinsRequest(thread_id="zzz"))
@@ -132,7 +132,7 @@ class TestThreadPinsEndpoints:
         assert resp.thread_id == "zzz"
 
     async def test_set_via_rpc_normalizes_and_dedups(self, fake_db: Connection) -> None:
-        from backend.api.schemas import SetThreadPinsRequest
+        from backend.host.http.schemas import SetThreadPinsRequest
 
         with patch.object(threads, "_get_db", AsyncMock(return_value=fake_db)):
             resp = await threads.set_thread_pins(
@@ -143,14 +143,14 @@ class TestThreadPinsEndpoints:
         assert resp.pins == ["a/b.py"]
 
     async def test_set_via_rpc_default_empty_pins(self, fake_db: Connection) -> None:
-        from backend.api.schemas import SetThreadPinsRequest
+        from backend.host.http.schemas import SetThreadPinsRequest
 
         with patch.object(threads, "_get_db", AsyncMock(return_value=fake_db)):
             resp = await threads.set_thread_pins(SetThreadPinsRequest(thread_id="t7"))
         assert resp.pins == []
 
     async def test_set_overwrites_previous(self, fake_db: Connection) -> None:
-        from backend.api.schemas import SetThreadPinsRequest
+        from backend.host.http.schemas import SetThreadPinsRequest
 
         with patch.object(threads, "_get_db", AsyncMock(return_value=fake_db)):
             await threads.set_thread_pins(
@@ -355,8 +355,8 @@ class TestBuildPinnedContext:
 
 class TestPrependTextContext:
     def test_prepends_text_block(self) -> None:
-        from backend.api.handlers.chat import _prepend_text_context
-        from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+        from backend.chat.http.handlers.chat import _prepend_text_context
+        from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
         msg = VMessage(
             role=MessageRole.USER,
@@ -369,8 +369,8 @@ class TestPrependTextContext:
         assert out.content[1].text == "pergunta"
 
     def test_text_part_first_preserves_multimodal(self) -> None:
-        from backend.api.handlers.chat import _prepend_text_context
-        from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+        from backend.chat.http.handlers.chat import _prepend_text_context
+        from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
         msg = VMessage(
             role=MessageRole.USER,
@@ -387,8 +387,8 @@ class TestPrependTextContext:
         assert out.content[2].kind == "image_url"
 
     def test_preserves_all_parts(self) -> None:
-        from backend.api.handlers.chat import _prepend_text_context
-        from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+        from backend.chat.http.handlers.chat import _prepend_text_context
+        from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
         msg = VMessage(
             role=MessageRole.USER,

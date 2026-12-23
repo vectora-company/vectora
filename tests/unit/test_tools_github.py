@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.tools.github import github_fetch_pr_diff, github_post_pr_comment
+from backend.integrations.github.tools.github import github_fetch_pr_diff, github_post_pr_comment
 
 
 def _mock_httpx(response: MagicMock) -> AsyncMock:
@@ -49,7 +49,7 @@ class TestGithubFetchPrDiff:
         with (
             patch("httpx.AsyncClient", return_value=client),
             patch(
-                "backend.rbac.auth.get_env_overrides",
+                "backend.auth.rbac.auth.get_env_overrides",
                 new=AsyncMock(return_value={"GITHUB_TOKEN": "token-do-usuario"}),
             ),
         ):

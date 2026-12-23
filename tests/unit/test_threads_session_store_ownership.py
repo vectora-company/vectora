@@ -20,17 +20,11 @@ from unittest.mock import MagicMock
 import aiosqlite
 import pytest
 
-from backend.api.handlers import threads as th
-from backend.api.schemas import (
-    DeleteThreadRequest,
-    GetHistoryRequest,
-    GetThreadRequest,
-    ListThreadsRequest,
-    UpdateThreadRequest,
-)
-from backend.persistence.native.session_store import SessionStore
+from backend.conversations.http.handlers import threads as th
+from backend.host.http.schemas import DeleteThreadRequest, GetHistoryRequest, GetThreadRequest, ListThreadsRequest, UpdateThreadRequest
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.vtypes.message import MessageRole, text_message
+from backend.conversations.types.message import MessageRole, text_message
 
 
 def _http_request(user_id: str | None, device_id: str | None = None) -> MagicMock:
@@ -120,7 +114,7 @@ class TestListThreadsReflectsSessionStore:
 
         from fastapi import HTTPException
 
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         monkeypatch.setattr(
             agent_factory,
@@ -459,7 +453,7 @@ class TestOwnershipEnforcement:
         `reconcile_vectora_sessions` (boot ou hora em hora) encontrava a
         thread ainda viva em `sessions.db` e a recriava na sidebar, fazendo
         uma conversa apagada pelo usuário reaparecer sozinha."""
-        from backend.vtypes.message import MessageRole, text_message
+        from backend.conversations.types.message import MessageRole, text_message
 
         await session_store.create_session("thread-alice", user_id="alice")
         await session_store.append_message(
@@ -533,7 +527,7 @@ class TestCreateThreadRegistersOwnership:
         self, session_store: SessionStore
     ) -> None:
         """Verifica o comportamento de create thread registra posse no session store."""
-        from backend.api.schemas import CreateThreadRequest
+        from backend.host.http.schemas import CreateThreadRequest
 
         thread = await th.create_thread(
             CreateThreadRequest(workspace_id=""), _http_request("alice")
@@ -549,7 +543,7 @@ class TestCreateThreadRegistersOwnership:
         """Regressão: sem `mode` explícito no request, o endpoint gravava
         "code" fixo mesmo pra uma conversa criada em modo Chat — o campo
         precisa ser respeitado quando o caller informa."""
-        from backend.api.schemas import CreateThreadRequest
+        from backend.host.http.schemas import CreateThreadRequest
 
         thread = await th.create_thread(
             CreateThreadRequest(workspace_id="", mode="chat"), _http_request("alice")
@@ -565,7 +559,7 @@ class TestCreateThreadRegistersOwnership:
         """Erro/borda: `mode` ausente/vazio preserva o comportamento
         histórico do endpoint (default "code"), sem quebrar callers
         existentes que nunca informaram o campo."""
-        from backend.api.schemas import CreateThreadRequest
+        from backend.host.http.schemas import CreateThreadRequest
 
         thread = await th.create_thread(
             CreateThreadRequest(workspace_id=""), _http_request("alice")
@@ -726,7 +720,7 @@ class TestHistoryHttpOwnership:
         from starlette.requests import Request as StarletteRequest
         from starlette.types import ASGIApp, Receive, Scope, Send
 
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         async def _store() -> SessionStore:
             return session_store

@@ -15,7 +15,7 @@ import pytest
 
 # O mesmo bootstrap usado pelo NativeAgent: resolve os módulos de tools e
 # popula o registry antes de qualquer invocação.
-from backend.nodes import tools as _native_tool_catalog
+from backend.tools.nodes import tools as _native_tool_catalog
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
 from tests.live_github import live_pull_request_target
@@ -79,7 +79,7 @@ async def test_agent_dispatches_real_terminal_command(
     política aqui evita acoplar este teste à capacidade de namespaces do runner.
     """
     from backend.sandbox.policy import DISABLED_POLICY
-    from backend.tools import fs as fs_tools
+    from backend.workbenches.files.tools import fs as fs_tools
 
     monkeypatch.setattr(fs_tools, "resolve_policy", lambda _root: DISABLED_POLICY)
     command = "python -c \"print('vectora-live-tool-contract')\""

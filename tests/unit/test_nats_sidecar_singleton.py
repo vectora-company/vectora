@@ -19,7 +19,7 @@ import pytest
 
 from backend.scheduling import nats_sidecar as ns
 from backend.scheduling.mq import StreamMessage
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)

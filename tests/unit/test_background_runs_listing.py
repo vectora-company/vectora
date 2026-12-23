@@ -8,7 +8,7 @@ import aiosqlite
 import pytest
 
 import backend
-from backend.api.handlers.background import RunOut
+from backend.scheduling.http.handlers.background import RunOut
 from backend.scheduling import background_tasks as bg
 
 _SCHEMA = (

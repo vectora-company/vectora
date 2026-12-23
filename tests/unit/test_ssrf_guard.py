@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.browser.ssrf_guard import _is_blocked_ip, is_url_ssrf_safe
+from backend.workbenches.browser.ssrf_guard import _is_blocked_ip, is_url_ssrf_safe
 
 
 class TestIsBlockedIp:

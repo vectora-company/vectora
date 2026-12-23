@@ -17,13 +17,13 @@ def gateway_token_file(tmp_path: Path) -> Path:
 class TestGatewayRedirectUri:
     def test_usa_gateway_quando_token_existe(self, gateway_token_file: Path) -> None:
         gateway_token_file.write_text("abc123")
-        from backend.api.handlers.oauth import _gateway_callback_url
+        from backend.auth.http.handlers.oauth import _gateway_callback_url
 
         url = _gateway_callback_url("github", token_path=gateway_token_file)
         assert url == "https://abc123.vectora.chat/auth/github/callback"
 
     def test_retorna_none_sem_token(self, gateway_token_file: Path) -> None:
-        from backend.api.handlers.oauth import _gateway_callback_url
+        from backend.auth.http.handlers.oauth import _gateway_callback_url
 
         url = _gateway_callback_url("github", token_path=gateway_token_file)
         assert url is None
@@ -32,7 +32,7 @@ class TestGatewayRedirectUri:
         self, gateway_token_file: Path
     ) -> None:
         gateway_token_file.write_text("xyz789")
-        from backend.api.handlers.oauth import _gateway_callback_url
+        from backend.auth.http.handlers.oauth import _gateway_callback_url
 
         assert _gateway_callback_url("google", token_path=gateway_token_file) == (
             "https://xyz789.vectora.chat/auth/google/callback"
@@ -49,11 +49,11 @@ class TestGithubCfgRedirect:
             "GITHUB_OAUTH_CLIENT_SECRET": "csec",
             "GITHUB_OAUTH_REDIRECT_URI": "https://custom.example.com/auth/github/callback",
         }
-        from backend.api.handlers.oauth import _github_cfg
+        from backend.auth.http.handlers.oauth import _github_cfg
 
         with patch.dict(os.environ, env):
             with patch(
-                "backend.api.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
+                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
             ):
                 _, _, redirect_uri = _github_cfg()
         assert redirect_uri == "https://custom.example.com/auth/github/callback"
@@ -65,12 +65,12 @@ class TestGithubCfgRedirect:
             "GITHUB_OAUTH_CLIENT_SECRET": "csec",
         }
         env.pop("GITHUB_OAUTH_REDIRECT_URI", None)
-        from backend.api.handlers.oauth import _github_cfg
+        from backend.auth.http.handlers.oauth import _github_cfg
 
         with patch.dict(os.environ, env, clear=False):
             os.environ.pop("GITHUB_OAUTH_REDIRECT_URI", None)
             with patch(
-                "backend.api.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
+                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
             ):
                 _, _, redirect_uri = _github_cfg()
         assert redirect_uri == "https://abc123.vectora.chat/auth/github/callback"
@@ -82,12 +82,12 @@ class TestGithubCfgRedirect:
             "GITHUB_OAUTH_CLIENT_ID": "cid",
             "GITHUB_OAUTH_CLIENT_SECRET": "csec",
         }
-        from backend.api.handlers.oauth import _github_cfg
+        from backend.auth.http.handlers.oauth import _github_cfg
 
         with patch.dict(os.environ, env, clear=False):
             os.environ.pop("GITHUB_OAUTH_REDIRECT_URI", None)
             with patch(
-                "backend.api.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
+                "backend.auth.http.handlers.oauth._GATEWAY_TOKEN_PATH", gateway_token_file
             ):
                 _, _, redirect_uri = _github_cfg()
         assert redirect_uri == "http://localhost:8080/auth/github/callback"
@@ -100,7 +100,7 @@ class TestIntegrationBroker:
     ) -> None:
         import httpx
 
-        from backend.api.handlers import oauth
+        from backend.auth.http.handlers import oauth
 
         monkeypatch.delenv("VECTORA_OAUTH_SECRET", raising=False)
         monkeypatch.delenv("VECTORA_NO_SERVICES", raising=False)
@@ -127,7 +127,7 @@ class TestIntegrationBroker:
 
         import httpx
 
-        from backend.api.handlers import oauth
+        from backend.auth.http.handlers import oauth
 
         monkeypatch.delenv("VECTORA_OAUTH_SECRET", raising=False)
         monkeypatch.delenv("VECTORA_NO_SERVICES", raising=False)
@@ -169,7 +169,7 @@ class TestIntegrationBroker:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers import oauth
+        from backend.auth.http.handlers import oauth
 
         monkeypatch.setenv("VECTORA_NO_SERVICES", "1")
         assert await oauth._broker_providers() == set()
@@ -187,8 +187,8 @@ async def test_resultado_salva_apenas_no_usuario_que_iniciou(
 
     import httpx
 
-    from backend.api.handlers import oauth
-    from backend.rbac import auth
+    from backend.auth.http.handlers import oauth
+    from backend.auth.rbac import auth
 
     monkeypatch.delenv("VECTORA_NO_SERVICES", raising=False)
     monkeypatch.setenv("VECTORA_OAUTH_BROKER_URL", "https://services.example")

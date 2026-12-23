@@ -14,27 +14,14 @@ import git
 import pytest
 from starlette.requests import Request
 
-from backend.api.handlers.workspaces import (
-    GitCherryPickRequest,
-    GitCommitRequest,
-    GitReorderRequest,
-    GitSquashRequest,
-    PullRequestCreateRequest,
-    git_cherry_pick_inline,
-    git_commit_inline,
-    git_commit_suggestion,
-    git_reorder_inline,
-    git_squash_inline,
-    pr_create,
-    pr_list,
-)
-from backend.vtypes.contracts import JsonObject
+from backend.files.http.handlers.workspaces import GitCherryPickRequest, GitCommitRequest, GitReorderRequest, GitSquashRequest, PullRequestCreateRequest, git_cherry_pick_inline, git_commit_inline, git_commit_suggestion, git_reorder_inline, git_squash_inline, pr_create, pr_list
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture
 def ws_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[git.Repo, Path]:
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     repo = git.Repo.init(tmp_path)
     repo.config_writer().set_value("user", "name", "Test User").release()
@@ -122,10 +109,7 @@ async def test_commit_suggestion_uses_staged_files(
 async def test_commit_suggestion_only_for_chosen_paths(
     ws_repo: tuple[git.Repo, Path],
 ) -> None:
-    from backend.api.handlers.workspaces import (
-        GitCommitSuggestionRequest,
-        git_commit_suggestion_for_paths,
-    )
+    from backend.files.http.handlers.workspaces import GitCommitSuggestionRequest, git_commit_suggestion_for_paths
 
     _repo, tmp_path = ws_repo
     (tmp_path / "b.txt").write_text("b\n")
@@ -161,7 +145,7 @@ def _request_for_user(user_id: str) -> Request:
 async def test_pr_list_propagates_authenticated_user_to_gh(
     ws_repo: tuple[git.Repo, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.services import github_cli
+    from backend.integrations.github import github_cli
 
     captured: dict[str, str | None] = {}
 
@@ -181,7 +165,7 @@ async def test_pr_list_propagates_authenticated_user_to_gh(
 async def test_pr_create_propagates_authenticated_user_to_gh(
     ws_repo: tuple[git.Repo, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.services import github_cli
+    from backend.integrations.github import github_cli
 
     captured: dict[str, str | None] = {}
 
@@ -205,7 +189,7 @@ async def test_pr_create_propagates_authenticated_user_to_gh(
 async def test_commit_sem_workspace_devolve_erro(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.workspace import workspace as ws_mod
+    from backend.files.workspace import workspace as ws_mod
 
     monkeypatch.setattr(ws_mod.workspace_registry, "get", lambda wid: None)
 

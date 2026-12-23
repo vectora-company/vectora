@@ -1,0 +1,1135 @@
+"""Factory do agente Vectora — motor nativo (sem grafo compilado).
+
+Expõe a interface de lifecycle (awarm, aclose) consumida por
+backend/api/handlers/chat.py, garantindo zero alteração no caller.
+
+Arquitetura:
+    - ``get_native_agent``/``NativeAgent`` resolve tools + catálogo de
+      subagents (derivado de ``backend.agents.souls.SOUL_CATALOG``) + system
+      prompt para um ``(user_id, chat_mode, workspace_id)`` — sem grafo
+      compilado. O dispatch real roda em
+      ``backend/engine/conversation_loop.py::run_conversation``.
+    - HITL dinâmico via ``backend.engine.hitl`` — a política de aprovação por
+      ``permission_mode`` é lida por request, não compilada num grafo.
+    - Store nativo: VectoraStore (aiosqlite), ou VectoraPostgresStore
+      (asyncpg) em STORAGE_MODE=complete — implementa ``StoreBackend``
+      (``backend/storage/protocols.py``) diretamente.
+    - Singleton compartilhado entre todos os usuários; versionamento por user
+      via _version_tracker detecta rebind necessário de tools/policy/skills.
+
+Cache:
+    ``NativeAgent`` é resolvido uma vez por ``(user_id, chat_mode,
+    workspace_id)`` e compartilhado. A personalização por user fica nas
+    tools (ABAC via tool_policy) e no contexto injetado no system prompt.
+
+Lifecycle:
+    Servidor: awarm() no startup, aclose() no shutdown.
+    Testes: use fixtures que chamam aclose() no teardown.
+
+Dispatch de produção:
+    ``get_native_agent`` / ``NativeAgent`` — motor nativo
+    (``backend/engine/conversation_loop.py::run_conversation``), consumido
+    por todo caller de produção: StreamChat/ResumeChat
+    (``backend/api/handlers/chat.py``), rotinas agendadas/heartbreaks/resume
+    de HITL em background (``backend/scheduling/background_tasks.py``) e
+    mensagens de plataformas externas via Connect
+    (``backend/services/connect/runner.py``). Sem grafo compilado: tools e
+    subagentes não dependem do modelo escolhido (o ``ChatClient`` é
+    resolvido por chamada via ``FallbackChatClient``), então o cache é só
+    por ``(user_id, chat_mode, workspace_id)``.
+
+    O store nativo (``VectoraStore``/``VectoraPostgresStore``) segue
+    aberto por ``_ensure_infra`` e exposto via ``get_store`` — serve as
+    tools de memória do agente. O histórico de thread é sempre lido do
+    ``SessionStore`` nativo (``backend/persistence/native/session_store.py``);
+    sem produto em uso público até agora, não há dado de conversa
+    pré-existente pra migrar — uma thread sem registro no ``SessionStore``
+    simplesmente não tem histórico/todos/interrupt pendente.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+    cast,
+)
+
+from backend.identity.agents._identity import VECTORA_IDENTITY
+from backend.tools import tool_policy
+from backend.mcp.plugins.plugins import tools_version
+from backend.mcp.skills.skills import skills_version
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import asyncpg
+
+    from backend.chat.hitl.hitl import ApprovalGate
+    from backend.chat.subagents.subagents import SubagentSpec
+    from backend.storage.persistence.native.session_store import SessionStore
+    from backend.storage.sqlite.pool import AsyncConnectionPool
+    from backend.tools.context import ToolContext
+    from backend.tools.registry import ToolSpec
+    from backend.core.types.contracts import JsonObject, JsonValue
+    from backend.conversations.types.history import HistoryPart, HistoryVerification, ThreadHistoryEntry
+    from backend.conversations.types.message import VMessage
+    from backend.integrations.types.services import PendingInterrupt
+    from backend.storage.types.store import AgentStore
+from backend.tools.registry import ToolRegistry
+from backend.mcp.skills.skills import list_skill_paths
+
+logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# System prompt do orchestrator
+# ---------------------------------------------------------------------------
+
+_ORCHESTRATOR_PROMPT = f"""{VECTORA_IDENTITY}
+
+Se delegar uma tarefa, integre e verifique o resultado antes de responder."""
+_LOCAL_BACKGROUND_TOOLS = frozenset(
+    {
+        "create_background_task",
+        "schedule_task",
+        "schedule_subagent_task",
+        "list_background_tasks",
+        "get_task_status",
+        "get_task_result",
+        "approve_task_action",
+        "toggle_background_task",
+        "delete_background_task",
+        "run_background_task_now",
+    }
+)
+_LOCAL_KANBAN_TOOLS = frozenset(
+    {
+        "kanban_list",
+        "kanban_create",
+        "kanban_update_status",
+        "kanban_decompose",
+        "systemone_propose_kanban_transition",
+    }
+)
+
+
+def _is_local_model(model_id: str) -> bool:
+    """Return whether the selected model ID routes to a local provider."""
+    provider = model_id.partition(":")[0].strip().lower()
+    return provider in {"ollama", "llamacpp", "dmr"}
+
+
+# ---------------------------------------------------------------------------
+# Context loader — injetado no system prompt por turno
+# ---------------------------------------------------------------------------
+
+
+def _load_project_docs(workspace_id: str | None = None) -> str | None:
+    """Carrega instruções do workspace ativo e contexto do ``.vectora/``.
+
+    Coleta (em ordem de prioridade por weight):
+    1. Arquivos de instrução na raiz: AGENTS.md, CLAUDE.md, GEMINI.md, VECTORA.md, …
+    2. Todos os .md em .vectora/ com enabled=true (exceto MANIFEST.md e subpastas reservadas)
+
+    Frontmatter YAML/Paperclip é parseado — campos weight, inject_when, enabled,
+    truncate_at, title, description e tags são respeitados. Arquivos com
+    inject_when='on_request' são omitidos do system prompt (disponíveis via tool).
+
+    Retorna conteúdo formatado ou None se não encontrar nada.
+    """
+    from backend.chat.context.context_files import collect_context_files, format_context_files_for_prompt
+
+    cwd: Path | None = None
+    if workspace_id:
+        from backend.files.workspace.workspace import workspace_registry
+
+        workspace = workspace_registry.get(workspace_id)
+        if workspace is None:
+            raise LookupError(f"workspace não encontrado: {workspace_id}")
+        cwd = Path(workspace.cwd)
+
+    # Chamadores antigos/background sem workspace_id mantêm o CWD do processo.
+    if cwd is None:
+        cwd = Path.cwd()
+    files = collect_context_files(str(cwd))
+    if not files:
+        return None
+
+    text = format_context_files_for_prompt(files, include_on_request=False)
+    return text or None
+
+
+def _load_session_context(workspace_id: str | None = None) -> str | None:
+    """Carrega contexto completo da sessão: arquivos de projeto + manifest do workspace.
+
+    Seções:
+    1. AGENTS.md / CLAUDE.md / VECTORA.md / GEMINI.md — instrução do projeto
+    2. MANIFEST.md do workspace ativo — base de conhecimento indexada
+
+    O manifest é truncado a ~3200 chars para não inflar o contexto. Detalhes
+    por bucket ficam disponíveis via `bucket_summary` (tool sob demanda).
+    """
+    parts: list[str] = []
+
+    project_docs = _load_project_docs(workspace_id)
+    if project_docs:
+        from backend.chat.prompt_injection import envelope_workspace_context
+
+        parts.append(envelope_workspace_context(project_docs))
+
+    if workspace_id:
+        from backend.files.workspace.workspace import workspace_registry
+
+        ws = workspace_registry.get(workspace_id)
+        if ws is None:
+            raise LookupError(f"workspace não encontrado: {workspace_id}")
+        manifest_path = ws.manifest_path()
+        if manifest_path.exists():
+            raw_manifest = manifest_path.read_text(
+                encoding="utf-8", errors="ignore"
+            ).strip()
+            from backend.chat.context.context_files import parse_frontmatter
+
+            _, manifest = parse_frontmatter(raw_manifest)
+            manifest = manifest.strip()
+            # Trunca a ~3200 chars (~800 tokens) para economizar contexto
+            if len(manifest) > 3200:
+                manifest = manifest[:3200] + "\n\n[... manifest truncado ...]"
+            workspace_block = (
+                f"## Workspace Ativo: {ws.name} ({ws.id})\n\n"
+                f"{manifest}\n\n"
+                "Ferramentas disponíveis para este workspace:\n"
+                "- `vector_search` — busca semântica filtrada para este workspace\n"
+                "- `workspace_describe`, `bucket_summary` — detalhes do manifest\n"
+                "- `get_memory` — memórias episódicas (consulte quando perguntarem "
+                "sobre preferências ou decisões anteriores)"
+            )
+            parts.append(workspace_block)
+
+    return "\n\n---\n\n".join(parts) if parts else None
+
+
+def _build_skills_context(
+    user_id: str | None,
+    workspace_id: str | None,
+    project_root: str | None,
+    runtime_id: str | None,
+) -> str | None:
+    """Load validated scoped skills into a bounded, explicit prompt section."""
+    if not user_id or user_id == "local":
+        return None
+    try:
+        workspace_target = ""
+        if workspace_id:
+            from backend.files.workspace.workspace import workspace_registry
+
+            workspace = workspace_registry.get(workspace_id)
+            if workspace is None:
+                logger.warning(
+                    "agent_factory: workspace não encontrado: %s", workspace_id
+                )
+                return None
+            workspace_target = workspace.cwd
+        paths = list_skill_paths(
+            user_id,
+            workspace_id=workspace_target,
+            project_root=project_root,
+            runtime_id=runtime_id,
+        )
+    except Exception:
+        logger.warning("agent_factory: skills indisponíveis para %s", user_id)
+        return None
+    from backend.chat.prompt_injection import envelope_untrusted
+
+    entries: list[str] = []
+    remaining_chars = 6000
+    for path in paths:
+        if remaining_chars <= 0:
+            break
+        try:
+            content = (path / "SKILL.md").read_text(encoding="utf-8")[:remaining_chars]
+        except OSError:
+            continue
+        entry = envelope_untrusted(
+            f"### Skill: {path.name}\n{content}", source=str(path)
+        )
+        entries.append(entry)
+        remaining_chars -= len(content)
+    return "\n\n".join(entries) if entries else None
+
+
+def _build_session_system_prompt(
+    workspace_id: str | None = None,
+    *,
+    user_id: str | None = None,
+    project_root: str | None = None,
+    runtime_id: str | None = None,
+) -> str:
+    """Monta system prompt completo com contexto da sessão.
+
+    Concatena o prompt base do orchestrator com instruções/contexto do
+    workspace e skills habilitadas. O catálogo de subagentes fica disponível
+    somente ao despacho da tool e não é despejado no prompt inteiro.
+
+    Chamado a cada compilação do grafo — lazy e cacheado via singleton.
+    """
+    base = _ORCHESTRATOR_PROMPT
+    try:
+        ctx = _load_session_context(workspace_id)
+        if ctx:
+            base += f"\n\n---\n\n## Contexto do Projeto\n\n{ctx}"
+    except Exception as exc:
+        logger.exception(
+            "agent_factory: não foi possível carregar as instruções do workspace %s",
+            workspace_id,
+        )
+        raise RuntimeError(
+            "Não foi possível carregar o contexto e as instruções do workspace. "
+            "A conversa não será iniciada sem esse contexto."
+        ) from exc
+    skills = _build_skills_context(user_id, workspace_id, project_root, runtime_id)
+    if skills:
+        base += f"\n\n---\n\n## Skills disponíveis\n\n{skills}"
+    return base
+
+
+# ---------------------------------------------------------------------------
+# Singleton da infra de persistência (store nativo)
+# ---------------------------------------------------------------------------
+
+_store: AgentStore | None = None
+_store_ctx: asyncpg.Pool | None = None  # pool do store Postgres (complete mode)
+_lock = asyncio.Lock()
+
+# ---------------------------------------------------------------------------
+# Infra do motor nativo — SessionStore/ApprovalGate compartilhados
+# ---------------------------------------------------------------------------
+
+_session_store_pool: AsyncConnectionPool | None = None
+"""``AsyncConnectionPool`` dedicado a ``sessions.db`` (histórico de
+mensagens/aprovações pendentes do motor nativo) — sempre SQLite local,
+independente de ``storage_mode``: ``SessionStore`` ainda não tem backend
+Postgres (só o store nativo abaixo tem as duas variantes)."""
+_session_store: SessionStore | None = None
+_approval_gate: ApprovalGate | None = None
+
+
+@dataclass(slots=True)
+class NativeAgent:
+    """Componentes do motor nativo para um ``(user_id, chat_mode,
+    workspace_id)`` — tools, catálogo de subagentes e system prompt já
+    resolvidos. Consumido por todo o dispatch de produção
+    (``backend/api/handlers/chat.py``, rotinas agendadas, Connect)."""
+
+    tool_registry: ToolRegistry
+    subagent_catalog: dict[str, SubagentSpec]
+    system_prompt: str
+
+
+_native_agents: dict[tuple[str | bool, ...], NativeAgent] = {}
+"""Cache por ``(user_id, chat_mode, workspace_id)`` — sem partição por
+modelo: o ``ChatClient`` é resolvido por chamada (``FallbackChatClient``),
+não fica preso ao componente cacheado."""
+
+# Rastreia (tools_version, policy_version, skills_version) por usuário.
+# Quando qualquer versão muda, o cache de LLM do usuário é invalidado.
+_version_tracker: dict[str, tuple[int, int, int]] = {}
+
+# Última versão observada da política global de tools (kill-switch do admin,
+# tool_policy.GLOBAL_SCOPE). Diferente de _version_tracker (por usuário): o
+# toggle global afeta TODAS as sessões, então invalida os dois caches inteiros
+# em vez de fazer bookkeeping por chave.
+_global_tools_version: int | None = None
+
+# Infraestrutura compartilhada pode ser solicitada simultaneamente no primeiro
+# envio de chat. Mantém exatamente um pool/store de sessão por processo.
+_infra_lock = asyncio.Lock()
+
+
+async def _ensure_infra_unlocked() -> None:
+    """Abre (uma única vez) o store compartilhado.
+
+    Todos os grafos (um por modelo) reusam este recurso — assim há uma só
+    conexão com o store, sem disputa de lock entre grafos.
+
+    Em ``storage_mode="complete"`` com ``postgres_dsn`` configurado, usa
+    ``VectoraPostgresStore`` (schema real, sem gargalo de lock de arquivo
+    único). Fallback: qualquer falha ao abrir o Postgres (DSN ruim, banco
+    fora do ar) degrada pro SQLite, para uma sessão nunca deixar de iniciar
+    por causa de storage.
+    """
+    global _store, _store_ctx
+
+    if _store is None:
+        from backend.onboarding.license import get_effective_storage_mode
+        from backend.settings import settings as _settings
+
+        if get_effective_storage_mode() == "complete" and _settings.postgres_dsn:
+            try:
+                import asyncpg
+
+                from backend.providers.backends import _build_index
+                from backend.storage.persistence.native.postgres_store import VectoraPostgresStore
+
+                dsn = _settings.postgres_dsn.replace(
+                    "postgresql+asyncpg://", "postgresql://"
+                )
+                pg_store_pool = await asyncpg.create_pool(dsn, min_size=1, max_size=5)
+                _store = VectoraPostgresStore(pg_store_pool, index=_build_index(None))
+                await _store.setup()
+                _store_ctx = pg_store_pool
+                logger.info(
+                    "agent_factory: store Postgres nativo ativo (storage_mode=complete)"
+                )
+            except Exception:
+                logger.warning(
+                    "agent_factory: falha ao abrir store Postgres, caindo pro SQLite",
+                    exc_info=True,
+                )
+                _store_ctx = None
+                _store = None
+
+        if _store is None:
+            from backend.providers.backends import build_store
+
+            _store = await build_store()
+
+    global _session_store_pool, _session_store, _approval_gate
+    if _session_store is None:
+        from backend.chat.hitl.hitl import ApprovalGate
+        from backend.storage.persistence.native.session_store import SessionStore
+        from backend.settings import settings as _settings
+        from backend.storage.sqlite.pool import AsyncConnectionPool
+
+        db_path = str(_settings.vectora_home / "sessions.db")
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        # sessions.db is a single-writer SQLite store. A single connection
+        # serializes its short persistence operations in-process instead of
+        # letting concurrent requests contend at SQLite's file lock.
+        _session_store_pool = AsyncConnectionPool(db_path, min_size=1, max_size=1)
+        await _session_store_pool.open()
+        _session_store = SessionStore(_session_store_pool)
+        await _session_store.setup()
+        tool_policy.bind_version_store(_session_store)
+        await tool_policy.sync_persisted_versions()
+        _approval_gate = ApprovalGate(_session_store)
+
+
+async def _ensure_infra() -> None:
+    """Inicializa os stores uma única vez, mesmo com requests concorrentes."""
+    async with _infra_lock:
+        await _ensure_infra_unlocked()
+
+
+async def get_session_store() -> SessionStore:
+    """``SessionStore`` compartilhado do motor nativo — histórico de
+    mensagens e aprovações pendentes das threads de chat (StreamChat/
+    ResumeChat)."""
+    await _ensure_infra()
+    if _session_store is None:
+        msg = "_ensure_infra não inicializou o SessionStore"
+        raise RuntimeError(msg)
+    return _session_store
+
+
+async def get_approval_gate() -> ApprovalGate:
+    """``ApprovalGate`` compartilhado — mesma instância entre StreamChat e
+    ResumeChat, para o fast-path local (``wait_for_resume``) funcionar
+    dentro do mesmo processo."""
+    await _ensure_infra()
+    if _approval_gate is None:
+        msg = "_ensure_infra não inicializou o ApprovalGate"
+        raise RuntimeError(msg)
+    return _approval_gate
+
+
+async def get_store() -> AgentStore:
+    """Retorna o store compartilhado (mesmo usado pelo agente).
+
+    Getter direto da instância — para uso em handlers HTTP fora do ciclo
+    de vida do turno, que precisam ler/escrever o mesmo namespace que as
+    memory tools do agente.
+    """
+    await _ensure_infra()
+    if _store is None:
+        msg = "_ensure_infra não inicializou o store"
+        raise RuntimeError(msg)
+    return _store
+
+
+def _check_global_tools_version() -> None:
+    """Se o kill-switch global de tools mudou, derruba o cache de ``NativeAgent``.
+
+    Precisa rodar antes de qualquer lookup em ``_native_agents`` (chamado no
+    início de ``get_native_agent``), senão uma sessão já em cache continuaria
+    usando o toolset antigo indefinidamente.
+    """
+    global _global_tools_version
+    current = tool_policy.policy_version(tool_policy.GLOBAL_SCOPE)
+    if _global_tools_version is not None and current != _global_tools_version:
+        _native_agents.clear()
+        logger.info(
+            "agent_factory: kill-switch global de tools mudou (v%d→v%d) — NativeAgents invalidados",
+            _global_tools_version,
+            current,
+        )
+    _global_tools_version = current
+
+
+# ---------------------------------------------------------------------------
+# Motor nativo — tools/subagentes/system prompt (sem grafo compilado)
+# ---------------------------------------------------------------------------
+
+
+def _native_tool_registry(
+    chat_mode: bool,
+    user_id: str | None,
+    *,
+    model_id: str = "",
+    local_subagents_enabled: bool = False,
+    local_background_tasks_enabled: bool = False,
+    local_kanban_enabled: bool = False,
+) -> ToolRegistry:
+    """Registry nativo com os mesmos nomes que ``ALL_TOOLS``/``CHAT_TOOLS``
+    expõem, resolvidos direto do ``TOOL_REGISTRY``. Importar
+    ``backend.nodes.tools`` aqui é o que garante que todo módulo de tool
+    (``@vtool``) já foi importado e registrado no ``TOOL_REGISTRY`` antes
+    da resolução por nome abaixo."""
+    from backend.tools.nodes.tools import ALL_TOOL_NAMES, CHAT_TOOL_NAMES
+    from backend.tools.registry import TOOL_REGISTRY
+
+    names = CHAT_TOOL_NAMES if chat_mode else ALL_TOOL_NAMES
+    local_model = _is_local_model(model_id)
+    local_disabled: set[str] = set()
+    if local_model:
+        if not local_subagents_enabled:
+            local_disabled.add("delegate_to_subagent")
+        if not local_background_tasks_enabled:
+            local_disabled.update(_LOCAL_BACKGROUND_TOOLS)
+        if not local_kanban_enabled:
+            local_disabled.update(_LOCAL_KANBAN_TOOLS)
+    from backend.tools.toolsets import build_registry_with_deferred
+
+    disabled = tool_policy.effective_disabled(user_id)
+    specs: list[ToolSpec] = []
+    for name in sorted(names):
+        if name in disabled or name in local_disabled:
+            continue
+        spec = TOOL_REGISTRY.get(name)
+        if spec is not None:
+            specs.append(spec)
+
+    if not chat_mode and (not local_model or local_subagents_enabled):
+        import backend.chat.subagents.tools
+
+        delegate_spec = TOOL_REGISTRY.get("delegate_to_subagent")
+        if delegate_spec is not None and "delegate_to_subagent" not in disabled:
+            specs.append(delegate_spec)
+
+    # Modelos locais recebem só a superfície de descoberta no primeiro prompt;
+    # o grupo solicitado entra no schema quando o próprio modelo o ativa.
+    # Isso mantém um único fluxo de tools sem enviar schemas de execução local
+    # em toda mensagem, inclusive nas que não precisam deles.
+    core_tools = frozenset(
+        {
+            "delegate_to_subagent",
+            "file_read",
+            "file_edit",
+            "file_search",
+            "grep",
+            "list_dir",
+            "terminal",
+            "git_status",
+            "git_diff",
+            "web_search",
+        }
+    )
+    return build_registry_with_deferred(
+        specs,
+        defer=not chat_mode or local_model,
+        always_active=core_tools if not local_model else frozenset(),
+    )
+
+
+def _recusa_amend(spec: ToolSpec) -> ToolSpec:
+    """Recusa ``amend=True`` no próprio handler: a restrição vale mesmo que o
+    modelo chame a tool direto, sem depender de instrução no prompt."""
+    handler = spec.handler
+
+    async def sem_amend(
+        *args: ToolContext | JsonValue, **kwargs: ToolContext | JsonValue
+    ) -> str:
+        if kwargs.get("amend"):
+            return "Error: amend reescreve histórico e não é permitido nesta SOUL."
+        return await handler(*args, **kwargs)
+
+    return replace(spec, handler=sem_amend)
+
+
+# Restrições por SOUL aplicadas no handler da tool, não só no prompt.
+_GUARDAS_DE_SOUL: dict[tuple[str, str], Callable[[ToolSpec], ToolSpec]] = {
+    ("coder", "git_commit"): _recusa_amend,
+}
+
+
+def _native_subagent_catalog(user_id: str | None) -> dict[str, SubagentSpec]:
+    """Catálogo de ``SubagentSpec`` nativas a partir de ``SOUL_CATALOG``,
+    filtrando cada ``ToolSpec`` já nativo por ``TOOL_REGISTRY.get(tool.name)``
+    (todo tool de ``SOUL_CATALOG`` nasce do registry nativo — ver
+    ``backend/nodes/tools.py::_bridge``).
+
+    Achado real (revisão de 2026-08-30): esta função dependia implicitamente
+    de ``_native_tool_registry`` já ter rodado antes (via ``get_native_agent``,
+    que chama as duas nessa ordem) pra `backend.nodes.tools` já estar
+    importado — chamada isolada (ex. direto num teste, ou um refactor futuro
+    que troque a ordem) quebra em ``resolve_tool_group`` com
+    ``ToolNameNotFoundError`` pra qualquer tool só registrada fora da
+    coleção do pytest (ex. ``list_terminals``, grupo ``fs``). Mesma
+    salvaguarda de ``_native_tool_registry`` acima, agora também aqui —
+    função não pode depender da ordem de chamada de quem a invoca."""
+    import backend.tools.nodes.tools  # import registra todo @vtool no TOOL_REGISTRY
+    from backend.chat.agents.souls import SOUL_CATALOG
+    from backend.chat.subagents.subagents import SubagentSpec
+    from backend.tools.registry import TOOL_REGISTRY
+
+    disabled = tool_policy.effective_disabled(user_id)
+    catalog: dict[str, SubagentSpec] = {}
+    for soul in SOUL_CATALOG.values():
+        tools = []
+        for soul_tool in soul.tools:
+            name = getattr(soul_tool, "name", "")
+            if not name or name in disabled:
+                continue
+            spec = TOOL_REGISTRY.get(name)
+            if spec is not None:
+                guarda = _GUARDAS_DE_SOUL.get((soul.name, name))
+                tools.append(guarda(spec) if guarda is not None else spec)
+        catalog[soul.name] = SubagentSpec(
+            name=soul.name,
+            description=soul.description,
+            system_prompt=soul.system_prompt,
+            tools=tools,
+        )
+    return catalog
+
+
+def _build_native_agent(
+    user_id: str | None,
+    chat_mode: bool,
+    workspace_id: str | None,
+    project_root: str | None,
+    runtime_id: str | None,
+    model_id: str = "",
+    local_subagents_enabled: bool = False,
+    local_background_tasks_enabled: bool = False,
+    local_kanban_enabled: bool = False,
+) -> NativeAgent:
+    local_model = _is_local_model(model_id)
+    tool_registry = _native_tool_registry(
+        chat_mode,
+        user_id,
+        model_id=model_id,
+        local_subagents_enabled=local_subagents_enabled,
+        local_background_tasks_enabled=local_background_tasks_enabled,
+        local_kanban_enabled=local_kanban_enabled,
+    )
+    subagent_catalog: dict[str, SubagentSpec] = (
+        {}
+        if chat_mode or (local_model and not local_subagents_enabled)
+        else _native_subagent_catalog(user_id)
+    )
+    system_prompt = _build_session_system_prompt(
+        workspace_id,
+        user_id=user_id,
+        project_root=project_root,
+        runtime_id=runtime_id,
+    )
+    logger.info(
+        "agent_factory: NativeAgent construído (user=%s, chat_mode=%s, "
+        "%d tools + %d subagentes)",
+        user_id or "local",
+        chat_mode,
+        len(tool_registry.all()),
+        len(subagent_catalog),
+    )
+    return NativeAgent(
+        tool_registry=tool_registry,
+        subagent_catalog=subagent_catalog,
+        system_prompt=system_prompt,
+    )
+
+
+async def get_native_agent(
+    user_id: str | None = None,
+    chat_mode: bool = False,
+    workspace_id: str | None = None,
+    project_root: str | None = None,
+    runtime_id: str | None = None,
+    model_id: str = "",
+    local_subagents_enabled: bool = False,
+    local_background_tasks_enabled: bool = False,
+    local_kanban_enabled: bool = False,
+) -> NativeAgent:
+    """Componentes do motor nativo (tools, subagentes, system prompt) para
+    o dispatch de produção do chat — cache por ``(user_id, chat_mode,
+    workspace_id)``. Thread-safe via ``_lock``."""
+    _check_global_tools_version()
+    if user_id:
+        _track_versions(user_id)
+
+    local_model = _is_local_model(model_id)
+    use_local_subagents = local_model and local_subagents_enabled
+    use_local_background_tasks = local_model and local_background_tasks_enabled
+    use_local_kanban = local_model and local_kanban_enabled
+
+    key = (
+        user_id or "",
+        chat_mode,
+        workspace_id or "",
+        project_root or "",
+        runtime_id or "",
+        local_model,
+        use_local_subagents,
+        use_local_background_tasks,
+        use_local_kanban,
+    )
+    if key not in _native_agents:
+        async with _lock:
+            if key not in _native_agents:
+                _native_agents[key] = _build_native_agent(
+                    user_id,
+                    chat_mode,
+                    workspace_id,
+                    project_root,
+                    runtime_id,
+                    model_id,
+                    use_local_subagents,
+                    use_local_background_tasks,
+                    use_local_kanban,
+                )
+    return _native_agents[key]
+
+
+async def aget_thread_messages(
+    thread_id: str,
+    workspace_id: str | None = None,
+) -> list[tuple[str, str, str, list[JsonObject]]]:
+    """Mensagens persistidas de uma thread como ``(role, text, checkpoint_id,
+    attachments_meta)``.
+
+    Lê do ``SessionStore`` nativo — fonte única de verdade do dispatch de
+    produção (StreamChat/ResumeChat, rotinas agendadas, Connect).
+    ``checkpoint_id`` aqui é o ``id`` da mensagem (``str(int)``), alvo de
+    ``SessionStore.set_branch_head`` pra "editar e reenviar"/"regenerar".
+    Thread sem nenhum registro no ``SessionStore`` devolve lista vazia — sem
+    dado de conversa pré-existente em produto público, não há checkpointer
+    legado a consultar. ``attachments_meta`` contém URLs autenticadas para
+    assets novos e para anexos legados que ainda não têm ``asset_id``.
+    """
+
+    store = await get_session_store()
+    pares = await store.get_history_with_ids(thread_id)
+    return _history_pairs_from_messages(thread_id, pares)
+
+
+def _history_pairs_from_messages(
+    thread_id: str,
+    pares: list[tuple[int, VMessage]],
+    *,
+    keep_tool_only: bool = False,
+) -> list[tuple[str, str, str, list[JsonObject]]]:
+    """Converte um snapshot de mensagens em pares de histórico.
+
+    O chamador fornece o snapshot para que a resposta e suas flags sejam
+    derivadas da mesma leitura; isso evita que uma segunda gravação altere a
+    associação entre ``message_id`` e ``is_error``.
+    """
+    from backend.conversations.types.message import MessageRole
+
+    out: list[tuple[str, str, str, list[JsonObject]]] = []
+    for msg_id, msg in pares:
+        if msg.role in (MessageRole.TOOL, MessageRole.SYSTEM):
+            continue
+        role = "human" if msg.role == MessageRole.USER else "assistant"
+        attachments: list[JsonObject] = [
+            {
+                "kind": "image",
+                "name": block.attachment_name or block.asset_id or "image",
+                "mimeType": block.attachment_mime_type or "image/png",
+                "size": block.attachment_size_bytes or 0,
+                "url": (
+                    f"/threads/{thread_id}/assets/{block.asset_id}"
+                    if block.asset_id
+                    else (
+                        f"/threads/{thread_id}/attachments/{block.attachment_name}"
+                        if block.attachment_name
+                        else block.image_url
+                    )
+                ),
+                **({"asset_id": block.asset_id} if block.asset_id else {}),
+                **(
+                    {"attachment_name": block.attachment_name}
+                    if block.attachment_name
+                    else {}
+                ),
+            }
+            for block in msg.content
+            if block.kind == "image_url"
+            and (
+                block.asset_id is not None
+                or block.attachment_name is not None
+                or (
+                    block.image_url is not None
+                    and not block.image_url.casefold().startswith("data:")
+                )
+            )
+        ]
+        attachments.extend(
+            {
+                "kind": block.media_kind or "file",
+                "name": block.attachment_name or "arquivo",
+                "mimeType": block.attachment_mime_type or "application/octet-stream",
+                "size": block.attachment_size_bytes or 0,
+                **(
+                    {
+                        "url": f"/threads/{thread_id}/assets/{block.asset_id}",
+                        "asset_id": block.asset_id,
+                    }
+                    if block.asset_id
+                    else {}
+                ),
+            }
+            for block in msg.content
+            if block.kind == "media"
+        )
+        text = msg.text().strip()
+        has_parts = keep_tool_only and bool(msg.tool_calls)
+        if not text and not attachments and not has_parts:
+            continue
+        out.append((role, text, str(msg_id), attachments))
+    return out
+
+
+async def _history_verifications(
+    store: SessionStore, thread_id: str
+) -> dict[str, HistoryVerification]:
+    """Desfecho da verificação de cada turno, na última resposta do assistente."""
+    from backend.conversations.types.history import HistoryVerification
+
+    try:
+        runs = await store.list_agent_runs(thread_id, limit=200)
+    except Exception:
+        logger.warning("history: falha ao ler as execuções de %s", thread_id)
+        return {}
+    by_message: dict[str, HistoryVerification] = {}
+    for run in runs:
+        entries = [
+            item
+            for item in run.evidence
+            if isinstance(item, dict)
+            and item.get("kind") == "quality_gate_verification"
+            and "step_id" not in item
+        ]
+        if not entries:
+            continue
+        last = entries[-1]
+        # Mesma regra do chat ao vivo (conversation_loop): sem arquivo tocado e
+        # sem nenhum gate executado, o turno é uma conversa comum e não ganha o
+        # rodapé "Não verificado". Sem isto o rodapé sumia na hora e voltava ao
+        # recarregar a conversa.
+        if last.get("outcome") == "not_run" and not getattr(run, "files_touched", None):
+            continue
+        message_id = await store.latest_assistant_message_id(thread_id, run.run_id)
+        if message_id is None:
+            continue
+        by_message[str(message_id)] = HistoryVerification(
+            status=str(last.get("status", "")),
+            outcome=str(last.get("outcome", "")),
+            detail=run.detail or "",
+        )
+    return by_message
+
+
+def _history_parts(
+    history: list[tuple[int, VMessage]],
+) -> dict[str, list[HistoryPart]]:
+    """Raciocínio e tool calls de cada mensagem do assistente, por id.
+
+    Os resultados vêm das mensagens TOOL que respondem a cada chamada e saem
+    cortados em ``RESULT_PREVIEW_CHARS`` para o histórico não carregar saídas
+    enormes.
+    """
+    from backend.tools.registry import TOOL_REGISTRY
+    from backend.conversations.types.history import RESULT_PREVIEW_CHARS, HistoryReasoningPart, HistoryToolCallPart
+    from backend.conversations.types.message import MessageRole
+
+    results = {
+        message.tool_call_id: message
+        for _id, message in history
+        if message.role is MessageRole.TOOL and message.tool_call_id
+    }
+    parts_by_id: dict[str, list[HistoryPart]] = {}
+    for message_id, message in history:
+        if message.role is not MessageRole.ASSISTANT:
+            continue
+        parts: list[HistoryPart] = []
+        reasoning = "".join(
+            block.reasoning_text or ""
+            for block in message.content
+            if block.kind == "reasoning"
+        )
+        if reasoning:
+            parts.append(HistoryReasoningPart(text=reasoning))
+        for call in message.tool_calls:
+            spec = TOOL_REGISTRY.get(call.name)
+            result = results.get(call.id)
+            extras = spec.extras if spec is not None else None
+            parts.append(
+                HistoryToolCallPart(
+                    tool_call_id=call.id,
+                    tool_name=call.name,
+                    args_json=json.dumps(call.args, ensure_ascii=False),
+                    render_hint=extras.render_hint if extras else "json",
+                    category=extras.category if extras else "general",
+                    destructive=extras.destructive if extras else False,
+                    icon=extras.icon if extras else "tool",
+                    result_json=(
+                        result.text()[:RESULT_PREVIEW_CHARS] if result else None
+                    ),
+                    is_error=(result.is_error if result else None),
+                )
+            )
+        if parts:
+            parts_by_id[str(message_id)] = parts
+    return parts_by_id
+
+
+async def aget_thread_messages_with_files(
+    thread_id: str, workspace_id: str | None = None
+) -> list[ThreadHistoryEntry]:
+    """Histórico com o payload de arquivos editados persistido por mensagem."""
+    from backend.conversations.types.history import HistoryEditedFile, ThreadHistoryEntry
+
+    store = await get_session_store()
+    files_by_id = await store.get_edited_files_for_thread(thread_id)
+
+    def files_for_checkpoint(checkpoint_id: str) -> list[HistoryEditedFile]:
+        try:
+            return [
+                HistoryEditedFile.model_validate(item)
+                for item in files_by_id.get(int(checkpoint_id), [])
+            ]
+        except ValueError:
+            return []
+
+    # Fetch once and derive both text/attachments and flags from that exact
+    # snapshot.  A failed read is propagated instead of converting unknown
+    # flags into ``False``; callers can retry and observe a typed failure.
+    try:
+        history_snapshot = await store.get_history_with_ids(thread_id)
+    except Exception as exc:
+        logger.exception("history: falha ao carregar snapshot de %s", thread_id)
+        raise RuntimeError("falha ao carregar o histórico persistido") from exc
+    error_by_id: dict[str, bool | None] = {
+        str(message_id): (
+            message.is_error if isinstance(message.is_error, bool) else None
+        )
+        for message_id, message in history_snapshot
+    }
+
+    parts_by_id = _history_parts(history_snapshot)
+    verification_by_id = await _history_verifications(store, thread_id)
+
+    pairs = _history_pairs_from_messages(
+        thread_id, history_snapshot, keep_tool_only=True
+    )
+    return [
+        ThreadHistoryEntry(
+            role=cast("Literal['human', 'assistant']", item[0]),
+            text=item[1],
+            checkpoint_id=item[2],
+            message_id=int(item[2]) if item[2].isdigit() else None,
+            is_error=error_by_id.get(item[2]),
+            parts=parts_by_id.get(item[2], []),
+            verification=verification_by_id.get(item[2]),
+            attachments=item[3],
+            edited_files=files_for_checkpoint(item[2]),
+        )
+        for item in pairs
+    ]
+
+
+async def aget_thread_todos(
+    thread_id: str,
+    workspace_id: str | None = None,
+) -> list[dict[str, str]]:
+    """Snapshot mais recente da lista de todos da thread — pra reidratar a
+    seção "Tasks" do Plan tab após um reload de página (o streaming SSE ao
+    vivo só cobre a sessão atual, sem persistência própria).
+
+    ``write_todos`` (``backend/tools/planning.py``) substitui a lista
+    inteira a cada chamada e o resultado é uma mensagem TOOL comum,
+    persistida no ``SessionStore`` como qualquer outra — aqui só varremos o
+    histórico de trás pra frente e devolvemos o JSON da última chamada bem-
+    sucedida. Sem nenhuma chamada na thread, devolve ``[]``.
+    ``workspace_id`` não é usado hoje; mantido na assinatura para paridade
+    com ``aget_thread_messages``/``aget_thread_pending_interrupt``.
+    """
+    import json
+
+    from backend.conversations.types.message import MessageRole
+
+    store = await get_session_store()
+    pares = await store.get_history_with_ids(thread_id)
+    for _msg_id, msg in reversed(pares):
+        if msg.role != MessageRole.TOOL or msg.name != "write_todos" or msg.is_error:
+            continue
+        try:
+            bruto = json.loads(msg.text())
+        except json.JSONDecodeError:
+            return []
+        if not isinstance(bruto, list):
+            return []
+        return [
+            {
+                "content": str(item.get("content", "")),
+                "status": str(item.get("status", "")),
+            }
+            for item in bruto
+            if isinstance(item, dict)
+        ]
+    return []
+
+
+async def aget_thread_pending_interrupt(
+    thread_id: str, workspace_id: str | None = None
+) -> PendingInterrupt | None:
+    """Devolve o interrupt pendente da thread (se houver), pra reidratar o
+    HITLPanel após um reload de página.
+
+    Consulta ``SessionStore.get_pending_approval`` — ``ApprovalGate.
+    request_approval`` persiste ali de forma síncrona, sobrevivendo a
+    restart. Retorna ``None`` sem pendência; nunca lança, é consultado num
+    reload de página.
+    """
+
+    store = await get_session_store()
+    pending = await store.get_pending_approval(thread_id)
+    if pending is None:
+        return None
+    return {
+        "tool_name": pending["tool_name"],
+        "args": pending["args"],
+        "interrupt_id": pending["interrupt_id"],
+        "options": pending["options"],
+        "priority": pending["priority"],
+        "expires_at": pending["expires_at"],
+    }
+
+
+def _track_versions(user_id: str) -> None:
+    """Atualiza rastreamento de versão sem bloquear o caller."""
+    try:
+        tv = tools_version(user_id)
+        pv = tool_policy.policy_version(user_id)
+        sv = skills_version(user_id)
+        prev = _version_tracker.get(user_id)
+        if prev != (tv, pv, sv):
+            _version_tracker[user_id] = (tv, pv, sv)
+            if prev is not None:
+                _invalidate_llm_cache(user_id)
+    except Exception:
+        pass
+
+
+def _invalidate_llm_cache(user_id: str) -> None:
+    """Remove o ``NativeAgent`` em cache do usuário (tools/policy/skills mudaram).
+
+    Purga ``_native_agents`` para que a próxima chamada a ``get_native_agent``
+    reconstrua com a toolset atualizada. Também limpa ``llm_tools._bound_cache``
+    (cache auxiliar por chave de versão).
+    """
+    try:
+        stale_native_keys = [k for k in _native_agents if k[0] == user_id]
+        for k in stale_native_keys:
+            del _native_agents[k]
+
+        from backend.tools import llm_tools
+
+        stale_keys = [k for k in llm_tools._bound_cache if k[0] == user_id]
+        for k in stale_keys:
+            del llm_tools._bound_cache[k]
+        if stale_native_keys or stale_keys:
+            logger.info(
+                "agent_factory: %d NativeAgent(s) + %d entrada(s) "
+                "de LLM cache invalidados para %s",
+                len(stale_native_keys),
+                len(stale_keys),
+                user_id,
+            )
+    except Exception:
+        pass
+
+
+async def aclose(*, strict: bool = False) -> None:
+    """Fecha o store nativo (SQLite ou Postgres) + o ``SessionStore``/
+    ``ApprovalGate``. Idempotente.
+
+    Deve ser chamado no shutdown do FastAPI (lifespan).
+    """
+    global _store, _store_ctx
+    global _session_store_pool, _session_store, _approval_gate
+
+    async with _lock:
+        if _session_store_pool is not None:
+            pool = _session_store_pool
+            _session_store_pool = None
+            _session_store = None
+            _approval_gate = None
+            _native_agents.clear()
+            try:
+                await pool.close()
+                logger.info("agent_factory: SessionStore fechado")
+            except Exception as exc:
+                if strict:
+                    raise
+                logger.warning("agent_factory: erro ao fechar SessionStore: %s", exc)
+
+        if _store is None:
+            return
+        store_ctx = _store_ctx
+        _store = None  # reaberto no próximo _ensure_infra
+        _store_ctx = None
+        _version_tracker.clear()
+        if store_ctx is not None:
+            try:
+                # store_ctx é o pool asyncpg que _ensure_infra abriu para o
+                # VectoraPostgresStore em storage_mode=complete.
+                await store_ctx.close()
+                logger.info("agent_factory: store Postgres fechado")
+            except Exception as exc:
+                if strict:
+                    raise
+                logger.warning("agent_factory: erro ao fechar store Postgres: %s", exc)
+
+
+async def awarm(*, strict: bool = False) -> None:
+    """Inicializa a infra de persistência + o ``NativeAgent`` padrão eagerly
+    no startup (opt-in).
+
+    Evita que a primeira request pague o custo de abrir o store e montar
+    tools/subagentes. Falhas aqui não derrubam o servidor — apenas logam
+    aviso.
+    """
+    try:
+        await _ensure_infra()
+        await get_native_agent()
+    except Exception as exc:
+        logger.warning("agent_factory: awarm falhou: %s", exc)
+        if strict:
+            raise

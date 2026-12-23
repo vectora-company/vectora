@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, MagicMock
 import httpx
 import pytest
 
-from backend.services import model_catalog
-from backend.vtypes.contracts import JsonObject
+from backend.providers import model_catalog
+from backend.core.types.contracts import JsonObject
 
 URL = "http://localhost:20128/api/v1/models"
 

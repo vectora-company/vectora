@@ -12,9 +12,9 @@ from typing import NoReturn
 
 import pytest
 
-from backend.api.handlers import threads as threads_mod
-from backend.vtypes import VMessage
-from backend.vtypes.message import MessageRole, text_message
+from backend.conversations.http.handlers import threads as threads_mod
+from backend.core.types import VMessage
+from backend.conversations.types.message import MessageRole, text_message
 
 
 class _FakeLLM:
@@ -30,7 +30,7 @@ class _FakeLLM:
 @pytest.mark.asyncio
 async def test_ai_title_happy(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "backend.services.utils.load_native_llm",
+        "backend.core.utils.load_native_llm",
         lambda: _FakeLLM("Plano de migração do banco"),
     )
     title = await threads_mod._ai_title("como migro o banco?", "vamos planejar")
@@ -42,7 +42,7 @@ async def test_ai_title_trims_to_six_words_and_strips(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "backend.services.utils.load_native_llm",
+        "backend.core.utils.load_native_llm",
         lambda: _FakeLLM('"Uma sete oito nove dez onze doze".'),
     )
     title = await threads_mod._ai_title("oi", "olá")
@@ -57,7 +57,7 @@ async def test_ai_title_fallback_on_llm_failure(
     def _boom() -> NoReturn:
         raise RuntimeError("provider down")
 
-    monkeypatch.setattr("backend.services.utils.load_native_llm", _boom)
+    monkeypatch.setattr("backend.core.utils.load_native_llm", _boom)
     title = await threads_mod._ai_title("preciso de ajuda com o deploy agora", "ok")
     assert title == "preciso de ajuda com o deploy"
 
@@ -67,6 +67,6 @@ async def test_ai_title_fallback_empty_user(monkeypatch: pytest.MonkeyPatch) -> 
     def _boom() -> NoReturn:
         raise RuntimeError("provider down")
 
-    monkeypatch.setattr("backend.services.utils.load_native_llm", _boom)
+    monkeypatch.setattr("backend.core.utils.load_native_llm", _boom)
     title = await threads_mod._ai_title("", "")
     assert title == "Nova conversa"

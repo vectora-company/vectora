@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from backend.services.importers import preview_mcp_config, preview_skill_config
+from backend.conversations.importers import preview_mcp_config, preview_skill_config
 
 
 def test_preview_mcp_config_keeps_env_names_without_values() -> None:

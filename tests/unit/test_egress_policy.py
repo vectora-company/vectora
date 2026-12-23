@@ -6,14 +6,8 @@ import socket
 
 import pytest
 
-from backend.services.egress_policy import (
-    BackendEgressCapability,
-    EgressPolicy,
-    async_is_url_allowed,
-    is_url_allowed,
-    validate_backend_egress_support,
-)
-from backend.vtypes.contracts import JsonObject
+from backend.sandbox.egress_policy import BackendEgressCapability, EgressPolicy, async_is_url_allowed, is_url_allowed, validate_backend_egress_support
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -256,7 +250,7 @@ def test_workspace_policy_requires_workspace_key(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """O objeto direto usa a chave específica; a chave comum exige um mapa."""
-    from backend.workspace.runtime_settings import runtime_settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
 
     values: JsonObject = {"egress_policy": {"allowed_hosts": ["example.com"]}}
     monkeypatch.setattr(

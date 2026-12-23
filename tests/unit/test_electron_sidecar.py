@@ -19,8 +19,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.services import electron_sidecar
-from backend.services.subprocess_sidecar_utils import LazyLock
+from backend.host.desktop import electron_sidecar
+from backend.host.sidecars.subprocess_sidecar_utils import LazyLock
 
 
 @pytest.fixture(autouse=True)
@@ -29,7 +29,7 @@ def _reset_sidecar_state(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     # de verdade — `TestJobObjectIntegration` sobrescreve este patch
     # localmente pra testar o caminho de verdade.
     monkeypatch.setattr(
-        "backend.services.win_job_object.create_job_object", lambda: None
+        "backend.host.desktop.win_job_object.create_job_object", lambda: None
     )
     # These tests exercise the sidecar lifecycle with fake PIDs. The shared
     # termination helper has dedicated tests and must never signal a real
@@ -78,7 +78,7 @@ class TestShouldSpawnElectron:
     def test_sem_display_retorna_false(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("VECTORA_DESKTOP", raising=False)
         monkeypatch.delenv("VECTORA_HEADLESS", raising=False)
-        with patch("backend.services.electron_sidecar.has_display", return_value=False):
+        with patch("backend.host.desktop.electron_sidecar.has_display", return_value=False):
             assert electron_sidecar.should_spawn_electron() is False
 
     def test_sem_build_de_dev_retorna_false(
@@ -89,9 +89,9 @@ class TestShouldSpawnElectron:
         monkeypatch.delenv("VECTORA_DESKTOP", raising=False)
         monkeypatch.delenv("VECTORA_HEADLESS", raising=False)
         with (
-            patch("backend.services.electron_sidecar.has_display", return_value=True),
+            patch("backend.host.desktop.electron_sidecar.has_display", return_value=True),
             patch(
-                "backend.services.electron_sidecar.resolve_electron_launch",
+                "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=None,
             ),
         ):
@@ -103,9 +103,9 @@ class TestShouldSpawnElectron:
         monkeypatch.delenv("VECTORA_DESKTOP", raising=False)
         monkeypatch.delenv("VECTORA_HEADLESS", raising=False)
         with (
-            patch("backend.services.electron_sidecar.has_display", return_value=True),
+            patch("backend.host.desktop.electron_sidecar.has_display", return_value=True),
             patch(
-                "backend.services.electron_sidecar.resolve_electron_launch",
+                "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=("electron.exe", ["main.js"]),
             ),
         ):
@@ -120,7 +120,7 @@ class TestShouldSpawnElectron:
 @pytest.mark.asyncio
 async def test_ensure_electron_sidecar_retorna_none_sem_build_resolvido() -> None:
     with patch(
-        "backend.services.electron_sidecar.resolve_electron_launch",
+        "backend.host.desktop.electron_sidecar.resolve_electron_launch",
         return_value=None,
     ):
         proc = await electron_sidecar.ensure_electron_sidecar()
@@ -141,7 +141,7 @@ async def test_ensure_electron_sidecar_spawna_e_guarda_o_processo(
 
     with (
         patch(
-            "backend.services.electron_sidecar.resolve_electron_launch",
+            "backend.host.desktop.electron_sidecar.resolve_electron_launch",
             return_value=("electron.exe", ["main.js"]),
         ),
         patch(
@@ -190,7 +190,7 @@ async def test_ensure_electron_sidecar_usa_plataforma_ozone_configurada(
 
     with (
         patch(
-            "backend.services.electron_sidecar.resolve_electron_launch",
+            "backend.host.desktop.electron_sidecar.resolve_electron_launch",
             return_value=("electron.exe", ["main.js"]),
         ),
         patch(
@@ -215,7 +215,7 @@ async def test_ensure_electron_sidecar_rejeita_plataforma_ozone_desconhecida(
 
     with (
         patch(
-            "backend.services.electron_sidecar.resolve_electron_launch",
+            "backend.host.desktop.electron_sidecar.resolve_electron_launch",
             return_value=("electron.exe", ["main.js"]),
         ),
         patch("asyncio.create_subprocess_exec", new=AsyncMock()) as spawn_mock,
@@ -244,7 +244,7 @@ async def test_ensure_electron_sidecar_falha_de_spawn_retorna_none_sem_lancar() 
     # o backend segue de pé sem janela.
     with (
         patch(
-            "backend.services.electron_sidecar.resolve_electron_launch",
+            "backend.host.desktop.electron_sidecar.resolve_electron_launch",
             return_value=("electron.exe", ["main.js"]),
         ),
         patch(
@@ -267,7 +267,7 @@ async def test_stop_electron_sidecar_termina_e_limpa_estado() -> None:
 
     terminate_mock = AsyncMock()
     with patch(
-        "backend.services.electron_sidecar.terminate_gracefully",
+        "backend.host.desktop.electron_sidecar.terminate_gracefully",
         new=terminate_mock,
     ):
         await electron_sidecar.stop_electron_sidecar()
@@ -300,7 +300,7 @@ async def test_stop_electron_sidecar_sem_processo_e_noop() -> None:
 async def test_stop_sem_processo_rastreado_loga_o_motivo(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    caplog.set_level(logging.INFO, logger="backend.services.electron_sidecar")
+    caplog.set_level(logging.INFO, logger="backend.host.desktop.electron_sidecar")
 
     await electron_sidecar.stop_electron_sidecar()
 
@@ -311,7 +311,7 @@ async def test_stop_sem_processo_rastreado_loga_o_motivo(
 async def test_stop_com_processo_ja_morto_loga_o_code_sem_chamar_terminate(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    caplog.set_level(logging.INFO, logger="backend.services.electron_sidecar")
+    caplog.set_level(logging.INFO, logger="backend.host.desktop.electron_sidecar")
     fake_proc = MagicMock()
     fake_proc.returncode = 0
     fake_proc.terminate = MagicMock()
@@ -327,7 +327,7 @@ async def test_stop_com_processo_ja_morto_loga_o_code_sem_chamar_terminate(
 async def test_stop_com_processo_vivo_loga_sucesso_apos_terminar(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    caplog.set_level(logging.INFO, logger="backend.services.electron_sidecar")
+    caplog.set_level(logging.INFO, logger="backend.host.desktop.electron_sidecar")
     fake_proc = MagicMock()
     fake_proc.pid = 4242
     fake_proc.returncode = None
@@ -363,14 +363,14 @@ class TestJobObjectIntegration:
 
         with (
             patch(
-                "backend.services.electron_sidecar.resolve_electron_launch",
+                "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=("electron.exe", ["main.js"]),
             ),
             patch(
                 "asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=fake_proc),
             ),
-            patch("backend.services.win_job_object.create_job_object") as create_mock,
+            patch("backend.host.desktop.win_job_object.create_job_object") as create_mock,
         ):
             await electron_sidecar.ensure_electron_sidecar()
             await asyncio.sleep(0)
@@ -389,7 +389,7 @@ class TestJobObjectIntegration:
 
         with (
             patch(
-                "backend.services.electron_sidecar.resolve_electron_launch",
+                "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=("electron.exe", ["main.js"]),
             ),
             patch(
@@ -397,11 +397,11 @@ class TestJobObjectIntegration:
                 new=AsyncMock(return_value=fake_proc),
             ),
             patch(
-                "backend.services.win_job_object.create_job_object",
+                "backend.host.desktop.win_job_object.create_job_object",
                 return_value=99,
             ) as create_mock,
             patch(
-                "backend.services.win_job_object.assign_process_to_job",
+                "backend.host.desktop.win_job_object.assign_process_to_job",
                 return_value=True,
             ) as assign_mock,
         ):
@@ -426,7 +426,7 @@ class TestJobObjectIntegration:
 
         with (
             patch(
-                "backend.services.electron_sidecar.resolve_electron_launch",
+                "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=("electron.exe", ["main.js"]),
             ),
             patch(
@@ -434,7 +434,7 @@ class TestJobObjectIntegration:
                 new=AsyncMock(return_value=fake_proc),
             ),
             patch(
-                "backend.services.win_job_object.create_job_object",
+                "backend.host.desktop.win_job_object.create_job_object",
                 side_effect=RuntimeError("boom"),
             ),
         ):
@@ -473,14 +473,14 @@ class TestWatchForUnexpectedExit:
 
         with (
             patch(
-                "backend.services.electron_sidecar.resolve_electron_launch",
+                "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=("electron.exe", ["main.js"]),
             ),
             patch(
                 "asyncio.create_subprocess_exec",
                 new=AsyncMock(side_effect=[fake_proc, replacement_proc]),
             ),
-            patch("backend.services.electron_sidecar.os.kill") as kill_mock,
+            patch("backend.host.desktop.electron_sidecar.os.kill") as kill_mock,
         ):
             await electron_sidecar.ensure_electron_sidecar()
             await asyncio.sleep(0)
@@ -507,7 +507,7 @@ class TestWatchForUnexpectedExit:
 
         fake_proc.wait = AsyncMock(side_effect=_wait)
 
-        with patch("backend.services.electron_sidecar.os.kill") as kill_mock:
+        with patch("backend.host.desktop.electron_sidecar.os.kill") as kill_mock:
             electron_sidecar._proc = fake_proc
             watcher = asyncio.create_task(
                 electron_sidecar._watch_for_unexpected_exit(fake_proc)
@@ -533,7 +533,7 @@ class TestWatchForUnexpectedExit:
         shutdown = MagicMock()
         electron_sidecar.set_backend_shutdown_callback(shutdown)
 
-        with patch("backend.services.electron_sidecar.os.kill") as kill_mock:
+        with patch("backend.host.desktop.electron_sidecar.os.kill") as kill_mock:
             electron_sidecar._proc = fake_proc
             watcher = asyncio.create_task(
                 electron_sidecar._watch_for_unexpected_exit(fake_proc)
@@ -558,7 +558,7 @@ class TestWatchForUnexpectedExit:
 
         fake_proc.wait = AsyncMock(side_effect=_wait)
 
-        with patch("backend.services.electron_sidecar.os.kill") as kill_mock:
+        with patch("backend.host.desktop.electron_sidecar.os.kill") as kill_mock:
             electron_sidecar._proc = fake_proc
             watcher = asyncio.create_task(
                 electron_sidecar._watch_for_unexpected_exit(fake_proc)
@@ -600,14 +600,14 @@ class TestWatchForUnexpectedExit:
 
         with (
             patch(
-                "backend.services.electron_sidecar.resolve_electron_launch",
+                "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=("electron.exe", ["main.js"]),
             ),
             patch(
                 "asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=fake_proc),
             ),
-            patch("backend.services.electron_sidecar.os.kill") as kill_mock,
+            patch("backend.host.desktop.electron_sidecar.os.kill") as kill_mock,
         ):
             await electron_sidecar.ensure_electron_sidecar()
             await asyncio.sleep(0)
@@ -649,10 +649,10 @@ class TestDesktopBuildMissing:
             monkeypatch.setenv(name, value)
         with (
             patch(
-                "backend.services.electron_sidecar.has_display", return_value=display
+                "backend.host.desktop.electron_sidecar.has_display", return_value=display
             ),
             patch(
-                "backend.services.electron_sidecar.resolve_electron_launch",
+                "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=launch,
             ),
         ):
@@ -689,7 +689,7 @@ def _hung_proc(lines: list[bytes]) -> MagicMock:
 async def _spawn(proc: MagicMock) -> None:
     with (
         patch(
-            "backend.services.electron_sidecar.resolve_electron_launch",
+            "backend.host.desktop.electron_sidecar.resolve_electron_launch",
             return_value=("electron.exe", ["main.js"]),
         ),
         patch("asyncio.create_subprocess_exec", new=AsyncMock(return_value=proc)),
@@ -720,7 +720,7 @@ class TestWindowReadyWatchdog:
             if task is not None:
                 task.cancel()
         electron_sidecar._proc = None
-        caplog.set_level(logging.ERROR, logger="backend.services.electron_sidecar")
+        caplog.set_level(logging.ERROR, logger="backend.host.desktop.electron_sidecar")
         await _spawn(_hung_proc([b"boot\n"]))
         assert electron_sidecar._window_task is not None
         await electron_sidecar._window_task

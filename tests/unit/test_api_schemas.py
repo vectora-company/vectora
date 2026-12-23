@@ -12,36 +12,7 @@ import json
 
 import pytest
 
-from backend.api.schemas import (
-    ChatConfig,
-    CreateShareRequest,
-    CreateShareResponse,
-    CreateThreadRequest,
-    DeleteThreadRequest,
-    DoneEvent,
-    ErrorEvent,
-    GetHistoryRequest,
-    GetHistoryResponse,
-    GetThreadRequest,
-    GetToolsResponse,
-    HistoryMessage,
-    HITLEvent,
-    ListThreadsRequest,
-    ListThreadsResponse,
-    ModelSwitchedEvent,
-    NodeEvent,
-    ResumeChatRequest,
-    SharedThread,
-    StreamChatRequest,
-    Thread,
-    ThreadEvent,
-    TokenEvent,
-    ToolCallEvent,
-    ToolResultEvent,
-    ToolSchema,
-    UIMetricsEvent,
-    encode_event,
-)
+from backend.host.http.schemas import ChatConfig, CreateShareRequest, CreateShareResponse, CreateThreadRequest, DeleteThreadRequest, DoneEvent, ErrorEvent, GetHistoryRequest, GetHistoryResponse, GetThreadRequest, GetToolsResponse, HistoryMessage, HITLEvent, ListThreadsRequest, ListThreadsResponse, ModelSwitchedEvent, NodeEvent, ResumeChatRequest, SharedThread, StreamChatRequest, Thread, ThreadEvent, TokenEvent, ToolCallEvent, ToolResultEvent, ToolSchema, UIMetricsEvent, encode_event
 
 # ---------------------------------------------------------------------------
 # Request models
@@ -128,7 +99,7 @@ class TestEventModels:
         assert data["to_model"] == "google-genai:gemini-2.5-flash"
 
     def test_model_switched_in_type_map(self) -> None:
-        from backend.api.schemas import _TYPE_MAP
+        from backend.host.http.schemas import _TYPE_MAP
 
         assert _TYPE_MAP[ModelSwitchedEvent] == "model_switched"
 

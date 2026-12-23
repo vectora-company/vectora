@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.cli import eval as eval_cli
-from backend.evaluation import installed
+from backend.host.cli import eval as eval_cli
+from backend.core.evaluation import installed
 
 
 def _python_app(monkeypatch: pytest.MonkeyPatch, script: Path) -> None:

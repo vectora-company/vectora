@@ -11,8 +11,8 @@ from typing import Any, cast
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers import distribution
-from backend.services.distribution_channels import CHANNELS
+from backend.onboarding.http.handlers import distribution
+from backend.onboarding.distribution_channels import CHANNELS
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILDER = (ROOT / "frontend/electron/electron-builder.yml").read_text(encoding="utf-8")

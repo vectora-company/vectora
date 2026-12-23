@@ -16,9 +16,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from playwright.async_api import Browser, Page, Route, async_playwright
 
-from backend.browser import session as browser_session
-from backend.services.policy_compiler import PolicySnapshot
-from backend.vtypes.contracts import JsonObject
+from backend.workbenches.browser import session as browser_session
+from backend.tools.policy_compiler import PolicySnapshot
+from backend.core.types.contracts import JsonObject
 
 type _RouteHandler = Callable[..., Awaitable[None]]
 
@@ -349,7 +349,7 @@ async def test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(
 ) -> None:
     """A última aba é reaproveitada, então seus guards não podem sobreviver ao
     reset; se o reset falhar, a aba continua na sessão e mantém todos os guards."""
-    from backend.tools import browser as browser_tools
+    from backend.workbenches.browser.tools import browser as browser_tools
 
     unroutes: list[tuple[str, _RouteHandler]] = []
     released: list[SimpleNamespace] = []
@@ -508,7 +508,7 @@ async def test_pagina_sem_sessao_cdp_nao_instala_guarda() -> None:
 async def test_navigation_guard_instala_e_libera_a_guarda_de_redirect(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.tools import browser as browser_tools
+    from backend.workbenches.browser.tools import browser as browser_tools
 
     cdp = _FakeCdp()
     routed: list[str] = []

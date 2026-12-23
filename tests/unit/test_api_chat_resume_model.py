@@ -18,15 +18,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import HTTPException
 
-from backend.api.schemas import ChatConfig, ResumeChatRequest, StreamChatRequest
-from backend.engine.conversation_loop import LoopResult
-from backend.services.agent_factory import NativeAgent
+from backend.host.http.schemas import ChatConfig, ResumeChatRequest, StreamChatRequest
+from backend.chat.loop.conversation_loop import LoopResult
+from backend.chat.agent_factory import NativeAgent
 from backend.tools.registry import ToolRegistry
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 def test_usage_token_count_excludes_non_integer_values() -> None:
-    from backend.api.handlers.chat import _usage_token_count
+    from backend.chat.http.handlers.chat import _usage_token_count
 
     assert _usage_token_count({"input_tokens": 12}, "input_tokens") == 12
     assert _usage_token_count({"cost_usd": 0.25}, "cost_usd") is None
@@ -69,7 +69,7 @@ class TestResumeChatUsesSameNativeAgentAsStreamChat:
         self,
     ) -> None:
         """O resume não pode voltar a ``ask`` nem perder o PTY após restart."""
-        import backend.api.handlers.chat as chat_mod
+        import backend.chat.http.handlers.chat as chat_mod
 
         thread_id = "thread-persisted-hitl"
         chat_mod._thread_permission_mode.pop(thread_id, None)
@@ -122,60 +122,60 @@ class TestResumeChatUsesSameNativeAgentAsStreamChat:
         with ExitStack() as stack:
             stack.enter_context(
                 patch(
-                    "backend.services.agent_factory.get_native_agent",
+                    "backend.chat.agent_factory.get_native_agent",
                     new=AsyncMock(side_effect=_fake_get_native_agent),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.services.agent_factory.get_session_store",
+                    "backend.chat.agent_factory.get_session_store",
                     new=AsyncMock(return_value=session_store),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.services.agent_factory.get_approval_gate",
+                    "backend.chat.agent_factory.get_approval_gate",
                     new=AsyncMock(return_value=AsyncMock()),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.services.agent_factory.get_store",
+                    "backend.chat.agent_factory.get_store",
                     new=AsyncMock(return_value=None),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.chat.run_conversation",
+                    "backend.chat.http.handlers.chat.run_conversation",
                     new=run_conversation_mock,
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.chat.resume_conversation",
+                    "backend.chat.http.handlers.chat.resume_conversation",
                     new=AsyncMock(return_value=True),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     new=AsyncMock(),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._assert_owns_thread",
+                    "backend.conversations.http.handlers.threads._assert_owns_thread",
                     new=AsyncMock(),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace.workspace_registry",
+                    "backend.files.workspace.workspace.workspace_registry",
                     _mock_registry("ws-resume-test"),
                 )
             )
 
-            import backend.api.handlers.chat as chat_mod
+            import backend.chat.http.handlers.chat as chat_mod
 
             http_request = MagicMock()
             http_request.state = MagicMock(user=None)
@@ -237,36 +237,36 @@ class TestResumeChatUsesSameNativeAgentAsStreamChat:
         with ExitStack() as stack:
             stack.enter_context(
                 patch(
-                    "backend.services.agent_factory.get_native_agent",
+                    "backend.chat.agent_factory.get_native_agent",
                     new=AsyncMock(side_effect=_fake_get_native_agent),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.services.agent_factory.get_session_store",
+                    "backend.chat.agent_factory.get_session_store",
                     new=AsyncMock(return_value=session_store),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.services.agent_factory.get_approval_gate",
+                    "backend.chat.agent_factory.get_approval_gate",
                     new=AsyncMock(return_value=AsyncMock()),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.services.agent_factory.get_store",
+                    "backend.chat.agent_factory.get_store",
                     new=AsyncMock(return_value=None),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._assert_owns_thread",
+                    "backend.conversations.http.handlers.threads._assert_owns_thread",
                     new=AsyncMock(),
                 )
             )
 
-            import backend.api.handlers.chat as chat_mod
+            import backend.chat.http.handlers.chat as chat_mod
 
             http_request = MagicMock()
             http_request.state = MagicMock(user=None)

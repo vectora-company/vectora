@@ -14,7 +14,7 @@ import json
 import logging
 
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 

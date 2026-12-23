@@ -27,29 +27,25 @@ from zoneinfo import ZoneInfo
 
 from croniter import croniter
 
-from backend.engine.conversation_loop import (
-    LoopConfig,
-    resume_conversation,
-    run_conversation,
-)
-from backend.engine.goal_mode import resume_goal, run_goal
-from backend.engine.hitl import should_require_approval
-from backend.llm.fallback_chat_client import FallbackChatClient
-from backend.vtypes.context import ctx_from_config
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.message import MessageRole, text_message
-from backend.vtypes.sql import SqlRow, SqlValue, optional_text
+from backend.chat.loop.conversation_loop import LoopConfig, resume_conversation, run_conversation
+from backend.chat.loop.goal_mode import resume_goal, run_goal
+from backend.chat.hitl.hitl import should_require_approval
+from backend.providers.fallback_chat_client import FallbackChatClient
+from backend.chat.types.context import ctx_from_config
+from backend.core.types.contracts import JsonObject
+from backend.conversations.types.message import MessageRole, text_message
+from backend.storage.types.sql import SqlRow, SqlValue, optional_text
 
 if TYPE_CHECKING:
     import aiosqlite
 
-    from backend.agents.souls import Soul
-    from backend.engine.hitl import ApprovalGate
-    from backend.llm.base import ChatClient
-    from backend.persistence.native.session_store import SessionStore
+    from backend.chat.agents.souls import Soul
+    from backend.chat.hitl.hitl import ApprovalGate
+    from backend.providers.base import ChatClient
+    from backend.storage.persistence.native.session_store import SessionStore
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolRegistry
-    from backend.vtypes.persistence import PendingApprovalRecord
+    from backend.storage.types.persistence import PendingApprovalRecord
 
 logger = logging.getLogger(__name__)
 
@@ -281,7 +277,7 @@ def _user_tzinfo() -> tzinfo:
     subir, e o aviso deixa o problema visível no log.
     """
     try:
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         tz_name = runtime_settings.user_timezone
     except Exception:
@@ -968,8 +964,8 @@ def _soul_tool_registry(soul: Soul, user_id: str | None) -> ToolRegistry:
     ``list_terminals``) que só é registrado por um módulo de tool nunca
     importado neste caminho de execução (agendamento roda fora do fluxo de
     ``get_native_agent``, que é quem normalmente garante isso)."""
-    import backend.nodes.tools  # import registra todo @vtool no TOOL_REGISTRY
-    from backend.rbac import tool_policy
+    import backend.tools.nodes.tools  # import registra todo @vtool no TOOL_REGISTRY
+    from backend.tools import tool_policy
     from backend.tools.registry import TOOL_REGISTRY, ToolRegistry
 
     disabled = tool_policy.effective_disabled(user_id)
@@ -989,7 +985,7 @@ def _emit_run_event(
 ) -> None:
     """Emite o estado da run no canal SSE de webhooks (consumido pelo painel)."""
     try:
-        from backend.api.handlers.webhooks import _emit_sse_event
+        from backend.integrations.http.handlers.webhooks import _emit_sse_event
 
         _emit_sse_event(
             provider="background",
@@ -1023,7 +1019,7 @@ async def _worktree_workspace_id(workspace_id: str, task_id: str) -> str:
     plano — é aqui que o isolamento é necessário.
     """
     from backend.scheduling.delegate import create_task_worktree
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     worktree_path = await create_task_worktree(workspace_id, task_id)
     ws = workspace_registry.get_or_create(worktree_path)
@@ -1068,10 +1064,7 @@ async def run_task(  # noqa: PLR0911
     o `run_thread_id` em sucesso, ou None em erro.
     """
     if task.trigger_config.get("dag_execution_id"):
-        from backend.scheduling.dag_runner import (
-            cancel_stage_from_task,
-            execution_cancelling_for_task,
-        )
+        from backend.scheduling.dag_runner import cancel_stage_from_task, execution_cancelling_for_task
 
         if await execution_cancelling_for_task(task.trigger_config):
             await cancel_stage_from_task(
@@ -1129,8 +1122,8 @@ async def run_task(  # noqa: PLR0911
     _watchdog_task = asyncio.create_task(_heartbeat_watchdog(task.id, run_id))
 
     try:
-        from backend.services import agent_factory
-        from backend.tools.subagent_delegate import SubagentDeps
+        from backend.chat import agent_factory
+        from backend.chat.subagents.tools import SubagentDeps
 
         prompt = task.instruction
         model_override: str | None = None
@@ -1141,7 +1134,7 @@ async def run_task(  # noqa: PLR0911
             # DB indisponível) degrada pro comportamento padrão da task,
             # nunca derruba a run.
             try:
-                from backend.services.agent_profiles import get_profile
+                from backend.identity.agent_profiles import get_profile
 
                 profile = await get_profile(task.agent_profile_id)
                 if profile is not None:
@@ -1192,7 +1185,7 @@ async def run_task(  # noqa: PLR0911
 
         subagent_type = task.trigger_config.get("subagent_type")
         if subagent_type:
-            from backend.agents.souls import SOUL_CATALOG
+            from backend.chat.agents.souls import SOUL_CATALOG
 
             # Agendamento de SOUL específica — usa um worktree isolado quando
             # a SOUL edita filesystem/git e a task tem workspace (evita
@@ -1286,10 +1279,7 @@ async def run_task(  # noqa: PLR0911
             stopped_reason = result.stopped_reason
             final_message = result.final_message
 
-        from backend.api.handlers.threads import (
-            _increment_message_count,
-            _upsert_session,
-        )
+        from backend.conversations.http.handlers.threads import _increment_message_count, _upsert_session
 
         if task.kind == "goal":
             label = "Objetivo"
@@ -1357,7 +1347,7 @@ async def run_task(  # noqa: PLR0911
         try:
             from backend.scheduling.budget import estimate_cost_cents, record_run_cost
             from backend.scheduling.liveness import classify_liveness
-            from backend.workspace.runtime_settings import runtime_settings
+            from backend.settings.workspace.runtime_settings import runtime_settings
 
             resolved_model = model_override or (
                 f"{runtime_settings.active_provider.replace('-', '_')}:"
@@ -1672,10 +1662,7 @@ async def resume_background_run(  # noqa: PLR0911
     if task is None or not run_thread_id:
         return None
     if task.trigger_config.get("dag_execution_id"):
-        from backend.scheduling.dag_runner import (
-            cancel_stage_from_task,
-            execution_cancelling_for_task,
-        )
+        from backend.scheduling.dag_runner import cancel_stage_from_task, execution_cancelling_for_task
 
         if await execution_cancelling_for_task(task.trigger_config):
             await _finish_run(
@@ -1698,8 +1685,8 @@ async def resume_background_run(  # noqa: PLR0911
     try:
         watchdog_task = asyncio.create_task(_heartbeat_watchdog(task.id, run_id))
 
-        from backend.services import agent_factory
-        from backend.tools.subagent_delegate import SubagentDeps
+        from backend.chat import agent_factory
+        from backend.chat.subagents.tools import SubagentDeps
 
         if decision == "approve":
             resume_decision = "approve"
@@ -1726,7 +1713,7 @@ async def resume_background_run(  # noqa: PLR0911
 
         subagent_type = task.trigger_config.get("subagent_type")
         if subagent_type:
-            from backend.agents.souls import SOUL_CATALOG
+            from backend.chat.agents.souls import SOUL_CATALOG
 
             soul = SOUL_CATALOG.get(subagent_type)
             if soul is None:
@@ -1872,7 +1859,7 @@ async def report_to_parent_session(
     if not task.session_id or task.session_id == run_thread_id:
         return False
     try:
-        from backend.services import agent_factory
+        from backend.chat import agent_factory
 
         session_store = await agent_factory.get_session_store()
         text = (
@@ -2315,10 +2302,7 @@ class BackgroundScheduler:
         # Claims expirados voltam pra `ready` antes de qualquer disparo:
         # worker que morreu sem liberar deixaria o card preso em `running`.
         try:
-            from backend.scheduling.kanban import (
-                recompute_ready,
-                release_stale_claims,
-            )
+            from backend.scheduling.kanban import recompute_ready, release_stale_claims
 
             await release_stale_claims()
             await recompute_ready()

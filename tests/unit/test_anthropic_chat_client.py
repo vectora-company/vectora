@@ -12,17 +12,11 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.anthropic.chat_client import AnthropicChatClient
-from backend.llm.anthropic.client import AnthropicClient, AnthropicResponseError
+from backend.providers.anthropic.chat_client import AnthropicChatClient
+from backend.providers.anthropic.client import AnthropicClient, AnthropicResponseError
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import (
-    ContentBlock,
-    MessageRole,
-    ToolCall,
-    VMessage,
-    text_message,
-)
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage, text_message
 from tests.json_values import as_container, as_list, as_object, dig
 
 
@@ -408,7 +402,7 @@ class TestPromptCache:
     def test_marks_tools_system_and_last_messages(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.llm.anthropic.chat_client import _with_prompt_cache
+        from backend.providers.anthropic.chat_client import _with_prompt_cache
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "prompt_cache_enabled", True)
@@ -435,7 +429,7 @@ class TestPromptCache:
     def test_disabled_does_not_change_body(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.llm.anthropic.chat_client import _with_prompt_cache
+        from backend.providers.anthropic.chat_client import _with_prompt_cache
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "prompt_cache_enabled", False)
@@ -451,7 +445,7 @@ class TestPromptCache:
 
 
 def test_anthropic_usage_sums_cache_and_exposes_cache_read() -> None:
-    from backend.llm.anthropic.chat_client import _usage_metadata
+    from backend.providers.anthropic.chat_client import _usage_metadata
 
     uso = _usage_metadata(
         {

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.persistence.native.schema import setup_sqlite_session_schema
-from backend.persistence.native.session_store import SessionStore
+from backend.storage.persistence.native.schema import setup_sqlite_session_schema
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 
 

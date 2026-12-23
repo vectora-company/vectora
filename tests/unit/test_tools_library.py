@@ -14,16 +14,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from backend.tools.context import ToolContext
-from backend.tools.library import (
-    delete_skill,
-    install_mcp_from_registry,
-    install_memory_bucket,
-    install_skill_from_catalog,
-    publish_memory_bucket_tool,
-    save_mcp_env_var,
-    uninstall_mcp,
-    verify_skill,
-)
+from backend.workbenches.library.tools.library import delete_skill, install_mcp_from_registry, install_memory_bucket, install_skill_from_catalog, publish_memory_bucket_tool, save_mcp_env_var, uninstall_mcp, verify_skill
 
 
 def _ctx(user_id: str = "local") -> ToolContext:
@@ -39,7 +30,7 @@ def _ctx(user_id: str = "local") -> ToolContext:
 async def test_install_mcp_from_registry_installs_connector_without_env_vars(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     connector = mcp_marketplace.MCPConnector(
         id="filesystem",
@@ -71,7 +62,7 @@ async def test_install_mcp_from_registry_installs_connector_without_env_vars(
 async def test_install_mcp_from_registry_missing_env_vars_does_not_install(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     connector = mcp_marketplace.MCPConnector(
         id="brave-search",
@@ -100,7 +91,7 @@ async def test_install_mcp_from_registry_missing_env_vars_does_not_install(
 async def test_install_mcp_from_registry_unknown_connector_returns_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     monkeypatch.setattr(mcp_marketplace, "list_registry", AsyncMock(return_value=[]))
 
@@ -120,8 +111,8 @@ async def test_install_mcp_from_registry_unknown_connector_returns_error(
 async def test_install_skill_from_catalog_installs_skill(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import registry_client
-    from backend.workspace import skills as skills_mod
+    from backend.mcp import registry_client
+    from backend.mcp.skills import skills as skills_mod
 
     monkeypatch.setattr(
         registry_client,
@@ -155,7 +146,7 @@ async def test_install_skill_from_catalog_installs_skill(
 async def test_install_skill_from_catalog_unknown_skill_returns_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import registry_client
+    from backend.mcp import registry_client
 
     monkeypatch.setattr(registry_client, "fetch_catalog", AsyncMock(return_value=[]))
 
@@ -175,7 +166,7 @@ async def test_install_skill_from_catalog_unknown_skill_returns_error(
 async def test_install_memory_bucket_installs_collection(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import memory_buckets
+    from backend.memory import memory_buckets
 
     monkeypatch.setattr(
         memory_buckets,
@@ -192,7 +183,7 @@ async def test_install_memory_bucket_installs_collection(
 async def test_install_memory_bucket_error_returns_status_error_not_raised(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import memory_buckets
+    from backend.memory import memory_buckets
 
     async def _boom(bucket_id: str) -> str:
         raise memory_buckets.MemoryBucketsError("embed_model incompatível")
@@ -212,7 +203,7 @@ async def test_install_memory_bucket_error_returns_status_error_not_raised(
 
 @pytest.mark.asyncio
 async def test_uninstall_mcp_removes_connector(monkeypatch: pytest.MonkeyPatch) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     monkeypatch.setattr(
         mcp_marketplace,
@@ -229,7 +220,7 @@ async def test_uninstall_mcp_removes_connector(monkeypatch: pytest.MonkeyPatch) 
 async def test_uninstall_mcp_not_installed_returns_not_found(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     monkeypatch.setattr(
         mcp_marketplace,
@@ -251,7 +242,7 @@ async def test_uninstall_mcp_not_installed_returns_not_found(
 async def test_delete_skill_removes_installed_skill(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.workspace import skills as skills_mod
+    from backend.mcp.skills import skills as skills_mod
 
     monkeypatch.setattr(skills_mod, "remove_skill", lambda user_id, skill_id: True)
 
@@ -264,7 +255,7 @@ async def test_delete_skill_removes_installed_skill(
 async def test_delete_skill_unknown_skill_returns_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.workspace import skills as skills_mod
+    from backend.mcp.skills import skills as skills_mod
 
     monkeypatch.setattr(skills_mod, "remove_skill", lambda user_id, skill_id: False)
 
@@ -282,7 +273,7 @@ async def test_delete_skill_unknown_skill_returns_error(
 async def test_verify_skill_revalidates_and_returns_status(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.workspace import skills as skills_mod
+    from backend.mcp.skills import skills as skills_mod
 
     monkeypatch.setattr(
         skills_mod,
@@ -299,7 +290,7 @@ async def test_verify_skill_revalidates_and_returns_status(
 async def test_verify_skill_propagates_internal_error_as_typed_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.workspace import skills as skills_mod
+    from backend.mcp.skills import skills as skills_mod
 
     def _boom(user_id: str, skill_id: str) -> NoReturn:
         raise FileNotFoundError("SKILL.md ausente")
@@ -320,8 +311,8 @@ async def test_verify_skill_propagates_internal_error_as_typed_error(
 async def test_publish_memory_bucket_tool_publishes_with_token(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import license as license_service
-    from backend.services import memory_buckets
+    from backend.onboarding import license as license_service
+    from backend.memory import memory_buckets
 
     monkeypatch.setattr(license_service, "_get_token", lambda: "tok-123")
     publish = AsyncMock(return_value="remote-bucket-1")
@@ -359,8 +350,8 @@ async def test_publish_memory_bucket_tool_publishes_with_token(
 async def test_publish_memory_bucket_tool_no_token_returns_error_without_publishing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services import license as license_service
-    from backend.services import memory_buckets
+    from backend.onboarding import license as license_service
+    from backend.memory import memory_buckets
 
     monkeypatch.setattr(license_service, "_get_token", lambda: None)
     publish_spy = AsyncMock()
@@ -388,7 +379,7 @@ async def test_publish_memory_bucket_tool_no_token_returns_error_without_publish
 async def test_save_mcp_env_var_persists_override(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.rbac import auth as auth_svc
+    from backend.auth.rbac import auth as auth_svc
 
     set_spy = AsyncMock()
     monkeypatch.setattr(auth_svc, "set_env_override", set_spy)
@@ -414,7 +405,7 @@ async def test_save_mcp_env_var_persists_override(
 async def test_save_mcp_env_var_internal_error_returns_typed_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.rbac import auth as auth_svc
+    from backend.auth.rbac import auth as auth_svc
 
     async def _boom(user_id: str, key: str, value: str) -> NoReturn:
         raise RuntimeError("banco indisponível")

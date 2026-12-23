@@ -10,14 +10,14 @@ from typing import cast
 
 import pytest
 
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 def test_apply_model_change_updates_nine_router_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from backend.settings import settings
-    from backend.workspace import runtime_settings as runtime_module
+    from backend.settings.workspace import runtime_settings as runtime_module
 
     monkeypatch.setattr(
         runtime_module.runtime_settings,
@@ -245,7 +245,7 @@ class TestPersistence:
 
         rs._conn = cast("sqlite3.Connection", LockedOnce(delegate))
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.time.sleep", lambda _: None
+            "backend.settings.workspace.runtime_settings.time.sleep", lambda _: None
         )
 
         rs.set("transitorio", "ok")
@@ -389,7 +389,7 @@ class TestRagSettings:
         assert s["rerank_model"] == "cohere:rerank-v4"
 
     def test_persists_across_reload(self, tmp_settings_path: Path) -> None:
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         rs1 = RuntimeSettings(path=tmp_settings_path)
         rs1.set_rag_settings(reranker_top_k=20, ingest_file_types=["code"])
@@ -522,7 +522,7 @@ class TestFrontendPrefs:
         assert rs.get_frontend_prefs("u2") == {"theme": "light"}
 
     def test_persiste_apos_reload(self, tmp_settings_path: Path) -> None:
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         rs1 = RuntimeSettings(path=tmp_settings_path)
         rs1.set_frontend_prefs("u1", {"selectedModel": "google-genai:gemini-2.5-flash"})

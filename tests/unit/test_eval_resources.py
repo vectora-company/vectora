@@ -9,7 +9,7 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from backend.evaluation.resources import ProcessTreeResourceSampler
+from backend.core.evaluation.resources import ProcessTreeResourceSampler
 
 
 def test_sampler_correlates_process_metrics_without_inventing_gpu_values() -> None:

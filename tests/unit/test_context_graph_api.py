@@ -17,8 +17,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.api.handlers.context_graph import StatusResponse
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.memory.http.handlers.context_graph import StatusResponse
+from backend.core.types.contracts import JsonObject, JsonValue
 
 # ---------------------------------------------------------------------------
 # Fixture helpers
@@ -62,18 +62,18 @@ def _fake_request(user_id: str = "u1") -> MagicMock:
 
 class TestGraphDir:
     def test_workspace_not_found_returns_none(self) -> None:
-        from backend.api.handlers.context_graph import _graph_dir
+        from backend.memory.http.handlers.context_graph import _graph_dir
 
         registry = MagicMock()
         registry.get = MagicMock(return_value=None)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             assert _graph_dir("nonexistent") is None
 
     def test_workspace_found_returns_expected_path(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import _graph_dir
+        from backend.memory.http.handlers.context_graph import _graph_dir
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             result = _graph_dir("ws1")
         assert result == tmp_path / ".vectora" / "context-graph"
 
@@ -85,14 +85,14 @@ class TestGraphDir:
 
 class TestReadStatusFile:
     def test_returns_none_when_file_absent(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import _read_status_file
+        from backend.memory.http.handlers.context_graph import _read_status_file
 
         graph_dir = tmp_path / ".vectora" / "context-graph"
         graph_dir.mkdir(parents=True)
         assert _read_status_file(graph_dir) is None
 
     def test_reads_done_status_with_counts(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import _read_status_file
+        from backend.memory.http.handlers.context_graph import _read_status_file
 
         graph_dir = tmp_path / ".vectora" / "context-graph"
         graph_dir.mkdir(parents=True)
@@ -104,7 +104,7 @@ class TestReadStatusFile:
         assert s.edge_count == 12
 
     def test_reads_running_status(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import _read_status_file
+        from backend.memory.http.handlers.context_graph import _read_status_file
 
         graph_dir = tmp_path / ".vectora" / "context-graph"
         graph_dir.mkdir(parents=True)
@@ -114,7 +114,7 @@ class TestReadStatusFile:
         assert s.status == "running"
 
     def test_reads_error_status(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import _read_status_file
+        from backend.memory.http.handlers.context_graph import _read_status_file
 
         graph_dir = tmp_path / ".vectora" / "context-graph"
         graph_dir.mkdir(parents=True)
@@ -125,7 +125,7 @@ class TestReadStatusFile:
         assert "Pipeline falhou" in (s.error or "")
 
     def test_reads_running_with_step_info(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import _read_status_file
+        from backend.memory.http.handlers.context_graph import _read_status_file
 
         graph_dir = tmp_path / ".vectora" / "context-graph"
         graph_dir.mkdir(parents=True)
@@ -158,20 +158,20 @@ class TestRequireGraphJson:
     def test_raises_404_when_file_missing(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import _require_graph_json
+        from backend.memory.http.handlers.context_graph import _require_graph_json
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as exc:
                 _require_graph_json("ws1")
         assert exc.value.status_code == 404
 
     def test_returns_parsed_data(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import _require_graph_json
+        from backend.memory.http.handlers.context_graph import _require_graph_json
 
         _write_graph(tmp_path, {"nodes": [{"id": "x"}], "edges": []})
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             data = _require_graph_json("ws1")
         assert as_object(as_list(data["nodes"])[0])["id"] == "x"
 
@@ -184,15 +184,15 @@ class TestRequireGraphJson:
 class TestGetStatus:
     @pytest.mark.asyncio
     async def test_running_from_status_file(self, tmp_path: Path) -> None:
-        from backend.api.handlers import context_graph as cg
-        from backend.api.handlers.context_graph import get_status
+        from backend.memory.http.handlers import context_graph as cg
+        from backend.memory.http.handlers.context_graph import get_status
 
         graph_dir = _write_graph(tmp_path, {})
         _write_status(graph_dir, "running")
         registry, _ = _make_registry(tmp_path)
         # Build ativo neste processo → status "running" é legítimo (não-órfão).
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             patch.dict(cg._active_builds, {"ws1": object()}, clear=False),
         ):
             s = await get_status(_fake_request(), "ws1")
@@ -203,14 +203,14 @@ class TestGetStatus:
         self, tmp_path: Path
     ) -> None:
         # Status "running" no disco mas sem task ativa (processo morreu) → órfão.
-        from backend.api.handlers import context_graph as cg
-        from backend.api.handlers.context_graph import get_status
+        from backend.memory.http.handlers import context_graph as cg
+        from backend.memory.http.handlers.context_graph import get_status
 
         graph_dir = _write_graph(tmp_path, {})
         _write_status(graph_dir, "running")
         registry, _ = _make_registry(tmp_path)
         cg._active_builds.pop("ws1", None)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             s = await get_status(_fake_request(), "ws1")
         assert s.status == "not_built"
 
@@ -219,38 +219,38 @@ class TestGetStatus:
         self, tmp_path: Path
     ) -> None:
         # Órfão mas com checkpoint AST → oferece resume (paused), não do zero.
-        from backend.api.handlers import context_graph as cg
-        from backend.api.handlers.context_graph import get_status
+        from backend.memory.http.handlers import context_graph as cg
+        from backend.memory.http.handlers.context_graph import get_status
 
         graph_dir = _write_graph(tmp_path, {})
         _write_status(graph_dir, "running")
         (graph_dir / "checkpoint_ast.json").write_text("{}", encoding="utf-8")
         registry, _ = _make_registry(tmp_path)
         cg._active_builds.pop("ws1", None)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             s = await get_status(_fake_request(), "ws1")
         assert s.status == "paused"
 
     @pytest.mark.asyncio
     async def test_error_from_status_file(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import get_status
+        from backend.memory.http.handlers.context_graph import get_status
 
         graph_dir = _write_graph(tmp_path, {})
         _write_status(graph_dir, "error", error="Pipeline falhou")
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             s = await get_status(_fake_request(), "ws1")
         assert s.status == "error"
         assert "Pipeline falhou" in (s.error or "")
 
     @pytest.mark.asyncio
     async def test_done_from_status_file(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import get_status
+        from backend.memory.http.handlers.context_graph import get_status
 
         graph_dir = _write_graph(tmp_path, {})
         _write_status(graph_dir, "done", node_count=10, edge_count=25)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             s = await get_status(_fake_request(), "ws1")
         assert s.status == "done"
         assert s.node_count == 10
@@ -260,20 +260,20 @@ class TestGetStatus:
     async def test_falls_back_to_graph_json_when_no_status_file(
         self, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.context_graph import get_status
+        from backend.memory.http.handlers.context_graph import get_status
 
         _write_graph(tmp_path, {"nodes": [{"id": "a"}], "edges": []})
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             s = await get_status(_fake_request(), "ws1")
         assert s.status == "done"
 
     @pytest.mark.asyncio
     async def test_not_built_when_no_files(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import get_status
+        from backend.memory.http.handlers.context_graph import get_status
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             s = await get_status(_fake_request(), "ws1")
         assert s.status == "not_built"
 
@@ -309,11 +309,11 @@ SAMPLE_DATA = {
 class TestPostQuery:
     @pytest.mark.asyncio
     async def test_matches_by_label(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import QueryRequest, post_query
+        from backend.memory.http.handlers.context_graph import QueryRequest, post_query
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             resp = await post_query(
                 _fake_request(), "ws1", QueryRequest(question="auth")
             )
@@ -322,11 +322,11 @@ class TestPostQuery:
 
     @pytest.mark.asyncio
     async def test_no_match_returns_empty(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import QueryRequest, post_query
+        from backend.memory.http.handlers.context_graph import QueryRequest, post_query
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             resp = await post_query(
                 _fake_request(), "ws1", QueryRequest(question="zzznothingmatches")
             )
@@ -334,11 +334,11 @@ class TestPostQuery:
 
     @pytest.mark.asyncio
     async def test_includes_neighborhood_edges(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import QueryRequest, post_query
+        from backend.memory.http.handlers.context_graph import QueryRequest, post_query
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             resp = await post_query(
                 _fake_request(), "ws1", QueryRequest(question="auth", top_k=5)
             )
@@ -353,11 +353,11 @@ class TestPostQuery:
 class TestPostExplain:
     @pytest.mark.asyncio
     async def test_returns_node_and_neighbors(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import ExplainRequest, post_explain
+        from backend.memory.http.handlers.context_graph import ExplainRequest, post_explain
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             resp = await post_explain(
                 _fake_request(), "ws1", ExplainRequest(node_id="n_auth")
             )
@@ -369,11 +369,11 @@ class TestPostExplain:
     async def test_raises_404_for_unknown_node(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import ExplainRequest, post_explain
+        from backend.memory.http.handlers.context_graph import ExplainRequest, post_explain
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as exc:
                 await post_explain(
                     _fake_request(), "ws1", ExplainRequest(node_id="ghost")
@@ -389,11 +389,11 @@ class TestPostExplain:
 class TestPostPath:
     @pytest.mark.asyncio
     async def test_returns_path_between_nodes(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import PathRequest, post_path
+        from backend.memory.http.handlers.context_graph import PathRequest, post_path
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             resp = await post_path(
                 _fake_request(), "ws1", PathRequest(source="n_auth", target="n_token")
             )
@@ -406,7 +406,7 @@ class TestPostPath:
     async def test_raises_404_when_no_path(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import PathRequest, post_path
+        from backend.memory.http.handlers.context_graph import PathRequest, post_path
 
         _write_graph(
             tmp_path,
@@ -419,7 +419,7 @@ class TestPostPath:
             },
         )
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as exc:
                 await post_path(
                     _fake_request(), "ws1", PathRequest(source="a", target="b")
@@ -430,11 +430,11 @@ class TestPostPath:
     async def test_raises_404_for_unknown_source(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import PathRequest, post_path
+        from backend.memory.http.handlers.context_graph import PathRequest, post_path
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as exc:
                 await post_path(
                     _fake_request(), "ws1", PathRequest(source="ghost", target="n_auth")
@@ -450,11 +450,11 @@ class TestPostPath:
 class TestPostAffected:
     @pytest.mark.asyncio
     async def test_seed_found_returns_answer(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import AffectedRequest, post_affected
+        from backend.memory.http.handlers.context_graph import AffectedRequest, post_affected
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             resp = await post_affected(
                 _fake_request(), "ws1", AffectedRequest(node_query="login")
             )
@@ -464,10 +464,10 @@ class TestPostAffected:
     async def test_no_graph_raises_404(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import AffectedRequest, post_affected
+        from backend.memory.http.handlers.context_graph import AffectedRequest, post_affected
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as exc:
                 await post_affected(
                     _fake_request(), "ws1", AffectedRequest(node_query="anything")
@@ -480,14 +480,14 @@ class TestPostCluster:
     async def test_returns_community_members_without_persisting_them(
         self, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.context_graph import post_cluster
+        from backend.memory.http.handlers.context_graph import post_cluster
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
         communities = {0: ["n_auth", "n_login"], 1: ["n_token"]}
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
-            patch("backend.context_graph.cluster.cluster", return_value=communities),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
+            patch("backend.memory.context_graph.cluster.cluster", return_value=communities),
         ):
             response = await post_cluster(_fake_request(), "ws1")
 
@@ -507,10 +507,7 @@ class TestPostResolveSymbol:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import (
-            SymbolResolutionRequest,
-            post_resolve_symbol,
-        )
+        from backend.memory.http.handlers.context_graph import SymbolResolutionRequest, post_resolve_symbol
 
         graph = {
             "nodes": [
@@ -532,7 +529,7 @@ class TestPostResolveSymbol:
         }
         _write_graph(tmp_path, graph)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             result = await post_resolve_symbol(
                 _fake_request(), "ws1", SymbolResolutionRequest(symbol="login")
             )
@@ -548,10 +545,7 @@ class TestPostResolveSymbol:
     async def test_requires_authentication_and_graph(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import (
-            SymbolResolutionRequest,
-            post_resolve_symbol,
-        )
+        from backend.memory.http.handlers.context_graph import SymbolResolutionRequest, post_resolve_symbol
 
         request = _fake_request()
         request.state.user = None
@@ -562,7 +556,7 @@ class TestPostResolveSymbol:
         assert exc.value.status_code == 401
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as missing:
                 await post_resolve_symbol(
                     _fake_request(), "ws1", SymbolResolutionRequest(symbol="login")
@@ -575,12 +569,12 @@ class TestPostResolveSymbol:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import post_cluster
+        from backend.memory.http.handlers.context_graph import post_cluster
 
         data = {"nodes": [{"id": str(i)} for i in range(10_001)], "links": []}
         _write_graph(tmp_path, data)
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as exc:
                 await post_cluster(_fake_request(), "ws1")
         assert exc.value.status_code == 413
@@ -589,11 +583,11 @@ class TestPostResolveSymbol:
     async def test_keeps_isolated_nodes_as_singleton_communities(
         self, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.context_graph import post_cluster
+        from backend.memory.http.handlers.context_graph import post_cluster
 
         _write_graph(tmp_path, {"nodes": [{"id": "n1"}, {"id": "n2"}], "links": []})
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             response = await post_cluster(_fake_request(), "ws1")
 
         assert [community.node_ids for community in response.communities] == [
@@ -605,14 +599,14 @@ class TestPostResolveSymbol:
     async def test_sanitizes_detector_failure(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import post_cluster
+        from backend.memory.http.handlers.context_graph import post_cluster
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             patch(
-                "backend.context_graph.cluster.cluster",
+                "backend.memory.context_graph.cluster.cluster",
                 side_effect=RuntimeError("private graph details"),
             ),
         ):
@@ -628,14 +622,14 @@ class TestPostResolveSymbol:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import post_cluster
-        from backend.context_graph import cluster_service
+        from backend.memory.http.handlers.context_graph import post_cluster
+        from backend.memory.context_graph import cluster_service
 
         _write_graph(tmp_path, SAMPLE_DATA)
         registry, _ = _make_registry(tmp_path)
         await cluster_service._cluster_semaphore.acquire()
         try:
-            with patch("backend.workspace.workspace.workspace_registry", registry):
+            with patch("backend.files.workspace.workspace.workspace_registry", registry):
                 with pytest.raises(HTTPException) as exc:
                     await post_cluster(_fake_request(), "ws1")
             assert exc.value.status_code == 429
@@ -646,10 +640,10 @@ class TestPostResolveSymbol:
     async def test_missing_graph_returns_404(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import post_cluster
+        from backend.memory.http.handlers.context_graph import post_cluster
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as exc:
                 await post_cluster(_fake_request(), "ws1")
         assert exc.value.status_code == 404
@@ -663,15 +657,15 @@ class TestPostResolveSymbol:
 class TestPostBuild:
     @pytest.mark.asyncio
     async def test_enfileira_build_e_retorna_queued(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import BuildRequest, post_build
+        from backend.memory.http.handlers.context_graph import BuildRequest, post_build
 
         registry, _ = _make_registry(tmp_path)
         mock_task = MagicMock()
         mock_task.add_done_callback = MagicMock()
 
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with patch(
-                "backend.api.handlers.context_graph.asyncio.create_task",
+                "backend.memory.http.handlers.context_graph.asyncio.create_task",
                 return_value=mock_task,
             ):
                 resp = await post_build(_fake_request(), "ws1", BuildRequest())
@@ -681,14 +675,14 @@ class TestPostBuild:
 
     @pytest.mark.asyncio
     async def test_build_ja_em_andamento_retorna_running(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import BuildRequest, post_build
+        from backend.memory.http.handlers.context_graph import BuildRequest, post_build
 
         graph_dir = tmp_path / ".vectora" / "context-graph"
         graph_dir.mkdir(parents=True)
         _write_status(graph_dir, "running")
         registry, _ = _make_registry(tmp_path)
 
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             resp = await post_build(_fake_request(), "ws1", BuildRequest())
 
         assert resp.status == "running"
@@ -697,11 +691,11 @@ class TestPostBuild:
     async def test_workspace_nao_encontrado_levanta_404(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import BuildRequest, post_build
+        from backend.memory.http.handlers.context_graph import BuildRequest, post_build
 
         registry = MagicMock()
         registry.get = MagicMock(return_value=None)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with pytest.raises(HTTPException) as exc:
                 await post_build(_fake_request(), "ws_miss", BuildRequest())
 
@@ -710,7 +704,7 @@ class TestPostBuild:
     @pytest.mark.asyncio
     async def test_resume_repassa_flag_ao_pipeline(self, tmp_path: Path) -> None:
         """resume=True no BuildRequest deve chegar ao build_workspace_graph via _run_build."""
-        from backend.api.handlers.context_graph import BuildRequest, _run_build
+        from backend.memory.http.handlers.context_graph import BuildRequest, _run_build
 
         registry, _ = _make_registry(tmp_path)
 
@@ -719,9 +713,9 @@ class TestPostBuild:
 
         mock_pipeline = AsyncMock(side_effect=pipeline_ok)
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             patch(
-                "backend.context_graph.pipeline.build_workspace_graph",
+                "backend.memory.context_graph.pipeline.build_workspace_graph",
                 new=mock_pipeline,
             ),
         ):
@@ -734,7 +728,7 @@ class TestPostBuild:
     @pytest.mark.asyncio
     async def test_file_types_repassa_ao_pipeline(self, tmp_path: Path) -> None:
         # file_types do BuildRequest deve chegar ao pipeline (None quando vazio).
-        from backend.api.handlers.context_graph import BuildRequest, _run_build
+        from backend.memory.http.handlers.context_graph import BuildRequest, _run_build
 
         registry, _ = _make_registry(tmp_path)
 
@@ -743,9 +737,9 @@ class TestPostBuild:
 
         mock_pipeline = AsyncMock(side_effect=pipeline_ok)
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             patch(
-                "backend.context_graph.pipeline.build_workspace_graph",
+                "backend.memory.context_graph.pipeline.build_workspace_graph",
                 new=mock_pipeline,
             ),
         ):
@@ -761,7 +755,7 @@ class TestPostBuild:
 class TestDeleteBuild:
     @pytest.mark.asyncio
     async def test_cancela_task_ativa(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import delete_build
+        from backend.memory.http.handlers.context_graph import delete_build
 
         graph_dir = tmp_path / ".vectora" / "context-graph"
         graph_dir.mkdir(parents=True)
@@ -772,9 +766,9 @@ class TestDeleteBuild:
         mock_task.cancel = MagicMock()
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with patch(
-                "backend.api.handlers.context_graph._active_builds", {"ws1": mock_task}
+                "backend.memory.http.handlers.context_graph._active_builds", {"ws1": mock_task}
             ):
                 await delete_build(_fake_request(), "ws1")
 
@@ -783,24 +777,24 @@ class TestDeleteBuild:
 
     @pytest.mark.asyncio
     async def test_sem_task_ativa_nao_falha(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import delete_build
+        from backend.memory.http.handlers.context_graph import delete_build
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             await delete_build(_fake_request(), "ws1")
 
     @pytest.mark.asyncio
     async def test_task_ja_concluida_nao_cancela(self, tmp_path: Path) -> None:
-        from backend.api.handlers.context_graph import delete_build
+        from backend.memory.http.handlers.context_graph import delete_build
 
         mock_task = MagicMock()
         mock_task.done = MagicMock(return_value=True)
         mock_task.cancel = MagicMock()
 
         registry, _ = _make_registry(tmp_path)
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             with patch(
-                "backend.api.handlers.context_graph._active_builds", {"ws1": mock_task}
+                "backend.memory.http.handlers.context_graph._active_builds", {"ws1": mock_task}
             ):
                 await delete_build(_fake_request(), "ws1")
 
@@ -816,24 +810,24 @@ class TestRunBuildStatus:
     async def _run(
         self, tmp_path: Path, side_effect: Callable[..., Awaitable[MagicMock]]
     ) -> StatusResponse | None:
-        from backend.api.handlers.context_graph import BuildRequest, _run_build
+        from backend.memory.http.handlers.context_graph import BuildRequest, _run_build
 
         registry, _ = _make_registry(tmp_path)
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             patch(
-                "backend.context_graph.pipeline.build_workspace_graph",
+                "backend.memory.context_graph.pipeline.build_workspace_graph",
                 side_effect=side_effect,
             ),
         ):
             await _run_build("ws1", BuildRequest())
-        from backend.api.handlers.context_graph import _read_status_file
+        from backend.memory.http.handlers.context_graph import _read_status_file
 
         return _read_status_file(tmp_path / ".vectora" / "context-graph")
 
     @pytest.mark.asyncio
     async def test_quota_exhausted_writes_paused(self, tmp_path: Path) -> None:
-        from backend.llm.provider_fallback import QuotaExhaustedError
+        from backend.providers.provider_fallback import QuotaExhaustedError
 
         async def boom[**P](*a: P.args, **k: P.kwargs) -> NoReturn:
             raise QuotaExhaustedError("todos os providers esgotaram a quota")
@@ -854,7 +848,7 @@ class TestRunBuildStatus:
 
     @pytest.mark.asyncio
     async def test_quota_not_classified_as_error(self, tmp_path: Path) -> None:
-        from backend.llm.provider_fallback import QuotaExhaustedError
+        from backend.providers.provider_fallback import QuotaExhaustedError
 
         async def boom[**P](*a: P.args, **k: P.kwargs) -> NoReturn:
             raise QuotaExhaustedError("quota")
@@ -898,8 +892,8 @@ class TestRunBuildStatus:
     ) -> None:
         """Ao pausar por quota, step/step_total do último on_progress devem
         aparecer no status paused (para o frontend mostrar x/y passos)."""
-        from backend.api.handlers.context_graph import BuildRequest, _run_build
-        from backend.llm.provider_fallback import QuotaExhaustedError
+        from backend.memory.http.handlers.context_graph import BuildRequest, _run_build
+        from backend.providers.provider_fallback import QuotaExhaustedError
 
         registry, _ = _make_registry(tmp_path)
 
@@ -913,15 +907,15 @@ class TestRunBuildStatus:
             raise QuotaExhaustedError("quota")
 
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             patch(
-                "backend.context_graph.pipeline.build_workspace_graph",
+                "backend.memory.context_graph.pipeline.build_workspace_graph",
                 side_effect=boom_after_progress,
             ),
         ):
             await _run_build("ws1", BuildRequest())
 
-        from backend.api.handlers.context_graph import _read_status_file
+        from backend.memory.http.handlers.context_graph import _read_status_file
 
         s = _read_status_file(tmp_path / ".vectora" / "context-graph")
         assert s is not None
@@ -933,7 +927,7 @@ class TestRunBuildStatus:
     @pytest.mark.asyncio
     async def test_paused_sem_on_progress_nao_tem_step(self, tmp_path: Path) -> None:
         """Se quota estoura antes de qualquer on_progress, step deve ser None."""
-        from backend.llm.provider_fallback import QuotaExhaustedError
+        from backend.providers.provider_fallback import QuotaExhaustedError
 
         async def boom_imediato[**P](*a: P.args, **k: P.kwargs) -> NoReturn:
             raise QuotaExhaustedError("quota imediata")
@@ -960,7 +954,7 @@ class TestCheckWorkspaceAccess:
     def test_raises_403_for_other_users_workspace(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import _check_workspace_access
+        from backend.memory.http.handlers.context_graph import _check_workspace_access
 
         ws = self._fake_owned_workspace("alice")
         registry = MagicMock()
@@ -969,14 +963,14 @@ class TestCheckWorkspaceAccess:
         req.state.user.role = "member"
 
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             pytest.raises(HTTPException) as exc,
         ):
             _check_workspace_access(req, "ws-1")
         assert exc.value.status_code == 403
 
     def test_allows_owner(self) -> None:
-        from backend.api.handlers.context_graph import _check_workspace_access
+        from backend.memory.http.handlers.context_graph import _check_workspace_access
 
         ws = self._fake_owned_workspace("alice")
         registry = MagicMock()
@@ -984,11 +978,11 @@ class TestCheckWorkspaceAccess:
         req = _fake_request(user_id="alice")
         req.state.user.role = "member"
 
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             _check_workspace_access(req, "ws-1")  # não levanta
 
     def test_allows_workspace_without_owner(self) -> None:
-        from backend.api.handlers.context_graph import _check_workspace_access
+        from backend.memory.http.handlers.context_graph import _check_workspace_access
 
         ws = self._fake_owned_workspace(None)
         registry = MagicMock()
@@ -996,11 +990,11 @@ class TestCheckWorkspaceAccess:
         req = _fake_request(user_id="bob")
         req.state.user.role = "member"
 
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             _check_workspace_access(req, "ws-1")  # não levanta — legado/sem dono
 
     def test_allows_root_regardless_of_owner(self) -> None:
-        from backend.api.handlers.context_graph import _check_workspace_access
+        from backend.memory.http.handlers.context_graph import _check_workspace_access
 
         ws = self._fake_owned_workspace("alice")
         registry = MagicMock()
@@ -1008,7 +1002,7 @@ class TestCheckWorkspaceAccess:
         req = _fake_request(user_id="bob")
         req.state.user.role = "root"
 
-        with patch("backend.workspace.workspace.workspace_registry", registry):
+        with patch("backend.files.workspace.workspace.workspace_registry", registry):
             _check_workspace_access(req, "ws-1")  # não levanta
 
 
@@ -1021,7 +1015,7 @@ class TestGraphExport:
         tmp_path: Path,
         export_format: Literal["graphml", "cypher", "canvas", "svg", "obsidian"],
     ) -> None:
-        from backend.api.handlers.context_graph import get_export
+        from backend.memory.http.handlers.context_graph import get_export
 
         graph_dir = _write_graph(
             tmp_path,
@@ -1044,8 +1038,8 @@ class TestGraphExport:
         )
         registry, _ = _make_registry(tmp_path)
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
-            patch("backend.context_graph.export.to_svg") as render_svg,
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
+            patch("backend.memory.context_graph.export.to_svg") as render_svg,
         ):
             render_svg.side_effect = lambda *_args, **_kwargs: Path(
                 _args[2]
@@ -1092,19 +1086,16 @@ class TestFalkorDBDestination:
     async def test_configuration_keeps_credentials_out_of_runtime_settings(
         self,
     ) -> None:
-        from backend.api.handlers.context_graph import (
-            FalkorDBConfigRequest,
-            put_falkordb_config,
-        )
+        from backend.memory.http.handlers.context_graph import FalkorDBConfigRequest, put_falkordb_config
 
         settings = MagicMock()
         provider = MagicMock()
         provider.set = AsyncMock()
         with (
-            patch("backend.workspace.runtime_settings.runtime_settings", settings),
-            patch("backend.secrets.get_secrets_provider", return_value=provider),
+            patch("backend.settings.workspace.runtime_settings.runtime_settings", settings),
+            patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
-                "backend.api.handlers.context_graph._validate_falkordb_destination",
+                "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
                 new=AsyncMock(return_value="203.0.113.8"),
             ),
         ):
@@ -1137,17 +1128,14 @@ class TestFalkorDBDestination:
     async def test_rejects_destination_before_saving_credentials(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import (
-            FalkorDBConfigRequest,
-            put_falkordb_config,
-        )
+        from backend.memory.http.handlers.context_graph import FalkorDBConfigRequest, put_falkordb_config
 
         provider = MagicMock()
         provider.set = AsyncMock()
         with (
-            patch("backend.secrets.get_secrets_provider", return_value=provider),
+            patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
-                "backend.api.handlers.context_graph._validate_falkordb_destination",
+                "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
                 new=AsyncMock(
                     side_effect=HTTPException(status_code=403, detail="bloqueado")
                 ),
@@ -1167,10 +1155,7 @@ class TestFalkorDBDestination:
     async def test_push_requires_explicit_confirmation(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import (
-            FalkorDBPushRequest,
-            push_graph_to_falkordb,
-        )
+        from backend.memory.http.handlers.context_graph import FalkorDBPushRequest, push_graph_to_falkordb
 
         with pytest.raises(HTTPException) as exc:
             await push_graph_to_falkordb(
@@ -1181,10 +1166,7 @@ class TestFalkorDBDestination:
     async def test_push_uses_validated_destination_and_returns_counts(
         self, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.context_graph import (
-            FalkorDBPushRequest,
-            push_graph_to_falkordb,
-        )
+        from backend.memory.http.handlers.context_graph import FalkorDBPushRequest, push_graph_to_falkordb
 
         settings = MagicMock()
         settings.get.return_value = {
@@ -1196,23 +1178,23 @@ class TestFalkorDBDestination:
         provider.get = AsyncMock(return_value="credential")
         _write_graph(tmp_path, {"nodes": [{"id": "a"}], "links": []})
         with (
-            patch("backend.workspace.runtime_settings.runtime_settings", settings),
-            patch("backend.secrets.get_secrets_provider", return_value=provider),
+            patch("backend.settings.workspace.runtime_settings.runtime_settings", settings),
+            patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
-                "backend.api.handlers.context_graph._validate_falkordb_destination",
+                "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
                 new=AsyncMock(return_value="203.0.113.8"),
             ),
             patch(
-                "backend.api.handlers.context_graph._require_graph_json",
+                "backend.memory.http.handlers.context_graph._require_graph_json",
                 return_value={"nodes": [{"id": "a"}], "links": []},
             ),
             patch(
-                "backend.api.handlers.context_graph._require_graph_dir",
+                "backend.memory.http.handlers.context_graph._require_graph_dir",
                 return_value=tmp_path / ".vectora" / "context-graph",
             ),
-            patch("backend.context_graph.build.build_from_json", return_value=object()),
+            patch("backend.memory.context_graph.build.build_from_json", return_value=object()),
             patch(
-                "backend.context_graph.export.push_to_falkordb",
+                "backend.memory.context_graph.export.push_to_falkordb",
                 return_value={"nodes": 1, "edges": 0},
             ) as push,
         ):
@@ -1229,10 +1211,7 @@ class TestFalkorDBDestination:
     async def test_push_fails_closed_when_vault_is_locked(self) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import (
-            FalkorDBPushRequest,
-            push_graph_to_falkordb,
-        )
+        from backend.memory.http.handlers.context_graph import FalkorDBPushRequest, push_graph_to_falkordb
 
         settings = MagicMock()
         settings.get.return_value = {
@@ -1243,13 +1222,13 @@ class TestFalkorDBDestination:
         provider = MagicMock()
         provider.get = AsyncMock(side_effect=RuntimeError("vault locked"))
         with (
-            patch("backend.workspace.runtime_settings.runtime_settings", settings),
-            patch("backend.secrets.get_secrets_provider", return_value=provider),
+            patch("backend.settings.workspace.runtime_settings.runtime_settings", settings),
+            patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
-                "backend.api.handlers.context_graph._validate_falkordb_destination",
+                "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
                 new=AsyncMock(return_value="203.0.113.8"),
             ),
-            patch("backend.api.handlers.context_graph._require_graph_json") as graph,
+            patch("backend.memory.http.handlers.context_graph._require_graph_json") as graph,
             pytest.raises(HTTPException) as exc,
         ):
             await push_graph_to_falkordb(
@@ -1265,10 +1244,7 @@ class TestFalkorDBDestination:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import (
-            FalkorDBPushRequest,
-            push_graph_to_falkordb,
-        )
+        from backend.memory.http.handlers.context_graph import FalkorDBPushRequest, push_graph_to_falkordb
 
         settings = MagicMock()
         settings.get.return_value = {
@@ -1280,23 +1256,23 @@ class TestFalkorDBDestination:
         provider.get = AsyncMock(side_effect=["operator", "remote-secret"])
         _write_graph(tmp_path, {"nodes": [{"id": "a"}], "links": []})
         with (
-            patch("backend.workspace.runtime_settings.runtime_settings", settings),
-            patch("backend.secrets.get_secrets_provider", return_value=provider),
+            patch("backend.settings.workspace.runtime_settings.runtime_settings", settings),
+            patch("backend.auth.secrets.get_secrets_provider", return_value=provider),
             patch(
-                "backend.api.handlers.context_graph._validate_falkordb_destination",
+                "backend.memory.http.handlers.context_graph._validate_falkordb_destination",
                 new=AsyncMock(return_value="203.0.113.8"),
             ),
             patch(
-                "backend.api.handlers.context_graph._require_graph_json",
+                "backend.memory.http.handlers.context_graph._require_graph_json",
                 return_value={"nodes": [{"id": "a"}], "links": []},
             ),
             patch(
-                "backend.api.handlers.context_graph._require_graph_dir",
+                "backend.memory.http.handlers.context_graph._require_graph_dir",
                 return_value=tmp_path / ".vectora" / "context-graph",
             ),
-            patch("backend.context_graph.build.build_from_json", return_value=object()),
+            patch("backend.memory.context_graph.build.build_from_json", return_value=object()),
             patch(
-                "backend.context_graph.export.push_to_falkordb",
+                "backend.memory.context_graph.export.push_to_falkordb",
                 side_effect=RuntimeError("AUTH remote-secret failed"),
             ),
             pytest.raises(HTTPException) as exc,
@@ -1316,7 +1292,7 @@ class TestFalkorDBDestination:
 
         import networkx as nx
 
-        from backend.context_graph.export import push_to_falkordb
+        from backend.memory.context_graph.export import push_to_falkordb
 
         connections = {}
         queries = []
@@ -1403,7 +1379,7 @@ class TestGraphExportRemaining:
 
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import get_export
+        from backend.memory.http.handlers.context_graph import get_export
 
         with pytest.raises(HTTPException) as exc:
             get_export(
@@ -1418,11 +1394,11 @@ class TestGraphExportRemaining:
     def test_export_requires_existing_graph(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import get_export
+        from backend.memory.http.handlers.context_graph import get_export
 
         registry, _ = _make_registry(tmp_path)
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             pytest.raises(HTTPException) as exc,
         ):
             get_export(_fake_request(), "ws1", "cypher")
@@ -1431,14 +1407,14 @@ class TestGraphExportRemaining:
     def test_svg_reports_missing_optional_renderer(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import get_export
+        from backend.memory.http.handlers.context_graph import get_export
 
         _write_graph(tmp_path, {"nodes": [{"id": "a"}], "links": []})
         registry, _ = _make_registry(tmp_path)
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             patch(
-                "backend.context_graph.export.to_svg",
+                "backend.memory.context_graph.export.to_svg",
                 side_effect=ImportError("matplotlib indisponível"),
             ),
             pytest.raises(HTTPException) as exc,
@@ -1449,7 +1425,7 @@ class TestGraphExportRemaining:
     def test_svg_rejects_graph_over_layout_limit(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.context_graph import get_export
+        from backend.memory.http.handlers.context_graph import get_export
 
         _write_graph(
             tmp_path,
@@ -1457,7 +1433,7 @@ class TestGraphExportRemaining:
         )
         registry, _ = _make_registry(tmp_path)
         with (
-            patch("backend.workspace.workspace.workspace_registry", registry),
+            patch("backend.files.workspace.workspace.workspace_registry", registry),
             pytest.raises(HTTPException) as exc,
         ):
             get_export(_fake_request(), "ws1", "svg")

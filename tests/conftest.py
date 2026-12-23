@@ -283,9 +283,9 @@ def _reset_async_singleton_locks() -> None:
     ver `_get_db()`) é o mesmo tipo de objeto e precisa do mesmo reset —
     o fechamento da conexão em si é responsabilidade de
     `_close_stale_db_conn` (fixture separada, assíncrona, logo abaixo)."""
-    import backend.api.handlers.threads as _threads_mod
-    import backend.embedding.background as _bg_mod
-    import backend.embedding.queue as _queue_mod
+    import backend.conversations.http.handlers.threads as _threads_mod
+    import backend.models.embedding.background as _bg_mod
+    import backend.models.embedding.queue as _queue_mod
 
     _bg_mod._worker_lock = asyncio.Lock()
     _queue_mod._queue_lock = asyncio.Lock()
@@ -324,7 +324,7 @@ async def _close_stale_db_conn() -> None:
     curto, best-effort — uma conexão real órfã que nunca fecha é um risco
     aceitável (no pior caso, volta a colidir com a próxima), travar a
     suíte inteira não é."""
-    import backend.api.handlers.threads as _threads_mod
+    import backend.conversations.http.handlers.threads as _threads_mod
 
     conn = _threads_mod._db_conn
     _threads_mod._db_conn = None
@@ -412,7 +412,7 @@ def real_workspace(tmp_git_repo: gitpython.Repo, tmp_path: Path) -> Generator[st
     """Registra `tmp_git_repo` no `workspace_registry` real e devolve o
     `workspace_id` — usado por testes que exercitam handlers/tools que
     resolvem workspace_id -> path via o registry de verdade."""
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     ws = workspace_registry.get_or_create(str(tmp_path))
     try:

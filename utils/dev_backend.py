@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from backend.runtime_lock import lock_runtime_home
+from backend.host.runtime.runtime_lock import lock_runtime_home
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -98,7 +98,7 @@ def run_backend(backend: str, port: int) -> int:
                     sys.executable,
                     "-m",
                     "uvicorn",
-                    "backend.api.server:create_app",
+                    "backend.host.http.server:create_app",
                     "--factory",
                     "--host",
                     "127.0.0.1",

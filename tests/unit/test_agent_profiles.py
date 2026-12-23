@@ -12,7 +12,7 @@ import aiosqlite
 import pytest
 from aiosqlite import Connection
 
-from backend.services import agent_profiles as ap
+from backend.identity import agent_profiles as ap
 
 
 @pytest.fixture

@@ -8,15 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from backend.cli import eval as eval_cli
-from backend.evaluation.scenario_runner import (
-    ScenarioRunnerReport,
-    run_fixture_scenario,
-    run_fixture_suite,
-    write_scenario_report,
-    write_suite_report,
-)
-from backend.evaluation.scenarios import _CATALOG
+from backend.host.cli import eval as eval_cli
+from backend.core.evaluation.scenario_runner import ScenarioRunnerReport, run_fixture_scenario, run_fixture_suite, write_scenario_report, write_suite_report
+from backend.core.evaluation.scenarios import _CATALOG
 
 
 def _write_runner(

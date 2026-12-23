@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from backend.services import media_adapter, media_billing
-from backend.services.media_quota import media_quota
+from backend.models.media import media_adapter, media_billing
+from backend.models.media.media_quota import media_quota
 from backend.tools import media
 from backend.tools.context import ToolContext
-from backend.vtypes.context import ContextExtras
-from backend.vtypes.contracts import JsonObject
+from backend.chat.types.context import ContextExtras
+from backend.core.types.contracts import JsonObject
 
 
 def test_media_specs_hides_tools_blocked_for_principal(
@@ -49,7 +49,7 @@ async def test_invoke_media_applies_byok_before_media_tool(
     monkeypatch.setattr(
         media_billing, "PROVIDER_API_KEY_ENV", {"openai": "OPENAI_API_KEY"}
     )
-    monkeypatch.setattr("backend.rbac.auth.get_env_overrides", get_overrides)
+    monkeypatch.setattr("backend.auth.rbac.auth.get_env_overrides", get_overrides)
     monkeypatch.setattr(media_adapter, "is_allowed", lambda _user, _name: True)
     monkeypatch.setattr(media_adapter.TOOL_REGISTRY, "get", lambda _name: FakeSpec())
     monkeypatch.setattr(

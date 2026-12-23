@@ -77,7 +77,7 @@ async def _cleanup_session_1212() -> None:
 
     # 3. Limpa traces da session 1212
     try:
-        from backend.persistence.tracer import tracer
+        from backend.core.observability.tracer import tracer
 
         removed = await tracer.clear_session(TEST_SESSION_ID)
         logger.info(f"Traces da session 1212 removidos: {removed}")
@@ -110,13 +110,7 @@ def _storage_stack_ok() -> bool:
     import socket
     from urllib.parse import urlparse
 
-    from backend.storage.dev_stack import (
-        DEFAULT_POSTGRES_DSN,
-        DEFAULT_QDRANT_URL,
-        DEFAULT_REDIS_URL,
-        _docker_available,
-        stack_up,
-    )
+    from backend.storage.dev_stack import DEFAULT_POSTGRES_DSN, DEFAULT_QDRANT_URL, DEFAULT_REDIS_URL, _docker_available, stack_up
 
     if _docker_available() and not os.getenv("CI"):
         stack_up()  # best-effort: sobe se parado, ignora erros
@@ -289,8 +283,8 @@ async def embed_direct(text: str, collection: str) -> None:
     """
     from uuid import uuid4
 
-    from backend.embedding.background import BackgroundEmbeddingWorker
-    from backend.embedding.queue import EmbeddingQueueRecord
+    from backend.models.embedding.background import BackgroundEmbeddingWorker
+    from backend.models.embedding.queue import EmbeddingQueueRecord
 
     worker = BackgroundEmbeddingWorker()
     vector, embedding_identity = await worker._generate_embedding(text)

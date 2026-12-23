@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.engine.turn_state import TurnState, TurnStatus
+from backend.chat.loop.turn_state import TurnState, TurnStatus
 
 
 def test_turn_state_follows_durable_tool_cycle() -> None:

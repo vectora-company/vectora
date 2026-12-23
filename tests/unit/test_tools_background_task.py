@@ -13,20 +13,10 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from backend.scheduling.background_tasks import BackgroundTask
-from backend.tools.background import (
-    _capability_token,
-    create_background_task,
-    delete_background_task,
-    get_task_result,
-    get_task_status,
-    run_background_task_now,
-    schedule_subagent_task,
-    schedule_task,
-    toggle_background_task,
-)
+from backend.tools.background import _capability_token, create_background_task, delete_background_task, get_task_result, get_task_status, run_background_task_now, schedule_subagent_task, schedule_task, toggle_background_task
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 def _ctx(

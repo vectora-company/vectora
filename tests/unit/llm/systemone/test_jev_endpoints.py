@@ -4,16 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from backend.llm.systemone.api_adapters import ClefApiAdapter, JevApiAdapter
-from backend.llm.systemone.endpoints import (
-    CLEF_CLOUDFLARE_MODELS,
-    JEV_API_BASE_URL,
-    JEV_DEFAULT_MODEL,
-    JEV_MODELS,
-    normalize_jev_base_url,
-    normalize_jev_model,
-)
-from backend.llm.systemone.settings import SystemOneSettings
+from backend.models.decision.systemone.api_adapters import ClefApiAdapter, JevApiAdapter
+from backend.models.decision.systemone.endpoints import CLEF_CLOUDFLARE_MODELS, JEV_API_BASE_URL, JEV_DEFAULT_MODEL, JEV_MODELS, normalize_jev_base_url, normalize_jev_model
+from backend.models.decision.systemone.settings import SystemOneSettings
 
 
 def test_o_padrao_aponta_para_a_api_da_typesafe() -> None:

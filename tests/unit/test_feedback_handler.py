@@ -11,7 +11,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import Response
 
-from backend.api.handlers.feedback import FeedbackRequest, submit_feedback
+from backend.onboarding.http.handlers.feedback import FeedbackRequest, submit_feedback
 
 
 def test_feedback_rejeita_campos_desconhecidos() -> None:
@@ -30,7 +30,7 @@ def test_feedback_rejeita_descricao_apenas_com_espacos() -> None:
 async def test_feedback_filtra_contexto_e_associa_usuario(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("backend.api.handlers.feedback.settings.vectora_home", tmp_path)
+    monkeypatch.setattr("backend.onboarding.http.handlers.feedback.settings.vectora_home", tmp_path)
     request = Request(
         {
             "type": "http",
@@ -72,7 +72,7 @@ def test_feedback_rejeita_chave_de_contexto_desconhecida() -> None:
 
 
 def test_feedback_descarta_valor_de_contexto_nao_tecnico() -> None:
-    from backend.api.handlers.feedback import _safe_context
+    from backend.onboarding.http.handlers.feedback import _safe_context
 
     body = FeedbackRequest(
         kind="bug",
@@ -86,8 +86,8 @@ def test_feedback_descarta_valor_de_contexto_nao_tecnico() -> None:
 def test_feedback_http_isola_rate_limit_por_usuario(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.api.middleware.auth import AuthMiddleware
-    from backend.api.server import create_app
+    from backend.host.http.middleware.auth import AuthMiddleware
+    from backend.host.http.server import create_app
 
     async def fake_dispatch(
         _middleware: AuthMiddleware,
@@ -100,7 +100,7 @@ def test_feedback_http_isola_rate_limit_por_usuario(
         return await call_next(request)
 
     monkeypatch.setattr(AuthMiddleware, "dispatch", fake_dispatch)
-    monkeypatch.setattr("backend.api.handlers.feedback.settings.vectora_home", tmp_path)
+    monkeypatch.setattr("backend.onboarding.http.handlers.feedback.settings.vectora_home", tmp_path)
     client = TestClient(create_app(serve_static=False), raise_server_exceptions=False)
     payload = {"kind": "bug", "description": "falha"}
     alice = f"alice-{tmp_path.name}"

@@ -4,13 +4,13 @@ import logging
 
 import pytest
 
-from backend.evaluation_stages import emit_backend_stage
+from backend.core.evaluation.stages import emit_backend_stage
 
 
 def test_backend_stage_is_logged_only_with_correlated_evaluation_run_id(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    caplog.set_level(logging.INFO, logger="backend.evaluation_stages")
+    caplog.set_level(logging.INFO, logger="backend.core.evaluation.stages")
     monkeypatch.delenv("VECTORA_EVAL_RUN_ID", raising=False)
 
     emit_backend_stage("embedding_worker", "ready")
@@ -28,7 +28,7 @@ def test_backend_stage_is_logged_only_with_correlated_evaluation_run_id(
 def test_backend_stage_rejects_invalid_correlation_and_stage_names(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    caplog.set_level(logging.INFO, logger="backend.evaluation_stages")
+    caplog.set_level(logging.INFO, logger="backend.core.evaluation.stages")
     monkeypatch.setenv("VECTORA_EVAL_RUN_ID", "not-a-run-id")
     emit_backend_stage("embedding_worker", "ready")
 

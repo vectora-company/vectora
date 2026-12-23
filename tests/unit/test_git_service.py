@@ -10,13 +10,7 @@ from typing import NoReturn
 import git
 import pytest
 
-from backend.services.git import (
-    GitOperationError,
-    GitService,
-    classify_git_error,
-    redact_git_output,
-    status_snapshot,
-)
+from backend.workbenches.git.git import GitOperationError, GitService, classify_git_error, redact_git_output, status_snapshot
 
 
 @pytest.mark.parametrize(
@@ -96,7 +90,7 @@ async def test_lock_timeout_is_typed(tmp_path: Path) -> None:
 
 
 def test_git_timeout_defaults_are_configurable() -> None:
-    from backend.settings import Settings
+    from backend.settings.settings import Settings
 
     settings = Settings(
         _env_file=None,

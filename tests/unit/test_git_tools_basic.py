@@ -73,7 +73,7 @@ def dirty_repo(tmp_path: Path) -> git.Repo:
 
 
 def _tool_extras(name: str) -> ToolExtras:
-    import_module("backend.tools.git")
+    import_module("backend.workbenches.git.tools.git")
     from backend.tools.registry import TOOL_REGISTRY
 
     spec = TOOL_REGISTRY.get(name)
@@ -129,7 +129,7 @@ class TestGitToolMetadata:
 
 class TestGitStatusImpl:
     def test_clean_repo_returns_clean_true(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_status_impl
+        from backend.workbenches.git.tools.git import _git_status_impl
 
         result = _git_status_impl(repo_with_commit)
         assert result.status == "ok"
@@ -138,7 +138,7 @@ class TestGitStatusImpl:
         assert result.modified == []
 
     def test_dirty_repo_untracked_and_modified(self, dirty_repo: git.Repo) -> None:
-        from backend.tools.git import _git_status_impl
+        from backend.workbenches.git.tools.git import _git_status_impl
 
         result = _git_status_impl(dirty_repo)
         assert result.status == "ok"
@@ -147,14 +147,14 @@ class TestGitStatusImpl:
         assert "README.md" in result.modified
 
     def test_returns_branch_name(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_status_impl
+        from backend.workbenches.git.tools.git import _git_status_impl
 
         result = _git_status_impl(repo_with_commit)
         assert isinstance(result.branch, str)
         assert len(result.branch) > 0
 
     def test_staged_file_appears_in_staged(self, dirty_repo: git.Repo) -> None:
-        from backend.tools.git import _git_status_impl
+        from backend.workbenches.git.tools.git import _git_status_impl
 
         # Stageia a modificação do README
         dirty_repo.index.add(["README.md"])
@@ -166,7 +166,7 @@ class TestGitStatusImpl:
         resolvível — ``repo.index.diff("HEAD")`` estourava ``BadName``. Um
         projeto recém-criado (ex.: `snake/`) cai exatamente aqui, e o
         endpoint /git/status chama _git_status_impl sem guarda → 500."""
-        from backend.tools.git import _git_status_impl
+        from backend.workbenches.git.tools.git import _git_status_impl
 
         result = _git_status_impl(empty_repo)
         assert result.status == "ok"
@@ -180,7 +180,7 @@ class TestGitStatusImpl:
         """Repo sem commits mas com arquivo já no index (git add antes do 1º
         commit): o arquivo deve aparecer em ``staged`` (diff contra a árvore
         vazia), não crashar."""
-        from backend.tools.git import _git_status_impl
+        from backend.workbenches.git.tools.git import _git_status_impl
 
         f = tmp_path / "novo.py"
         f.write_text("x = 1\n")
@@ -197,8 +197,8 @@ class TestGitStatusImpl:
         levantar algo além do unborn-HEAD (ex.: gitpython em estado
         transitório), o handler ``git_status`` não deve propagar — degrada
         para ``GitStatusResponse(is_git_repo=True)`` em vez de 500."""
-        import backend.tools.git as git_tools
-        from backend.api.handlers import workspaces
+        import backend.workbenches.git.tools.git as git_tools
+        from backend.files.http.handlers import workspaces
 
         monkeypatch.setattr(
             workspaces, "_open_workspace_repo", lambda workspace_id: object()
@@ -221,14 +221,14 @@ class TestGitStatusImpl:
 
 class TestGitLogImpl:
     def test_no_commits_returns_empty(self, empty_repo: git.Repo) -> None:
-        from backend.tools.git import _git_log_impl
+        from backend.workbenches.git.tools.git import _git_log_impl
 
         result = _git_log_impl(empty_repo, n=10)
         assert result.status == "ok"
         assert result.commits == []
 
     def test_returns_commit_list(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_log_impl
+        from backend.workbenches.git.tools.git import _git_log_impl
 
         result = _git_log_impl(repo_with_commit, n=10)
         assert result.status == "ok"
@@ -238,7 +238,7 @@ class TestGitLogImpl:
         assert commit.message == "Initial commit"
 
     def test_respects_n_limit(self, tmp_path: Path) -> None:
-        from backend.tools.git import _git_log_impl
+        from backend.workbenches.git.tools.git import _git_log_impl
 
         repo = git.Repo.init(tmp_path)
         repo.config_writer().set_value("user", "name", "T").release()
@@ -260,14 +260,14 @@ class TestGitLogImpl:
 
 class TestGitDiffImpl:
     def test_no_changes_empty_diff(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_diff_impl
+        from backend.workbenches.git.tools.git import _git_diff_impl
 
         result = _git_diff_impl(repo_with_commit)
         assert result.status == "ok"
         assert result.diff == ""
 
     def test_modified_file_shows_diff(self, dirty_repo: git.Repo) -> None:
-        from backend.tools.git import _git_diff_impl
+        from backend.workbenches.git.tools.git import _git_diff_impl
 
         result = _git_diff_impl(dirty_repo)
         assert result.status == "ok"
@@ -281,7 +281,7 @@ class TestGitDiffImpl:
 
 class TestGitBranchImpl:
     def test_list_branches(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_branch_impl
+        from backend.workbenches.git.tools.git import _git_branch_impl
 
         result = _git_branch_impl(repo_with_commit, action="list")
         assert result["status"] == "ok"
@@ -290,7 +290,7 @@ class TestGitBranchImpl:
         assert isinstance(result["current"], str)
 
     def test_create_branch(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_branch_impl
+        from backend.workbenches.git.tools.git import _git_branch_impl
 
         result = _git_branch_impl(
             repo_with_commit, action="create", name="feature-test"
@@ -300,7 +300,7 @@ class TestGitBranchImpl:
         assert "feature-test" in branch_names
 
     def test_delete_branch(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_branch_impl
+        from backend.workbenches.git.tools.git import _git_branch_impl
 
         # Cria e depois deleta
         repo_with_commit.create_head("to-delete")
@@ -312,7 +312,7 @@ class TestGitBranchImpl:
     def test_create_without_name_returns_error(
         self, repo_with_commit: git.Repo
     ) -> None:
-        from backend.tools.git import _git_branch_impl
+        from backend.workbenches.git.tools.git import _git_branch_impl
 
         result = _git_branch_impl(repo_with_commit, action="create", name=None)
         assert result["status"] == "error"
@@ -325,7 +325,7 @@ class TestGitBranchImpl:
 
 class TestGitCommitImpl:
     def test_commit_staged_file(self, dirty_repo: git.Repo) -> None:
-        from backend.tools.git import _git_commit_impl
+        from backend.workbenches.git.tools.git import _git_commit_impl
 
         # Stageia o arquivo modificado
         dirty_repo.index.add(["README.md"])
@@ -335,7 +335,7 @@ class TestGitCommitImpl:
         assert result["message"] == "fix: update README"
 
     def test_nothing_staged_returns_error(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_commit_impl
+        from backend.workbenches.git.tools.git import _git_commit_impl
 
         result = _git_commit_impl(repo_with_commit, message="empty commit")
         assert result["status"] == "error"
@@ -345,7 +345,7 @@ class TestGitCommitImpl:
         )
 
     def test_commit_all_flag(self, dirty_repo: git.Repo) -> None:
-        from backend.tools.git import _git_commit_impl
+        from backend.workbenches.git.tools.git import _git_commit_impl
 
         # Sem stagear — usa all=True para commitar arquivos rastreados modificados
         result = _git_commit_impl(dirty_repo, message="chore: update all", all=True)
@@ -359,7 +359,7 @@ class TestGitCommitImpl:
 
 class TestGitStashImpl:
     def test_push_stash_with_changes(self, dirty_repo: git.Repo) -> None:
-        from backend.tools.git import _git_stash_impl
+        from backend.workbenches.git.tools.git import _git_stash_impl
 
         result = _git_stash_impl(dirty_repo, action="push")
         assert result["status"] == "ok"
@@ -368,7 +368,7 @@ class TestGitStashImpl:
     def test_push_stash_clean_repo_returns_info(
         self, repo_with_commit: git.Repo
     ) -> None:
-        from backend.tools.git import _git_stash_impl
+        from backend.workbenches.git.tools.git import _git_stash_impl
 
         # Nada para stashear
         result = _git_stash_impl(repo_with_commit, action="push")
@@ -376,7 +376,7 @@ class TestGitStashImpl:
         assert result["status"] in ("ok", "info")
 
     def test_list_stash(self, repo_with_commit: git.Repo) -> None:
-        from backend.tools.git import _git_stash_impl
+        from backend.workbenches.git.tools.git import _git_stash_impl
 
         result = _git_stash_impl(repo_with_commit, action="list")
         assert result["status"] == "ok"
@@ -390,7 +390,7 @@ class TestGitStashImpl:
 
 class TestGhToolsMetadata:
     def test_gh_pr_list_metadata(self) -> None:
-        import backend.tools.gh
+        import backend.integrations.gh.tools.gh
         from backend.tools.registry import TOOL_REGISTRY
 
         spec = TOOL_REGISTRY.get("gh_pr_list")
@@ -399,7 +399,7 @@ class TestGhToolsMetadata:
         assert spec.extras.category == "git"
 
     def test_gh_pr_create_is_destructive(self) -> None:
-        import backend.tools.gh
+        import backend.integrations.gh.tools.gh
         from backend.tools.registry import TOOL_REGISTRY
 
         spec = TOOL_REGISTRY.get("gh_pr_create")
@@ -408,7 +408,7 @@ class TestGhToolsMetadata:
         assert spec.extras.category == "git"
 
     def test_gh_issue_list_metadata(self) -> None:
-        import backend.tools.gh
+        import backend.integrations.gh.tools.gh
         from backend.tools.registry import TOOL_REGISTRY
 
         spec = TOOL_REGISTRY.get("gh_issue_list")
@@ -420,8 +420,8 @@ class TestGhToolsMetadata:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Se `gh` não estiver no PATH, tool retorna JSON de erro, não levanta."""
-        from backend.services import github_cli
-        from backend.services.github_cli import run_gh_command
+        from backend.integrations.github import github_cli
+        from backend.integrations.github.github_cli import run_gh_command
 
         monkeypatch.setattr(github_cli.shutil, "which", lambda *_args, **_kwargs: None)
         result = await run_gh_command(["pr", "list"], cwd=str(tmp_path))

@@ -10,9 +10,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.transport import codespace
-from backend.transport.base import RunResult
-from backend.transport.codespace import CodespaceTransport
+from backend.sandbox.transport import codespace
+from backend.sandbox.transport.base import RunResult
+from backend.sandbox.transport.codespace import CodespaceTransport
 
 
 async def _timed_out[T](

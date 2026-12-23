@@ -9,14 +9,7 @@ import aiosqlite
 import pytest
 
 from backend.scheduling import kanban
-from backend.scheduling.kanban import (
-    add_dependency,
-    approve_review,
-    get_task_status,
-    manual_transition,
-    recompute_ready,
-    unblock_task,
-)
+from backend.scheduling.kanban import add_dependency, approve_review, get_task_status, manual_transition, recompute_ready, unblock_task
 
 
 @pytest.fixture

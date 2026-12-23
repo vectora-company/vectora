@@ -21,15 +21,15 @@ from aiosqlite import Connection
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
-from backend.api.handlers import share as share_handler
-from backend.api.handlers.share import _sanitize_shared_text
-from backend.rbac.auth import _write_audit
+from backend.conversations.http.handlers import share as share_handler
+from backend.conversations.http.handlers.share import _sanitize_shared_text
+from backend.auth.rbac.auth import _write_audit
 
 
 @pytest.fixture(scope="module")
 def client() -> TestClient:
     os.environ["VECTORA_AUTH_REQUIRED"] = "false"
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     return TestClient(app, raise_server_exceptions=False)
@@ -125,7 +125,7 @@ class TestShareCreate:
         monkeypatch.setattr(share_handler, "_get_db", lambda: _resolved(FakeDb()))
         monkeypatch.setattr(share_handler, "_ensure_share_table", _noop)
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_session_store",
+            "backend.chat.agent_factory.get_session_store",
             lambda: _resolved(FakeStore()),
         )
         monkeypatch.setattr(share_handler, "_write_share_audit", _noop)
@@ -170,7 +170,7 @@ class TestShareCreate:
         monkeypatch.setattr(share_handler, "_get_db", lambda: _resolved(FakeDb()))
         monkeypatch.setattr(share_handler, "_ensure_share_table", _noop)
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_session_store",
+            "backend.chat.agent_factory.get_session_store",
             lambda: _resolved(FakeStore()),
         )
         monkeypatch.setattr(share_handler, "_write_share_audit", _audit_failure)
@@ -228,7 +228,7 @@ class TestShareDelete:
                 metadata_json TEXT NOT NULL DEFAULT '{}'
             )"""
         )
-        from backend.rbac import auth
+        from backend.auth.rbac import auth
 
         monkeypatch.setattr(share_handler, "_get_db", lambda: _resolved(db))
         monkeypatch.setattr(share_handler, "_ensure_share_table", _noop)
@@ -402,7 +402,7 @@ class TestShareList:
         monkeypatch.setattr(share_handler, "_get_db", lambda: _resolved(db))
         monkeypatch.setattr(share_handler, "_ensure_share_table", _noop)
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_session_store",
+            "backend.chat.agent_factory.get_session_store",
             lambda: _resolved(FakeStore()),
         )
 

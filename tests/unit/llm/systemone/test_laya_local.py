@@ -3,19 +3,11 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from backend.llm.systemone.errors import SystemOneCapabilityError
-from backend.llm.systemone.laya_local import LayaLocalAdapter
-from backend.llm.systemone.settings import SystemOneSettings, get_systemone_provider
-from backend.llm.systemone.types import (
-    ChoiceAnswer,
-    ChoiceQuestion,
-    NoulAnswer,
-    NoulQuestion,
-    ScoreAnswer,
-    ScoreQuestion,
-    SystemOneRequest,
-)
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.models.decision.systemone.errors import SystemOneCapabilityError
+from backend.models.decision.systemone.laya_local import LayaLocalAdapter
+from backend.models.decision.systemone.settings import SystemOneSettings, get_systemone_provider
+from backend.models.decision.systemone.types import ChoiceAnswer, ChoiceQuestion, NoulAnswer, NoulQuestion, ScoreAnswer, ScoreQuestion, SystemOneRequest
+from backend.core.types.contracts import JsonObject, JsonValue
 from tests.json_values import dig
 
 

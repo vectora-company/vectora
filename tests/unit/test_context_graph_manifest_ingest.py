@@ -11,60 +11,44 @@ from pathlib import Path
 
 class TestIsPackageManifestPath:
     def test_pyproject_toml(self) -> None:
-        from backend.context_graph.manifest_ingest import (
-            is_package_manifest_path,
-        )
+        from backend.memory.context_graph.manifest_ingest import is_package_manifest_path
 
         assert is_package_manifest_path(Path("pyproject.toml")) is True
 
     def test_go_mod(self) -> None:
-        from backend.context_graph.manifest_ingest import (
-            is_package_manifest_path,
-        )
+        from backend.memory.context_graph.manifest_ingest import is_package_manifest_path
 
         assert is_package_manifest_path(Path("go.mod")) is True
 
     def test_pom_xml(self) -> None:
-        from backend.context_graph.manifest_ingest import (
-            is_package_manifest_path,
-        )
+        from backend.memory.context_graph.manifest_ingest import is_package_manifest_path
 
         assert is_package_manifest_path(Path("pom.xml")) is True
 
     def test_apm_yaml(self) -> None:
-        from backend.context_graph.manifest_ingest import (
-            is_package_manifest_path,
-        )
+        from backend.memory.context_graph.manifest_ingest import is_package_manifest_path
 
         assert is_package_manifest_path(Path("apm.yaml")) is True
 
     def test_random_file_not_manifest(self) -> None:
-        from backend.context_graph.manifest_ingest import (
-            is_package_manifest_path,
-        )
+        from backend.memory.context_graph.manifest_ingest import is_package_manifest_path
 
         assert is_package_manifest_path(Path("requirements.txt")) is False
 
     def test_case_insensitive_pom(self) -> None:
-        from backend.context_graph.manifest_ingest import (
-            is_package_manifest_path,
-        )
+        from backend.memory.context_graph.manifest_ingest import is_package_manifest_path
 
         assert is_package_manifest_path(Path("POM.XML")) is True
 
     def test_apm_uppercase(self) -> None:
-        from backend.context_graph.manifest_ingest import (
-            is_package_manifest_path,
-        )
+        from backend.memory.context_graph.manifest_ingest import is_package_manifest_path
 
         assert is_package_manifest_path(Path("APM.YML")) is True
 
 
 class TestExtractPackageManifestPyproject:
     def test_basic_pyproject(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "pyproject.toml"
         p.write_text(
@@ -77,9 +61,7 @@ class TestExtractPackageManifestPyproject:
         assert any(n["label"] == "mypackage" for n in result["nodes"])
 
     def test_deps_as_edges(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "pyproject.toml"
         p.write_text(
@@ -91,9 +73,7 @@ class TestExtractPackageManifestPyproject:
         assert any(e["relation"] == "depends_on" for e in result["edges"])
 
     def test_no_name_returns_empty(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "pyproject.toml"
         p.write_text("[tool.ruff]\nline-length = 88\n", encoding="utf-8")
@@ -101,9 +81,7 @@ class TestExtractPackageManifestPyproject:
         assert result["nodes"] == []
 
     def test_version_stored(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "pyproject.toml"
         p.write_text('[project]\nname = "pkg"\nversion = "2.5.1"\n', encoding="utf-8")
@@ -114,9 +92,7 @@ class TestExtractPackageManifestPyproject:
 
 class TestExtractPackageManifestGoMod:
     def test_basic_go_mod(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "go.mod"
         p.write_text(
@@ -130,9 +106,7 @@ class TestExtractPackageManifestGoMod:
         assert any("myapp" in lbl for lbl in node_labels)
 
     def test_no_module_returns_empty(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "go.mod"
         p.write_text("go 1.21\n", encoding="utf-8")
@@ -142,9 +116,7 @@ class TestExtractPackageManifestGoMod:
 
 class TestExtractPackageManifestPomXml:
     def test_basic_pom(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         xml = (
             '<?xml version="1.0"?>\n'
@@ -166,9 +138,7 @@ class TestExtractPackageManifestPomXml:
         assert len(result["nodes"]) >= 1
 
     def test_invalid_xml_returns_error(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "pom.xml"
         p.write_text("<project><broken", encoding="utf-8")
@@ -178,9 +148,7 @@ class TestExtractPackageManifestPomXml:
 
 class TestExtractPackageManifestApm:
     def test_basic_apm_yaml(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "apm.yml"
         p.write_text(
@@ -192,9 +160,7 @@ class TestExtractPackageManifestApm:
         assert len(result["edges"]) >= 1
 
     def test_apm_no_name_returns_empty(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "apm.yml"
         p.write_text("dependencies:\n  - dep-a\n", encoding="utf-8")
@@ -204,10 +170,7 @@ class TestExtractPackageManifestApm:
 
 class TestExtractPackageManifestEdgeCases:
     def test_file_too_large_returns_error(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            _MAX_MANIFEST_BYTES,
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import _MAX_MANIFEST_BYTES, extract_package_manifest
 
         p = tmp_path / "pyproject.toml"
         p.write_bytes(b"x" * (_MAX_MANIFEST_BYTES + 1))
@@ -215,9 +178,7 @@ class TestExtractPackageManifestEdgeCases:
         assert "error" in result
 
     def test_oserror_returns_error(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "pyproject.toml"
         # Don't create the file
@@ -225,9 +186,7 @@ class TestExtractPackageManifestEdgeCases:
         assert "error" in result
 
     def test_self_dep_ignored(self, tmp_path: Path) -> None:
-        from backend.context_graph.manifest_ingest import (
-            extract_package_manifest,
-        )
+        from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
         p = tmp_path / "pyproject.toml"
         p.write_text(
@@ -239,7 +198,7 @@ class TestExtractPackageManifestEdgeCases:
 
 
 def test_maven_manifest_rejects_entity_expansion(tmp_path: Path) -> None:
-    from backend.context_graph.manifest_ingest import extract_package_manifest
+    from backend.memory.context_graph.manifest_ingest import extract_package_manifest
 
     path = tmp_path / "pom.xml"
     path.write_text(

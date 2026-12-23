@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import get_type_hints
 
-from backend.vtypes.context_graph import GraphDocument, GraphEdge, GraphNode
+from backend.memory.types.context_graph import GraphDocument, GraphEdge, GraphNode
 
 
 def test_context_graph_contracts_cover_nodes_edges_and_usage() -> None:

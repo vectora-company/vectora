@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 # ---------------------------------------------------------------------------
 # VectoraContext
@@ -27,7 +27,7 @@ class TestVectoraContext:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Runtime prefs are trusted; caller config cannot forge a decision model opt-in."""
-        from backend.vtypes.context import ctx_from_config
+        from backend.chat.types.context import ctx_from_config
 
         class Preferences:
             def get_frontend_prefs(
@@ -42,7 +42,7 @@ class TestVectoraContext:
                 }
 
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings", Preferences()
+            "backend.settings.workspace.runtime_settings.runtime_settings", Preferences()
         )
         ctx = ctx_from_config(
             {
@@ -62,7 +62,7 @@ class TestVectoraContext:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Store failures must match the frontend's disabled, empty defaults."""
-        from backend.vtypes.context import ctx_from_config
+        from backend.chat.types.context import ctx_from_config
 
         class UnavailablePreferences:
             def get_frontend_prefs(
@@ -71,7 +71,7 @@ class TestVectoraContext:
                 raise OSError("preferences database unavailable")
 
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings",
+            "backend.settings.workspace.runtime_settings.runtime_settings",
             UnavailablePreferences(),
         )
         ctx = ctx_from_config({"configurable": {"user_id": "alice"}})
@@ -84,7 +84,7 @@ class TestVectoraContext:
 
     def test_ctx_from_config_full(self) -> None:
         """Todos os campos são preenchidos corretamente."""
-        from backend.vtypes.context import ctx_from_config
+        from backend.chat.types.context import ctx_from_config
 
         config = {
             "configurable": {
@@ -108,7 +108,7 @@ class TestVectoraContext:
 
     def test_ctx_from_config_empty(self) -> None:
         """Valores padrão quando config é None."""
-        from backend.vtypes.context import ctx_from_config
+        from backend.chat.types.context import ctx_from_config
 
         ctx = ctx_from_config(None)
         assert ctx.user_id == "local"
@@ -117,7 +117,7 @@ class TestVectoraContext:
 
     def test_ctx_from_config_partial(self) -> None:
         """Campos ausentes recebem defaults."""
-        from backend.vtypes.context import ctx_from_config
+        from backend.chat.types.context import ctx_from_config
 
         ctx = ctx_from_config({"configurable": {"user_id": "u2"}})
         assert ctx.user_id == "u2"
@@ -126,7 +126,7 @@ class TestVectoraContext:
 
     def test_ctx_locale_fallback(self) -> None:
         """``locale`` aceita ``language`` como alias."""
-        from backend.vtypes.context import ctx_from_config
+        from backend.chat.types.context import ctx_from_config
 
         ctx = ctx_from_config({"configurable": {"language": "en-US"}})
         assert ctx.locale == "en-US"
@@ -140,7 +140,7 @@ class TestVectoraContext:
 class TestFilesystemPermission:
     def test_deny_env_file(self) -> None:
         """Arquivos .env devem ser DENY para qualquer operação."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert FS_PERMISSION.check(".env", "read") == "deny"
         assert FS_PERMISSION.check(".env", "write") == "deny"
@@ -148,27 +148,27 @@ class TestFilesystemPermission:
 
     def test_deny_ssh_key(self) -> None:
         """Chaves SSH privadas devem ser DENY."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert FS_PERMISSION.check("id_rsa", "read") == "deny"
         assert FS_PERMISSION.check("/home/user/.ssh/id_ed25519", "read") == "deny"
 
     def test_allow_workspace(self) -> None:
         """Paths sob /workspace/ devem ser ALLOW."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert FS_PERMISSION.check("/workspace/src/main.py", "read") == "allow"
         assert FS_PERMISSION.check("/workspace/package.json", "write") == "allow"
 
     def test_allow_memories_read(self) -> None:
         """Leitura de memórias deve ser ALLOW."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert FS_PERMISSION.check("/memories/notes.md", "read") == "allow"
 
     def test_deny_skills_write(self) -> None:
         """Escrita em skills deve ser DENY."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert (
             FS_PERMISSION.check("/memories/skills/my-skill/SKILL.md", "write") == "deny"
@@ -176,7 +176,7 @@ class TestFilesystemPermission:
 
     def test_allow_skills_read(self) -> None:
         """Leitura de skills deve ser ALLOW."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert (
             FS_PERMISSION.check("/memories/skills/my-skill/SKILL.md", "read") == "allow"
@@ -184,28 +184,28 @@ class TestFilesystemPermission:
 
     def test_interrupt_external_write(self) -> None:
         """Escrita fora do workspace deve ser INTERRUPT."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert FS_PERMISSION.check("/tmp/something.txt", "write") == "interrupt"
         assert FS_PERMISSION.check("/home/user/notes.txt", "write") == "interrupt"
 
     def test_allow_external_read(self) -> None:
         """Leitura fora do workspace deve ser ALLOW (sem interrupt)."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         result = FS_PERMISSION.check("/tmp/something.txt", "read")
         assert result == "allow"
 
     def test_is_allowed_helper(self) -> None:
         """Atalho is_allowed() funciona corretamente."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert FS_PERMISSION.is_allowed("/workspace/file.py", "read") is True
         assert FS_PERMISSION.is_allowed(".env", "read") is False
 
     def test_requires_interrupt_helper(self) -> None:
         """requires_interrupt() detecta ops que precisam de aprovação."""
-        from backend.rbac.permissions import FS_PERMISSION
+        from backend.auth.rbac.permissions import FS_PERMISSION
 
         assert FS_PERMISSION.requires_interrupt("/tmp/file.txt", "write") is True
         assert FS_PERMISSION.requires_interrupt("/workspace/file.py", "write") is False
@@ -220,7 +220,7 @@ class TestMemoryToolsNamespace:
     def test_user_id_from_ctx_authenticated(self) -> None:
         """user_id autenticado deve ser retornado limpo."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ctx = ToolContext(user_id="abc123")
         assert _user_id_from_ctx(ctx) == "abc123"
@@ -228,7 +228,7 @@ class TestMemoryToolsNamespace:
     def test_user_id_from_ctx_workspace(self) -> None:
         """workspace_id usado quando não há user_id."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ctx = ToolContext(workspace_id="ws1")
         assert _user_id_from_ctx(ctx) == "workspace_ws1"
@@ -236,7 +236,7 @@ class TestMemoryToolsNamespace:
     def test_user_id_from_ctx_thread_fallback(self) -> None:
         """thread_id como fallback."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ctx = ToolContext(thread_id="t42")
         assert _user_id_from_ctx(ctx) == "session_t42"
@@ -244,14 +244,14 @@ class TestMemoryToolsNamespace:
     def test_user_id_from_ctx_bare(self) -> None:
         """ctx sem nenhum identificador retorna 'local'."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         assert _user_id_from_ctx(ToolContext()) == "local"
 
     def test_memory_namespace_structure(self) -> None:
         """Namespace deve ser tupla 3-uple."""
         from backend.tools.context import ToolContext
-        from backend.tools.memory import _memory_namespace
+        from backend.memory.tools.memory import _memory_namespace
 
         ctx = ToolContext(user_id="u1")
         ns = _memory_namespace(ctx)
@@ -271,10 +271,10 @@ class TestBuildStore:
         persistente."""
         import contextlib
 
-        from backend.llm.backends import build_store
-        from backend.persistence.native.store import VectoraStore
+        from backend.providers.backends import build_store
+        from backend.storage.persistence.native.store import VectoraStore
 
-        with patch("backend.llm.backends._build_index", return_value=None):
+        with patch("backend.providers.backends._build_index", return_value=None):
             store = await build_store()
         assert isinstance(store, VectoraStore)
         # Fecha o pool aiosqlite aberto pelo store para não vazar handle.
@@ -285,7 +285,7 @@ class TestBuildStore:
         """Sem nenhum provider de embedding configurado, build_store()
         retorna store sem indexação — `_build_index` delega a
         `_build_lc_embeddings()` (fallback Cohere↔Voyage↔Ollama↔OpenRouter)."""
-        from backend.llm.backends import _build_index
+        from backend.providers.backends import _build_index
 
         with patch("backend.storage.factory._build_lc_embeddings", return_value=None):
             result = _build_index(None)
@@ -295,7 +295,7 @@ class TestBuildStore:
         """Com um provider resolvido por `_build_lc_embeddings()`, o
         IndexConfig usa esse client (fallback multi-provider) em vez de
         `CohereEmbeddings` hardcoded."""
-        from backend.llm.backends import _build_index
+        from backend.providers.backends import _build_index
 
         class _FakeEmb:
             async def aembed_documents(self, texts: list[str]) -> list[list[float]]:

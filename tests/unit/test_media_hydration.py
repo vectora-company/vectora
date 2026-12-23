@@ -14,15 +14,15 @@ from typing import NoReturn
 
 import pytest
 
-from backend.api.handlers.chat import _build_user_vmessage
-from backend.api.schemas import Attachment, AttachmentKind
-from backend.persistence.native.session_store import SessionStore
-from backend.services.assets import AssetStore
-from backend.services.media_hydration import hydrate_media_blocks
+from backend.chat.http.handlers.chat import _build_user_vmessage
+from backend.host.http.schemas import Attachment, AttachmentKind
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.files.assets import AssetStore
+from backend.models.media.media_hydration import hydrate_media_blocks
 from backend.settings import settings
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.registry import ToolSpec
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage, VMessageChunk
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, VMessageChunk
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
 
@@ -43,7 +43,7 @@ async def store(tmp_path: Path) -> AsyncIterator[SessionStore]:
 def assets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AssetStore:
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     asset_store = AssetStore()
-    monkeypatch.setattr("backend.services.assets.asset_store", asset_store)
+    monkeypatch.setattr("backend.files.assets.asset_store", asset_store)
     return asset_store
 
 
@@ -150,10 +150,10 @@ def test_url_inline_e_remota_nao_sao_alteradas() -> None:
 async def test_loop_envia_a_imagem_do_historico_ao_chat_client(
     store: SessionStore, assets: AssetStore
 ) -> None:
-    from backend.engine.conversation_loop import LoopConfig, run_conversation
+    from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolRegistry
-    from backend.vtypes.message import VMessageChunk
+    from backend.conversations.types.message import VMessageChunk
 
     thread_id = "thread-loop"
     await store.create_session(thread_id, user_id="alice", workspace_id="ws-1")
@@ -223,10 +223,10 @@ async def test_anexos_sobrevivem_tool_call_e_recarga_do_historico(
     """Imagens e arquivo textual continuam no contexto após uma tool call."""
     from pydantic import create_model
 
-    from backend.engine.conversation_loop import LoopConfig, run_conversation
+    from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolExtras, ToolRegistry, ToolSpec
-    from backend.vtypes.message import ToolCallChunk, VMessageChunk
+    from backend.conversations.types.message import ToolCallChunk, VMessageChunk
 
     thread_id = "thread-attachments-tool"
     await store.create_session(thread_id, user_id="alice", workspace_id="ws-1")

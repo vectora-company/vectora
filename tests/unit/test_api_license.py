@@ -19,9 +19,9 @@ from unittest.mock import MagicMock
 import pytest
 from starlette.requests import Request
 
-from backend.api.handlers import license as handler
-from backend.services import license as lic
-from backend.vtypes.contracts import JsonObject
+from backend.onboarding.http.handlers import license as handler
+from backend.onboarding import license as lic
+from backend.core.types.contracts import JsonObject
 from tests.json_values import as_container
 
 
@@ -274,7 +274,7 @@ def test_validate_token_endpoint_exige_ausencia_de_usuarios(
 ) -> None:
     from fastapi import HTTPException
 
-    monkeypatch.setattr("backend.rbac.auth.has_users", _async_true, raising=False)
+    monkeypatch.setattr("backend.auth.rbac.auth.has_users", _async_true, raising=False)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
             handler.license_validate_token(handler.ValidateTokenBody(token="tok"))
@@ -297,7 +297,7 @@ def _async_false() -> Coroutine[None, None, bool]:
 
 
 def test_validate_token_endpoint_token_vazio(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("backend.rbac.auth.has_users", _async_false, raising=False)
+    monkeypatch.setattr("backend.auth.rbac.auth.has_users", _async_false, raising=False)
     result = asyncio.run(
         handler.license_validate_token(handler.ValidateTokenBody(token="  "))
     )
@@ -305,7 +305,7 @@ def test_validate_token_endpoint_token_vazio(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_validate_token_endpoint_pro_persiste(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("backend.rbac.auth.has_users", _async_false, raising=False)
+    monkeypatch.setattr("backend.auth.rbac.auth.has_users", _async_false, raising=False)
     _patch_http(
         monkeypatch,
         {
@@ -335,7 +335,7 @@ def test_validate_token_endpoint_pro_persiste(monkeypatch: pytest.MonkeyPatch) -
 def test_validate_token_endpoint_free_persiste_token_de_conta(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("backend.rbac.auth.has_users", _async_false, raising=False)
+    monkeypatch.setattr("backend.auth.rbac.auth.has_users", _async_false, raising=False)
     _patch_http(
         monkeypatch,
         {
@@ -362,7 +362,7 @@ def test_validate_token_endpoint_free_persiste_token_de_conta(
 
 
 def test_validate_token_endpoint_invalido(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("backend.rbac.auth.has_users", _async_false, raising=False)
+    monkeypatch.setattr("backend.auth.rbac.auth.has_users", _async_false, raising=False)
     _patch_http(
         monkeypatch,
         {"license/validate": ({"valid": False, "reason": "not_found"}, 200)},

@@ -16,10 +16,10 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 
 import pytest
 
-from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import EventSink, ToolCallStarted, ToolResult
-from backend.services.terminal_stream import emit_terminal_line
-from backend.vtypes.contracts import JsonObject
+from backend.host.http.native_stream import stream_engine_events
+from backend.chat.streaming.stream_events import EventSink, ToolCallStarted, ToolResult
+from backend.workbenches.terminal.terminal_stream import emit_terminal_line
+from backend.core.types.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)

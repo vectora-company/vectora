@@ -20,11 +20,7 @@ import logging
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from backend.vtypes.contracts import (
-    JsonObject,
-    JsonValue,
-    int_or_zero,
-)
+from backend.core.types.contracts import JsonObject, JsonValue, int_or_zero
 
 if TYPE_CHECKING:
     import aiosqlite
@@ -166,7 +162,7 @@ async def budget_status(task_id: str) -> JsonObject:
         # Task sem budget próprio herda o teto do perfil de agente — só
         # quando a task não definiu o próprio, nunca sobrescreve.
         try:
-            from backend.services.agent_profiles import get_profile
+            from backend.identity.agent_profiles import get_profile
 
             profile = await get_profile(linha["agent_profile_id"])
             if profile is not None:

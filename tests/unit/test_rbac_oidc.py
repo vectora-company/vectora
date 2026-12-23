@@ -17,7 +17,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.rbac import oidc
+from backend.auth.rbac import oidc
 
 _CONFIG = oidc.OIDCConfig(
     client_id="vectora-client",
@@ -166,10 +166,10 @@ class TestStartAndCompleteLogin:
         fake_claims = {"sub": "u1", "email": "dev@example.com"}
         with (
             patch(
-                "backend.rbac.oidc.exchange_code_for_tokens",
+                "backend.auth.rbac.oidc.exchange_code_for_tokens",
                 new=AsyncMock(return_value={"id_token": "fake.jwt"}),
             ),
-            patch("backend.rbac.oidc.verify_id_token", return_value=fake_claims),
+            patch("backend.auth.rbac.oidc.verify_id_token", return_value=fake_claims),
         ):
             claims = await oidc.complete_login(
                 _DISCOVERY, _CONFIG, state=state, code="abc"
@@ -186,7 +186,7 @@ class TestStartAndCompleteLogin:
         state = next(iter(oidc._pending_logins))
 
         with patch(
-            "backend.rbac.oidc.exchange_code_for_tokens",
+            "backend.auth.rbac.oidc.exchange_code_for_tokens",
             new=AsyncMock(return_value={"access_token": "sem-id-token-aqui"}),
         ):
             with pytest.raises(oidc.OIDCError, match="id_token"):

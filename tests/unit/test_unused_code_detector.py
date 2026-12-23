@@ -46,7 +46,7 @@ class Unrelated:
 
 
 def test_ipc_pipe_protocol_callbacks_are_explicit_overrides() -> None:
-    from backend.services import ipc_pipe_win
+    from backend.host.desktop import ipc_pipe_win
 
     assert "connection_made" not in VULTURE_IGNORE_NAMES
     assert "data_received" not in VULTURE_IGNORE_NAMES

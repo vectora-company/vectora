@@ -7,7 +7,7 @@ from pathlib import Path
 import git
 import pytest
 
-from backend.api.handlers import workspaces
+from backend.files.http.handlers import workspaces
 
 
 def _repo_with_change(root: Path) -> tuple[git.Repo, str]:

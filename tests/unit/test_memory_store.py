@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.services.memory_store import MemoryConflictError, MemoryStore
+from backend.memory.memory_store import MemoryConflictError, MemoryStore
 
 
 def _store_record(store: MemoryStore, *, content: str = "fato") -> None:

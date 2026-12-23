@@ -12,11 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from backend.scheduling.delegate import (
-    DelegateError,
-    create_task_worktree,
-    remove_task_worktree,
-)
+from backend.scheduling.delegate import DelegateError, create_task_worktree, remove_task_worktree
 
 
 def _fake_workspace(cwd: str = "/tmp/ws1") -> MagicMock:
@@ -28,9 +24,9 @@ def _fake_workspace(cwd: str = "/tmp/ws1") -> MagicMock:
 @pytest.mark.asyncio
 async def test_create_task_worktree_returns_path_on_success() -> None:
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()
@@ -50,7 +46,7 @@ async def test_create_task_worktree_returns_path_on_success() -> None:
 
 @pytest.mark.asyncio
 async def test_create_task_worktree_unknown_workspace_raises_clear_error() -> None:
-    with patch("backend.workspace.workspace.workspace_registry") as mock_registry:
+    with patch("backend.files.workspace.workspace.workspace_registry") as mock_registry:
         mock_registry.get.return_value = None
 
         with pytest.raises(DelegateError, match="não encontrado"):
@@ -62,9 +58,9 @@ async def test_create_task_worktree_git_failure_raises_delegate_error() -> None:
     # Erro/borda: branch inválida/disco cheio não deixa a task presa num
     # estado inconsistente — propaga como DelegateError com mensagem clara.
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()
@@ -79,9 +75,9 @@ async def test_remove_task_worktree_is_idempotent_on_missing_worktree() -> None:
     # Erro/borda: remover um worktree que já não existe (ou nunca existiu)
     # não levanta exceção — só loga e segue.
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()
@@ -95,9 +91,9 @@ async def test_remove_task_worktree_also_deletes_the_branch() -> None:
     # `git worktree add <task_id>` cria implicitamente uma branch com o
     # nome da task; remover só o worktree deixaria essa branch órfã.
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo = MagicMock()
@@ -114,9 +110,9 @@ async def test_remove_task_worktree_branch_delete_failure_does_not_raise() -> No
     # Erro/borda: branch já deletada manualmente, ou checked out em outro
     # lugar — best-effort, nunca propaga (a remoção do worktree já valeu).
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo = MagicMock()
@@ -130,7 +126,7 @@ async def test_remove_task_worktree_branch_delete_failure_does_not_raise() -> No
 @pytest.mark.asyncio
 async def test_workspace_without_git_repo_raises_delegate_error() -> None:
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo", side_effect=Exception("not a git repository")),
     ):
         mock_registry.get.return_value = _fake_workspace()
@@ -145,9 +141,9 @@ async def test_create_task_worktree_ja_existente_gera_erro_claro_de_conflito() -
     # (git recusa "already exists") deve propagar como DelegateError com a
     # mensagem original do git, não mascarar o motivo do conflito.
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()
@@ -167,9 +163,9 @@ async def test_workspace_id_com_caracteres_especiais_e_repassado_intacto() -> No
     # wrapper só precisa repassar o valor exato recebido.
     workspace_id = "ws com espaço/e-título açúcar 糖"
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()
@@ -193,9 +189,9 @@ async def test_task_id_com_barra_e_caracteres_de_shell_e_repassado_como_name() -
     # rejeita, só repassa como `name=` (a defesa real é em
     # `_git_worktree_impl`, testada em outro arquivo).
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()
@@ -227,9 +223,9 @@ async def test_criacao_concorrente_de_dois_worktrees_para_tasks_diferentes_nao_c
         return {"status": "ok", "action": "add", "path": call_paths[name]}
 
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl", side_effect=_fake_worktree_impl),
+        patch("backend.workbenches.git.tools.git._git_worktree_impl", side_effect=_fake_worktree_impl),
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()
@@ -247,9 +243,9 @@ async def test_criacao_concorrente_de_dois_worktrees_para_tasks_diferentes_nao_c
 @pytest.mark.asyncio
 async def test_remove_task_worktree_com_task_id_vazio_ainda_chama_impl() -> None:
     with (
-        patch("backend.workspace.workspace.workspace_registry") as mock_registry,
+        patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.tools.git._git_worktree_impl") as mock_impl,
+        patch("backend.workbenches.git.tools.git._git_worktree_impl") as mock_impl,
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()
@@ -286,7 +282,7 @@ async def test_delegacao_sincrona_nunca_cria_worktree_so_background_cria(
     fake_ws = MagicMock()
     fake_ws.id = "ws-efemero"
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry",
+        "backend.files.workspace.workspace.workspace_registry",
         MagicMock(get_or_create=MagicMock(return_value=fake_ws)),
     )
 

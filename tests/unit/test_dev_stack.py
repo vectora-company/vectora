@@ -14,15 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.storage.dev_stack import (
-    DEFAULT_POSTGRES_DSN,
-    DEFAULT_QDRANT_API_KEY,
-    DEFAULT_QDRANT_URL,
-    DEFAULT_REDIS_URL,
-    SERVICES,
-    connection_urls,
-    docker_run_cmd,
-)
+from backend.storage.dev_stack import DEFAULT_POSTGRES_DSN, DEFAULT_QDRANT_API_KEY, DEFAULT_QDRANT_URL, DEFAULT_REDIS_URL, SERVICES, connection_urls, docker_run_cmd
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -66,7 +58,7 @@ def test_settings_carregam_defaults_de_infra(monkeypatch: pytest.MonkeyPatch) ->
     """Verifica o comportamento de settings carregam defaults de infra."""
     for key in ("POSTGRES_DSN", "REDIS_URL", "QDRANT_URL", "QDRANT_API_KEY"):
         monkeypatch.delenv(key, raising=False)
-    from backend.settings import Settings
+    from backend.settings.settings import Settings
 
     s = Settings()
     assert s.postgres_dsn == DEFAULT_POSTGRES_DSN
@@ -391,7 +383,7 @@ def test_container_matches_spec_inspect_falha_recria(
 @pytest.fixture
 def _reset_singletons(_no_nats_sidecar: None) -> Iterator[None]:
     """Executa a operação reset singletons."""
-    from backend.persistence.kv import reset_kv, reset_reachable_cache
+    from backend.storage.persistence.kv import reset_kv, reset_reachable_cache
     from backend.scheduling.mq import reset_mq
 
     reset_kv()
@@ -408,7 +400,7 @@ async def test_get_kv_cai_para_memoria_com_redis_inacessivel(
     monkeypatch: pytest.MonkeyPatch, _reset_singletons: None
 ) -> None:
     """Verifica o comportamento de get kv cai para memoria com redis inacessivel."""
-    from backend.persistence.kv import MemoryKV, get_kv
+    from backend.storage.persistence.kv import MemoryKV, get_kv
     from backend.settings import settings
 
     # Porta 9 (discard) — nada escutando; probe deve falhar rápido.
@@ -430,7 +422,7 @@ async def test_get_mq_cai_para_memoria_com_redis_inacessivel(
 
 def test_redis_reachable_cacheia_resultado(_reset_singletons: None) -> None:
     """Verifica o comportamento de redis reachable cacheia resultado."""
-    from backend.persistence import kv
+    from backend.storage.persistence import kv
 
     assert kv.redis_reachable("redis://127.0.0.1:9/0", timeout=0.1) is False
     assert "redis://127.0.0.1:9/0" in kv._reachable_cache

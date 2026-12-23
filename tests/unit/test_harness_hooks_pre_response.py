@@ -12,18 +12,15 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
 
-from backend.engine import hooks
-from backend.engine.conversation_loop import LoopConfig, LoopResult, run_conversation
-from backend.engine.stream_events import EngineEvent, ErrorSignal
-from backend.persistence.native.agent_run import AgentRun
-from backend.persistence.native.session_store import SessionStore
+from backend.chat.loop import hooks
+from backend.chat.loop.conversation_loop import LoopConfig, LoopResult, run_conversation
+from backend.chat.streaming.stream_events import EngineEvent, ErrorSignal
+from backend.storage.persistence.native.agent_run import AgentRun
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry
-from backend.workspace.workspace_config import (
-    hook_rules_digest,
-    load_workspace_config,
-)
+from backend.files.workspace.workspace_config import hook_rules_digest, load_workspace_config
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
 
 PY = json.dumps(sys.executable)

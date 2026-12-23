@@ -11,13 +11,7 @@ from __future__ import annotations
 from pydantic import BaseModel
 
 from backend.tools.context import ToolContext
-from backend.tools.registry import (
-    TOOL_REGISTRY,
-    ToolExtras,
-    ToolRegistry,
-    ToolSpec,
-    vtool,
-)
+from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolRegistry, ToolSpec, vtool
 from tests.json_values import as_list, as_object
 
 _registry_local = ToolRegistry()

@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers import github
+from backend.integrations.http.handlers import github
 from tests.fake_requests import fake_request
 
 

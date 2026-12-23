@@ -15,17 +15,17 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.engine.hitl import ApprovalGate
-from backend.engine.subagents import SubagentSpec
-from backend.persistence.native.session_store import SessionStore
-from backend.services import agent_factory
-from backend.services.agent_factory import NativeAgent
-from backend.services.connect import runner
+from backend.chat.hitl.hitl import ApprovalGate
+from backend.chat.subagents.subagents import SubagentSpec
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.chat import agent_factory
+from backend.chat.agent_factory import NativeAgent
+from backend.integrations.connect import runner
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry
-from backend.vtypes import VectoraContext
-from backend.vtypes.contracts import JsonObject
+from backend.core.types import VectoraContext
+from backend.core.types.contracts import JsonObject
 from tests.chat_fakes import (
     ScriptedChatClient,
     require_spec,
@@ -177,8 +177,8 @@ class TestRunAgentForThread:
     async def test_conector_nao_executa_tool_quando_modelo_exige_aprovacao(
         self, native_session_store: SessionStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.engine import conversation_loop
-        from backend.engine.hitl import _risk_assessment_key
+        from backend.chat.loop import conversation_loop
+        from backend.chat.hitl.hitl import _risk_assessment_key
         from backend.tools.registry import TOOL_REGISTRY, ToolExtras, vtool
 
         executions = 0
@@ -255,7 +255,7 @@ class TestRunAgentForThread:
             lambda _ctx: MagicMock(),
         )
         monkeypatch.setattr(
-            "backend.engine.hitl.precompute_tool_risk_assessment", _require_human
+            "backend.chat.hitl.hitl.precompute_tool_risk_assessment", _require_human
         )
 
         reply = await runner.run_agent_for_thread(
@@ -353,7 +353,7 @@ class TestProcessIncoming:
         """Fluxo ponta a ponta de uma mensagem de plataforma externa: resolve
         (cria) o mapeamento thread, roda o agente via `run_agent_for_thread`
         e devolve a resposta pronta pra plataforma reenviar."""
-        from backend.services.gateway.messaging import IncomingMessage
+        from backend.integrations.gateway.messaging import IncomingMessage
         from backend.settings import settings
 
         monkeypatch.setattr(settings, "db_dsn", str(tmp_path / "connect-process.db"))
