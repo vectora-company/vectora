@@ -86,9 +86,19 @@ impl Host {
         Ok(self)
     }
 
+    /// Registro de módulos e capacidades com dono Rust ou Python.
+    ///
+    /// Cada crate de módulo entra aqui no seu PR; capacidade com dono
+    /// Python continua terceirizada pela ponte até a crate amadurecer.
+    pub fn module_registry() -> vectora_core::Registry {
+        vectora_core::Registry::new(vec![vectora_core::MODULE])
+            .expect("registro de módulos sem duplicatas")
+    }
+
     pub fn router(self) -> Router {
         Router::new()
             .route("/health/live", get(liveness))
+            .route("/protocol/modules", get(modules))
             .route("/protocol/engine/contracts", get(engine_contracts))
             .route(
                 "/protocol/engine/context/project-byte-bounded",
@@ -355,6 +365,21 @@ fn correlation_id(value: Option<&axum::http::HeaderValue>) -> String {
         })
         .map(str::to_owned)
         .unwrap_or_else(|| uuid::Uuid::new_v4().to_string())
+}
+
+async fn modules() -> Response {
+    let registry = Host::module_registry();
+    axum::Json(serde_json::json!({
+        "modules": registry.modules(),
+        "outsourced": registry.outsourced().iter()
+            .map(|(module, capability)| serde_json::json!({
+                "module": module,
+                "capability": capability,
+                "owner": "python",
+            }))
+            .collect::<Vec<_>>(),
+    }))
+    .into_response()
 }
 
 async fn liveness(headers: HeaderMap) -> Response {

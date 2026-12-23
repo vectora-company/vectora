@@ -1,0 +1,11 @@
+[package]
+name = "vectora-core"
+version = "0.0.0"
+publish = false
+edition = "2024"
+rust-version = "1.95"
+license = "AGPL-3.0-only"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+vectora-engine = { path = "../../../../engine/crates/vectora-engine" }
