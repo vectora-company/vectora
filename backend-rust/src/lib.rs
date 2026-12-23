@@ -115,6 +115,7 @@ impl Host {
             vectora_storage::MODULE,
             vectora_conversations::MODULE,
             vectora_chat::MODULE,
+            vectora_tools::MODULE,
         ])
         .expect("registro de módulos sem duplicatas")
     }
