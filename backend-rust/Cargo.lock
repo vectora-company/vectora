@@ -7003,9 +7003,18 @@ dependencies = [
  "tokio",
  "toml_edit",
  "uuid",
+ "vectora-core",
  "vectora-engine",
  "vectora-protocol",
  "vectora-transfer",
+]
+
+[[package]]
+name = "vectora-core"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "vectora-engine",
 ]
 
 [[package]]
