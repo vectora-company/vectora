@@ -20,6 +20,9 @@ use sha2::{Digest, Sha256};
 pub use vectora_engine as engine;
 pub use rusqlite;
 
+pub mod registry;
+pub use registry::{Capability, ModuleDescriptor, Owner, Registry, RegistryError};
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Principal {
     pub id: String,
