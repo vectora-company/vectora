@@ -1,6 +1,6 @@
 //! Vectora's product host for the shared Engine and the Python compatibility bridge.
 
-use std::{net::SocketAddr, sync::Arc, time::Duration};
+use std::{net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 use tokio::sync::Semaphore;
 
 use axum::{
@@ -20,8 +20,8 @@ use vectora_protocol::{
     Capabilities, CapabilitiesBackend, Capability, EngineContract, EngineContracts,
 };
 
-/// The product uses the same public Rust contracts as other Engine consumers.
-pub use vectora_engine as engine;
+/// A Engine entra no produto só pelo núcleo.
+pub use vectora_core::engine;
 
 mod safe_roots;
 mod settings;
@@ -33,6 +33,7 @@ pub struct Host {
     provider: Option<Arc<Provider>>,
     streams: Arc<Semaphore>,
     bridge_token: Option<Arc<str>>,
+    home: Option<PathBuf>,
 }
 
 // Credentials belong to one host-configured destination and model.
@@ -55,7 +56,21 @@ impl Host {
             provider: None,
             streams: Arc::new(Semaphore::new(4)),
             bridge_token: None,
+            home: None,
         })
+    }
+
+    /// Fixa a home do produto; sem isto o núcleo resolve pelo ambiente.
+    pub fn with_home(mut self, home: PathBuf) -> Self {
+        self.home = Some(home);
+        self
+    }
+
+    pub(crate) fn home(&self) -> Result<PathBuf, StatusCode> {
+        match &self.home {
+            Some(home) => Ok(home.clone()),
+            None => vectora_core::product_home().map_err(|_| StatusCode::SERVICE_UNAVAILABLE),
+        }
     }
 
     /// Authenticate calls to the private Python bridge in packaged desktop mode.
