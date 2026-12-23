@@ -16,9 +16,9 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
+pub use rusqlite;
 /// A Engine só entra no produto por este núcleo.
 pub use vectora_engine as engine;
-pub use rusqlite;
 
 pub mod registry;
 pub use registry::{Capability, ModuleDescriptor, Owner, Registry, RegistryError};
@@ -51,9 +51,7 @@ pub fn product_home() -> Result<PathBuf, IdentityError> {
         let path = if raw == "~" {
             user.clone().ok_or(IdentityError::Unavailable)?
         } else if let Some(rest) = raw.strip_prefix("~/").or_else(|| raw.strip_prefix("~\\")) {
-            user.clone()
-                .ok_or(IdentityError::Unavailable)?
-                .join(rest)
+            user.clone().ok_or(IdentityError::Unavailable)?.join(rest)
         } else {
             PathBuf::from(path)
         };
@@ -154,9 +152,11 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), IdentityError> {
 
 fn app_setting(conn: &Connection, key: &str) -> Option<serde_json::Value> {
     let raw: Option<String> = conn
-        .query_row("SELECT value FROM app_settings WHERE key = ?1", [key], |row| {
-            row.get(0)
-        })
+        .query_row(
+            "SELECT value FROM app_settings WHERE key = ?1",
+            [key],
+            |row| row.get(0),
+        )
         .optional()
         .ok()?;
     raw.and_then(|v| serde_json::from_str(&v).ok())
@@ -214,8 +214,7 @@ fn verify_access_token(token: &str, secret: &str) -> Option<JwtClaims> {
     if parts.next().is_some() {
         return None;
     }
-    let header: JwtHeader =
-        serde_json::from_slice(&URL_SAFE_NO_PAD.decode(header).ok()?).ok()?;
+    let header: JwtHeader = serde_json::from_slice(&URL_SAFE_NO_PAD.decode(header).ok()?).ok()?;
     if header.alg != "HS256" {
         return None;
     }
@@ -227,8 +226,7 @@ fn verify_access_token(token: &str, secret: &str) -> Option<JwtClaims> {
     if !constant_time_eq(&expected, &given) {
         return None;
     }
-    let claims: JwtClaims =
-        serde_json::from_slice(&URL_SAFE_NO_PAD.decode(payload).ok()?).ok()?;
+    let claims: JwtClaims = serde_json::from_slice(&URL_SAFE_NO_PAD.decode(payload).ok()?).ok()?;
     let now = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs() as i64;
     if claims.exp <= now || claims.sub.is_empty() {
         return None;
@@ -270,19 +268,19 @@ pub fn principal(
             .map(|s| s.trim().to_owned())
             .map_err(|_| IdentityError::Unauthorized)?;
         if let Some(claims) = verify_access_token(token, &secret) {
-            let role: Option<String> = conn
-                .as_ref()
-                .and_then(|c| {
-                    c.query_row("SELECT role FROM users WHERE id = ?1", [&claims.sub], |row| {
-                        row.get(0)
-                    })
-                    .optional()
-                    .ok()
-                    .flatten()
-                });
-            if let Some(role) = role.filter(|r| {
-                matches!(r.as_str(), "root" | "admin" | "member" | "viewer")
-            }) {
+            let role: Option<String> = conn.as_ref().and_then(|c| {
+                c.query_row(
+                    "SELECT role FROM users WHERE id = ?1",
+                    [&claims.sub],
+                    |row| row.get(0),
+                )
+                .optional()
+                .ok()
+                .flatten()
+            });
+            if let Some(role) =
+                role.filter(|r| matches!(r.as_str(), "root" | "admin" | "member" | "viewer"))
+            {
                 return Ok(Principal {
                     id: claims.sub,
                     role,
@@ -338,18 +336,10 @@ mod tests {
             serde_json::json!({"sub":"alice","role":"viewer","exp":exp}),
             "test-secret",
         );
-        let principal = principal(
-            dir.path(),
-            Some(&format!("Bearer {token}")),
-            None,
-        )
-        .unwrap();
+        let principal = principal(dir.path(), Some(&format!("Bearer {token}")), None).unwrap();
         assert_eq!(principal.id, "alice");
         assert_eq!(principal.role, "admin");
-        let forged = sign(
-            serde_json::json!({"sub":"alice","exp":exp}),
-            "wrong-secret",
-        );
+        let forged = sign(serde_json::json!({"sub":"alice","exp":exp}), "wrong-secret");
         assert_eq!(
             principal(dir.path(), Some(&format!("Bearer {forged}")), None),
             Err(IdentityError::Unauthorized)
