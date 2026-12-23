@@ -1,0 +1,10 @@
+[package]
+name = "vectora-memory"
+version = "0.0.0"
+publish = false
+edition = "2024"
+rust-version = "1.95"
+license = "AGPL-3.0-only"
+
+[dependencies]
+vectora-core = { path = "../vectora-core" }
