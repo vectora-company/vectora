@@ -145,10 +145,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
         tokio::select! {
             result = &mut server => { result?; break; }
             _ = tick.tick(), if bridge.is_some() => {
-                if let Some(child) = bridge.as_mut() {
-                    if child.0.try_wait()?.is_some() {
-                        return Err("Python bridge exited unexpectedly".into());
-                    }
+                if let Some(child) = bridge.as_mut()
+                    && child.0.try_wait()?.is_some()
+                {
+                    return Err("Python bridge exited unexpectedly".into());
                 }
             }
         }
