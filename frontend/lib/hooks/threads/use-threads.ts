@@ -1,21 +1,14 @@
 /**
- * Tipos de thread — usados pela sidebar, session-switcher e
- * client-config. O hook `useThreads` que vivia aqui foi removido: a rota
+ * Tipos de thread usados pela sidebar e pelo session-switcher.
+ * O hook `useThreads` foi removido: a rota
  * principal usa `useThreadsQuery` (`lib/queries/threads.ts`), e nenhum
  * componente ativo consumia esta versão (só os tipos abaixo).
  */
-
-export interface ClientProfile {
-  id: string;
-  label?: string;
-  avatarColor?: string;
-}
 
 export interface ThreadMetadata {
   user_id: string;
   title?: string;
   lastMessage?: string;
-  client?: ClientProfile;
   [key: string]: unknown;
 }
 

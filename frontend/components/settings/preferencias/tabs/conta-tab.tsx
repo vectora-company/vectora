@@ -27,7 +27,6 @@ import {
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { m } from "@/lib/paraglide/messages";
 import type { AuthUser } from "@/lib/types/auth";
-import { ClientProfileSettings } from "./client-profile-settings";
 
 const ROLE_VARIANTS: Record<
   string,
@@ -215,8 +214,6 @@ export function ContaTab() {
           </Badge>
         </div>
       </SettingsSection>
-
-      <ClientProfileSettings />
 
       <SettingsSection title={m.account_security()}>
         <Button
