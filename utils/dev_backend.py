@@ -65,7 +65,7 @@ def wait_for_host(port: int, children: list[subprocess.Popen[bytes]]) -> None:
     raise TimeoutError("Backend não respondeu antes de iniciar o desktop")
 
 
-def run_backend(backend: str, port: int) -> int:
+def run_backend(backend: str, port: int, *, web_mode: bool = False) -> int:
     """Run one backend; Rust forwards unmigrated requests to the Python process."""
     home = (
         Path(
@@ -86,6 +86,32 @@ def run_backend(backend: str, port: int) -> int:
         VECTORA_WEB_MODE="1",
         VECTORA_PORT=str(port),
     )
+    if web_mode:
+        # Match the web CLI: HTTP stays available and Electron may run as an
+        # invisible Chromium sidecar, while the desktop window and tray stay off.
+        environment.pop("VECTORA_HEADLESS", None)
+        environment.update(
+            VECTORA_EXTERNAL_BACKEND="1",
+            VECTORA_EXTERNAL_HTTP="1",
+        )
+        previous = {
+            key: os.environ.get(key)
+            for key in ("VECTORA_DESKTOP", "VECTORA_HEADLESS", "VECTORA_WEB_MODE")
+        }
+        try:
+            os.environ.pop("VECTORA_DESKTOP", None)
+            os.environ.pop("VECTORA_HEADLESS", None)
+            os.environ["VECTORA_WEB_MODE"] = "1"
+            from backend.services.electron_sidecar import should_spawn_electron
+
+            if should_spawn_electron():
+                environment["VECTORA_SPAWN_ELECTRON"] = "1"
+        finally:
+            for key, value in previous.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
     python_port = free_loopback_port() if backend == "rust" else port
     while backend == "rust" and python_port == port:
         python_port = free_loopback_port()
@@ -122,11 +148,15 @@ def run_backend(backend: str, port: int) -> int:
                 children.append(
                     subprocess.Popen([str(binary)], cwd=ROOT, env=environment)  # noqa: S603  # nosec B603
                 )
-            if backend == "rust" and (
-                os.name == "nt"
-                or sys.platform == "darwin"
-                or os.environ.get("DISPLAY")
-                or os.environ.get("WAYLAND_DISPLAY")
+            if (
+                not web_mode
+                and backend == "rust"
+                and (
+                    os.name == "nt"
+                    or sys.platform == "darwin"
+                    or os.environ.get("DISPLAY")
+                    or os.environ.get("WAYLAND_DISPLAY")
+                )
             ):
                 wait_for_host(port, children)
                 desktop_env = dict(environment)
@@ -172,10 +202,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--backend", choices=("python", "rust"), default="rust")
     parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument(
+        "--web",
+        action="store_true",
+        help="mantém HTTP e pode iniciar Electron oculto, sem janela desktop",
+    )
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
-    raise SystemExit(run_backend(args.backend, args.port))
+    raise SystemExit(run_backend(args.backend, args.port, web_mode=args.web))
 
 
 if __name__ == "__main__":
