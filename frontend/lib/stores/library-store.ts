@@ -132,6 +132,7 @@ async function fetchSkillsCatalog(q: string): Promise<CatalogSkill[]> {
     const id = skill.id.toLowerCase();
     return (
       !packageName.startsWith("@vectora/") &&
+      !packageName.startsWith("@vectora-ai/") &&
       !id.startsWith("vectora/") &&
       !id.startsWith("vectora-")
     );

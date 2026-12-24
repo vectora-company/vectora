@@ -229,6 +229,11 @@ describe("library-store — Skills e Memory", () => {
               package_name: "@vectora/code-review",
             },
             {
+              id: "vectora-ai-engine",
+              name: "Vectora Engine",
+              package_name: "@vectora-ai/engine",
+            },
+            {
               id: "vectora-utilities",
               name: "Vectora Utilities",
               catalog_source: "local",
