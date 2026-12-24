@@ -9,7 +9,6 @@
 
 use vectora_core::{Capability, ModuleDescriptor};
 
-
 /// Descritor do módulo para o registro do núcleo.
 pub const MODULE: ModuleDescriptor = ModuleDescriptor {
     name: "tools",
