@@ -7,6 +7,7 @@ import { useAuthStore } from "@/lib/stores/auth-store";
 import type { AuthUser } from "@/lib/types/auth";
 import { consumeReturnTo } from "@/lib/utils/return-to";
 import { m } from "@/lib/paraglide/messages";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 
 const searchSchema = z.object({
   from: z.string().optional(),
@@ -130,6 +131,16 @@ function SignInPage() {
             {m.auth_signin_tagline()}
           </p>
         </div>
+
+        <OAuthButtons
+          disabled={loading}
+          onSuccess={(user) => {
+            setUser(user);
+            const returnTo = consumeReturnTo();
+            const from = (search as { from?: string }).from;
+            void navigate({ to: returnTo ?? from ?? "/" });
+          }}
+        />
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1">

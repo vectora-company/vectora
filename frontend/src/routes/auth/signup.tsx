@@ -6,6 +6,7 @@ import { z } from "zod";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import type { AuthUser } from "@/lib/types/auth";
 import { m } from "@/lib/paraglide/messages";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { consumeVpsGatePassed } from "@/lib/stores/onboarding-signal";
 import {
   slugifyUsername,
@@ -293,6 +294,15 @@ function SignUpPage() {
             )}
           </div>
         </div>
+
+        <OAuthButtons
+          disabled={loading}
+          inviteToken={inviteToken || undefined}
+          onSuccess={(user) => {
+            setUser(user);
+            void navigate({ to: "/onboarding", search: { continue: "1" } });
+          }}
+        />
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1">
