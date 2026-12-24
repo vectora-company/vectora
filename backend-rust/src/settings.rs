@@ -10,9 +10,8 @@ use axum::{
 };
 use chrono::Utc;
 use fs2::FileExt;
-use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
-use serde::Deserialize;
 use serde_json::{Map, Value, json};
+use vectora_core::rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 
 use crate::Host;
 
@@ -55,11 +54,7 @@ const MEDIA_MODELS: &[&str] = &[
     "openrouter_video_model",
 ];
 
-#[derive(Deserialize)]
-pub(crate) struct Principal {
-    pub(crate) id: String,
-    pub(crate) role: String,
-}
+pub(crate) use vectora_core::Principal;
 
 pub(crate) const CAPABILITIES: &[&str] = &[
     "settings.preferences.read",
@@ -86,85 +81,19 @@ pub(crate) fn configured(id: &str) -> bool {
     if id == "settings.safe_roots" || id.starts_with("settings.server.") {
         return true;
     }
-    Connection::open_with_flags(
-        home.join("checkpoints.db"),
-        if id == "settings.preferences.read" {
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY
-        } else {
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE
-        },
-    )
-    .and_then(|conn| {
+    vectora_core::open_product_db(&home, id == "settings.preferences.read").is_ok_and(|conn| {
         conn.query_row("SELECT 1 FROM app_settings LIMIT 1", [], |_| Ok(()))
             .optional()
+            .is_ok()
     })
-    .is_ok()
 }
 
 fn writable_directory(path: &std::path::Path) -> bool {
-    if !path.is_dir() {
-        return false;
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::ffi::OsStrExt;
-        let Ok(path) = std::ffi::CString::new(path.as_os_str().as_bytes()) else {
-            return false;
-        };
-        // SAFETY: a string terminada em NUL permanece válida durante access.
-        unsafe { libc::access(path.as_ptr(), libc::W_OK | libc::X_OK) == 0 }
-    }
-    #[cfg(not(unix))]
-    {
-        fs::metadata(path).is_ok_and(|m| !m.permissions().readonly())
-    }
+    vectora_core::writable_directory(path)
 }
 
 pub(crate) fn home() -> Result<PathBuf, StatusCode> {
-    let user = env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from);
-    if let Some(path) = env::var_os("VECTORA_HOME").filter(|p| !p.is_empty()) {
-        let raw = path.to_string_lossy();
-        let path = if raw == "~" {
-            user.clone().ok_or(StatusCode::SERVICE_UNAVAILABLE)?
-        } else if let Some(rest) = raw.strip_prefix("~/").or_else(|| raw.strip_prefix("~\\")) {
-            user.clone()
-                .ok_or(StatusCode::SERVICE_UNAVAILABLE)?
-                .join(rest)
-        } else {
-            PathBuf::from(path)
-        };
-        return if path.is_absolute() {
-            Ok(path)
-        } else {
-            user.map(|u| u.join(path))
-                .ok_or(StatusCode::SERVICE_UNAVAILABLE)
-        };
-    }
-    let profile: String = env::var("VECTORA_RUNTIME_PROFILE")
-        .unwrap_or_default()
-        .trim()
-        .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
-                c
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    let directory = match profile.as_str() {
-        "" | "stable" => ".vectora".to_owned(),
-        "dev" => ".vectora-dev".to_owned(),
-        _ if profile
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') =>
-        {
-            format!(".vectora-{profile}")
-        }
-        _ => ".vectora".to_owned(),
-    };
-    user.map(|u| u.join(directory))
-        .ok_or(StatusCode::SERVICE_UNAVAILABLE)
+    vectora_core::product_home().map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
 }
 
 fn read(conn: &Connection, key: &str) -> Result<Value, StatusCode> {
@@ -403,19 +332,7 @@ fn server_config(home: PathBuf, changes: Option<&Map<String, Value>>) -> Result<
             };
             table.insert(key, item);
         }
-        use std::io::Write;
-        let mut tmp =
-            tempfile::NamedTempFile::new_in(&home).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-        tmp.write_all(doc.to_string().as_bytes())
-            .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-        tmp.as_file()
-            .sync_all()
-            .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-        tmp.persist(&path)
-            .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-        #[cfg(unix)]
-        fs::File::open(&home)
-            .and_then(|f| f.sync_all())
+        vectora_core::write_atomic(&path, doc.to_string().as_bytes())
             .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
     }
     let mut result = Map::new();
@@ -489,10 +406,8 @@ fn execute(
     body: Value,
     home: PathBuf,
 ) -> Result<Value, StatusCode> {
-    let mut conn = Connection::open(home.join("checkpoints.db"))
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    conn.busy_timeout(Duration::from_secs(30))
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    let mut conn =
+        vectora_core::open_product_db(&home, false).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
     let tx = conn
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
@@ -772,47 +687,25 @@ pub fn handles(path: &str, method: &str) -> bool {
 }
 
 pub(crate) async fn identity(host: &Host, headers: &HeaderMap) -> Result<Principal, StatusCode> {
-    if headers
+    let home = host.home()?;
+    let authorization = headers
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
-        .is_some_and(|v| v.starts_with("Bearer vst_"))
-    {
-        return Err(StatusCode::FORBIDDEN);
-    }
-    let mut req = axum::http::Request::builder()
-        .method("GET")
-        .uri(format!("http://{}/auth/me", host.upstream));
-    if let Some(token) = &host.bridge_token {
-        req = req.header("x-vectora-rust-bridge", token.as_ref());
-    }
-    for name in [header::AUTHORIZATION, header::COOKIE] {
-        if let Some(value) = headers.get(&name) {
-            req = req.header(name, value);
-        }
-    }
-    let req = req
-        .body(axum::body::Body::empty())
-        .map_err(|_| StatusCode::BAD_REQUEST)?;
-    let response = tokio::time::timeout(Duration::from_secs(10), host.client.request(req))
-        .await
-        .map_err(|_| StatusCode::BAD_GATEWAY)?
-        .map_err(|_| StatusCode::BAD_GATEWAY)?;
-    if !response.status().is_success() {
-        return Err(StatusCode::UNAUTHORIZED);
-    }
-    let bytes = http_body_util::Limited::new(response.into_body(), 65536);
-    use http_body_util::BodyExt;
-    let bytes = bytes
-        .collect()
-        .await
-        .map_err(|_| StatusCode::BAD_GATEWAY)?
-        .to_bytes();
-    let principal: Principal =
-        serde_json::from_slice(&bytes).map_err(|_| StatusCode::BAD_GATEWAY)?;
-    if principal.id.starts_with("service:") {
-        return Err(StatusCode::FORBIDDEN);
-    }
-    Ok(principal)
+        .map(str::to_owned);
+    let cookie = headers
+        .get(header::COOKIE)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned);
+    tokio::task::spawn_blocking(move || {
+        vectora_core::principal(&home, authorization.as_deref(), cookie.as_deref())
+    })
+    .await
+    .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?
+    .map_err(|error| match error {
+        vectora_core::IdentityError::Unauthorized => StatusCode::UNAUTHORIZED,
+        vectora_core::IdentityError::Forbidden => StatusCode::FORBIDDEN,
+        vectora_core::IdentityError::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
+    })
 }
 
 async fn run(host: Host, request: Request) -> Result<Value, StatusCode> {
@@ -895,7 +788,7 @@ async fn run(host: Host, request: Request) -> Result<Value, StatusCode> {
         }
         principal.id
     };
-    let home = home()?;
+    let home = host.home()?;
     if path == "/admin/storage" {
         if method == "GET" {
             // A sondagem de saúde pertence aos backends de armazenamento.
@@ -943,7 +836,7 @@ async fn run(host: Host, request: Request) -> Result<Value, StatusCode> {
         }
         let changes = changes.clone();
         tokio::task::spawn_blocking(move || {
-            let mut conn = Connection::open(home.join("checkpoints.db")).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+            let mut conn = vectora_core::open_product_db(&home, false).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
             conn.busy_timeout(Duration::from_secs(30)).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
             if let Some(mode) = changes.get("storage_mode") { write(&tx, "storage_mode", mode)?; }
@@ -972,9 +865,7 @@ async fn run(host: Host, request: Request) -> Result<Value, StatusCode> {
             // As chaves individuais são compartilhadas com o serviço de transcrição.
             let home = home.clone();
             tokio::task::spawn_blocking(move || {
-                let mut conn = Connection::open(home.join("checkpoints.db"))
-                    .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-                conn.busy_timeout(Duration::from_secs(30))
+                let mut conn = vectora_core::open_product_db(&home, false)
                     .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
                 let tx = conn
                     .transaction_with_behavior(TransactionBehavior::Immediate)
@@ -992,7 +883,7 @@ async fn run(host: Host, request: Request) -> Result<Value, StatusCode> {
     if path == "/admin/model/image-fallback" {
         if method == "GET" {
             let value = tokio::task::spawn_blocking(move || {
-                let conn = Connection::open(home.join("checkpoints.db"))
+                let conn = vectora_core::open_product_db(&home, false)
                     .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
                 read(&conn, "image_fallback_model")
             })
@@ -1020,7 +911,7 @@ async fn run(host: Host, request: Request) -> Result<Value, StatusCode> {
         )
         .await?;
         tokio::task::spawn_blocking(move || {
-            let conn = Connection::open(home.join("checkpoints.db"))
+            let conn = vectora_core::open_product_db(&home, false)
                 .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
             write(&conn, "image_fallback_model", &json!(model))
         })
@@ -1134,10 +1025,8 @@ fn apply_portable_config(
             changes.insert(key.clone(), value.clone());
         }
     }
-    let mut conn = Connection::open(home.join("checkpoints.db"))
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    conn.busy_timeout(Duration::from_secs(30))
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    let mut conn =
+        vectora_core::open_product_db(&home, false).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
     let tx = conn
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
@@ -1170,13 +1059,13 @@ async fn transfer_config_inner(
     if password.as_ref().is_some_and(|s| s.len() > 1024) {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
-    let home = home()?;
+    let home = host.home()?;
     let user = principal.id;
     let operation = operation.to_owned();
     let admin = matches!(principal.role.as_str(), "admin" | "root");
     tokio::task::spawn_blocking(move || {
         if operation == "export" {
-            let conn = Connection::open(home.join("checkpoints.db")).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+            let conn = vectora_core::open_product_db(&home, false).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
             let payload = portable_config(&conn, &user)?;
             let file = vectora_transfer::export(Kind::Config, &payload, password.as_deref(), env!("VECTORA_PRODUCT_VERSION"))
                 .map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
@@ -1187,7 +1076,7 @@ async fn transfer_config_inner(
         let payload = vectora_transfer::inspect(&file, Kind::Config, password.as_deref())
             .map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
         if operation == "inspect" {
-            let conn = Connection::open(home.join("checkpoints.db")).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+            let conn = vectora_core::open_product_db(&home, false).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
             let current = portable_config(&conn, &user)?;
             let count = payload.as_object().map_or(0, Map::len);
             return Ok(json!({"payload":payload,"count":count,"current":current,"can_apply_timezone":admin}));
@@ -1217,7 +1106,7 @@ mod tests {
 
     fn database() -> tempfile::TempDir {
         let dir = tempfile::tempdir().unwrap();
-        let conn = Connection::open(dir.path().join("checkpoints.db")).unwrap();
+        let conn = vectora_core::open_product_db(dir.path(), false).unwrap();
         conn.execute_batch("CREATE TABLE app_settings (key TEXT PRIMARY KEY,value TEXT NOT NULL,updated_at TEXT NOT NULL)").unwrap();
         dir
     }
@@ -1259,7 +1148,7 @@ mod tests {
     #[test]
     fn migrates_without_losing_existing_values_and_rejects_future_schema() {
         let dir = database();
-        let conn = Connection::open(dir.path().join("checkpoints.db")).unwrap();
+        let conn = vectora_core::open_product_db(dir.path(), false).unwrap();
         write(&conn, "user_timezone", &json!("America/Sao_Paulo")).unwrap();
         let result = execute(
             "/admin/timezone",

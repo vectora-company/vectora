@@ -1,6 +1,6 @@
 //! Vectora's product host for the shared Engine and the Python compatibility bridge.
 
-use std::{net::SocketAddr, sync::Arc, time::Duration};
+use std::{net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 use tokio::sync::Semaphore;
 
 use axum::{
@@ -20,8 +20,8 @@ use vectora_protocol::{
     Capabilities, CapabilitiesBackend, Capability, EngineContract, EngineContracts,
 };
 
-/// The product uses the same public Rust contracts as other Engine consumers.
-pub use vectora_engine as engine;
+/// A Engine entra no produto só pelo núcleo.
+pub use vectora_core::engine;
 
 mod safe_roots;
 mod settings;
@@ -33,6 +33,7 @@ pub struct Host {
     provider: Option<Arc<Provider>>,
     streams: Arc<Semaphore>,
     bridge_token: Option<Arc<str>>,
+    home: Option<PathBuf>,
 }
 
 // Credentials belong to one host-configured destination and model.
@@ -55,7 +56,21 @@ impl Host {
             provider: None,
             streams: Arc::new(Semaphore::new(4)),
             bridge_token: None,
+            home: None,
         })
+    }
+
+    /// Fixa a home do produto; sem isto o núcleo resolve pelo ambiente.
+    pub fn with_home(mut self, home: PathBuf) -> Self {
+        self.home = Some(home);
+        self
+    }
+
+    pub(crate) fn home(&self) -> Result<PathBuf, StatusCode> {
+        match &self.home {
+            Some(home) => Ok(home.clone()),
+            None => vectora_core::product_home().map_err(|_| StatusCode::SERVICE_UNAVAILABLE),
+        }
     }
 
     /// Authenticate calls to the private Python bridge in packaged desktop mode.
@@ -86,9 +101,19 @@ impl Host {
         Ok(self)
     }
 
+    /// Registro de módulos e capacidades com dono Rust ou Python.
+    ///
+    /// Cada crate de módulo entra aqui no seu PR; capacidade com dono
+    /// Python continua terceirizada pela ponte até a crate amadurecer.
+    pub fn module_registry() -> vectora_core::Registry {
+        vectora_core::Registry::new(vec![vectora_core::registry::MODULE])
+            .expect("registro de módulos sem duplicatas")
+    }
+
     pub fn router(self) -> Router {
         Router::new()
             .route("/health/live", get(liveness))
+            .route("/protocol/modules", get(modules))
             .route("/protocol/engine/contracts", get(engine_contracts))
             .route(
                 "/protocol/engine/context/project-byte-bounded",
@@ -355,6 +380,21 @@ fn correlation_id(value: Option<&axum::http::HeaderValue>) -> String {
         })
         .map(str::to_owned)
         .unwrap_or_else(|| uuid::Uuid::new_v4().to_string())
+}
+
+async fn modules() -> Response {
+    let registry = Host::module_registry();
+    axum::Json(serde_json::json!({
+        "modules": registry.modules(),
+        "outsourced": registry.outsourced().iter()
+            .map(|(module, capability)| serde_json::json!({
+                "module": module,
+                "capability": capability,
+                "owner": "python",
+            }))
+            .collect::<Vec<_>>(),
+    }))
+    .into_response()
 }
 
 async fn liveness(headers: HeaderMap) -> Response {

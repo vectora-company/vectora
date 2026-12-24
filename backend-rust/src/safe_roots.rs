@@ -2,7 +2,6 @@
 use std::{
     env,
     fs::{self, OpenOptions},
-    io::Write,
     path::{Path, PathBuf},
 };
 
@@ -112,22 +111,8 @@ fn resolve(path: &Path) -> Result<PathBuf, StatusCode> {
 }
 
 fn save(path: &Path, registry: &Registry) -> Result<(), StatusCode> {
-    let dir = path.parent().ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
-    let mut tmp =
-        tempfile::NamedTempFile::new_in(dir).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    serde_json::to_writer_pretty(&mut tmp, registry)
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    tmp.flush().map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    tmp.as_file()
-        .sync_all()
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    tmp.persist(path)
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    #[cfg(unix)]
-    fs::File::open(dir)
-        .and_then(|f| f.sync_all())
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    Ok(())
+    let bytes = serde_json::to_vec_pretty(registry).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    vectora_core::write_atomic(path, &bytes).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
 }
 
 fn operate(
@@ -301,7 +286,7 @@ async fn run(host: Host, request: Request) -> Result<Value, StatusCode> {
     } else {
         Value::Null
     };
-    let home = settings::home()?;
+    let home = host.home()?;
     tokio::task::spawn_blocking(move || {
         operate(
             home,
