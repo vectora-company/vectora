@@ -5,6 +5,7 @@ Uso (PowerShell / cmd, a partir da raiz do repositório):
     scons               → exibe ajuda
     scons release       → build completo + instalador para o SO atual
     scons smoke         → builda o binário híbrido e confirma que /health sobe de verdade
+    scons web backend=rust → serve o app no navegador, sem janela desktop
     scons tests         → frontend + backend (sem cobertura)
     scons coverage      → scons tests com relatório de cobertura
     scons lint          → ruff+ty+bandit (backend) + tsc+oxlint (frontend)
@@ -1036,6 +1037,11 @@ def _action_help(target, source, env):
     scons smoke            roda o backend empacotado (PyInstaller) e confirma
                            que `/health` responde de dentro dele — não só `--version`
 
+  Desenvolvimento
+    scons dev backend=rust   abre o app desktop Electron com backend Rust
+    scons web backend=rust   serve pelo navegador; Electron oculto opcional
+    scons web backend=python serve pelo navegador; Electron oculto opcional
+
   Build
     scons frontend         só o build do frontend (frontend/dist/)
     scons build-python     gera o bundle executável Python → Electron
@@ -1315,6 +1321,24 @@ def _action_build_rust(target, source, env):
     )
 
 
+def _action_web_backend(target, source, env):
+    """Sobe o backend web e o Electron oculto quando disponível."""
+    backend = ARGUMENTS.get("backend", "rust")
+    port = ARGUMENTS.get("port", "8080")
+    if backend not in ("python", "rust"):
+        raise ValueError("backend deve ser python ou rust")
+    if backend == "rust":
+        _action_build_rust(target, source, env)
+    cargo_target = os.environ.get(
+        "CARGO_TARGET_DIR", os.path.join(ROOT, "..", "engine", "target")
+    )
+    _run(
+        ["uv", "run", "--no-sync", "python", "utils/dev_backend.py",
+         "--backend", backend, "--port", port, "--web"],
+        env={"CARGO_TARGET_DIR": cargo_target} if backend == "rust" else None,
+    )
+
+
 def _action_dev_backend(target, source, env):
     """Sobe o backend escolhido para desenvolvimento local."""
     backend = ARGUMENTS.get("backend", "rust")
@@ -1374,6 +1398,7 @@ _build_desktop = _node(
     _action_build_desktop,
     deps=[_build_chat, _inst_desktop, _fetch_nats, _fetch_ffmpeg],
 )
+_cmd("web", _action_web_backend, deps=[_build_chat])
 
 _build_rust = _node("build-rust-host", _action_build_rust)
 # Development builds use the Rust host. The Python distribution remains an
