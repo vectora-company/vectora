@@ -31,7 +31,7 @@ async def run_ssh_sandboxed(
             exit_code=126,
         )
 
-    from backend.transport.ssh import SshTransport
+    from backend.sandbox.transport.ssh import SshTransport
 
     transport = SshTransport(
         remote_host=policy.remote_host,

@@ -14,9 +14,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 from backend.tools.aitl import ask_parent_agent
 from backend.tools.context import ToolContext
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
 
 
 def _fake_response(texto: str) -> VMessage:
@@ -38,7 +38,7 @@ class TestAskParentAgent:
             return_value=_fake_response("APPROVED\nSeems safe, go ahead.")
         )
         with patch(
-            "backend.llm.fallback_chat_client.FallbackChatClient.agenerate",
+            "backend.providers.fallback_chat_client.FallbackChatClient.agenerate",
             fake_agenerate,
         ):
             result = json.loads(
@@ -59,7 +59,7 @@ class TestAskParentAgent:
             return_value=_fake_response("DENIED\nToo vague, ask the user instead.")
         )
         with patch(
-            "backend.llm.fallback_chat_client.FallbackChatClient.agenerate",
+            "backend.providers.fallback_chat_client.FallbackChatClient.agenerate",
             fake_agenerate,
         ):
             result = json.loads(
@@ -81,7 +81,7 @@ class TestAskParentAgent:
         vira negado com motivo — nunca uma exceção não tratada que travaria
         o subagent esperando indefinidamente."""
         with patch(
-            "backend.llm.fallback_chat_client.FallbackChatClient.agenerate",
+            "backend.providers.fallback_chat_client.FallbackChatClient.agenerate",
             AsyncMock(side_effect=RuntimeError("quota esgotada")),
         ):
             result = json.loads(
@@ -98,7 +98,7 @@ class TestAskParentAgent:
         montado nem a chamada."""
         fake_agenerate = AsyncMock(return_value=_fake_response("APPROVED\nok"))
         with patch(
-            "backend.llm.fallback_chat_client.FallbackChatClient.agenerate",
+            "backend.providers.fallback_chat_client.FallbackChatClient.agenerate",
             fake_agenerate,
         ):
             result = json.loads(

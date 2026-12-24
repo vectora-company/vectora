@@ -17,10 +17,10 @@ from typing import Unpack
 
 import pytest
 
-from backend.engine.conversation_loop import LoopResult
-from backend.engine.guardrails import LoopCapConfig, TurnBudget
-from backend.engine.stream_events import EngineEvent, SubagentOutput
-from backend.engine.subagents import (
+from backend.chat.loop.conversation_loop import LoopResult
+from backend.chat.loop.guardrails import LoopCapConfig, TurnBudget
+from backend.chat.streaming.stream_events import EngineEvent, SubagentOutput
+from backend.chat.subagents.subagents import (
     _ACTIVE_CONVERSATION_TASKS,
     LivenessConfig,
     SubagentSpec,
@@ -29,15 +29,12 @@ from backend.engine.subagents import (
     spawn_subagent_background,
     subagent_capability_token,
 )
-from backend.persistence.native.session_store import SessionStore
+from backend.conversations.types.message import VMessage, VMessageChunk
+from backend.core.types.ids import CapabilityToken, CorrelationId
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec, vtool
-from backend.vtypes.ids import CapabilityToken, CorrelationId
-from backend.vtypes.message import (
-    VMessage,
-    VMessageChunk,
-)
 from tests.chat_fakes import ScriptedChatClient, texto_chunk, tool_call_chunk
 from tests.native_engine import RunConversationKwargs
 
@@ -143,7 +140,7 @@ class TestRunSubagentSincrono:
     ) -> None:
         from types import SimpleNamespace
 
-        from backend.engine import subagents
+        from backend.chat.subagents import subagents
 
         ctx.artifact_session_id = "thread-raiz"
         observed_contexts = []
@@ -207,7 +204,7 @@ class TestRunSubagentSincrono:
         self, session_store: SessionStore, ctx: ToolContext
     ) -> None:
         # Popula o histórico do pai antes de delegar.
-        from backend.vtypes.message import MessageRole, text_message
+        from backend.conversations.types.message import MessageRole, text_message
 
         await session_store.append_message(
             "thread-pai", text_message(MessageRole.USER, "mensagem do pai")
@@ -443,7 +440,7 @@ class TestEscopoRBACDoSubagente:
         ctx: ToolContext,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         @vtool(extras=ToolExtras())
         async def tool_permitida(ctx: ToolContext) -> str:
@@ -477,7 +474,7 @@ class TestEscopoRBACDoSubagente:
         """Erro/borda: tool desabilitada (kill-switch global ou ABAC do
         usuário) nunca chega a rodar dentro do subagente — erro tipado
         antes de qualquer sessão/chamada ao chat client."""
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         @vtool(extras=ToolExtras())
         async def tool_fora_do_escopo(ctx: ToolContext) -> str:

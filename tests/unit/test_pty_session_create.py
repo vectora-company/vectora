@@ -16,8 +16,8 @@ from unittest.mock import MagicMock
 import pytest
 
 from backend.sandbox.policy import SandboxPolicy
-from backend.services import pty_session as pty_mod
-from backend.services.pty_session import PtySession, _PosixSpawnPtyProcess
+from backend.workbenches.terminal import pty_session as pty_mod
+from backend.workbenches.terminal.pty_session import PtySession, _PosixSpawnPtyProcess
 
 
 class _FakeSpawnedProc:

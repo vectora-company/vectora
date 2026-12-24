@@ -18,12 +18,16 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
 
-from backend.services.pty_registry import pty_registry
+from backend.core.types import Workspace
+from backend.core.types.contracts import JsonObject
+from backend.files.workspace.workspace import WorkspaceRegistry
 from backend.tools.context import ctx_from_config
-from backend.tools.fs import _pending_terminal, _terminal_submit_suffix, terminal
-from backend.vtypes import Workspace
-from backend.vtypes.contracts import JsonObject
-from backend.workspace.workspace import WorkspaceRegistry
+from backend.workbenches.files.tools.fs import (
+    _pending_terminal,
+    _terminal_submit_suffix,
+    terminal,
+)
+from backend.workbenches.terminal.pty_registry import pty_registry
 
 
 @pytest.fixture
@@ -40,7 +44,9 @@ def _workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     registry = WorkspaceRegistry()
     registry._loaded = True
     monkeypatch.setattr(registry, "_save", lambda: None)
-    monkeypatch.setattr("backend.workspace.workspace.workspace_registry", registry)
+    monkeypatch.setattr(
+        "backend.files.workspace.workspace.workspace_registry", registry
+    )
     return registry.create(str(tmp_path), trust=True)
 
 
@@ -60,8 +66,8 @@ async def test_terminal_command_idle_waiting_input_then_resumed_via_stdin(
     monkeypatch: pytest.MonkeyPatch, _workspace: Workspace
 ) -> None:
     """Comando que fica esperando input registra pendência e é retomado com stdin_input."""
-    monkeypatch.setattr("backend.tools.fs._IDLE_TIMEOUT", 0.1)
-    monkeypatch.setattr("backend.tools.fs._HARD_TIMEOUT", 5.0)
+    monkeypatch.setattr("backend.workbenches.files.tools.fs._IDLE_TIMEOUT", 0.1)
+    monkeypatch.setattr("backend.workbenches.files.tools.fs._HARD_TIMEOUT", 5.0)
 
     script = (
         "import sys; print('pronto'); sys.stdout.flush(); "
@@ -142,7 +148,9 @@ def test_shared_terminal_uses_enter_for_windows_pty(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """ConPTY receives CR so a dispatched command is actually submitted."""
-    monkeypatch.setattr("backend.tools.fs.platform.system", lambda: "Windows")
+    monkeypatch.setattr(
+        "backend.workbenches.files.tools.fs.platform.system", lambda: "Windows"
+    )
     assert _terminal_submit_suffix() == "\r"
 
 

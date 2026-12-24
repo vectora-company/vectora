@@ -14,20 +14,17 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.ollama.chat_client import (
-    OllamaChatClient,
-    _parse_tool_calls,
-)
-from backend.llm.ollama.client import OllamaClient, OllamaResponseError
-from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import (
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
     VMessage,
     text_message,
 )
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.providers.ollama.chat_client import OllamaChatClient, _parse_tool_calls
+from backend.providers.ollama.client import OllamaClient, OllamaResponseError
+from backend.tools.registry import ToolExtras, vtool
 from tests.json_values import as_list, as_object, as_str, dig
 
 
@@ -65,7 +62,7 @@ class TestAgenerate:
                 },
             )
 
-        from backend.nodes.tools import ALL_TOOL_SPECS
+        from backend.tools.nodes.tools import ALL_TOOL_SPECS
 
         spec = next(
             (candidate for candidate in ALL_TOOL_SPECS if candidate.name == "terminal"),
@@ -97,7 +94,7 @@ class TestAgenerate:
     async def test_request_preserva_todos_os_schemas_sem_classificar_o_pedido(
         self,
     ) -> None:
-        from backend.nodes.tools import ALL_TOOL_SPECS
+        from backend.tools.nodes.tools import ALL_TOOL_SPECS
 
         capturado: JsonObject = {}
 
@@ -248,7 +245,7 @@ class TestToolCalling:
             capturado.update(json.loads(req.content))
             return httpx.Response(200, json=_resposta_ok("resultado final"))
 
-        from backend.nodes.tools import ALL_TOOL_SPECS
+        from backend.tools.nodes.tools import ALL_TOOL_SPECS
 
         mensagens = [
             text_message(MessageRole.SYSTEM, "instruções"),
@@ -449,7 +446,7 @@ class TestStreamingToolCallsEUsage:
                 200, content=corpo, headers={"content-type": "application/x-ndjson"}
             )
 
-        from backend.nodes.tools import file_read
+        from backend.tools.nodes.tools import file_read
 
         chunks = [
             chunk
@@ -487,7 +484,7 @@ class TestStreamingToolCallsEUsage:
                 200, content=corpo, headers={"content-type": "application/x-ndjson"}
             )
 
-        from backend.nodes.tools import file_read
+        from backend.tools.nodes.tools import file_read
 
         chunks = [
             c

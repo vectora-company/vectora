@@ -16,12 +16,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.tools import browser_devtools as bd
+from backend.core.types.contracts import JsonObject
 from backend.tools.context import ToolContext
-from backend.vtypes.browser import AxNode, HeapGroup
-from backend.vtypes.contracts import (
-    JsonObject,
-)
+from backend.workbenches.browser.tools import browser_devtools as bd
+from backend.workbenches.browser.types.browser import AxNode, HeapGroup
 from tests.json_values import as_list, dig
 
 
@@ -605,7 +603,7 @@ async def test_start_e_stop_trace_resume_eventos_coletados(
     ws = SimpleNamespace(cwd=str(tmp_path))
     monkeypatch.setattr(bd, "get_tab_state", lambda _wid, _tid: tab)
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry",
+        "backend.files.workspace.workspace.workspace_registry",
         SimpleNamespace(get=lambda _id: ws),
     )
 
@@ -708,7 +706,7 @@ async def test_browser_take_heap_snapshot_resume_top_construtores(
     ws = SimpleNamespace(cwd=str(tmp_path))
     monkeypatch.setattr(bd, "get_tab_state", lambda _wid, _tid: tab)
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry",
+        "backend.files.workspace.workspace.workspace_registry",
         SimpleNamespace(get=lambda _id: ws),
     )
 
@@ -1180,7 +1178,7 @@ async def test_screencast_acumula_frames_e_persiste_artifact(
     ws = SimpleNamespace(cwd=str(tmp_path))
     monkeypatch.setattr(bd, "get_tab_state", lambda _wid, _tid: tab)
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry",
+        "backend.files.workspace.workspace.workspace_registry",
         SimpleNamespace(get=lambda _id: ws),
     )
 

@@ -6,7 +6,10 @@ from typing import cast
 
 import pytest
 
-from backend.services.browser_profiles import BrowserProfileStore, BrowserScope
+from backend.workbenches.browser.browser_profiles import (
+    BrowserProfileStore,
+    BrowserScope,
+)
 
 
 @pytest.mark.asyncio

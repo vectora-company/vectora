@@ -13,14 +13,14 @@ from pathlib import Path
 import pytest
 from aiosqlite import Connection
 
-from backend.rbac.auth import User
+from backend.auth.rbac.auth import User
 
 
 @pytest.fixture(autouse=True)
 def isolate_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Cada teste usa um SQLite temporário isolado (espelha test_services_auth)."""
     db_file = str(tmp_path / "test_auth.db")
-    import backend.rbac.auth as auth_mod
+    import backend.auth.rbac.auth as auth_mod
 
     monkeypatch.setattr(auth_mod, "_db_conn", None)
     monkeypatch.setattr(
@@ -53,7 +53,7 @@ def isolate_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None
 def _signup(
     *, email: str, password: str, name: str, username: str | None = None
 ) -> tuple[User, str, str]:
-    from backend.rbac import auth as auth_svc
+    from backend.auth.rbac import auth as auth_svc
 
     return asyncio.run(
         auth_svc.signup(email=email, password=password, name=name, username=username)
@@ -83,7 +83,7 @@ def test_signup_com_username_explicito_persiste() -> None:
 
 
 def test_signup_username_explicito_ja_em_uso_falha() -> None:
-    from backend.rbac.auth import UsernameTakenError
+    from backend.auth.rbac.auth import UsernameTakenError
 
     _signup(email="a@x.com", password="12345678", name="Bruno", username="dev")
     # Par de erro: o mesmo username explícito por outra conta deve falhar de
@@ -93,7 +93,7 @@ def test_signup_username_explicito_ja_em_uso_falha() -> None:
 
 
 def test_username_taken_reflete_estado_do_banco() -> None:
-    from backend.rbac import auth as auth_svc
+    from backend.auth.rbac import auth as auth_svc
 
     assert asyncio.run(auth_svc.username_taken("bruno")) is False
     _signup(email="a@x.com", password="12345678", name="Bruno")
@@ -103,7 +103,7 @@ def test_username_taken_reflete_estado_do_banco() -> None:
 
 
 def test_suggest_username_devolve_variacao_livre() -> None:
-    from backend.rbac import auth as auth_svc
+    from backend.auth.rbac import auth as auth_svc
 
     assert asyncio.run(auth_svc.suggest_username("Bruno")) == "bruno"
     _signup(email="a@x.com", password="12345678", name="Bruno")
@@ -112,7 +112,7 @@ def test_suggest_username_devolve_variacao_livre() -> None:
 
 
 def test_signin_carrega_username_gravado() -> None:
-    from backend.rbac import auth as auth_svc
+    from backend.auth.rbac import auth as auth_svc
 
     _signup(email="a@x.com", password="12345678", name="Bruno Soares")
     user, _, _ = asyncio.run(auth_svc.signin("a@x.com", "12345678"))
@@ -120,7 +120,7 @@ def test_signin_carrega_username_gravado() -> None:
 
 
 def test_get_user_by_id_carrega_username_gravado() -> None:
-    from backend.rbac import auth as auth_svc
+    from backend.auth.rbac import auth as auth_svc
 
     created, _, _ = _signup(email="a@x.com", password="12345678", name="Bruno Soares")
     fetched = asyncio.run(auth_svc.get_user_by_id(created.id))
@@ -130,7 +130,7 @@ def test_get_user_by_id_carrega_username_gravado() -> None:
 
 def test_backfill_gera_username_para_row_legada() -> None:
     """Row inserida sem username (schema legado) ganha um no _ensure_schema."""
-    from backend.rbac import auth as auth_svc
+    from backend.auth.rbac import auth as auth_svc
 
     async def _scenario() -> User | None:
         db = await auth_svc._get_db()

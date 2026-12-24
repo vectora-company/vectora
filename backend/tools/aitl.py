@@ -25,10 +25,10 @@ from __future__ import annotations
 import json
 import logging
 
-from backend.llm.fallback_chat_client import FallbackChatClient
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.providers.fallback_chat_client import FallbackChatClient
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
 
 logger = logging.getLogger(__name__)
 

@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from backend.persistence.native.session_store import SessionStore
-from backend.rbac import tool_policy
-from backend.services.policy_compiler import PolicySnapshot
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
+from backend.tools import tool_policy
+from backend.tools.policy_compiler import PolicySnapshot
 
 
 @pytest.fixture(autouse=True)

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from backend.browser.dev_server import resolve_dev_server_url
+from backend.workbenches.browser.dev_server import resolve_dev_server_url
 
 
 @pytest.mark.asyncio
@@ -19,7 +19,7 @@ async def test_resolve_dev_server_url_returns_port_of_running_server(
 
     running_proc = MagicMock(returncode=None)
 
-    import backend.api.handlers.workspaces as workspaces_mod
+    import backend.files.http.handlers.workspaces as workspaces_mod
 
     monkeypatch.setattr(workspaces_mod, "get_launch_json", AsyncMock(return_value=cfg))
     monkeypatch.setattr(workspaces_mod, "_browser_procs", {"ws1::web": running_proc})
@@ -44,7 +44,7 @@ async def test_resolve_dev_server_url_returns_none_when_process_alive_but_port_c
 
     running_proc = MagicMock(returncode=None)
 
-    import backend.api.handlers.workspaces as workspaces_mod
+    import backend.files.http.handlers.workspaces as workspaces_mod
 
     monkeypatch.setattr(workspaces_mod, "get_launch_json", AsyncMock(return_value=cfg))
     monkeypatch.setattr(workspaces_mod, "_browser_procs", {"ws1::web": running_proc})
@@ -62,7 +62,7 @@ async def test_resolve_dev_server_url_returns_none_when_nothing_running(
     cfg = MagicMock()
     cfg.configurations = []
 
-    import backend.api.handlers.workspaces as workspaces_mod
+    import backend.files.http.handlers.workspaces as workspaces_mod
 
     monkeypatch.setattr(workspaces_mod, "get_launch_json", AsyncMock(return_value=cfg))
 
@@ -79,9 +79,9 @@ async def test_snapshot_libera_porta_do_dev_server_em_execucao(
     mesmo quando a porta não está na lista configurada."""
     from unittest.mock import AsyncMock
 
-    from backend.services import policy_compiler
-    from backend.services.egress_policy import EgressPolicy
-    from backend.tools import browser as browser_mod
+    from backend.sandbox.egress_policy import EgressPolicy
+    from backend.tools import policy_compiler
+    from backend.workbenches.browser.tools import browser as browser_mod
 
     monkeypatch.setattr(
         browser_mod,
@@ -110,9 +110,9 @@ async def test_snapshot_sem_dev_server_nao_libera_porta_local(
     """Erro/borda: sem dev server no ar, localhost continua bloqueado."""
     from unittest.mock import AsyncMock
 
-    from backend.services import policy_compiler
-    from backend.services.egress_policy import EgressPolicy
-    from backend.tools import browser as browser_mod
+    from backend.sandbox.egress_policy import EgressPolicy
+    from backend.tools import policy_compiler
+    from backend.workbenches.browser.tools import browser as browser_mod
 
     monkeypatch.setattr(
         browser_mod, "resolve_dev_server_url", AsyncMock(return_value=None)

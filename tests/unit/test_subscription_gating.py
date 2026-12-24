@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from backend.rbac import subscription as sub
-from backend.services import license as lic
-from backend.services.license import get_effective_storage_mode
+from backend.onboarding import license as lic
+from backend.onboarding import subscription as sub
+from backend.onboarding.license import get_effective_storage_mode
 
 
 @pytest.fixture(autouse=True)

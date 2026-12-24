@@ -12,7 +12,7 @@ import git
 import pytest
 from fastapi import HTTPException, Response
 
-from backend.api.handlers.workspaces import (
+from backend.files.http.handlers.workspaces import (
     GitignoreAppendRequest,
     SelectGitRepoRequest,
     append_gitignore,
@@ -23,8 +23,8 @@ from backend.api.handlers.workspaces import (
     workspace_git_diff,
     workspace_git_diff_file,
 )
-from backend.workspace.git_repos import read_git_repo_setting
-from backend.workspace.workspace_config import workspace_config_path
+from backend.files.workspace.git_repos import read_git_repo_setting
+from backend.files.workspace.workspace_config import workspace_config_path
 
 
 def _commit(repo: git.Repo, name: str) -> None:
@@ -39,8 +39,8 @@ def _commit(repo: git.Repo, name: str) -> None:
 def _register(
     monkeypatch: pytest.MonkeyPatch, cwd: Path, *, trusted: bool = True
 ) -> None:
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     ws = Workspace(
         id="ws-1",

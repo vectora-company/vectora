@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from backend.runtime_profile import (
+from backend.host.runtime.runtime_profile import (
     normalize_runtime_home,
     resolve_runtime_home,
     runtime_home_for_profile,

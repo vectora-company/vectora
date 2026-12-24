@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.llm.fallback_chat_client import load_chat_client
+from backend.providers.fallback_chat_client import load_chat_client
 
 
 class TestGeminiSafetySettings:
@@ -26,7 +26,7 @@ class TestGeminiSafetySettings:
         """``load_chat_client("google_genai:...")`` produz ``GoogleChatClient``
         — o comportamento em si (``safetySettings`` com ``BLOCK_NONE`` em todas
         as categorias) é testado em ``test_google_chat_client.py``."""
-        from backend.llm.google.chat_client import GoogleChatClient
+        from backend.providers.google.chat_client import GoogleChatClient
 
         monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
 
@@ -39,7 +39,7 @@ class TestGeminiSafetySettings:
     ) -> None:
         """Erro/borda: o client nativo do OpenRouter nem aceita
         ``safety_settings`` — diferentemente do SDK do Google."""
-        from backend.llm.openrouter.chat_client import OpenRouterChatClient
+        from backend.providers.openrouter.chat_client import OpenRouterChatClient
 
         monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
 

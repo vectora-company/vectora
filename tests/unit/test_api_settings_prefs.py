@@ -13,9 +13,9 @@ from typing import (
 import pytest
 from fastapi import Request
 
-from backend.api.handlers.flags import get_prefs, update_prefs
-from backend.vtypes.contracts import JsonValue
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.core.types.contracts import JsonValue
+from backend.settings.http.handlers.flags import get_prefs, update_prefs
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 class _FakeRequest:
@@ -51,8 +51,8 @@ def _isolated_runtime_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[RuntimeSettings]:
     """Isola cada teste com um RuntimeSettings próprio (nunca toca o real)."""
-    from backend.api.handlers import flags as handler
-    from backend.workspace import runtime_settings as rs_module
+    from backend.settings.http.handlers import flags as handler
+    from backend.settings.workspace import runtime_settings as rs_module
 
     fresh = RuntimeSettings(path=tmp_path / "settings.json")
     monkeypatch.setattr(rs_module, "runtime_settings", fresh)
@@ -134,7 +134,7 @@ def test_decision_model_workspace_preferences_reject_foreign_workspace(
 ) -> None:
     from fastapi import HTTPException
 
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     monkeypatch.setattr(
         workspace_registry,

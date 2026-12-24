@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.evaluation.isolation import (
+from backend.core.evaluation.isolation import (
     EffectJournal,
     ScenarioIsolationGuard,
     ScenarioPolicy,

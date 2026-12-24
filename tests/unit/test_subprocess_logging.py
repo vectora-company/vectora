@@ -7,7 +7,7 @@ import logging
 
 import pytest
 
-from backend.services.subprocess_logging import pipe_to_logger
+from backend.core.observability.subprocess_logging import pipe_to_logger
 
 
 class _FakeStreamReader:

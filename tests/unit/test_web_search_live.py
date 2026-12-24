@@ -20,10 +20,10 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from backend.core.types.contracts import JsonObject
 from backend.settings import settings
 from backend.tools import web as web_tools
 from backend.tools.web import fetch_url, web_search
-from backend.vtypes.contracts import JsonObject
 from tests.json_values import as_container, as_str
 
 pytestmark = [

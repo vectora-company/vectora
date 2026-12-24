@@ -13,18 +13,23 @@ from typing import Literal
 
 import pytest
 
-from backend.engine.hitl import (
+from backend.chat.hitl.hitl import (
     REQUIRE_APPROVAL,
     ApprovalGate,
     _decision_args_summary,
     call_requires_separate_approval,
     should_require_approval,
 )
-from backend.persistence.native.session_store import SessionStore
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    text_message,
+)
+from backend.core.types.contracts import JsonObject
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage, text_message
 
 
 @pytest.fixture
@@ -104,7 +109,7 @@ class TestShouldRequireApproval:
         tool destrutiva seja adicionada sem entrar automaticamente na política
         de aprovação.
         """
-        import backend.nodes.tools  # registra as tools nativas
+        import backend.tools.nodes.tools  # registra as tools nativas
         from backend.tools.registry import TOOL_REGISTRY
 
         destrutivas = [spec for spec in TOOL_REGISTRY.all() if spec.extras.destructive]
@@ -207,10 +212,10 @@ class TestShouldRequireApproval:
     ) -> None:
         """Verifica o comportamento de workspace jailed dispensa aprovacao de terminal e file write."""
         monkeypatch.setattr(
-            "backend.engine.hitl._workspace_is_jailed", lambda _wsid: True
+            "backend.chat.hitl.hitl._workspace_is_jailed", lambda _wsid: True
         )
         monkeypatch.setattr(
-            "backend.engine.hitl._jail_controls_network", lambda _wsid: True
+            "backend.chat.hitl.hitl._jail_controls_network", lambda _wsid: True
         )
         ctx = _ctx(permission_mode="ask", workspace_id="ws-1")
         assert should_require_approval("terminal", ctx, {}, []) is False
@@ -227,10 +232,10 @@ class TestShouldRequireApproval:
     ) -> None:
         """A primeira ação sem histórico só é dispensada quando há sandbox."""
         monkeypatch.setattr(
-            "backend.engine.hitl._workspace_is_jailed", lambda _wsid: jailed
+            "backend.chat.hitl.hitl._workspace_is_jailed", lambda _wsid: jailed
         )
         monkeypatch.setattr(
-            "backend.engine.hitl._jail_controls_network", lambda _wsid: True
+            "backend.chat.hitl.hitl._jail_controls_network", lambda _wsid: True
         )
         ctx = _ctx(permission_mode="plan", workspace_id="ws-1")
         assert should_require_approval(tool, ctx, {}, []) is not jailed
@@ -244,10 +249,10 @@ class TestShouldRequireApproval:
         """Jail vivo, mas com a rede do host aberta: o terminal executa código
         arbitrário e poderia exfiltrar, então a pausa não é dispensada."""
         monkeypatch.setattr(
-            "backend.engine.hitl._workspace_is_jailed", lambda _wsid: True
+            "backend.chat.hitl.hitl._workspace_is_jailed", lambda _wsid: True
         )
         monkeypatch.setattr(
-            "backend.engine.hitl._jail_controls_network", lambda _wsid: False
+            "backend.chat.hitl.hitl._jail_controls_network", lambda _wsid: False
         )
         ctx = _ctx(permission_mode="ask", workspace_id="ws-1")
 
@@ -261,7 +266,7 @@ class TestShouldRequireApproval:
     ) -> None:
         """Verifica o comportamento de workspace nao jailed continua pedindo aprovacao."""
         monkeypatch.setattr(
-            "backend.engine.hitl._workspace_is_jailed", lambda _wsid: False
+            "backend.chat.hitl.hitl._workspace_is_jailed", lambda _wsid: False
         )
         ctx = _ctx(permission_mode="ask", workspace_id="ws-1")
         assert should_require_approval("terminal", ctx, {}, []) is True
@@ -449,8 +454,8 @@ def test_plan_sandbox_exemption_requires_a_live_isolated_worker(
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
+    from backend.files.workspace.workspace import workspace_registry
     from backend.sandbox.workspace_jail import JailedWorker, jail_manager
-    from backend.workspace.workspace import workspace_registry
 
     (tmp_path / "vectora.toml").write_text(
         "[sandbox]\nenabled=true\n", encoding="utf-8"
@@ -486,9 +491,9 @@ def test_terminal_so_dispensa_aprovacao_com_a_rede_do_jail_sob_controle(
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
+    from backend.files.workspace.workspace import workspace_registry
     from backend.sandbox.policy import SandboxPolicy
     from backend.sandbox.workspace_jail import JailedWorker, jail_manager
-    from backend.workspace.workspace import workspace_registry
 
     (tmp_path / "vectora.toml").write_text(
         "[sandbox]\nenabled=true\n", encoding="utf-8"
@@ -516,9 +521,9 @@ def test_worker_startup_does_not_change_policy_snapshot_identity(
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
+    from backend.files.workspace.workspace import workspace_registry
     from backend.sandbox.workspace_jail import JailedWorker, jail_manager
-    from backend.services.policy_compiler import compile_policy_snapshot
-    from backend.workspace.workspace import workspace_registry
+    from backend.tools.policy_compiler import compile_policy_snapshot
 
     (tmp_path / "vectora.toml").write_text(
         "[sandbox]\nenabled=true\n", encoding="utf-8"

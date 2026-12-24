@@ -11,12 +11,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.services.assets import AssetStore
-from backend.services.tool_media import tool_image_blocks
+from backend.core.types.contracts import JsonObject
+from backend.files.assets import AssetStore
+from backend.mcp.tools.mcp import VectoraMCPClient, _render_call_result
 from backend.settings import settings
 from backend.tools.context import ToolContext
-from backend.tools.mcp import VectoraMCPClient, _render_call_result
-from backend.vtypes.contracts import JsonObject
+from backend.tools.tool_media import tool_image_blocks
 from tests.json_values import as_object
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 16
@@ -28,7 +28,7 @@ _DUMMY_SERVER = str(
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
-    monkeypatch.setattr("backend.services.assets.asset_store", AssetStore())
+    monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())
     return tmp_path
 
 
@@ -115,7 +115,7 @@ async def test_servidor_mcp_real_com_image_content(home: Path) -> None:
 async def test_tool_de_plugin_repassa_o_contexto(
     home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.workspace import plugins
+    from backend.mcp.plugins import plugins
 
     received: list[tuple[str, JsonObject, ToolContext | None]] = []
 

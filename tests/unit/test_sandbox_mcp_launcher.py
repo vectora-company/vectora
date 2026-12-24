@@ -16,6 +16,7 @@ from mcp import StdioServerParameters
 from mcp.client._transport import ReadStream, WriteStream
 from mcp.shared.message import SessionMessage
 
+from backend.mcp.tools.mcp import VectoraMCPClient, stdio_sandbox_available
 from backend.sandbox import jail_exec, mcp_launcher
 from backend.sandbox.egress_proxy import egress_registry
 from backend.sandbox.mcp_launcher import (
@@ -24,7 +25,6 @@ from backend.sandbox.mcp_launcher import (
     mcp_policy,
     scratch_dir,
 )
-from backend.tools.mcp import VectoraMCPClient, stdio_sandbox_available
 from tests.unit.test_sandbox_hardening import _bwrap_works
 
 real_bwrap = pytest.mark.skipif(
@@ -285,7 +285,7 @@ async def test_servidor_mcp_isolado_nao_alcanca_a_rede_pelo_caminho_direto(
 
 
 def test_servidor_mcp_declara_destinos_validos_e_eles_chegam_a_conexao() -> None:
-    from backend.workspace.plugins import McpServer, build_connection
+    from backend.mcp.plugins.plugins import McpServer, build_connection
 
     server = McpServer(
         name="s", command="npx", allow_hosts=["api.exemplo.com", "*.cdn.exemplo.com"]
@@ -303,14 +303,14 @@ def test_servidor_mcp_declara_destinos_validos_e_eles_chegam_a_conexao() -> None
 def test_servidor_mcp_recusa_destino_invalido(host: str) -> None:
     from pydantic import ValidationError
 
-    from backend.workspace.plugins import McpServer
+    from backend.mcp.plugins.plugins import McpServer
 
     with pytest.raises(ValidationError, match="allow_hosts"):
         McpServer(name="s", command="npx", allow_hosts=[host])
 
 
 def test_servidor_antigo_sem_allow_hosts_continua_valido() -> None:
-    from backend.workspace.plugins import McpServer
+    from backend.mcp.plugins.plugins import McpServer
 
     assert McpServer(name="s", command="npx").allow_hosts == []
 
@@ -351,7 +351,7 @@ async def test_cliente_passa_os_destinos_do_servidor_ao_jail(
 
         yield _S()
 
-    from backend.tools import mcp as mcp_module
+    from backend.mcp.tools import mcp as mcp_module
 
     monkeypatch.delenv("VECTORA_MCP_STDIO_SANDBOX_LAUNCHER", raising=False)
     monkeypatch.setattr(mcp_launcher, "jail_available", lambda: True)

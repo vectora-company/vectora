@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from backend.api.handlers.chat import _build_user_vmessage
-from backend.api.schemas import Attachment, AttachmentKind
-from backend.services.assets import AssetStore
-from backend.services.media_hydration import hydrate_media_blocks
-from backend.services.media_types import classify, effective_media_info
+from backend.chat.http.handlers.chat import _build_user_vmessage
+from backend.files.assets import AssetStore
+from backend.host.http.schemas import Attachment, AttachmentKind
+from backend.models.media.media_hydration import hydrate_media_blocks
+from backend.models.media.media_types import classify, effective_media_info
 from backend.settings import settings
 
 
@@ -62,7 +62,7 @@ def _docx_with_text(text: str) -> bytes:
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
-    monkeypatch.setattr("backend.services.assets.asset_store", AssetStore())
+    monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())
     return tmp_path
 
 
@@ -160,7 +160,7 @@ async def test_anexo_media_chega_ao_provider_como_texto_e_nao_aparece_no_texto_d
     sent = hydrate_media_blocks(
         [message], user_id="local", workspace_id="", thread_id="thread-text"
     )
-    from backend.llm.media_parts import prepare_content
+    from backend.models.media.media_parts import prepare_content
 
     prepared = prepare_content(sent[0].content, "anthropic")
     assert [block.kind for block in prepared] == ["text", "text"]
@@ -168,8 +168,8 @@ async def test_anexo_media_chega_ao_provider_como_texto_e_nao_aparece_no_texto_d
 
 
 def test_historico_recarregado_lista_anexos_media() -> None:
-    from backend.services.agent_factory import _history_pairs_from_messages
-    from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+    from backend.chat.agent_factory import _history_pairs_from_messages
+    from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
     message = VMessage(
         role=MessageRole.USER,

@@ -23,12 +23,12 @@ from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
-from backend.workspace.workspace_config import existing_workspace_config_path
+from backend.files.workspace.workspace_config import existing_workspace_config_path
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from backend.vtypes.sandbox import TomlTable
+    from backend.sandbox.types.sandbox import TomlTable
 
 logger = logging.getLogger(__name__)
 

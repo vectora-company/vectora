@@ -10,8 +10,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-import backend.api.handlers.workspaces as ws_mod
-from backend.vtypes.contracts import JsonObject
+import backend.files.http.handlers.workspaces as ws_mod
+from backend.core.types.contracts import JsonObject
 
 
 class TestDevtoolsTabs:
@@ -23,7 +23,9 @@ class TestDevtoolsTabs:
             assert workspace_id == "ws1"
             return [{"tab_id": "t1", "url": "http://localhost:3000", "active": True}]
 
-        monkeypatch.setattr("backend.browser.session.list_tabs", _fake_list_tabs)
+        monkeypatch.setattr(
+            "backend.workbenches.browser.session.list_tabs", _fake_list_tabs
+        )
 
         result = await ws_mod.devtools_tabs("ws1")
 
@@ -38,7 +40,9 @@ class TestDevtoolsTabs:
         async def _fake_list_tabs(workspace_id: str) -> list[JsonObject]:
             return []
 
-        monkeypatch.setattr("backend.browser.session.list_tabs", _fake_list_tabs)
+        monkeypatch.setattr(
+            "backend.workbenches.browser.session.list_tabs", _fake_list_tabs
+        )
 
         result = await ws_mod.devtools_tabs("ws-sem-sessao")
 
@@ -56,7 +60,8 @@ class TestDevtoolsConsole:
             {"type": "error", "text": "boom"},
         ]
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: tab
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: tab,
         )
 
         result = await ws_mod.devtools_console("ws1")
@@ -68,7 +73,8 @@ class TestDevtoolsConsole:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: None
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: None,
         )
 
         result = await ws_mod.devtools_console("ws1", tab_id="inexistente")
@@ -80,7 +86,8 @@ class TestDevtoolsConsole:
         tab = MagicMock()
         tab.console_log = MagicMock()
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: tab
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: tab,
         )
 
         result = await ws_mod.devtools_clear_console("ws1")
@@ -93,7 +100,8 @@ class TestDevtoolsConsole:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: None
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: None,
         )
 
         result = await ws_mod.devtools_clear_console("ws1")
@@ -124,7 +132,8 @@ class TestDevtoolsNetwork:
             },
         ]
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: tab
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: tab,
         )
 
         result = await ws_mod.devtools_network("ws1", resource_type="xhr")
@@ -137,7 +146,8 @@ class TestDevtoolsNetwork:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: None
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: None,
         )
 
         result = await ws_mod.devtools_network("ws1")
@@ -153,7 +163,8 @@ class TestDevtoolsEvaluate:
         tab = MagicMock()
         tab.page.evaluate = AsyncMock(return_value=42)
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: tab
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: tab,
         )
 
         result = await ws_mod.devtools_evaluate(
@@ -170,7 +181,8 @@ class TestDevtoolsEvaluate:
         tab = MagicMock()
         tab.page.evaluate = AsyncMock(side_effect=RuntimeError("SyntaxError"))
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: tab
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: tab,
         )
 
         result = await ws_mod.devtools_evaluate(
@@ -186,7 +198,8 @@ class TestDevtoolsEvaluate:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.browser.session.get_tab_state", lambda ws, tid=None: None
+            "backend.workbenches.browser.session.get_tab_state",
+            lambda ws, tid=None: None,
         )
 
         result = await ws_mod.devtools_evaluate(

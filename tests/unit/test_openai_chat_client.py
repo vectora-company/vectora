@@ -12,17 +12,17 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.openai.chat_client import OpenAIChatClient
-from backend.llm.openai.client import OpenAIClient, OpenAIResponseError
-from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import (
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
     VMessage,
     text_message,
 )
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.providers.openai.chat_client import OpenAIChatClient
+from backend.providers.openai.client import OpenAIClient, OpenAIResponseError
+from backend.tools.registry import ToolExtras, vtool
 from tests.json_values import as_container, as_list, as_object, dig
 
 
@@ -357,7 +357,7 @@ class TestStreamingToolCallsEUsage:
 
 
 def test_payload_sends_thread_cache_key() -> None:
-    from backend.llm.prompt_cache import prompt_cache_key
+    from backend.models.cache.prompt_cache import prompt_cache_key
 
     client = _client(lambda request: httpx.Response(200, json=_ok_response()))
     token = prompt_cache_key.set("thread-1")

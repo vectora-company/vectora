@@ -19,7 +19,7 @@ import uuid
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from backend.vtypes.sql import SqlRow, SqlValue, optional_text
+from backend.storage.types.sql import SqlRow, SqlValue, optional_text
 
 if TYPE_CHECKING:
     import aiosqlite

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.services.retrieval_eval import (
+from backend.memory.retrieval_eval import (
     evaluate_retrieval,
     recall_at_k,
     reciprocal_rank,

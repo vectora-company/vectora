@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers.workspaces import (
+from backend.files.http.handlers.workspaces import (
     workspace_sandbox_audit,
     workspace_sandbox_dry_run,
     workspace_sandbox_status,
@@ -26,8 +26,8 @@ def _ambiente(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _register(monkeypatch: pytest.MonkeyPatch, cwd: Path) -> None:
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     ws = Workspace(
         id="ws-1",

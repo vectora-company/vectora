@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from backend.llm.media_parts import (
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.files.assets import AssetStore
+from backend.models.media.media_hydration import hydrate_media_blocks
+from backend.models.media.media_parts import (
     media_for_modalities,
     media_routing_evidence,
     prepare_content,
 )
-from backend.services.assets import AssetStore
-from backend.services.media_hydration import hydrate_media_blocks
-from backend.services.media_previews import extract_video_frames, render_pdf_pages
+from backend.models.media.media_previews import extract_video_frames, render_pdf_pages
 from backend.settings import settings
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
 from tests.json_values import dig
 
 
@@ -37,7 +37,7 @@ def _pdf(pages: int = 2) -> bytes:
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
-    monkeypatch.setattr("backend.services.assets.asset_store", AssetStore())
+    monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())
     return tmp_path
 
 
@@ -77,8 +77,8 @@ def test_video_vira_quadros_espacados(tmp_path: Path) -> None:
 
 
 async def test_pdf_anexado_ganha_previas_carregadas_no_envio(home: Path) -> None:
-    from backend.api.handlers.chat import _build_user_vmessage
-    from backend.api.schemas import Attachment, AttachmentKind
+    from backend.chat.http.handlers.chat import _build_user_vmessage
+    from backend.host.http.schemas import Attachment, AttachmentKind
 
     message = await _build_user_vmessage(
         "resuma",
@@ -150,7 +150,7 @@ def test_arquivo_nativo_tem_prioridade_e_sem_imagem_vira_texto() -> None:
 
 
 def test_openrouter_envia_paginas_como_image_url() -> None:
-    from backend.llm.openrouter.chat_client import _to_openrouter_content
+    from backend.providers.openrouter.chat_client import _to_openrouter_content
 
     parts = _to_openrouter_content(
         [ContentBlock(kind="text", text="veja"), _pdf_block(native=True)],

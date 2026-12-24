@@ -1,0 +1,312 @@
+"""Adapter para o servidor local ``laya-serve``.
+
+Laya usa o mesmo endpoint nominal do Jev, mas o schema de perguntas e de
+respostas é próprio: ``criteria``/``choice``/``probabilities``. A conversão
+fica isolada aqui para que os consumidores do SystemOne continuem usando o
+contrato canônico da Vectora.
+"""
+
+from __future__ import annotations
+
+import time
+from typing import Literal
+
+import httpx
+
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.models.decision.systemone.errors import (
+    SystemOneAuthenticationError,
+    SystemOneCapabilityError,
+    SystemOneConnectionError,
+    SystemOneRateLimitError,
+    SystemOneTimeoutError,
+    SystemOneValidationError,
+)
+from backend.models.decision.systemone.protocol import SystemOneProvider
+from backend.models.decision.systemone.types import (
+    ChoiceQuestion,
+    NoulQuestion,
+    ProviderCapabilities,
+    ScoreQuestion,
+    SystemOneRequest,
+    SystemOneResponse,
+    parse_systemone_response,
+)
+
+_DEFAULT_TIMEOUT_SECONDS = 30.0
+LayaHealth = Literal[
+    "ready", "unauthorized", "not_ready", "unavailable", "invalid_response"
+]
+
+
+class LayaLocalAdapter(SystemOneProvider):
+    """Provider SystemOne para ``laya-serve`` (não é um provider de chat)."""
+
+    def __init__(
+        self,
+        base_url: str = "http://127.0.0.1:8000",
+        model: str = "convaiinnovations/laya",
+        api_key: str | None = None,
+        timeout: float = _DEFAULT_TIMEOUT_SECONDS,
+        *,
+        client: httpx.AsyncClient | None = None,
+    ) -> None:
+        """Inicializa o estado da instância."""
+        self._base_url = base_url.rstrip("/")
+        self._model = model
+        self._api_key = api_key
+        self._timeout = timeout
+        self._external_client = client
+
+    @property
+    def provider_id(self) -> str:
+        """Executa a operação provider id."""
+        return "laya-local"
+
+    async def aclose(self) -> None:
+        """Executa a operação aclose."""
+        return
+
+    async def capabilities(self) -> ProviderCapabilities:
+        """Executa a operação capabilities."""
+        return ProviderCapabilities(
+            supports_noul=True,
+            supports_choice=True,
+            supports_score=True,
+            supports_image=False,
+            supports_video=False,
+            supported_models=[
+                self._model,
+                "english",
+                "multilingual",
+                "typed-decisions",
+            ],
+            evidence="documented",
+        )
+
+    async def health(self) -> bool:
+        """Indica se o servidor e o modelo estão prontos."""
+        return await self.probe_health() == "ready"
+
+    async def probe_health(self) -> LayaHealth:
+        """Consulta o estado do modelo sem expor credenciais ou respostas do servidor."""
+        headers = self._headers()
+        try:
+            if self._external_client is not None:
+                response = await self._external_client.get(
+                    f"{self._base_url}/health", headers=headers
+                )
+            else:
+                async with httpx.AsyncClient(timeout=5.0) as client:
+                    response = await client.get(
+                        f"{self._base_url}/health", headers=headers
+                    )
+            return self._parse_health(response)
+        except (httpx.HTTPError, OSError):
+            return "unavailable"
+
+    @staticmethod
+    def _parse_health(response: httpx.Response) -> LayaHealth:
+        if response.status_code in (401, 403):
+            return "unauthorized"
+        if response.status_code != 200:
+            return "unavailable"
+        try:
+            data = response.json()
+        except ValueError:
+            return "invalid_response"
+        if not isinstance(data, dict) or not isinstance(data.get("model_ready"), bool):
+            return "invalid_response"
+        return (
+            "ready"
+            if data.get("status") == "ok" and data["model_ready"]
+            else "not_ready"
+        )
+
+    def _headers(self) -> dict[str, str]:
+        """Executa a operação headers."""
+        headers = {"Content-Type": "application/json"}
+        if self._api_key:
+            headers["Authorization"] = f"Bearer {self._api_key}"
+        return headers
+
+    @staticmethod
+    def _questions(request: SystemOneRequest) -> JsonObject:
+        """Executa a operação questions."""
+        serialized: JsonObject = {}
+        for question_id, question in request.questions.items():
+            if isinstance(question, NoulQuestion):
+                serialized[question_id] = {
+                    "type": "noul",
+                    "instructions": question.instructions or question.criterion,
+                    "criteria": {**question.criteria}
+                    if question.criteria
+                    else {
+                        "true": question.criterion,
+                        "false": f"A afirmação não é verdadeira: {question.criterion}",
+                    },
+                }
+            elif isinstance(question, ChoiceQuestion):
+                serialized[question_id] = {
+                    "type": "choice",
+                    "instructions": question.instructions
+                    or "Escolha a opção adequada.",
+                    "criteria": {**question.criteria}
+                    if question.criteria
+                    else {option: option for option in question.options},
+                }
+            elif isinstance(question, ScoreQuestion):
+                levels = question.levels or [
+                    f"{question.min_score:g}",
+                    f"{question.max_score:g}",
+                ]
+                serialized[question_id] = {
+                    "type": "score",
+                    "instructions": question.instructions or question.criterion,
+                    "criteria": [*levels],
+                }
+        return serialized
+
+    @staticmethod
+    def _normalize_response(data: JsonValue, request: SystemOneRequest) -> JsonObject:
+        """Executa a operação normalize response."""
+        if not isinstance(data, dict):
+            raise ValueError("Laya retornou um envelope inválido")
+        raw_answers = data.get("answers")
+        if not isinstance(raw_answers, dict):
+            raise ValueError("Laya retornou um envelope inválido")
+        answers: JsonObject = {}
+        normalized: JsonObject = {"answers": answers}
+        for question_id, question in request.questions.items():
+            raw = raw_answers.get(question_id)
+            if not isinstance(raw, dict):
+                raise ValueError("Laya não retornou todas as respostas")
+            confidence = raw.get("answer_confidence", raw.get("confidence"))
+            answer: JsonObject
+            if isinstance(question, NoulQuestion):
+                if "noul" not in raw:
+                    raise ValueError("Resposta Noul do Laya ausente")
+                answer = {"type": "noul", "probability": raw["noul"]}
+            elif isinstance(question, ChoiceQuestion):
+                if "choice" not in raw:
+                    raise ValueError("Resposta Choice do Laya ausente")
+                answer = {
+                    "type": "choice",
+                    "selection": raw["choice"],
+                    "distribution": raw.get("probabilities"),
+                }
+            else:
+                if "score" not in raw:
+                    raise ValueError("Resposta Score do Laya ausente")
+                raw_score = raw["score"]
+                if not isinstance(raw_score, int | float | str):
+                    raise ValueError("Resposta Score do Laya inválida")
+                score = float(raw_score)
+                if question.levels and len(question.levels) > 1:
+                    span = question.max_score - question.min_score
+                    score = question.min_score + span * score / (
+                        len(question.levels) - 1
+                    )
+                elif not question.levels and 0.0 <= score <= 1.0:
+                    # Laya emits a normalized index when no explicit labels
+                    # are supplied; map it to the contract's configured scale.
+                    score = (
+                        question.min_score
+                        + (question.max_score - question.min_score) * score
+                    )
+                answer = {
+                    "type": "score",
+                    "score": score,
+                    "min_score": question.min_score,
+                    "max_score": question.max_score,
+                }
+            if confidence is not None:
+                answer["confidence"] = confidence
+            answers[question_id] = answer
+
+        usage = data.get("usage")
+        if isinstance(usage, dict):
+            prompt_tokens = usage.get("input_tokens", usage.get("prompt_tokens", 0))
+            completion_tokens = usage.get(
+                "output_tokens", usage.get("completion_tokens", 0)
+            )
+            total_tokens = usage.get("total_tokens")
+            if total_tokens is None and isinstance(prompt_tokens, int):
+                if isinstance(completion_tokens, int):
+                    total_tokens = prompt_tokens + completion_tokens
+            normalized["usage"] = {
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "total_tokens": total_tokens,
+            }
+        return normalized
+
+    async def decide(self, request: SystemOneRequest) -> SystemOneResponse:
+        """Executa a operação decide."""
+        if request.media_urls:
+            raise SystemOneCapabilityError(
+                "Laya local aceita texto/JSON, mas não imagens ou vídeo.",
+                provider=self.provider_id,
+            )
+        payload: JsonObject = {
+            "model": request.model or self._model,
+            "state": request.state,
+            "questions": self._questions(request),
+        }
+        start = time.perf_counter()
+        try:
+            if self._external_client is not None:
+                response = await self._external_client.post(
+                    f"{self._base_url}/v1/systemone",
+                    json=payload,
+                    headers=self._headers(),
+                )
+            else:
+                async with httpx.AsyncClient(timeout=self._timeout) as client:
+                    response = await client.post(
+                        f"{self._base_url}/v1/systemone",
+                        json=payload,
+                        headers=self._headers(),
+                    )
+        except httpx.TimeoutException as exc:
+            raise SystemOneTimeoutError(
+                f"Tempo esgotado ({self._timeout}s) ao chamar Laya local",
+                provider=self.provider_id,
+            ) from exc
+        except httpx.RequestError as exc:
+            raise SystemOneConnectionError(
+                "systemone_connection_error", provider=self.provider_id
+            ) from exc
+        elapsed_ms = (time.perf_counter() - start) * 1000.0
+        if response.status_code in (401, 403):
+            raise SystemOneAuthenticationError(
+                "Autenticação rejeitada pelo Laya local", provider=self.provider_id
+            )
+        if response.status_code == 429:
+            raise SystemOneRateLimitError(
+                "Limite de requisições excedido no Laya local",
+                provider=self.provider_id,
+            )
+        if response.status_code >= 500:
+            raise SystemOneConnectionError(
+                f"Servidor Laya retornou HTTP {response.status_code}",
+                provider=self.provider_id,
+            )
+        if response.status_code >= 400:
+            raise SystemOneValidationError(
+                f"Laya rejeitou a requisição (HTTP {response.status_code})",
+                provider=self.provider_id,
+            )
+        try:
+            normalized = self._normalize_response(response.json(), request)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise SystemOneValidationError(
+                "Resposta do Laya não corresponde ao contrato SystemOne",
+                provider=self.provider_id,
+            ) from exc
+        return parse_systemone_response(
+            normalized,
+            request,
+            provider=self.provider_id,
+            latency_ms=elapsed_ms,
+        )

@@ -7,19 +7,19 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from backend.llm.media_parts import downgrade_to_text, has_native_media
-from backend.services.media_hydration import (
-    hydrate_media_blocks,
-    max_recent_tool_images,
-)
-from backend.tools.registry import ToolSpec
-from backend.vtypes.message import (
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
     VMessage,
     VMessageChunk,
 )
+from backend.models.media.media_hydration import (
+    hydrate_media_blocks,
+    max_recent_tool_images,
+)
+from backend.models.media.media_parts import downgrade_to_text, has_native_media
+from backend.tools.registry import ToolSpec
 from tests.json_values import as_container, as_list, dig
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 16
@@ -56,7 +56,7 @@ def _assistant(*call_ids: str) -> VMessage:
 
 
 def test_anthropic_tool_result_leva_imagem() -> None:
-    from backend.llm.anthropic.chat_client import _to_anthropic_messages
+    from backend.providers.anthropic.chat_client import _to_anthropic_messages
 
     _system, messages = _to_anthropic_messages([_assistant("c1"), _tool("c1")])
     result = dig(messages[1], "content", 0)
@@ -67,7 +67,7 @@ def test_anthropic_tool_result_leva_imagem() -> None:
 
 
 def test_openai_function_call_output_leva_input_image() -> None:
-    from backend.llm.openai.chat_client import _to_openai_input
+    from backend.providers.openai.chat_client import _to_openai_input
 
     items = _to_openai_input([_assistant("c1"), _tool("c1")])
     output = next(i for i in items if i.get("type") == "function_call_output")
@@ -75,7 +75,7 @@ def test_openai_function_call_output_leva_input_image() -> None:
 
 
 def test_gemini_function_response_com_parte_inline() -> None:
-    from backend.llm.google.chat_client import _to_google_contents
+    from backend.providers.google.chat_client import _to_google_contents
 
     _system, contents = _to_google_contents([_assistant("c1"), _tool("c1")])
     parts = contents[-1]["parts"]
@@ -84,7 +84,7 @@ def test_gemini_function_response_com_parte_inline() -> None:
 
 
 def test_openrouter_imagem_vai_em_mensagem_de_usuario_depois_das_tools() -> None:
-    from backend.llm.openrouter.chat_client import _to_openrouter_messages
+    from backend.providers.openrouter.chat_client import _to_openrouter_messages
 
     payload = _to_openrouter_messages(
         [_assistant("c1", "c2"), _tool("c1"), _tool("c2", asset="a2")]
@@ -130,7 +130,7 @@ def test_downgrade_troca_imagem_de_ferramenta_por_nota() -> None:
 async def test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.llm.fallback_chat_client import FallbackChatClient
+    from backend.providers.fallback_chat_client import FallbackChatClient
 
     received: list[list[VMessage]] = []
 
@@ -161,9 +161,12 @@ async def test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(
     async def candidates[**P](*_args: P.args, **_kwargs: P.kwargs) -> list[str]:
         return ["openrouter:modelo"]
 
-    monkeypatch.setattr("backend.llm.fallback_chat_client._candidates", candidates)
     monkeypatch.setattr(
-        "backend.llm.fallback_chat_client.load_chat_client", lambda _mid: _Client()
+        "backend.providers.fallback_chat_client._candidates", candidates
+    )
+    monkeypatch.setattr(
+        "backend.providers.fallback_chat_client.load_chat_client",
+        lambda _mid: _Client(),
     )
     client = FallbackChatClient("openrouter:modelo")
     chunks = [c async for c in client.astream([_assistant("c1"), _tool("c1")])]
@@ -176,7 +179,7 @@ async def test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(
 async def test_tool_batch_anexa_imagem_pedida_pelo_resultado() -> None:
     from pydantic import BaseModel
 
-    from backend.engine.tool_batch import execute_tool_batch
+    from backend.chat.loop.tool_batch import execute_tool_batch
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolExtras, ToolRegistry, ToolSpec
 

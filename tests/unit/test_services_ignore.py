@@ -18,13 +18,13 @@ class TestLoadVectoraignoreSpec:
     """load_vectoraignore_spec: carrega .vectoraignore como PathSpec."""
 
     def test_returns_none_when_no_file(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_vectoraignore_spec
+        from backend.files.ignore import load_vectoraignore_spec
 
         spec = load_vectoraignore_spec(tmp_path)
         assert spec is None
 
     def test_loads_simple_pattern(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_vectoraignore_spec
+        from backend.files.ignore import load_vectoraignore_spec
 
         (tmp_path / ".vectoraignore").write_text("*.log\n")
         spec = load_vectoraignore_spec(tmp_path)
@@ -33,7 +33,7 @@ class TestLoadVectoraignoreSpec:
         assert not spec.match_file("main.py")
 
     def test_loads_directory_pattern(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_vectoraignore_spec
+        from backend.files.ignore import load_vectoraignore_spec
 
         (tmp_path / ".vectoraignore").write_text("tests/fixtures/**\n")
         spec = load_vectoraignore_spec(tmp_path)
@@ -42,7 +42,7 @@ class TestLoadVectoraignoreSpec:
         assert not spec.match_file("src/main.py")
 
     def test_ignores_comment_lines(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_vectoraignore_spec
+        from backend.files.ignore import load_vectoraignore_spec
 
         (tmp_path / ".vectoraignore").write_text("# comment\n*.generated.py\n")
         spec = load_vectoraignore_spec(tmp_path)
@@ -51,7 +51,7 @@ class TestLoadVectoraignoreSpec:
         assert not spec.match_file("models.py")
 
     def test_searches_up_to_parent(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_vectoraignore_spec
+        from backend.files.ignore import load_vectoraignore_spec
 
         (tmp_path / ".vectoraignore").write_text("*.secret\n")
         subdir = tmp_path / "src" / "core"
@@ -63,7 +63,7 @@ class TestLoadVectoraignoreSpec:
 
     def test_uses_closest_vectoraignore(self, tmp_path: Path) -> None:
         """Quando há dois .vectoraignore em níveis distintos, usa o mais próximo."""
-        from backend.services.ignore import load_vectoraignore_spec
+        from backend.files.ignore import load_vectoraignore_spec
 
         (tmp_path / ".vectoraignore").write_text("*.parent\n")
         subdir = tmp_path / "sub"
@@ -82,13 +82,13 @@ class TestLoadIgnoreSpec:
     """load_ignore_spec: combina .gitignore + .vectoraignore."""
 
     def test_returns_none_when_neither_exists(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_ignore_spec
+        from backend.files.ignore import load_ignore_spec
 
         spec = load_ignore_spec(tmp_path)
         assert spec is None
 
     def test_uses_gitignore_when_only_that_exists(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_ignore_spec
+        from backend.files.ignore import load_ignore_spec
 
         (tmp_path / ".gitignore").write_text("*.pyc\n")
         spec = load_ignore_spec(tmp_path)
@@ -97,7 +97,7 @@ class TestLoadIgnoreSpec:
         assert not spec.match_file("main.py")
 
     def test_uses_vectoraignore_when_only_that_exists(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_ignore_spec
+        from backend.files.ignore import load_ignore_spec
 
         (tmp_path / ".vectoraignore").write_text("data/**\n")
         spec = load_ignore_spec(tmp_path)
@@ -106,7 +106,7 @@ class TestLoadIgnoreSpec:
         assert not spec.match_file("src/model.py")
 
     def test_combines_both_specs(self, tmp_path: Path) -> None:
-        from backend.services.ignore import load_ignore_spec
+        from backend.files.ignore import load_ignore_spec
 
         (tmp_path / ".gitignore").write_text("*.pyc\ndist/\n")
         (tmp_path / ".vectoraignore").write_text("tests/fixtures/**\n*.generated.py\n")
@@ -128,7 +128,7 @@ class TestLoadIgnoreSpec:
         self, tmp_path: Path
     ) -> None:
         """Cada arquivo é procurado independentemente na hierarquia."""
-        from backend.services.ignore import load_ignore_spec
+        from backend.files.ignore import load_ignore_spec
 
         parent = tmp_path / "proj"
         parent.mkdir()
@@ -149,7 +149,7 @@ class TestIsIgnoredWithCombinedSpec:
     """Garante que is_ignored funciona com spec combinado de load_ignore_spec."""
 
     def test_file_ignored_by_vectoraignore(self, tmp_path: Path) -> None:
-        from backend.services.ignore import is_ignored, load_ignore_spec
+        from backend.files.ignore import is_ignored, load_ignore_spec
 
         (tmp_path / ".vectoraignore").write_text("*.dump\n")
         spec = load_ignore_spec(tmp_path)
@@ -158,7 +158,7 @@ class TestIsIgnoredWithCombinedSpec:
         assert is_ignored(dump_file, tmp_path, spec)
 
     def test_file_not_ignored(self, tmp_path: Path) -> None:
-        from backend.services.ignore import is_ignored, load_ignore_spec
+        from backend.files.ignore import is_ignored, load_ignore_spec
 
         (tmp_path / ".vectoraignore").write_text("*.dump\n")
         spec = load_ignore_spec(tmp_path)
@@ -168,7 +168,7 @@ class TestIsIgnoredWithCombinedSpec:
 
     def test_always_skip_dirs_still_apply(self, tmp_path: Path) -> None:
         """ALWAYS_SKIP_DIRS são bloqueados mesmo sem spec."""
-        from backend.services.ignore import is_ignored
+        from backend.files.ignore import is_ignored
 
         node_modules_file = tmp_path / "node_modules" / "pkg" / "index.js"
         assert is_ignored(node_modules_file, tmp_path, None)
@@ -206,7 +206,7 @@ class TestWalkFilesPruning:
 
         monkeypatch.setattr("os.walk", spy_walk)
 
-        from backend.services.ignore import iter_files
+        from backend.files.ignore import iter_files
 
         files = iter_files(tmp_path)
         assert files == [tmp_path / "main.py"]
@@ -238,7 +238,7 @@ class TestWalkFilesPruning:
 
         monkeypatch.setattr("os.walk", spy_walk)
 
-        from backend.services.ignore import iter_files, load_ignore_spec
+        from backend.files.ignore import iter_files, load_ignore_spec
 
         spec = load_ignore_spec(tmp_path)
         files = iter_files(tmp_path, "**/*.md", spec)
@@ -251,7 +251,7 @@ class TestWalkFilesPruning:
         self, tmp_path: Path
     ) -> None:
         """skipped_ignored = dirs podados (1 por subárvore) + arquivos do spec."""
-        from backend.services.ignore import load_ignore_spec, walk_files
+        from backend.files.ignore import load_ignore_spec, walk_files
 
         (tmp_path / ".gitignore").write_text("*.log\nvendor/\n")
         (tmp_path / "node_modules").mkdir()  # podado → +1
@@ -267,7 +267,7 @@ class TestWalkFilesPruning:
 
     def test_include_dirs_lists_kept_directories(self, tmp_path: Path) -> None:
         """include_dirs=True retorna dirs não podados (uso do list_dir)."""
-        from backend.services.ignore import walk_files
+        from backend.files.ignore import walk_files
 
         (tmp_path / "src").mkdir()
         (tmp_path / "src" / "app.py").write_text("x")
@@ -280,7 +280,7 @@ class TestWalkFilesPruning:
 
     def test_glob_pattern_filters_files_only(self, tmp_path: Path) -> None:
         """O glob filtra por nome de arquivo (ex: **/*.py)."""
-        from backend.services.ignore import walk_files
+        from backend.files.ignore import walk_files
 
         (tmp_path / "a.py").write_text("x")
         (tmp_path / "b.md").write_text("x")
@@ -297,7 +297,7 @@ class TestVectoraStateDirExemption:
     def test_is_ignored_false_mesmo_com_gitignore_listando_vectora(
         self, tmp_path: Path
     ) -> None:
-        from backend.services.ignore import is_ignored, load_ignore_spec
+        from backend.files.ignore import is_ignored, load_ignore_spec
 
         (tmp_path / ".gitignore").write_text(".vectora/\n")
         spec = load_ignore_spec(tmp_path)
@@ -307,7 +307,7 @@ class TestVectoraStateDirExemption:
 
     def test_is_ignored_false_sem_spec_tambem(self, tmp_path: Path) -> None:
         """Sem .gitignore nenhum, `.vectora` obviamente continua acessível."""
-        from backend.services.ignore import is_ignored
+        from backend.files.ignore import is_ignored
 
         plan = tmp_path / ".vectora" / "memory" / "MEMORY.md"
         assert is_ignored(plan, tmp_path, None) is False
@@ -337,7 +337,7 @@ class TestVectoraStateDirExemption:
 
         monkeypatch.setattr("os.walk", spy_walk)
 
-        from backend.services.ignore import iter_files, load_ignore_spec
+        from backend.files.ignore import iter_files, load_ignore_spec
 
         spec = load_ignore_spec(tmp_path)
         files = iter_files(tmp_path, "**/*.md", spec)
@@ -350,7 +350,7 @@ class TestVectoraStateDirExemption:
     def test_outro_dir_gitignorado_continua_sendo_podado(self, tmp_path: Path) -> None:
         """A exceção é só pro `.vectora` — outros dirs gitignorados seguem
         bloqueados normalmente."""
-        from backend.services.ignore import is_ignored, load_ignore_spec
+        from backend.files.ignore import is_ignored, load_ignore_spec
 
         (tmp_path / ".gitignore").write_text("generated/\n")
         spec = load_ignore_spec(tmp_path)

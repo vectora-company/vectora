@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 class TestUserProfileAdapter:
@@ -21,8 +21,8 @@ class TestUserProfileAdapter:
 
     @pytest.mark.asyncio
     async def test_pega_nome_do_usuario(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        import backend.rbac.auth as auth_svc
-        from backend.config.adapters import UserProfileAdapter
+        import backend.auth.rbac.auth as auth_svc
+        from backend.settings.config.adapters import UserProfileAdapter
 
         class _U:
             def __init__(self, user_id: str) -> None:
@@ -48,8 +48,8 @@ class TestUserProfileAdapter:
     async def test_retorna_vazio_quando_usuario_inexistente(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.rbac.auth as auth_svc
-        from backend.config.adapters import UserProfileAdapter
+        import backend.auth.rbac.auth as auth_svc
+        from backend.settings.config.adapters import UserProfileAdapter
 
         async def fake_get(user_id: str) -> None:
             return None
@@ -62,8 +62,8 @@ class TestUserProfileAdapter:
     async def test_atualiza_nome_delega_ao_servico(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.rbac.auth as auth_svc
-        from backend.config.adapters import UserProfileAdapter
+        import backend.auth.rbac.auth as auth_svc
+        from backend.settings.config.adapters import UserProfileAdapter
 
         calls: list[tuple[str, str]] = []
 
@@ -98,7 +98,7 @@ class TestMemoryAdapter:
     async def test_lista_memorias_do_usuario(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        from backend.config.adapters import MemoryAdapter
+        from backend.settings.config.adapters import MemoryAdapter
 
         ns = ("user", "user-1", "memories")
         store_rows = {"k1": {"content": "prefere dark"}, "k2": {"content": "scoped"}}
@@ -119,7 +119,9 @@ class TestMemoryAdapter:
             ) -> list[_Item]:
                 return [_Item(key, val["content"]) for key, val in store_rows.items()]
 
-        monkeypatch.setattr("backend.tools.memory._get_store", lambda ctx: _FakeStore())
+        monkeypatch.setattr(
+            "backend.memory.tools.memory._get_store", lambda ctx: _FakeStore()
+        )
         adapter = MemoryAdapter()
         items = await adapter.list_items("user-1")
         assert {i["key"] for i in items} == {"k1", "k2"}
@@ -129,8 +131,8 @@ class TestMemoryAdapter:
     async def test_salva_delega_aput_no_store(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.tools.memory as mem_mod
-        from backend.config.adapters import MemoryAdapter
+        import backend.memory.tools.memory as mem_mod
+        from backend.settings.config.adapters import MemoryAdapter
 
         calls: list[tuple[tuple[str, str, str], str, JsonObject]] = []
 

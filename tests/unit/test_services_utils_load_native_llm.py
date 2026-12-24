@@ -16,10 +16,10 @@ from unittest.mock import MagicMock, _patch, patch
 
 import pytest
 
-from backend.llm.fallback_chat_client import load_chat_client
-from backend.services.utils import load_native_llm
+from backend.core.utils import load_native_llm
+from backend.providers.fallback_chat_client import load_chat_client
 from backend.settings import settings
-from backend.workspace.runtime_settings import runtime_settings
+from backend.settings.workspace.runtime_settings import runtime_settings
 
 
 @pytest.fixture(autouse=True)
@@ -34,7 +34,7 @@ def _isolated_runtime_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _mock_load_chat_client() -> _patch:
     return patch(
-        "backend.llm.fallback_chat_client.load_chat_client",
+        "backend.providers.fallback_chat_client.load_chat_client",
         return_value=MagicMock(),
     )
 

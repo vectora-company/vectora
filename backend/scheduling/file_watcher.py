@@ -13,7 +13,7 @@ import logging
 from collections.abc import Callable, Coroutine
 from typing import TYPE_CHECKING
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
     from watchdog.events import FileSystemEvent
@@ -66,7 +66,7 @@ async def _kv_publish(workspace_id: str, channel: str, payload: JsonObject) -> N
     try:
         import json
 
-        from backend.persistence.kv import get_kv
+        from backend.storage.persistence.kv import get_kv
 
         kv = await get_kv()
         await kv.set(f"watch:{channel}:{workspace_id}", json.dumps(payload), ttl_s=10)
@@ -107,7 +107,10 @@ class FileWatcher:
         try:
             from watchdog.events import FileSystemEventHandler
 
-            from backend.workspace.fs_watch import create_observer, is_ignored_path
+            from backend.files.workspace.fs_watch import (
+                create_observer,
+                is_ignored_path,
+            )
 
             queue = self._queue
             root = self._path

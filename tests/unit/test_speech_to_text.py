@@ -13,8 +13,8 @@ from unittest.mock import AsyncMock, patch
 import numpy as np
 import pytest
 
-from backend.services import speech_to_text as stt
-from backend.services.ffmpeg_binary import resolve_ffmpeg
+from backend.files.media.ffmpeg_binary import resolve_ffmpeg
+from backend.models.transcription import speech_to_text as stt
 from tests.fake_programs import python_shebang
 
 _ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -132,7 +132,7 @@ async def test_sem_motor_local_cai_no_provider(no_settings: dict[str, str]) -> N
             stt, "transcribe_local", AsyncMock(side_effect=stt.SpeechToTextError("x"))
         ),
         patch(
-            "backend.llm.transcription.transcribe_audio",
+            "backend.models.transcription.transcription.transcribe_audio",
             AsyncMock(return_value="remoto"),
         ),
     ):
@@ -157,13 +157,13 @@ async def test_audio_do_video_detectado_e_convertido(tmp_path: Path) -> None:
 async def test_video_anexado_ganha_transcricao_do_audio(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.services.assets import AssetStore
-    from backend.services.chat_attachments import build_media_block
-    from backend.services.media_types import MediaInfo
+    from backend.conversations.chat_attachments import build_media_block
+    from backend.files.assets import AssetStore
+    from backend.models.media.media_types import MediaInfo
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
-    monkeypatch.setattr("backend.services.assets.asset_store", AssetStore())
+    monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())
     video = tmp_path / "fala.mp4"
     _make_video(
         video,
@@ -203,14 +203,14 @@ async def test_pdf_to_images_mostra_paginas_ao_modelo(
 
     from pypdf import PdfWriter
 
-    from backend.services.assets import AssetStore
-    from backend.services.tool_media import tool_image_blocks
+    from backend.files.assets import AssetStore
     from backend.settings import settings
     from backend.tools.context import ToolContext
     from backend.tools.media_native import pdf_to_images
+    from backend.tools.tool_media import tool_image_blocks
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
-    monkeypatch.setattr("backend.services.assets.asset_store", AssetStore())
+    monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())
     writer = PdfWriter()
     for _ in range(5):
         writer.add_blank_page(width=200, height=200)
@@ -220,7 +220,7 @@ async def test_pdf_to_images_mostra_paginas_ao_modelo(
     pdf.write_bytes(buffer.getvalue())
 
     ctx = ToolContext(user_id="u1", workspace_id="w1", thread_id="t1")
-    with patch("backend.tools.fs._confine", return_value=(pdf, "")):
+    with patch("backend.workbenches.files.tools.fs._confine", return_value=(pdf, "")):
         result = await pdf_to_images(ctx=ctx, path="doc.pdf", first_page=2, max_pages=3)
 
     data = json.loads(result)
@@ -228,7 +228,7 @@ async def test_pdf_to_images_mostra_paginas_ao_modelo(
     assert [page["page"] for page in data["pages"]] == [2, 3, 4]
     assert len(tool_image_blocks(result)) == 3
 
-    with patch("backend.tools.fs._confine", return_value=(pdf, "")):
+    with patch("backend.workbenches.files.tools.fs._confine", return_value=(pdf, "")):
         beyond = json.loads(await pdf_to_images(ctx=ctx, path="doc.pdf", first_page=9))
     assert "error" in beyond
 
@@ -303,7 +303,7 @@ def test_locale_da_apple_a_partir_do_idioma() -> None:
 def test_helper_da_apple_so_no_macos(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.services import ffmpeg_binary
+    from backend.files.media import ffmpeg_binary
 
     helper = _fake_apple_helper(tmp_path)
     monkeypatch.setattr(ffmpeg_binary, "_resources_dir", lambda: tmp_path)

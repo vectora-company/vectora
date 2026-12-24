@@ -24,8 +24,9 @@ from uuid import uuid4
 
 import pytest
 
-from backend.services.media_quota import media_quota
-from backend.settings import provider_supports, settings
+from backend.models.media.media_quota import media_quota
+from backend.settings import settings
+from backend.settings.settings import provider_supports
 from backend.tools import media
 from backend.tools.context import ToolContext
 
@@ -91,7 +92,10 @@ def test_capacidade_video_em_gateway_depende_do_modelo_configurado(
 def test_analise_de_video_e_mais_restrita_que_visao() -> None:
     """Erro/borda que motiva a constante separada: Anthropic e OpenAI leem
     imagem, não vídeo."""
-    from backend.settings import VIDEO_INPUT_PROVIDERS, VISION_CAPABLE_PROVIDERS
+    from backend.settings.settings import (
+        VIDEO_INPUT_PROVIDERS,
+        VISION_CAPABLE_PROVIDERS,
+    )
 
     assert "google-genai" in VIDEO_INPUT_PROVIDERS
     assert VIDEO_INPUT_PROVIDERS < VISION_CAPABLE_PROVIDERS

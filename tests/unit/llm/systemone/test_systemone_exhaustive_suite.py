@@ -20,13 +20,14 @@ import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from backend.llm.systemone.api_adapters import (
+from backend.core.types.contracts import JsonValue
+from backend.models.decision.systemone.api_adapters import (
     BaseSystemOneApiAdapter,
     ClefApiAdapter,
     JevApiAdapter,
 )
-from backend.llm.systemone.clef_local import ClefLocalAdapter
-from backend.llm.systemone.errors import (
+from backend.models.decision.systemone.clef_local import ClefLocalAdapter
+from backend.models.decision.systemone.errors import (
     SystemOneAuthenticationError,
     SystemOneCapabilityError,
     SystemOneConnectionError,
@@ -35,14 +36,17 @@ from backend.llm.systemone.errors import (
     SystemOneTimeoutError,
     SystemOneValidationError,
 )
-from backend.llm.systemone.laya_local import LayaLocalAdapter
-from backend.llm.systemone.policy import DecisionPolicyEngine, PolicyDecisionOutcome
-from backend.llm.systemone.settings import (
+from backend.models.decision.systemone.laya_local import LayaLocalAdapter
+from backend.models.decision.systemone.policy import (
+    DecisionPolicyEngine,
+    PolicyDecisionOutcome,
+)
+from backend.models.decision.systemone.settings import (
     SystemOneSettings,
     get_systemone_provider,
     mask_secret,
 )
-from backend.llm.systemone.types import (
+from backend.models.decision.systemone.types import (
     ChoiceAnswer,
     ChoiceQuestion,
     DecisionProviderType,
@@ -55,7 +59,6 @@ from backend.llm.systemone.types import (
     SystemOneResponse,
     SystemOneUsage,
 )
-from backend.vtypes.contracts import JsonValue
 
 # ---------------------------------------------------------------------------
 # 1. Noul (Boolean / Probabilistic) Exhaustive Tests (~40 testes)
@@ -605,7 +608,7 @@ def test_settings_invalid_threshold(invalid_threshold: float) -> None:
 # 8. Endpoints HTTP (/decision-models/status e /decision-models/config) Matrix (~60 testes)
 # ---------------------------------------------------------------------------
 
-from backend.api.handlers.provider_routing import (
+from backend.providers.http.handlers.provider_routing import (
     SystemOneStatusResponse,
     UpdateSystemOneConfigRequest,
     get_decision_models_status,
@@ -795,7 +798,7 @@ async def test_update_decision_models_config_persists_changed_fields(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Toda alteração de configuração deve sobreviver a um novo processo."""
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
 
     env_file = tmp_path / ".env"
     monkeypatch.setattr(provider_routing, "_env_file", lambda: env_file)

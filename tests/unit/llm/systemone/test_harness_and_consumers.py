@@ -14,35 +14,39 @@ from unittest.mock import Mock
 
 import pytest
 
-from backend.engine.goal_mode import GateResult, evaluate_goal_with_systemone
-from backend.engine.hitl import (
+from backend.chat.hitl.hitl import (
     list_non_tool_review_requests,
     precompute_tool_risk_assessment,
     record_non_tool_review_request,
     should_require_approval,
 )
-from backend.llm.systemone.errors import (
+from backend.chat.loop.goal_mode import GateResult, evaluate_goal_with_systemone
+from backend.chat.types.context import ContextExtras
+from backend.core.types.contracts import JsonObject
+from backend.files.types.documents import Document
+from backend.memory.tools.rag import SystemOneRerank
+from backend.models.decision.systemone.errors import (
     SystemOneConnectionError,
     SystemOneRateLimitError,
     SystemOneValidationError,
 )
-from backend.llm.systemone.harness import (
+from backend.models.decision.systemone.harness import (
     SystemOneHarness,
     WorkspaceBudgetTracker,
 )
-from backend.llm.systemone.patterns import (
+from backend.models.decision.systemone.patterns import (
     DEFAULT_PATTERN_REGISTRY,
     DecisionPatternRegistry,
     build_default_patterns,
     serialize_canonical_state,
 )
-from backend.llm.systemone.preferences import (
+from backend.models.decision.systemone.preferences import (
     decision_model_enabled_for,
     decision_model_surfaces_for_tool,
 )
-from backend.llm.systemone.protocol import SystemOneProvider
-from backend.llm.systemone.settings import SystemOneSettings
-from backend.llm.systemone.types import (
+from backend.models.decision.systemone.protocol import SystemOneProvider
+from backend.models.decision.systemone.settings import SystemOneSettings
+from backend.models.decision.systemone.types import (
     CapabilityEvidenceLevel,
     ChoiceAnswer,
     ChoiceQuestion,
@@ -57,17 +61,13 @@ from backend.llm.systemone.types import (
     SystemOneResponse,
     SystemOneUsage,
 )
-from backend.scheduling import kanban
-from backend.tools.context import ToolContext
-from backend.tools.rag import SystemOneRerank
-from backend.tools.systemone_tools import (
+from backend.models.decision.tools import (
     systemone_evaluate_pattern,
     systemone_list_patterns,
     systemone_propose_kanban_transition,
 )
-from backend.vtypes.context import ContextExtras
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.documents import Document
+from backend.scheduling import kanban
+from backend.tools.context import ToolContext
 from tests.json_values import (
     as_object,
     dig,
@@ -524,7 +524,7 @@ async def test_hitl_risk_override_respects_disabled_remote_fallback(
         args={"path": "private.txt"},
     )
 
-    from backend.engine.hitl import _risk_assessment_key
+    from backend.chat.hitl.hitl import _risk_assessment_key
 
     decision = ctx._extra["systemone_decisions"][
         _risk_assessment_key("file_read", {"path": "private.txt"})
@@ -854,7 +854,7 @@ async def test_revoked_decision_model_requires_human_without_provider_call(
     assert await precompute_tool_risk_assessment(
         harness, tool_name="file_read", ctx=ctx, args=args
     )
-    from backend.engine.hitl import _risk_assessment_key
+    from backend.chat.hitl.hitl import _risk_assessment_key
 
     assert ctx._extra["systemone_decisions"][
         _risk_assessment_key("file_read", args)
@@ -896,7 +896,7 @@ async def test_high_confidence_risk_is_a_veto_not_a_human_approval() -> None:
         args={"path": "secret.txt"},
     )
 
-    from backend.engine.hitl import _risk_assessment_key
+    from backend.chat.hitl.hitl import _risk_assessment_key
 
     decision = ctx._extra["systemone_decisions"][
         _risk_assessment_key("file_read", {"path": "secret.txt"})
@@ -967,7 +967,7 @@ async def test_missing_risk_score_requires_human_instead_of_implicit_allow() -> 
         args={"path": "private.txt"},
     )
 
-    from backend.engine.hitl import _risk_assessment_key
+    from backend.chat.hitl.hitl import _risk_assessment_key
 
     decision = ctx._extra["systemone_decisions"][
         _risk_assessment_key("file_read", {"path": "private.txt"})
@@ -1034,7 +1034,9 @@ async def test_plan_mode_uses_its_own_flag_without_bypassing_approval() -> None:
         },
     )
 
-    from backend.llm.systemone.preferences import decision_model_surfaces_for_tool
+    from backend.models.decision.systemone.preferences import (
+        decision_model_surfaces_for_tool,
+    )
 
     plan_surface = decision_model_surfaces_for_tool(ctx, "file_write")
     assert plan_surface == ("plan_mode",)
@@ -1185,7 +1187,7 @@ async def test_disabled_decision_surface_combination_never_probes_provider(
     surfaces: dict[str, bool],
 ) -> None:
     """Any disabled provenance/capability flag prevents a model call."""
-    from backend.engine.hitl import (
+    from backend.chat.hitl.hitl import (
         _risk_assessment_key,
         precompute_tool_risk_assessment,
     )
@@ -1324,7 +1326,7 @@ async def test_systemone_tools_enforce_registered_patterns_and_authenticated_con
 async def test_kanban_decision_tool_respects_surface_preference(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.tools import systemone_tools
+    from backend.models.decision import tools as systemone_tools
 
     ctx = ToolContext(
         thread_id="sess-auth",
@@ -1360,8 +1362,8 @@ async def test_kanban_decision_tool_respects_surface_preference(
 def test_default_harness_uses_and_caches_configured_risk_timeout(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from backend.models.decision import tools as systemone_tools
     from backend.settings import settings
-    from backend.tools import systemone_tools
 
     monkeypatch.setattr(
         systemone_tools,

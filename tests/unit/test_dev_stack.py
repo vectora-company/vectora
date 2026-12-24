@@ -66,7 +66,7 @@ def test_settings_carregam_defaults_de_infra(monkeypatch: pytest.MonkeyPatch) ->
     """Verifica o comportamento de settings carregam defaults de infra."""
     for key in ("POSTGRES_DSN", "REDIS_URL", "QDRANT_URL", "QDRANT_API_KEY"):
         monkeypatch.delenv(key, raising=False)
-    from backend.settings import Settings
+    from backend.settings.settings import Settings
 
     s = Settings()
     assert s.postgres_dsn == DEFAULT_POSTGRES_DSN
@@ -391,8 +391,8 @@ def test_container_matches_spec_inspect_falha_recria(
 @pytest.fixture
 def _reset_singletons(_no_nats_sidecar: None) -> Iterator[None]:
     """Executa a operação reset singletons."""
-    from backend.persistence.kv import reset_kv, reset_reachable_cache
     from backend.scheduling.mq import reset_mq
+    from backend.storage.persistence.kv import reset_kv, reset_reachable_cache
 
     reset_kv()
     reset_mq()
@@ -408,8 +408,8 @@ async def test_get_kv_cai_para_memoria_com_redis_inacessivel(
     monkeypatch: pytest.MonkeyPatch, _reset_singletons: None
 ) -> None:
     """Verifica o comportamento de get kv cai para memoria com redis inacessivel."""
-    from backend.persistence.kv import MemoryKV, get_kv
     from backend.settings import settings
+    from backend.storage.persistence.kv import MemoryKV, get_kv
 
     # Porta 9 (discard) — nada escutando; probe deve falhar rápido.
     monkeypatch.setattr(settings, "redis_url", "redis://127.0.0.1:9/0")
@@ -430,7 +430,7 @@ async def test_get_mq_cai_para_memoria_com_redis_inacessivel(
 
 def test_redis_reachable_cacheia_resultado(_reset_singletons: None) -> None:
     """Verifica o comportamento de redis reachable cacheia resultado."""
-    from backend.persistence import kv
+    from backend.storage.persistence import kv
 
     assert kv.redis_reachable("redis://127.0.0.1:9/0", timeout=0.1) is False
     assert "redis://127.0.0.1:9/0" in kv._reachable_cache

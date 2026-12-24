@@ -8,20 +8,20 @@ from typing import cast
 
 import pytest
 
-from backend.llm.media_parts import (
-    media_for_modalities,
-    prepare_content,
-    resolve_native_media,
-)
-from backend.llm.openrouter.client import OpenRouterClient
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import (
+from backend.conversations.types.message import (
     ContentBlock,
     MediaKind,
     MessageRole,
     VMessage,
     VMessageChunk,
 )
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.models.media.media_parts import (
+    media_for_modalities,
+    prepare_content,
+    resolve_native_media,
+)
+from backend.providers.openrouter.client import OpenRouterClient
 from tests.json_values import dig
 
 PDF = b"%PDF-1.7\nconteudo"
@@ -61,7 +61,7 @@ def test_modalidades_do_catalogo_liberam_tipos() -> None:
 async def test_resolve_usa_tabela_fixa_e_catalogo(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
 
     async def openrouter(model: str) -> set[str] | None:
         return {"text", "file"} if model == "google/gemini-2.5-flash" else None
@@ -84,7 +84,7 @@ async def test_resolve_usa_tabela_fixa_e_catalogo(
 async def test_catalogo_indisponivel_resulta_em_texto(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
 
     async def broken(_model: str) -> set[str] | None:
         raise RuntimeError("sem rede")
@@ -94,7 +94,7 @@ async def test_catalogo_indisponivel_resulta_em_texto(
 
 
 def test_openrouter_payload_com_pdf_audio_e_video_nativos() -> None:
-    from backend.llm.openrouter.chat_client import _to_openrouter_content
+    from backend.providers.openrouter.chat_client import _to_openrouter_content
 
     accepted = media_for_modalities({"file", "audio", "video"})
     parts = _to_openrouter_content(
@@ -129,7 +129,7 @@ def test_modelo_sem_modalidade_de_arquivo_recebe_texto() -> None:
 async def test_cliente_openrouter_consulta_catalogo_so_com_arquivo(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.llm.openrouter.chat_client import OpenRouterChatClient
+    from backend.providers.openrouter.chat_client import OpenRouterChatClient
 
     calls: list[str] = []
 
@@ -138,7 +138,7 @@ async def test_cliente_openrouter_consulta_catalogo_so_com_arquivo(
         return media_for_modalities({"file"})
 
     monkeypatch.setattr(
-        "backend.llm.openrouter.chat_client.resolve_native_media", resolve
+        "backend.providers.openrouter.chat_client.resolve_native_media", resolve
     )
     sent: list[JsonValue] = []
 

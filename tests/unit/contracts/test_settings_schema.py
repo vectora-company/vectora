@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from backend.contracts.models import (
+from backend.core.contracts.models import (
     AppearanceSettings,
     EditorSettings,
     FileSettings,

@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from rich.console import Console
 
-    from backend.vtypes.storage import (
+    from backend.storage.types.storage import (
         MemoryMigration,
         PostgresMigration,
         VectorMigration,

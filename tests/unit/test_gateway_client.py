@@ -17,12 +17,12 @@ import aiohttp
 import pytest
 from aiohttp import ClientTimeout, WSMsgType
 
-from backend.services.gateway import GatewayMessage, GatewayRequestItem, _ForwardJob
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.integrations.gateway import GatewayMessage, GatewayRequestItem, _ForwardJob
 from tests.json_values import as_str
 
 if TYPE_CHECKING:
-    from backend.services.gateway import GatewayClient
+    from backend.integrations.gateway import GatewayClient
 
 
 @pytest.fixture
@@ -43,17 +43,17 @@ def gateway_url() -> str:
 class TestGatewayTokenPersistence:
     def test_carrega_token_existente(self, gateway_token_file: Path) -> None:
         gateway_token_file.write_text("abc123")
-        from backend.services.gateway.token import load_token
+        from backend.integrations.gateway.token import load_token
 
         assert load_token(gateway_token_file) == "abc123"
 
     def test_retorna_none_sem_arquivo(self, gateway_token_file: Path) -> None:
-        from backend.services.gateway.token import load_token
+        from backend.integrations.gateway.token import load_token
 
         assert load_token(gateway_token_file) is None
 
     def test_salva_token(self, gateway_token_file: Path) -> None:
-        from backend.services.gateway.token import save_token
+        from backend.integrations.gateway.token import save_token
 
         save_token("xyz789", gateway_token_file)
         assert gateway_token_file.read_text() == "xyz789"
@@ -65,7 +65,7 @@ class TestGatewayTokenPersistence:
     def test_token_salvo_tem_permissao_restrita(self, gateway_token_file: Path) -> None:
         import stat
 
-        from backend.services.gateway.token import save_token
+        from backend.integrations.gateway.token import save_token
 
         save_token("xyz789", gateway_token_file)
         mode = gateway_token_file.stat().st_mode
@@ -79,7 +79,7 @@ class TestGatewayClientBackoff:
         """Jitter neutralizado (`random.uniform` fixo em 1.0) pra testar só
         a duplicação do backoff-base, sem a variação aleatória do sleep
         real — essa variação tem teste próprio abaixo."""
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         client = GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -91,14 +91,14 @@ class TestGatewayClientBackoff:
             if len(delays) >= 3:
                 raise asyncio.CancelledError
 
-        with patch("backend.services.gateway.asyncio.sleep", fake_sleep):
-            with patch("backend.services.gateway.random.uniform", return_value=1.0):
+        with patch("backend.integrations.gateway.asyncio.sleep", fake_sleep):
+            with patch("backend.integrations.gateway.random.uniform", return_value=1.0):
                 with patch(
-                    "backend.services.gateway.GatewayClient._connect_once",
+                    "backend.integrations.gateway.GatewayClient._connect_once",
                     side_effect=ConnectionError("fail"),
                 ):
                     with patch(
-                        "backend.services.gateway.GatewayClient._register",
+                        "backend.integrations.gateway.GatewayClient._register",
                         return_value=("tok123", "sec123"),
                     ):
                         with contextlib.suppress(asyncio.CancelledError):
@@ -109,7 +109,7 @@ class TestGatewayClientBackoff:
 
     @pytest.mark.asyncio
     async def test_backoff_nao_ultrapassa_60s(self) -> None:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         client = GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -121,14 +121,14 @@ class TestGatewayClientBackoff:
             if len(delays) >= 10:
                 raise asyncio.CancelledError
 
-        with patch("backend.services.gateway.asyncio.sleep", fake_sleep):
-            with patch("backend.services.gateway.random.uniform", return_value=1.0):
+        with patch("backend.integrations.gateway.asyncio.sleep", fake_sleep):
+            with patch("backend.integrations.gateway.random.uniform", return_value=1.0):
                 with patch(
-                    "backend.services.gateway.GatewayClient._connect_once",
+                    "backend.integrations.gateway.GatewayClient._connect_once",
                     side_effect=ConnectionError("fail"),
                 ):
                     with patch(
-                        "backend.services.gateway.GatewayClient._register",
+                        "backend.integrations.gateway.GatewayClient._register",
                         return_value=("tok123", "sec123"),
                     ):
                         with contextlib.suppress(asyncio.CancelledError):
@@ -145,7 +145,7 @@ class TestGatewayClientBackoff:
         se o jitter estiver de fato sendo aplicado no sleep. Prova a defesa
         contra thundering herd (várias instalações reconectando ao mesmo
         tempo depois de o Worker do gateway reiniciar)."""
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         client = GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -157,13 +157,13 @@ class TestGatewayClientBackoff:
             if len(delays) >= 15:
                 raise asyncio.CancelledError
 
-        with patch("backend.services.gateway.asyncio.sleep", fake_sleep):
+        with patch("backend.integrations.gateway.asyncio.sleep", fake_sleep):
             with patch(
-                "backend.services.gateway.GatewayClient._connect_once",
+                "backend.integrations.gateway.GatewayClient._connect_once",
                 side_effect=ConnectionError("fail"),
             ):
                 with patch(
-                    "backend.services.gateway.GatewayClient._register",
+                    "backend.integrations.gateway.GatewayClient._register",
                     return_value=("tok123", "sec123"),
                 ):
                     with contextlib.suppress(asyncio.CancelledError):
@@ -179,7 +179,7 @@ class TestGatewayClientRegister:
     def _conta_pro(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Sem isto o resultado depende da licença da máquina que roda."""
         monkeypatch.setattr(
-            "backend.services.gateway.get_license_token",
+            "backend.integrations.gateway.get_license_token",
             lambda: "vectora-account-token",
         )
 
@@ -192,7 +192,7 @@ class TestGatewayClientRegister:
         fingerprint da máquina. A resposta também traz o connector_secret
         (único fator que autoriza abrir o WebSocket como dono da sessão —
         ver contrato do gateway remoto), persistido à parte."""
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         mock_response = AsyncMock()
         mock_response.status = 200
@@ -208,10 +208,10 @@ class TestGatewayClientRegister:
         )
 
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession"
+            "backend.integrations.gateway.aiohttp.ClientSession"
         ) as mock_session_cls:
             with patch(
-                "backend.services.gateway.get_license_token",
+                "backend.integrations.gateway.get_license_token",
                 return_value="vectora-account-token",
             ):
                 mock_session = AsyncMock()
@@ -244,7 +244,7 @@ class TestGatewayClientRegister:
     ) -> None:
         """Borda: duas instalações distintas registram com o mesmo token de
         licença e cada uma envia o próprio fingerprint."""
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         for fp, expected_token in (("fp-a", "tok-a"), ("fp-b", "tok-b")):
             mock_response = AsyncMock()
@@ -264,7 +264,7 @@ class TestGatewayClientRegister:
             )
 
             with patch(
-                "backend.services.gateway.aiohttp.ClientSession"
+                "backend.integrations.gateway.aiohttp.ClientSession"
             ) as mock_session_cls:
                 mock_session = AsyncMock()
                 mock_session.__aenter__ = AsyncMock(return_value=mock_session)
@@ -289,7 +289,7 @@ class TestGatewayClientRegister:
     async def test_register_reutiliza_token_e_secret_existentes(
         self, gateway_token_file: Path, gateway_secret_file: Path
     ) -> None:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         gateway_token_file.write_text("existing")
         gateway_secret_file.write_text("existing-secret")
@@ -302,7 +302,7 @@ class TestGatewayClientRegister:
         response = AsyncMock()
         response.status = 200
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession"
+            "backend.integrations.gateway.aiohttp.ClientSession"
         ) as mock_session_cls:
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
@@ -315,7 +315,7 @@ class TestGatewayClientRegister:
             )
             mock_session_cls.return_value = mock_session
             with patch(
-                "backend.services.gateway.get_license_token",
+                "backend.integrations.gateway.get_license_token",
                 return_value="vectora-account-token",
             ):
                 token, secret = await client._register()
@@ -339,7 +339,7 @@ class TestGatewayClientRegister:
         determinístico por fingerprint, o `/register` novo devolve o MESMO
         subdomínio (nenhuma URL de callback OAuth já configurada pelo
         usuário quebra), só o connector_secret é novo."""
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         gateway_token_file.write_text("existing")
         assert not gateway_secret_file.exists()
@@ -358,7 +358,7 @@ class TestGatewayClientRegister:
         )
 
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession"
+            "backend.integrations.gateway.aiohttp.ClientSession"
         ) as mock_session_cls:
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
@@ -382,7 +382,7 @@ class TestGatewayClientRegister:
 class TestGatewayClientStop:
     @pytest.mark.asyncio
     async def test_stop_cancela_task(self) -> None:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         client = GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -400,7 +400,7 @@ class TestGatewayClientStop:
 
     @pytest.mark.asyncio
     async def test_stop_idempotente_sem_task(self) -> None:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         client = GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -429,7 +429,7 @@ class _AsyncCtx[T]:
 
 class TestGatewayClientConnectOnce:
     def _client(self) -> GatewayClient:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         return GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -447,7 +447,7 @@ class TestGatewayClientConnectOnce:
         session.ws_connect = MagicMock(return_value=_AsyncCtx(ws))
 
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession",
+            "backend.integrations.gateway.aiohttp.ClientSession",
             return_value=_AsyncCtx(session),
         ):
             with patch.object(client, "_handle_messages", new=AsyncMock()):
@@ -476,11 +476,11 @@ class TestGatewayClientConnectOnce:
         session.ws_connect = MagicMock(return_value=_AsyncCtx(ws))
 
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession",
+            "backend.integrations.gateway.aiohttp.ClientSession",
             return_value=_AsyncCtx(session),
         ):
             with patch.object(client, "_handle_messages", new=AsyncMock()):
-                with caplog.at_level("WARNING", logger="backend.services.gateway"):
+                with caplog.at_level("WARNING", logger="backend.integrations.gateway"):
                     await client._connect_once("tok123", "sec123")
 
         assert any(
@@ -500,7 +500,7 @@ class TestGatewayClientConnectOnce:
         session.ws_connect = MagicMock(return_value=_AsyncCtx(ws))
 
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession",
+            "backend.integrations.gateway.aiohttp.ClientSession",
             return_value=_AsyncCtx(session),
         ):
             with patch.object(
@@ -508,7 +508,7 @@ class TestGatewayClientConnectOnce:
                 "_handle_messages",
                 new=AsyncMock(side_effect=ConnectionError("ws error: boom")),
             ):
-                with caplog.at_level("WARNING", logger="backend.services.gateway"):
+                with caplog.at_level("WARNING", logger="backend.integrations.gateway"):
                     with pytest.raises(ConnectionError):
                         await client._connect_once("tok123", "sec123")
 
@@ -524,7 +524,7 @@ class TestGatewayClientConnectOnce:
         `ClientTimeout(total=300)` default do aiohttp — como `_connect_once`
         aguarda `pending` no `finally` antes de reconectar, um handler local
         travado atrasaria a reconexão em até 5 minutos."""
-        from backend.services.gateway import _LOCAL_FORWARD_TIMEOUT_S
+        from backend.integrations.gateway import _LOCAL_FORWARD_TIMEOUT_S
 
         client = self._client()
         ws = AsyncMock()
@@ -543,7 +543,7 @@ class TestGatewayClientConnectOnce:
             return _AsyncCtx(value)
 
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession",
+            "backend.integrations.gateway.aiohttp.ClientSession",
             side_effect=session_factory,
         ):
             with patch.object(client, "_handle_messages", new=AsyncMock()):
@@ -638,7 +638,7 @@ class TestGatewayClientConnectOnce:
             sessions_seen.append(session_arg)
 
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession",
+            "backend.integrations.gateway.aiohttp.ClientSession",
             side_effect=session_factory,
         ):
             with patch.object(client, "_forward", side_effect=fake_forward):
@@ -650,14 +650,14 @@ class TestGatewayClientConnectOnce:
 
 class TestGatewayClientDispatch:
     def _client(self) -> GatewayClient:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         return GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
         )
 
     def _queue(self) -> Queue[_ForwardJob | None]:
-        from backend.services.gateway import _MAX_CONCURRENT_FORWARDS
+        from backend.integrations.gateway import _MAX_CONCURRENT_FORWARDS
 
         return asyncio.Queue(maxsize=_MAX_CONCURRENT_FORWARDS)
 
@@ -775,7 +775,7 @@ class TestGatewayClientDispatch:
 
 class TestGatewayClientForward:
     def test_default_local_url_matches_web_backend(self) -> None:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         client = GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -784,7 +784,7 @@ class TestGatewayClientForward:
         assert client._local_url == "http://localhost:8080"
 
     def _client(self) -> GatewayClient:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         return GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -862,7 +862,7 @@ class TestGatewayClientForward:
         mock_session = MagicMock()
         mock_session.request = MagicMock(side_effect=ConnectionError("down"))
 
-        with caplog.at_level("ERROR", logger="backend.services.gateway"):
+        with caplog.at_level("ERROR", logger="backend.integrations.gateway"):
             await client._forward(
                 ws,
                 mock_session,
@@ -915,7 +915,7 @@ class TestGatewayClientForward:
 
 class TestGatewayClientForwardWorker:
     def _client(self) -> GatewayClient:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         return GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -946,7 +946,7 @@ class TestGatewayClientForwardWorker:
 
             assert not worker.done(), "worker deve seguir vivo, esperando o próximo"
 
-            from backend.services.gateway import _STOP_WORKER
+            from backend.integrations.gateway import _STOP_WORKER
 
             await queue.put(_STOP_WORKER)
             await asyncio.wait_for(worker, timeout=1.0)
@@ -956,7 +956,7 @@ class TestGatewayClientForwardWorker:
         client = self._client()
         queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue()
 
-        from backend.services.gateway import _STOP_WORKER
+        from backend.integrations.gateway import _STOP_WORKER
 
         await queue.put(_STOP_WORKER)
         with patch.object(client, "_forward", new=AsyncMock()) as mock_fwd:
@@ -1009,7 +1009,7 @@ class TestGatewayClientForwardWorker:
             assert not worker.done(), "worker sobrevive ao job que falhou"
             assert processed == ["good"]  # o job bom, depois do ruim, rodou
 
-            from backend.services.gateway import _STOP_WORKER
+            from backend.integrations.gateway import _STOP_WORKER
 
             await queue.put(_STOP_WORKER)
             await asyncio.wait_for(worker, timeout=1.0)
@@ -1017,7 +1017,7 @@ class TestGatewayClientForwardWorker:
 
 class TestGatewayClientConcurrency:
     def _client(self) -> GatewayClient:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         return GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -1091,7 +1091,7 @@ class TestGatewayClientConcurrency:
             assert "slow" not in finished  # ainda preso em release_slow.wait()
 
             release_slow.set()
-            from backend.services.gateway import _STOP_WORKER
+            from backend.integrations.gateway import _STOP_WORKER
 
             for _ in workers:
                 await queue.put(_STOP_WORKER)
@@ -1110,7 +1110,7 @@ class TestGatewayClientConcurrency:
         consumindo uma fila do mesmo tamanho, nunca mais que esse número
         de requests HTTP locais roda ao mesmo tempo, e a fila em si nunca
         cresce além do teto (o `put` de itens extras bloqueia)."""
-        from backend.services.gateway import (
+        from backend.integrations.gateway import (
             _MAX_CONCURRENT_FORWARDS,
             _STOP_WORKER,
             GatewayClient,
@@ -1201,7 +1201,7 @@ class TestGatewayClientConcurrency:
 
 class TestMachineFingerprint:
     def test_retorna_string_hex_de_32_chars(self) -> None:
-        from backend.services.gateway import _machine_fingerprint
+        from backend.integrations.gateway import _machine_fingerprint
 
         fp = _machine_fingerprint()
         assert isinstance(fp, str)
@@ -1213,12 +1213,12 @@ class TestMachineFingerprint:
 
         if sys.platform == "win32":
             pytest.skip("Linux-only path test")
-        from backend.services.gateway import _machine_fingerprint
+        from backend.integrations.gateway import _machine_fingerprint
 
         machine_id_file = tmp_path / "machine-id"
         machine_id_file.write_text("abc123def456\n")
 
-        with patch("backend.services.gateway.Path") as mock_path_cls:
+        with patch("backend.integrations.gateway.Path") as mock_path_cls:
             mock_path_cls.side_effect = lambda *args: (
                 machine_id_file if args[0] == "/etc/machine-id" else Path(*args)
             )
@@ -1230,13 +1230,13 @@ class TestMachineFingerprint:
     def test_usa_hostname_como_fallback(self) -> None:
         import sys
 
-        from backend.services.gateway import _machine_fingerprint
+        from backend.integrations.gateway import _machine_fingerprint
 
         if sys.platform == "win32":
             with patch("winreg.OpenKey", side_effect=OSError("no registry")):
                 fp = _machine_fingerprint()
         else:
-            with patch("backend.services.gateway.Path") as mock_path_cls:
+            with patch("backend.integrations.gateway.Path") as mock_path_cls:
                 mock_p = MagicMock()
                 mock_p.is_file.return_value = False
                 mock_path_cls.return_value = mock_p
@@ -1253,7 +1253,7 @@ class TestGatewayClientSemPro:
     ) -> None:
         """403 do registro (conta Free) encerra o loop sem reconectar; os
         webhooks locais continuam funcionando."""
-        from backend.services.gateway import GatewayClient, GatewayRequiresProError
+        from backend.integrations.gateway import GatewayClient, GatewayRequiresProError
 
         mock_response = AsyncMock()
         mock_response.status = 403
@@ -1264,10 +1264,10 @@ class TestGatewayClientSemPro:
             fingerprint="fp-machine-a",
         )
         with patch(
-            "backend.services.gateway.aiohttp.ClientSession"
+            "backend.integrations.gateway.aiohttp.ClientSession"
         ) as mock_session_cls:
             with patch(
-                "backend.services.gateway.get_license_token",
+                "backend.integrations.gateway.get_license_token",
                 return_value="vectora-account-token",
             ):
                 mock_session = AsyncMock()
@@ -1292,7 +1292,7 @@ class TestGatewayClientSemPro:
     async def test_sem_vectora_token_desliga_o_gateway(
         self, gateway_token_file: Path, gateway_secret_file: Path
     ) -> None:
-        from backend.services.gateway import GatewayClient
+        from backend.integrations.gateway import GatewayClient
 
         client = GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
@@ -1300,7 +1300,7 @@ class TestGatewayClientSemPro:
             secret_path=gateway_secret_file,
             fingerprint="fp-machine-a",
         )
-        with patch("backend.services.gateway.get_license_token", return_value=None):
+        with patch("backend.integrations.gateway.get_license_token", return_value=None):
             with patch.object(client, "_connect_once") as connect_once:
                 await client._connect_loop()
         connect_once.assert_not_called()

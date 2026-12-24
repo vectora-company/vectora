@@ -13,9 +13,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import EventSink, HitlRequested
-from backend.vtypes.contracts import JsonObject
+from backend.chat.streaming.stream_events import EventSink, HitlRequested
+from backend.core.types.contracts import JsonObject
+from backend.host.http.native_stream import stream_engine_events
 
 
 def _parse(sse: str) -> JsonObject:
@@ -55,7 +55,7 @@ async def test_pre_approved_reflete_o_avaliador(
     async def _sempre_true[**P](*_a: P.args, **_k: P.kwargs) -> bool:
         return True
 
-    monkeypatch.setattr("backend.api.native_stream._pre_approved", _sempre_true)
+    monkeypatch.setattr("backend.host.http.native_stream._pre_approved", _sempre_true)
 
     run = _hitl_run("terminal", {"command": "git status"})
     out = [_parse(s) async for s in stream_engine_events(run, thread_id="tid")]
@@ -72,7 +72,7 @@ async def test_falha_no_avaliador_nao_derruba_o_stream(
     (bug futuro) o stream ainda não pode quebrar por causa de uma anotação
     cosmética — HITL é a parte que importa."""
     quebrado = AsyncMock(side_effect=RuntimeError("boom"))
-    monkeypatch.setattr("backend.api.native_stream._pre_approved", quebrado)
+    monkeypatch.setattr("backend.host.http.native_stream._pre_approved", quebrado)
 
     run = _hitl_run("terminal", {"command": "git status"})
     out = [_parse(s) async for s in stream_engine_events(run, thread_id="tid")]

@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import aiosqlite
 
-    from backend.vtypes.storage import SchemaPlan
+    from backend.storage.types.storage import SchemaPlan
 
 logger = logging.getLogger(__name__)
 

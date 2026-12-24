@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import git
 import pytest
 
-from backend.api import turn_files
+from backend.chat.http import turn_files
 
 
 def _repo(path: Path) -> git.Repo:
@@ -46,7 +46,7 @@ def test_compute_reports_text_changes_and_hunks(
 def test_capture_tracks_multiple_repositories_inside_one_workspace(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.workspace import workspace as workspace_module
+    from backend.files.workspace import workspace as workspace_module
 
     workspace_root = tmp_path / "workspace"
     first_root = workspace_root / "first"

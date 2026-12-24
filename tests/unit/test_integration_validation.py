@@ -9,9 +9,12 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.api.handlers import oauth
-from backend.services import integration_validation
-from backend.services.integration_validation import OAuthValidation, is_oauth_validated
+from backend.auth.http.handlers import oauth
+from backend.integrations import integration_validation
+from backend.integrations.integration_validation import (
+    OAuthValidation,
+    is_oauth_validated,
+)
 from tests.json_values import (
     as_list,
     dig,
@@ -50,7 +53,9 @@ def test_listing_marks_oauth_providers_as_unvalidated_by_default() -> None:
         patch.object(
             oauth, "_broker_providers", new=AsyncMock(return_value={"github"})
         ),
-        patch("backend.rbac.auth.get_env_overrides", new=AsyncMock(return_value={})),
+        patch(
+            "backend.auth.rbac.auth.get_env_overrides", new=AsyncMock(return_value={})
+        ),
     ):
         result = asyncio.run(oauth.list_integrations(cast("Any", request)))
 

@@ -19,8 +19,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.persistence.tracer import VectoraTracer, tracer
-from backend.vtypes.contracts import as_int
+from backend.core.observability.tracer import VectoraTracer, tracer
+from backend.core.types.contracts import as_int
 from tests.json_values import as_str
 
 
@@ -228,7 +228,7 @@ class TestSingleton:
 
     def test_two_imports_same_object(self) -> None:
         """Importações múltiplas devem retornar o mesmo objeto."""
-        from backend.persistence.tracer import tracer as t2
+        from backend.core.observability.tracer import tracer as t2
 
         assert tracer is t2
 

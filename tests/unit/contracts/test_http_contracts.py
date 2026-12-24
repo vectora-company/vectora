@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.api.server import create_app
-from backend.contracts import CONTRACT_VERSION
+from backend.core.contracts import CONTRACT_VERSION
+from backend.host.http.server import create_app
 
 
 def test_contract_version_matches_version_file() -> None:
@@ -105,7 +105,7 @@ def test_health_ready_reports_not_ready_when_lancedb_cannot_be_imported(
 
 def test_lancedb_is_optional_only_on_windows_arm64_without_the_package() -> None:
     """O LanceDB não tem wheel para Windows ARM64; só lá a sonda não o exige."""
-    from backend.api.server import lancedb_required
+    from backend.host.http.server import lancedb_required
 
     assert lancedb_required("win32", "ARM64", installed=False) is False
     assert lancedb_required("win32", "ARM64", installed=True) is True
@@ -119,7 +119,9 @@ def test_health_ready_is_ready_when_lancedb_is_not_required(
 ) -> None:
     """Sem LanceDB numa plataforma que não o suporta, o app continua pronto."""
     monkeypatch.setitem(sys.modules, "backend.storage.lancedb.connection", None)
-    monkeypatch.setattr("backend.api.server.lancedb_required", lambda *_a, **_k: False)
+    monkeypatch.setattr(
+        "backend.host.http.server.lancedb_required", lambda *_a, **_k: False
+    )
     client = TestClient(create_app(serve_static=False))
 
     ready_res = client.get("/health/ready")
@@ -172,7 +174,7 @@ def test_health_ready_keeps_a_slow_lancedb_check_running_between_polls(
         monkeypatch.setitem(
             sys.modules, "backend.storage.lancedb.connection", fake_connection
         )
-        monkeypatch.setattr("backend.api.server.READINESS_TIMEOUT_SECONDS", 0.05)
+        monkeypatch.setattr("backend.host.http.server.READINESS_TIMEOUT_SECONDS", 0.05)
 
         statuses: list[int] = []
         for _ in range(2):
@@ -215,9 +217,7 @@ def test_settings_prefs_protected_by_auth(monkeypatch: pytest.MonkeyPatch) -> No
 
 def test_vectora_context_carries_correlation() -> None:
     """Verifica o comportamento de vectora context carries correlation."""
-    from backend.vtypes.context import (
-        ctx_from_config,
-    )
+    from backend.chat.types.context import ctx_from_config
 
     ctx = ctx_from_config(
         {

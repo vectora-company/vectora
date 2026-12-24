@@ -37,7 +37,12 @@ def test_sse_schema_exists_and_valid() -> None:
 
 def test_sse_wire_format_deterministic_encoding() -> None:
     """Verifica o comportamento de sse wire format deterministic encoding."""
-    from backend.api.schemas import DoneEvent, TokenEvent, ToolCallEvent, encode_event
+    from backend.host.http.schemas import (
+        DoneEvent,
+        TokenEvent,
+        ToolCallEvent,
+        encode_event,
+    )
 
     # 1. TokenEvent
     tok_payload = TokenEvent(content="Hello world", node="generator")

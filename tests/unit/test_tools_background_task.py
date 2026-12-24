@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from backend.core.types.contracts import JsonObject
 from backend.scheduling.background_tasks import BackgroundTask
 from backend.tools.background import (
     _capability_token,
@@ -26,7 +27,6 @@ from backend.tools.background import (
 )
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras
-from backend.vtypes.contracts import JsonObject
 
 
 def _ctx(

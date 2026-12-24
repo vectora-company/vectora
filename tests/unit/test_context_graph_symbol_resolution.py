@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.core.types.contracts import JsonObject, JsonValue
 
 
 def _code_node(nid: str, label: str, source_file: str = "mod.py") -> JsonObject:
@@ -21,28 +21,28 @@ def _code_node(nid: str, label: str, source_file: str = "mod.py") -> JsonObject:
 
 class TestNormaliseCallableLabel:
     def test_strips_parens(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             normalise_callable_label,
         )
 
         assert normalise_callable_label("authenticate()") == "authenticate"
 
     def test_lowercases(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             normalise_callable_label,
         )
 
         assert normalise_callable_label("AuthService") == "authservice"
 
     def test_strips_leading_dot(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             normalise_callable_label,
         )
 
         assert normalise_callable_label(".method()") == "method"
 
     def test_strips_whitespace(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             normalise_callable_label,
         )
 
@@ -51,14 +51,14 @@ class TestNormaliseCallableLabel:
 
 class TestNodeIsResolvableSymbol:
     def test_code_node_with_label(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             node_is_resolvable_symbol,
         )
 
         assert node_is_resolvable_symbol(_code_node("n", "authenticate")) is True
 
     def test_document_node_not_resolvable(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             node_is_resolvable_symbol,
         )
 
@@ -70,7 +70,7 @@ class TestNodeIsResolvableSymbol:
         )
 
     def test_empty_label_not_resolvable(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             node_is_resolvable_symbol,
         )
 
@@ -80,21 +80,21 @@ class TestNodeIsResolvableSymbol:
         )
 
     def test_file_extension_label_not_resolvable(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             node_is_resolvable_symbol,
         )
 
         assert node_is_resolvable_symbol(_code_node("n", "auth.py")) is False
 
     def test_js_extension_not_resolvable(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             node_is_resolvable_symbol,
         )
 
         assert node_is_resolvable_symbol(_code_node("n", "utils.js")) is False
 
     def test_no_file_type_not_resolvable(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             node_is_resolvable_symbol,
         )
 
@@ -103,7 +103,7 @@ class TestNodeIsResolvableSymbol:
 
 class TestBuildLabelIndex:
     def test_indexes_code_nodes(self) -> None:
-        from backend.context_graph.symbol_resolution import build_label_index
+        from backend.memory.context_graph.symbol_resolution import build_label_index
 
         nodes: list[JsonObject] = [
             _code_node("n1", "authenticate"),
@@ -114,7 +114,7 @@ class TestBuildLabelIndex:
         assert "n1" in idx["authenticate"]
 
     def test_skips_non_code(self) -> None:
-        from backend.context_graph.symbol_resolution import build_label_index
+        from backend.memory.context_graph.symbol_resolution import build_label_index
 
         nodes: list[JsonObject] = [
             {"id": "n", "label": "Heading", "file_type": "document"}
@@ -123,7 +123,7 @@ class TestBuildLabelIndex:
         assert len(idx) == 0
 
     def test_multiple_nodes_same_label(self) -> None:
-        from backend.context_graph.symbol_resolution import build_label_index
+        from backend.memory.context_graph.symbol_resolution import build_label_index
 
         nodes: list[JsonObject] = [
             _code_node("n1", "fn", "a.py"),
@@ -133,7 +133,7 @@ class TestBuildLabelIndex:
         assert len(idx["fn"]) == 2
 
     def test_node_without_id_skipped(self) -> None:
-        from backend.context_graph.symbol_resolution import build_label_index
+        from backend.memory.context_graph.symbol_resolution import build_label_index
 
         nodes: list[JsonObject] = [
             {"label": "fn", "file_type": "code", "source_file": "a.py"}
@@ -144,14 +144,14 @@ class TestBuildLabelIndex:
 
 class TestExistingEdgePairs:
     def test_basic_pairs(self) -> None:
-        from backend.context_graph.symbol_resolution import existing_edge_pairs
+        from backend.memory.context_graph.symbol_resolution import existing_edge_pairs
 
         edges: list[JsonObject] = [{"source": "a", "target": "b", "relation": "calls"}]
         pairs = existing_edge_pairs(edges)
         assert ("a", "b", "calls") in pairs
 
     def test_missing_source_or_target_skipped(self) -> None:
-        from backend.context_graph.symbol_resolution import existing_edge_pairs
+        from backend.memory.context_graph.symbol_resolution import existing_edge_pairs
 
         edges: list[JsonObject] = [
             {"target": "b", "relation": "calls"},
@@ -161,14 +161,14 @@ class TestExistingEdgePairs:
         assert len(pairs) == 0
 
     def test_empty_edges(self) -> None:
-        from backend.context_graph.symbol_resolution import existing_edge_pairs
+        from backend.memory.context_graph.symbol_resolution import existing_edge_pairs
 
         assert existing_edge_pairs([]) == set()
 
 
 class TestIterRawCalls:
     def test_basic_iteration(self) -> None:
-        from backend.context_graph.symbol_resolution import iter_raw_calls
+        from backend.memory.context_graph.symbol_resolution import iter_raw_calls
 
         per_file: list[JsonValue] = [
             {"raw_calls": [{"callee": "fn", "caller_nid": "m"}]}
@@ -178,19 +178,19 @@ class TestIterRawCalls:
         assert result[0]["callee"] == "fn"
 
     def test_non_dict_skipped(self) -> None:
-        from backend.context_graph.symbol_resolution import iter_raw_calls
+        from backend.memory.context_graph.symbol_resolution import iter_raw_calls
 
         result = iter_raw_calls(["not-a-dict", None, {"raw_calls": []}])
         assert result == []
 
     def test_non_list_raw_calls_skipped(self) -> None:
-        from backend.context_graph.symbol_resolution import iter_raw_calls
+        from backend.memory.context_graph.symbol_resolution import iter_raw_calls
 
         result = iter_raw_calls([{"raw_calls": "not-a-list"}])
         assert result == []
 
     def test_non_dict_items_inside_list_skipped(self) -> None:
-        from backend.context_graph.symbol_resolution import iter_raw_calls
+        from backend.memory.context_graph.symbol_resolution import iter_raw_calls
 
         result = iter_raw_calls([{"raw_calls": ["bad", {"callee": "ok"}]}])
         assert len(result) == 1
@@ -198,29 +198,29 @@ class TestIterRawCalls:
 
 class TestModuleStem:
     def test_plain_module(self) -> None:
-        from backend.context_graph.symbol_resolution import _module_stem
+        from backend.memory.context_graph.symbol_resolution import _module_stem
 
         assert _module_stem("auth") == "auth"
 
     def test_dotted_module(self) -> None:
-        from backend.context_graph.symbol_resolution import _module_stem
+        from backend.memory.context_graph.symbol_resolution import _module_stem
 
         assert _module_stem("app.services.auth") == "auth"
 
     def test_relative_import(self) -> None:
-        from backend.context_graph.symbol_resolution import _module_stem
+        from backend.memory.context_graph.symbol_resolution import _module_stem
 
         assert _module_stem(".helper") == "helper"
 
     def test_none_returns_empty(self) -> None:
-        from backend.context_graph.symbol_resolution import _module_stem
+        from backend.memory.context_graph.symbol_resolution import _module_stem
 
         assert _module_stem(None) == ""
 
 
 class TestParsePythonImportAliases:
     def test_from_import(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -231,7 +231,7 @@ class TestParsePythonImportAliases:
         assert aliases["authenticate"].module_stem == "auth"
 
     def test_from_import_as(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -242,7 +242,7 @@ class TestParsePythonImportAliases:
         assert aliases["auth_fn"].imported_name == "authenticate"
 
     def test_star_import_skipped(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -252,7 +252,7 @@ class TestParsePythonImportAliases:
         assert len(aliases) == 0
 
     def test_nested_import_not_indexed(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -262,7 +262,7 @@ class TestParsePythonImportAliases:
         assert "authenticate" not in aliases
 
     def test_plain_import_not_indexed(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -272,7 +272,7 @@ class TestParsePythonImportAliases:
         assert len(aliases) == 0
 
     def test_missing_file_returns_empty(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -280,7 +280,7 @@ class TestParsePythonImportAliases:
         assert aliases == {}
 
     def test_syntax_error_returns_empty(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -290,7 +290,7 @@ class TestParsePythonImportAliases:
         assert aliases == {}
 
     def test_relative_import(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -301,7 +301,7 @@ class TestParsePythonImportAliases:
         assert aliases["transform"].module_stem == "helper"
 
     def test_source_location_stored(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             parse_python_import_aliases,
         )
 
@@ -313,7 +313,7 @@ class TestParsePythonImportAliases:
 
 class TestBuildPythonSymbolIndex:
     def test_builds_stem_symbol_index(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             build_python_symbol_index,
         )
 
@@ -322,7 +322,7 @@ class TestBuildPythonSymbolIndex:
         assert ("auth", "authenticate") in idx
 
     def test_skips_non_code(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             build_python_symbol_index,
         )
 
@@ -338,7 +338,7 @@ class TestBuildPythonSymbolIndex:
         assert len(idx) == 0
 
     def test_no_source_file_skipped(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             build_python_symbol_index,
         )
 
@@ -351,7 +351,7 @@ class TestBuildPythonSymbolIndex:
 
 class TestFindUniquePythonSymbol:
     def test_finds_unique(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             ImportedSymbol,
             build_python_symbol_index,
             find_unique_python_symbol,
@@ -370,7 +370,7 @@ class TestFindUniquePythonSymbol:
         assert result == "auth_fn"
 
     def test_ambiguous_returns_none(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             ImportedSymbol,
             build_python_symbol_index,
             find_unique_python_symbol,
@@ -393,7 +393,7 @@ class TestFindUniquePythonSymbol:
         assert result == "auth_fn1"
 
     def test_missing_returns_none(self) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             ImportedSymbol,
             find_unique_python_symbol,
         )
@@ -411,7 +411,7 @@ class TestFindUniquePythonSymbol:
 
 class TestResolvePythonImportGuidedCalls:
     def test_resolves_call_via_import(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             resolve_python_import_guided_calls,
         )
 
@@ -440,7 +440,7 @@ class TestResolvePythonImportGuidedCalls:
         )
 
     def test_skips_member_calls(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             resolve_python_import_guided_calls,
         )
 
@@ -461,7 +461,7 @@ class TestResolvePythonImportGuidedCalls:
         assert len(edges) == 0
 
     def test_skips_non_python_files(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             resolve_python_import_guided_calls,
         )
 
@@ -472,7 +472,7 @@ class TestResolvePythonImportGuidedCalls:
         assert edges == []
 
     def test_no_duplicate_edges(self, tmp_path: Path) -> None:
-        from backend.context_graph.symbol_resolution import (
+        from backend.memory.context_graph.symbol_resolution import (
             resolve_python_import_guided_calls,
         )
 
@@ -503,7 +503,7 @@ class TestResolvePythonImportGuidedCalls:
 
 class TestResolveGraphSymbol:
     def test_exact_match_is_normalized_and_code_only(self) -> None:
-        from backend.context_graph.symbol_resolution import resolve_graph_symbol
+        from backend.memory.context_graph.symbol_resolution import resolve_graph_symbol
 
         result = resolve_graph_symbol(
             [
@@ -521,7 +521,7 @@ class TestResolveGraphSymbol:
         assert [candidate["id"] for candidate in result["candidates"]] == ["fn"]
 
     def test_ambiguity_is_deterministic_and_bounded(self) -> None:
-        from backend.context_graph.symbol_resolution import resolve_graph_symbol
+        from backend.memory.context_graph.symbol_resolution import resolve_graph_symbol
 
         nodes: list[JsonObject] = [
             {
@@ -539,7 +539,7 @@ class TestResolveGraphSymbol:
         assert [item["id"] for item in result["candidates"]] == ["00", "01", "02"]
 
     def test_rejects_empty_and_overlong_queries(self) -> None:
-        from backend.context_graph.symbol_resolution import resolve_graph_symbol
+        from backend.memory.context_graph.symbol_resolution import resolve_graph_symbol
 
         with pytest.raises(ValueError):
             resolve_graph_symbol([], "  ")

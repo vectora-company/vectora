@@ -21,7 +21,7 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.services.ffmpeg_binary import resolve_ffmpeg
+from backend.files.media.ffmpeg_binary import resolve_ffmpeg
 from backend.tools.context import ToolContext
 from backend.tools.media_native import (
     extract_audio,
@@ -45,7 +45,9 @@ class TestProbeMedia:
         video = tmp_path / "sample.mp4"
         video.write_bytes((_ASSETS / "sample.mp4").read_bytes())
 
-        with patch("backend.tools.fs._confine", return_value=(video, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(video, "")
+        ):
             result = json.loads(await probe_media(ctx=ToolContext(), path="sample.mp4"))
 
         assert float(result["format"]["duration"]) == pytest.approx(2.0, abs=0.2)
@@ -60,7 +62,9 @@ class TestProbeMedia:
         fake = tmp_path / "nao-e-video.mp4"
         fake.write_text("isso não é um vídeo")
 
-        with patch("backend.tools.fs._confine", return_value=(fake, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(fake, "")
+        ):
             result = json.loads(
                 await probe_media(ctx=ToolContext(), path="nao-e-video.mp4")
             )
@@ -88,7 +92,9 @@ class TestProbeMedia:
         asset = tmp_path / filename
         asset.write_bytes((_ASSETS / filename).read_bytes())
 
-        with patch("backend.tools.fs._confine", return_value=(asset, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(asset, "")
+        ):
             result = json.loads(await probe_media(ctx=ToolContext(), path=filename))
 
         assert "error" not in result
@@ -103,7 +109,9 @@ class TestExtractFrame:
         video = tmp_path / "sample.mp4"
         video.write_bytes((_ASSETS / "sample.mp4").read_bytes())
 
-        with patch("backend.tools.fs._confine", return_value=(video, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(video, "")
+        ):
             result = json.loads(
                 await extract_frame(
                     ctx=ToolContext(), path="sample.mp4", timestamp_s=1.0
@@ -125,7 +133,9 @@ class TestExtractFrame:
         video = tmp_path / "sample.mp4"
         video.write_bytes((_ASSETS / "sample.mp4").read_bytes())
 
-        with patch("backend.tools.fs._confine", return_value=(video, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(video, "")
+        ):
             result = json.loads(
                 await extract_frame(
                     ctx=ToolContext(), path="sample.mp4", timestamp_s=-1.0
@@ -140,7 +150,9 @@ class TestExtractFrame:
         gif = tmp_path / "sample.gif"
         gif.write_bytes((_ASSETS / "sample.gif").read_bytes())
 
-        with patch("backend.tools.fs._confine", return_value=(gif, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(gif, "")
+        ):
             result = json.loads(
                 await extract_frame(
                     ctx=ToolContext(), path="sample.gif", timestamp_s=0.5
@@ -162,7 +174,9 @@ class TestExtractAudio:
         video = tmp_path / "sample.mp4"
         video.write_bytes((_ASSETS / "sample.mp4").read_bytes())
 
-        with patch("backend.tools.fs._confine", return_value=(video, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(video, "")
+        ):
             result = json.loads(
                 await extract_audio(ctx=ToolContext(), path="sample.mp4")
             )
@@ -190,7 +204,9 @@ class TestTranscribeLocal:
         audio = tmp_path / "sample.wav"
         audio.write_bytes((_ASSETS / "sample.wav").read_bytes())
 
-        with patch("backend.tools.fs._confine", return_value=(audio, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(audio, "")
+        ):
             result = json.loads(
                 await transcribe_local(ctx=ToolContext(), path="sample.wav")
             )
@@ -223,7 +239,9 @@ class TestTranscribeLocal:
 
         monkeypatch.setattr(builtins, "__import__", _fake_import)
 
-        with patch("backend.tools.fs._confine", return_value=(audio, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(audio, "")
+        ):
             result = json.loads(
                 await transcribe_local(ctx=ToolContext(), path="sample.wav")
             )

@@ -16,13 +16,16 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.llm.openrouter.video import (
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.models.media.openrouter.video import (
     VideoTimeoutError,
     generate_video,
     start_video_generation,
 )
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 from tests.json_values import dig
 
 

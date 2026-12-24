@@ -19,8 +19,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.llm.openrouter import OpenRouterClient
-from backend.tools.tavily import TavilyClient
+from backend.integrations.tavily.tools import TavilyClient
+from backend.providers.openrouter import OpenRouterClient
 
 
 @pytest.fixture(autouse=True)
@@ -30,7 +30,7 @@ def _sem_credenciais(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     O cache é module-level: sem limpar, o resultado bom de um teste vaza pro
     seguinte e o caso de erro nunca chega a consultar.
     """
-    from backend.api.handlers.usage import clear_usage_cache
+    from backend.models.http.handlers.usage import clear_usage_cache
     from backend.settings import settings as _s
 
     clear_usage_cache()
@@ -43,7 +43,7 @@ def _sem_credenciais(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 class TestAgregador:
     @pytest.mark.asyncio
     async def test_sem_credencial_nenhuma_lista_vem_vazia(self) -> None:
-        from backend.api.handlers.usage import collect_provider_usage
+        from backend.models.http.handlers.usage import collect_provider_usage
 
         assert await collect_provider_usage() == []
 
@@ -51,13 +51,13 @@ class TestAgregador:
     async def test_tavily_configurado_aparece_com_o_consumo(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.usage import collect_provider_usage
+        from backend.models.http.handlers.usage import collect_provider_usage
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "tavily_api_key", "tvly-test", raising=False)
 
         with patch(
-            "backend.tools.tavily.client.TavilyClient.usage",
+            "backend.integrations.tavily.tools.client.TavilyClient.usage",
             new=AsyncMock(
                 return_value={
                     "key": {"usage": 120, "limit": 1000},
@@ -79,7 +79,7 @@ class TestAgregador:
     ) -> None:
         """São dois endpoints: `/credits` tem o saldo, `/key` tem os limites
         da chave. Mostrar só um deixa o número sem contexto."""
-        from backend.api.handlers.usage import collect_provider_usage
+        from backend.models.http.handlers.usage import collect_provider_usage
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "openrouter_api_key", "sk-or-test", raising=False)
@@ -92,7 +92,8 @@ class TestAgregador:
             return {"data": {"limit": 100, "limit_remaining": 87.5}}
 
         with patch(
-            "backend.llm.openrouter.client.OpenRouterClient.get_json", new=_get_json
+            "backend.providers.openrouter.client.OpenRouterClient.get_json",
+            new=_get_json,
         ):
             saida = await collect_provider_usage()
 
@@ -107,13 +108,13 @@ class TestAgregador:
     ) -> None:
         """Erro/borda crítico: `used: 0` faria o usuário achar que não gastou
         nada, quando na verdade a consulta falhou."""
-        from backend.api.handlers.usage import collect_provider_usage
+        from backend.models.http.handlers.usage import collect_provider_usage
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "tavily_api_key", "tvly-test", raising=False)
 
         with patch(
-            "backend.tools.tavily.client.TavilyClient.usage",
+            "backend.integrations.tavily.tools.client.TavilyClient.usage",
             new=AsyncMock(side_effect=RuntimeError("rede fora")),
         ):
             saida = await collect_provider_usage()
@@ -126,7 +127,7 @@ class TestAgregador:
     async def test_falha_de_um_nao_derruba_o_outro(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.usage import collect_provider_usage
+        from backend.models.http.handlers.usage import collect_provider_usage
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "tavily_api_key", "tvly-test", raising=False)
@@ -141,11 +142,12 @@ class TestAgregador:
 
         with (
             patch(
-                "backend.tools.tavily.client.TavilyClient.usage",
+                "backend.integrations.tavily.tools.client.TavilyClient.usage",
                 new=AsyncMock(side_effect=RuntimeError("tavily fora")),
             ),
             patch(
-                "backend.llm.openrouter.client.OpenRouterClient.get_json", new=_get_json
+                "backend.providers.openrouter.client.OpenRouterClient.get_json",
+                new=_get_json,
             ),
         ):
             saida = await collect_provider_usage()
@@ -163,7 +165,7 @@ class TestCache:
     ) -> None:
         """O popover abre a cada mensagem; bater na API do provider toda vez
         é desperdício e convida rate limit."""
-        from backend.api.handlers import usage as mod
+        from backend.models.http.handlers import usage as mod
         from backend.settings import settings as _s
 
         mod.clear_usage_cache()
@@ -176,7 +178,9 @@ class TestCache:
             chamadas += 1
             return {"key": {"usage": 1, "limit": 10}}
 
-        with patch("backend.tools.tavily.client.TavilyClient.usage", new=_usage):
+        with patch(
+            "backend.integrations.tavily.tools.client.TavilyClient.usage", new=_usage
+        ):
             await mod.collect_provider_usage()
             await mod.collect_provider_usage()
 
@@ -188,7 +192,7 @@ class TestCache:
     ) -> None:
         """Erro/borda: cachear a falha prenderia o usuário na mensagem de erro
         por minutos, mesmo depois de a rede voltar."""
-        from backend.api.handlers import usage as mod
+        from backend.models.http.handlers import usage as mod
         from backend.settings import settings as _s
 
         mod.clear_usage_cache()
@@ -201,7 +205,9 @@ class TestCache:
             chamadas += 1
             raise RuntimeError("instável")
 
-        with patch("backend.tools.tavily.client.TavilyClient.usage", new=_usage):
+        with patch(
+            "backend.integrations.tavily.tools.client.TavilyClient.usage", new=_usage
+        ):
             await mod.collect_provider_usage()
             await mod.collect_provider_usage()
 

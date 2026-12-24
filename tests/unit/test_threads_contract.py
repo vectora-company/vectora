@@ -15,13 +15,13 @@ import aiosqlite
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers import threads as th
-from backend.api.schemas import (
+from backend.conversations.http.handlers import threads as th
+from backend.host.http.schemas import (
     CountThreadsRequest,
     CreateThreadRequest,
     ListThreadsRequest,
 )
-from backend.persistence.native.session_store import SessionStore
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 
 

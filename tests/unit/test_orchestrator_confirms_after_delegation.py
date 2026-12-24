@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from backend.agents.souls import SOUL_CATALOG
-from backend.services.agent_factory import _ORCHESTRATOR_PROMPT
+from backend.chat.agent_factory import _ORCHESTRATOR_PROMPT
+from backend.chat.agents.souls import SOUL_CATALOG
 
 CODER_PROMPT = SOUL_CATALOG["coder"].system_prompt
 

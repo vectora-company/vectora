@@ -10,10 +10,8 @@ import pytest
 from pydantic import BaseModel
 from starlette.middleware.base import RequestResponseEndpoint
 
-from backend.persistence.native.schema import SQLITE_SESSIONS_SCHEMA
-from backend.services.memory_store import MemoryStore
-from backend.settings import settings
-from backend.transfer.contracts import (
+from backend.memory.memory_store import MemoryStore
+from backend.onboarding.transfer.contracts import (
     ArtifactRecord,
     ConversationRecord,
     DataPayload,
@@ -24,9 +22,11 @@ from backend.transfer.contracts import (
     PortableUser,
     UsersPayload,
 )
-from backend.transfer.data import apply_data
-from backend.transfer.envelope import export_file, inspect_file
-from backend.transfer.service import apply_users
+from backend.onboarding.transfer.data import apply_data
+from backend.onboarding.transfer.envelope import export_file, inspect_file
+from backend.onboarding.transfer.service import apply_users
+from backend.settings import settings
+from backend.storage.persistence.native.schema import SQLITE_SESSIONS_SCHEMA
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "transfer"
 
@@ -158,7 +158,9 @@ def test_data_rolls_back_on_failure(
     with sqlite3.connect(tmp_path / "sessions.db") as db:
         db.executescript(SQLITE_SESSIONS_SCHEMA)
     memory = MemoryStore(tmp_path / "context-memory.db")
-    monkeypatch.setattr("backend.transfer.data.get_memory_store", lambda: memory)
+    monkeypatch.setattr(
+        "backend.onboarding.transfer.data.get_memory_store", lambda: memory
+    )
     payload = DataPayload(
         records=[
             ConversationRecord(
@@ -195,7 +197,9 @@ def test_conversation_import_is_additive(
             "INSERT INTO sessions VALUES ('existing','target',NULL,NULL,'chat','ask','now','now')"
         )
     memory = MemoryStore(tmp_path / "context-memory.db")
-    monkeypatch.setattr("backend.transfer.data.get_memory_store", lambda: memory)
+    monkeypatch.setattr(
+        "backend.onboarding.transfer.data.get_memory_store", lambda: memory
+    )
     payload = DataPayload(
         records=[
             ConversationRecord(
@@ -222,11 +226,11 @@ def test_conversation_import_is_additive(
 def test_config_export_and_apply_preserve_identity(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.transfer.service import apply_config, config_for
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.onboarding.transfer.service import apply_config, config_for
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
     runtime = RuntimeSettings(tmp_path / "checkpoints.db")
-    monkeypatch.setattr("backend.transfer.service.runtime_settings", runtime)
+    monkeypatch.setattr("backend.onboarding.transfer.service.runtime_settings", runtime)
     original = {
         "local": {
             "theme": "light",
@@ -278,7 +282,9 @@ def test_memory_requires_explicit_owned_scope(
     with sqlite3.connect(tmp_path / "sessions.db") as db:
         db.executescript(SQLITE_SESSIONS_SCHEMA)
     memory = MemoryStore(tmp_path / "context-memory.db")
-    monkeypatch.setattr("backend.transfer.data.get_memory_store", lambda: memory)
+    monkeypatch.setattr(
+        "backend.onboarding.transfer.data.get_memory_store", lambda: memory
+    )
     payload = DataPayload(
         records=[
             MemoryRecord(
@@ -341,7 +347,7 @@ def test_portable_invites_without_email_and_reimport(
 
 
 def test_redacted_preview_does_not_return_private_content() -> None:
-    from backend.api.handlers.transfer import _preview
+    from backend.onboarding.http.handlers.transfer import _preview
 
     users = UsersPayload(
         users=[
@@ -393,7 +399,7 @@ def test_redacted_preview_does_not_return_private_content() -> None:
 
 
 def test_transfer_file_limits_and_symlinks(tmp_path: Path) -> None:
-    from backend.cli.transfer import _read
+    from backend.host.cli.transfer import _read
 
     target = tmp_path / "file"
     target.write_bytes(b"12345")
@@ -412,11 +418,11 @@ def test_transfer_file_limits_and_symlinks(tmp_path: Path) -> None:
 def test_timezone_uses_scheduler_source_and_model_tags(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.transfer.service import apply_config, config_for
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.onboarding.transfer.service import apply_config, config_for
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
     runtime = RuntimeSettings(tmp_path / "checkpoints.db")
-    monkeypatch.setattr("backend.transfer.service.runtime_settings", runtime)
+    monkeypatch.setattr("backend.onboarding.transfer.service.runtime_settings", runtime)
     apply_config(
         "local",
         PortableConfig(timezone="America/Sao_Paulo", selectedModel="qwen3:8b"),
@@ -440,7 +446,7 @@ def test_transfer_operation_authorization(
 ) -> None:
     from types import SimpleNamespace
 
-    from backend.api.handlers.protocol import transfer_capability
+    from backend.core.http.handlers.protocol import transfer_capability
 
     user = SimpleNamespace(role=role)
     for kind in ("config", "users", "data"):
@@ -454,7 +460,9 @@ def test_transfer_operation_authorization(
                 role != "viewer" if kind == "config" else role in {"admin", "root"}
             )
             assert cap.installed is True
-    monkeypatch.setattr("backend.api.handlers.protocol.os.access", lambda *_: False)
+    monkeypatch.setattr(
+        "backend.core.http.handlers.protocol.os.access", lambda *_: False
+    )
     assert (
         transfer_capability("transfer.config.import", "member", user).configured
         is False
@@ -468,11 +476,11 @@ def test_real_exports_exclude_identity_secrets(
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
 
-    from backend.rbac.auth import User
-    from backend.transfer.data import export_data
-    from backend.transfer.service import users_for_async
-    from backend.vtypes.message import ContentBlock, MessageRole, VMessage
-    from backend.workspace.workspace import WorkspaceRegistry
+    from backend.auth.rbac.auth import User
+    from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+    from backend.files.workspace.workspace import WorkspaceRegistry
+    from backend.onboarding.transfer.data import export_data
+    from backend.onboarding.transfer.service import users_for_async
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     user = User(
@@ -484,7 +492,9 @@ def test_real_exports_exclude_identity_secrets(
         created_at="now",
         env_overrides={"API_KEY": "SECRET-SENTINEL"},
     )
-    monkeypatch.setattr("backend.rbac.auth.list_users", AsyncMock(return_value=[user]))
+    monkeypatch.setattr(
+        "backend.auth.rbac.auth.list_users", AsyncMock(return_value=[user])
+    )
     users = asyncio.run(users_for_async())
     assert "SECRET-SENTINEL" not in users.model_dump_json()
     store = SimpleNamespace(
@@ -502,14 +512,14 @@ def test_real_exports_exclude_identity_secrets(
         ),
     )
     monkeypatch.setattr(
-        "backend.services.agent_factory.get_session_store",
+        "backend.chat.agent_factory.get_session_store",
         AsyncMock(return_value=store),
     )
     monkeypatch.setattr(
         WorkspaceRegistry, "instance", lambda: SimpleNamespace(list_all=list)
     )
     monkeypatch.setattr(
-        "backend.transfer.data.get_memory_store",
+        "backend.onboarding.transfer.data.get_memory_store",
         lambda: MemoryStore(tmp_path / "memory.db"),
     )
     data = asyncio.run(export_data("u1"))
@@ -523,8 +533,8 @@ def test_trusted_workspace_is_never_an_import_target(
 ) -> None:
     from types import SimpleNamespace
 
-    from backend.transfer.contracts import WorkspaceRecord
-    from backend.workspace.workspace import WorkspaceRegistry
+    from backend.files.workspace.workspace import WorkspaceRegistry
+    from backend.onboarding.transfer.contracts import WorkspaceRecord
 
     monkeypatch.setattr(
         WorkspaceRegistry,
@@ -552,7 +562,7 @@ def test_third_party_data_requires_root(
     from fastapi import FastAPI, Request, Response
     from fastapi.testclient import TestClient
 
-    from backend.api.handlers.transfer import router
+    from backend.onboarding.http.handlers.transfer import router
 
     app = FastAPI()
 
@@ -565,15 +575,17 @@ def test_third_party_data_requires_root(
 
     app.include_router(router)
     monkeypatch.setattr(
-        "backend.api.handlers.transfer.inspect_file",
+        "backend.onboarding.http.handlers.transfer.inspect_file",
         lambda *_args, **_kwargs: DataPayload(records=[]),
     )
-    monkeypatch.setattr("backend.services.agent_factory.get_session_store", AsyncMock())
+    monkeypatch.setattr("backend.chat.agent_factory.get_session_store", AsyncMock())
     monkeypatch.setattr(
-        "backend.rbac.auth.list_users",
+        "backend.auth.rbac.auth.list_users",
         AsyncMock(return_value=[SimpleNamespace(id="other")]),
     )
-    monkeypatch.setattr("backend.transfer.data.apply_data", lambda *_args: {})
+    monkeypatch.setattr(
+        "backend.onboarding.transfer.data.apply_data", lambda *_args: {}
+    )
     response = TestClient(app).post(
         "/settings/transfer/data/apply",
         json={

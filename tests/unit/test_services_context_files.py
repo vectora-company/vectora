@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.services.context_files import (
+from backend.chat.context.context_files import (
     ContextFile,
     collect_context_files,
     parse_frontmatter,

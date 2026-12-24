@@ -10,14 +10,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.persistence.native.agent_run import AgentRun
-from backend.persistence.native.postgres_session_store import (
+from backend.conversations.types.message import MessageRole, VMessage
+from backend.storage.persistence.native.agent_run import AgentRun
+from backend.storage.persistence.native.postgres_session_store import (
     PostgresSessionStore,
     _message_to_row,
     _row_to_message,
     _RunEvidenceLockRegistry,
 )
-from backend.vtypes.message import MessageRole, VMessage
 
 if TYPE_CHECKING:
     import asyncpg

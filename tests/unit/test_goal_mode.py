@@ -19,14 +19,19 @@ from typing import cast
 
 import pytest
 
-from backend.engine import goal_mode
-from backend.engine.conversation_loop import LoopConfig
-from backend.llm.systemone.harness import SystemOneHarness
-from backend.persistence.native.session_store import SessionStore
+from backend.chat.loop import goal_mode
+from backend.chat.loop.conversation_loop import LoopConfig
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+)
+from backend.models.decision.systemone.harness import SystemOneHarness
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage, VMessageChunk
 
 
 @pytest.fixture

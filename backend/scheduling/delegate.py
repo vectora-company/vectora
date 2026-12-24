@@ -27,7 +27,7 @@ class DelegateError(RuntimeError):
 def _resolve_repo(workspace_id: str) -> git.Repo:
     import git as gitpython
 
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     ws = workspace_registry.get(workspace_id)
     if ws is None:
@@ -47,7 +47,7 @@ async def create_task_worktree(workspace_id: str, task_id: str) -> str:
     `DelegateError` com mensagem clara — a task nunca fica presa achando
     que tem um worktree que não existe.
     """
-    from backend.tools.git import _git_worktree_impl
+    from backend.workbenches.git.tools.git import _git_worktree_impl
 
     repo = _resolve_repo(workspace_id)
     result = _git_worktree_impl(repo, workspace_id, "add", name=task_id)
@@ -67,7 +67,7 @@ async def remove_task_worktree(workspace_id: str, task_id: str) -> None:
     fica órfã no repositório pra sempre a cada task concluída. Deleção é
     best-effort: branch já removida manualmente ou checked out em outro
     lugar não deve impedir a limpeza do worktree, que já valeu."""
-    from backend.tools.git import _git_worktree_impl
+    from backend.workbenches.git.tools.git import _git_worktree_impl
 
     repo = _resolve_repo(workspace_id)
     result = _git_worktree_impl(repo, workspace_id, "remove", name=task_id)

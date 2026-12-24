@@ -33,8 +33,8 @@ import logging
 from typing import TYPE_CHECKING, NotRequired, TypedDict, Unpack
 
 if TYPE_CHECKING:
-    from backend.settings import Settings
-    from backend.vtypes.storage import RecipeHealth
+    from backend.settings.settings import Settings
+    from backend.storage.types.storage import RecipeHealth
 
 logger = logging.getLogger(__name__)
 

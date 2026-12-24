@@ -16,9 +16,10 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-from backend.services import media_limits
-from backend.services.assets import AssetStore
-from backend.services.media_previews import (
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.files.assets import AssetStore
+from backend.models.media import media_limits
+from backend.models.media.media_previews import (
     frame_timestamps,
     image_options,
     pdf_page_count,
@@ -27,7 +28,6 @@ from backend.services.media_previews import (
 from backend.settings import settings
 from backend.tools.context import ToolContext
 from backend.tools.media_native import pdf_to_images, video_to_frames
-from backend.vtypes.contracts import JsonObject, JsonValue
 
 requires_ffmpeg = pytest.mark.skipif(
     shutil.which("ffmpeg") is None, reason="ffmpeg necessário"
@@ -74,7 +74,7 @@ def values(monkeypatch: pytest.MonkeyPatch) -> JsonObject:
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
-    monkeypatch.setattr("backend.services.assets.asset_store", AssetStore())
+    monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())
     return tmp_path
 
 
@@ -178,7 +178,9 @@ class TestFerramentaPdfToImages:
     ) -> _ToolResult:
         pdf = home / "doc.pdf"
         pdf.write_bytes(pdf_bytes)
-        with patch("backend.tools.fs._confine", return_value=(pdf, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(pdf, "")
+        ):
             return json.loads(await pdf_to_images(ctx=_ctx(), path="doc.pdf", **kwargs))
 
     async def test_padrao_vem_da_configuracao(
@@ -224,7 +226,9 @@ class TestFerramentaVideoToFrames:
     async def _run(self, home: Path, seconds: int = 3, **kwargs: int) -> _ToolResult:
         video = home / "clip.mp4"
         _make_video(video, seconds)
-        with patch("backend.tools.fs._confine", return_value=(video, "")):
+        with patch(
+            "backend.workbenches.files.tools.fs._confine", return_value=(video, "")
+        ):
             return json.loads(
                 await video_to_frames(ctx=_ctx(), path="clip.mp4", **kwargs)
             )
@@ -263,8 +267,8 @@ class TestFerramentaVideoToFrames:
 async def test_anexo_respeita_os_limites_configurados(
     home: Path, values: JsonObject
 ) -> None:
-    from backend.api.handlers.chat import _build_user_vmessage
-    from backend.api.schemas import Attachment, AttachmentKind
+    from backend.chat.http.handlers.chat import _build_user_vmessage
+    from backend.host.http.schemas import Attachment, AttachmentKind
 
     values["media_pdf_max_pages"] = 3
     message = await _build_user_vmessage(

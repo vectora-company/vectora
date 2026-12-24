@@ -13,9 +13,9 @@ import json
 
 import pytest
 
-from backend.nodes import tools as node_tools
-from backend.services.agent_factory import get_native_agent
+from backend.chat.agent_factory import get_native_agent
 from backend.tools.context import ToolContext
+from backend.tools.nodes import tools as node_tools
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
 from tests.json_values import as_object
 

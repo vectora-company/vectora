@@ -7,7 +7,7 @@ from pathlib import Path
 import git
 import pytest
 
-from backend.workspace.workspace_config import (
+from backend.files.workspace.workspace_config import (
     WORKSPACE_LOCAL_DIR,
     ensure_workspace_files,
     load_workspace_config,

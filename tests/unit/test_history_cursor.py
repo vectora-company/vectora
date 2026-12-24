@@ -13,9 +13,9 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.api.handlers.threads import get_thread_history_paginated
-from backend.api.schemas import PagedHistoryResponse, Thread
-from backend.vtypes.history import ThreadHistoryEntry
+from backend.conversations.http.handlers.threads import get_thread_history_paginated
+from backend.conversations.types.history import ThreadHistoryEntry
+from backend.host.http.schemas import PagedHistoryResponse, Thread
 
 
 def _request() -> Request:
@@ -57,24 +57,29 @@ async def _page(
         get_thread_summaries=AsyncMock(return_value=[]),
     )
     with (
-        patch("backend.api.handlers.threads._assert_owns_thread", new=AsyncMock()),
         patch(
-            "backend.api.handlers.threads.get_thread",
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
+            new=AsyncMock(),
+        ),
+        patch(
+            "backend.conversations.http.handlers.threads.get_thread",
             new=AsyncMock(return_value=Thread(id="t1", created_at="", updated_at="")),
         ),
         patch(
-            "backend.api.handlers.threads._get_session_store",
+            "backend.conversations.http.handlers.threads._get_session_store",
             new=AsyncMock(return_value=store),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_messages_with_files",
+            "backend.chat.agent_factory.aget_thread_messages_with_files",
             new=AsyncMock(return_value=entries),
         ),
         patch(
-            "backend.services.agent_factory.aget_thread_todos",
+            "backend.chat.agent_factory.aget_thread_todos",
             new=todos or AsyncMock(return_value=[]),
         ),
-        patch("backend.persistence.kv.get_kv", new=AsyncMock(side_effect=OSError)),
+        patch(
+            "backend.storage.persistence.kv.get_kv", new=AsyncMock(side_effect=OSError)
+        ),
     ):
         return await get_thread_history_paginated(
             "t1",

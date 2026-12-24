@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 import pytest
 
-from backend.llm.transcription import (
+from backend.models.transcription.transcription import (
     TranscriptionError,
     _is_mp3_frame,
     transcribe_audio,
@@ -25,7 +25,7 @@ _WEBM = b"\x1a\x45\xdf\xa3fake-audio-bytes"
 async def test_local_timeout_keeps_audio_until_worker_releases_it(
     monkeypatch: pytest.MonkeyPatch, cancelled: bool
 ) -> None:
-    from backend.llm import transcription
+    from backend.models.transcription import transcription
 
     started = threading.Event()
     release = threading.Event()
@@ -126,9 +126,13 @@ class TestTranscribeAudio:
         mock_client.__aexit__ = AsyncMock(return_value=False)
 
         with (
-            patch("backend.llm.transcription.settings.openai_api_key", "sk-test"),
             patch(
-                "backend.llm.transcription.httpx.AsyncClient", return_value=mock_client
+                "backend.models.transcription.transcription.settings.openai_api_key",
+                "sk-test",
+            ),
+            patch(
+                "backend.models.transcription.transcription.httpx.AsyncClient",
+                return_value=mock_client,
             ),
         ):
             text = await transcribe_audio(
@@ -149,8 +153,14 @@ class TestTranscribeAudio:
     @pytest.mark.asyncio
     async def test_raises_when_no_key_configured(self) -> None:
         with (
-            patch("backend.llm.transcription.settings.openai_api_key", None),
-            patch("backend.llm.transcription.settings.google_api_key", None),
+            patch(
+                "backend.models.transcription.transcription.settings.openai_api_key",
+                None,
+            ),
+            patch(
+                "backend.models.transcription.transcription.settings.google_api_key",
+                None,
+            ),
         ):
             with pytest.raises(TranscriptionError, match="openai_api_key"):
                 await transcribe_audio(
@@ -170,9 +180,13 @@ class TestTranscribeAudio:
         mock_client.__aexit__ = AsyncMock(return_value=False)
 
         with (
-            patch("backend.llm.transcription.settings.openai_api_key", "sk-test"),
             patch(
-                "backend.llm.transcription.httpx.AsyncClient", return_value=mock_client
+                "backend.models.transcription.transcription.settings.openai_api_key",
+                "sk-test",
+            ),
+            patch(
+                "backend.models.transcription.transcription.httpx.AsyncClient",
+                return_value=mock_client,
             ),
         ):
             with pytest.raises(TranscriptionError):
@@ -198,9 +212,12 @@ class TestTranscribeAudioGeminiFallback:
         fake_client.aio.models = fake_models
 
         with (
-            patch("backend.llm.transcription.settings.openai_api_key", None),
             patch(
-                "backend.llm.transcription.settings.google_api_key",
+                "backend.models.transcription.transcription.settings.openai_api_key",
+                None,
+            ),
+            patch(
+                "backend.models.transcription.transcription.settings.google_api_key",
                 "google-test-key",
             ),
             patch("google.genai.Client", return_value=fake_client) as mock_cls,
@@ -226,9 +243,12 @@ class TestTranscribeAudioGeminiFallback:
         fake_client.aio.models = fake_models
 
         with (
-            patch("backend.llm.transcription.settings.openai_api_key", None),
             patch(
-                "backend.llm.transcription.settings.google_api_key",
+                "backend.models.transcription.transcription.settings.openai_api_key",
+                None,
+            ),
+            patch(
+                "backend.models.transcription.transcription.settings.google_api_key",
                 "google-test-key",
             ),
             patch("google.genai.Client", return_value=fake_client),
@@ -260,13 +280,18 @@ class TestTranscribeAudioGeminiFallback:
         fake_client.aio.models = fake_models
 
         with (
-            patch("backend.llm.transcription.settings.openai_api_key", None),
             patch(
-                "backend.llm.transcription.settings.google_api_key",
+                "backend.models.transcription.transcription.settings.openai_api_key",
+                None,
+            ),
+            patch(
+                "backend.models.transcription.transcription.settings.google_api_key",
                 "google-test-key",
             ),
             patch("google.genai.Client", return_value=fake_client),
-            patch("backend.llm.transcription.asyncio.sleep", AsyncMock()),
+            patch(
+                "backend.models.transcription.transcription.asyncio.sleep", AsyncMock()
+            ),
         ):
             text = await transcribe_audio(
                 _WEBM,
@@ -291,13 +316,18 @@ class TestTranscribeAudioGeminiFallback:
         fake_client.aio.models = fake_models
 
         with (
-            patch("backend.llm.transcription.settings.openai_api_key", None),
             patch(
-                "backend.llm.transcription.settings.google_api_key",
+                "backend.models.transcription.transcription.settings.openai_api_key",
+                None,
+            ),
+            patch(
+                "backend.models.transcription.transcription.settings.google_api_key",
                 "google-test-key",
             ),
             patch("google.genai.Client", return_value=fake_client),
-            patch("backend.llm.transcription.asyncio.sleep", AsyncMock()) as mock_sleep,
+            patch(
+                "backend.models.transcription.transcription.asyncio.sleep", AsyncMock()
+            ) as mock_sleep,
         ):
             with pytest.raises(TranscriptionError):
                 await transcribe_audio(
@@ -325,13 +355,16 @@ class TestTranscribeAudioGeminiFallback:
         mock_http_client.__aexit__ = AsyncMock(return_value=False)
 
         with (
-            patch("backend.llm.transcription.settings.openai_api_key", "sk-test"),
             patch(
-                "backend.llm.transcription.settings.google_api_key",
+                "backend.models.transcription.transcription.settings.openai_api_key",
+                "sk-test",
+            ),
+            patch(
+                "backend.models.transcription.transcription.settings.google_api_key",
                 "google-test-key",
             ),
             patch(
-                "backend.llm.transcription.httpx.AsyncClient",
+                "backend.models.transcription.transcription.httpx.AsyncClient",
                 return_value=mock_http_client,
             ),
             patch("google.genai.Client") as mock_gemini_cls,
@@ -353,7 +386,7 @@ class TestTranscribeAudioGeminiFallback:
 async def test_local_probe_rejects_result_after_configuration_change(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from backend.llm import transcription
+    from backend.models.transcription import transcription
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path / "before")

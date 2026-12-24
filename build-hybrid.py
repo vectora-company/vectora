@@ -3,7 +3,7 @@ e arquivos de dados) e as libs Python em `dist/vectora/` (--onedir).
 
 O backend vai como bytecode Python, sem compilação em C. O PyInstaller
 coleta todos os submódulos e os dados de `backend/` (`--collect-submodules` e
-`--collect-data`), o que inclui `backend/defaults.env`. Tudo isso vai legível
+`--collect-data`), o que inclui `backend/core/config/defaults.env`. Tudo isso vai legível
 para o instalador, então o build recusa segredos no pacote e em `defaults.env`.
 
 Uso:  python build-hybrid.py
@@ -84,7 +84,7 @@ def run(cmd: list, cwd: Path, desc: str, env: dict | None = None) -> None:
 #: Dados do backend que precisam existir no instalador; sem eles o app sobe e
 #: falha depois (migrations, contratos, assets, configuração padrão).
 _REQUIRED_BACKEND_DATA = (
-    "backend/defaults.env",
+    "backend/core/config/defaults.env",
     "backend/storage/migrations/sqlite/schema.sql",
 )
 
@@ -94,21 +94,21 @@ def _assert_backend_data_bundled(dist_dir: Path) -> None:
     instalado é idêntico ao do build."""
     import hashlib
 
-    bundled_root = next(iter(dist_dir.rglob("backend/defaults.env")), None)
+    bundled_root = next(iter(dist_dir.rglob("backend/core/config/defaults.env")), None)
     missing = [rel for rel in _REQUIRED_BACKEND_DATA if not any(dist_dir.rglob(rel))]
     if missing or bundled_root is None:
-        listed = ", ".join(missing or ["backend/defaults.env"])
+        listed = ", ".join(missing or ["backend/core/config/defaults.env"])
         sys.exit(
             f"FALHA: dados do backend ausentes em {dist_dir} após o PyInstaller: "
             f"{listed}. Confira `--collect-data backend`."
         )
-    if not any(dist_dir.rglob("backend/assets")):
-        sys.exit(f"FALHA: backend/assets não apareceu em {dist_dir}.")
+    if not any(dist_dir.rglob("backend/host/assets")):
+        sys.exit(f"FALHA: backend/host/assets não apareceu em {dist_dir}.")
     source = VECTORA / "backend" / "defaults.env"
     digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()  # noqa: E731
     if digest(source) != digest(bundled_root):
         sys.exit(
-            "FALHA: o defaults.env instalado difere do backend/defaults.env do "
+            "FALHA: o defaults.env instalado difere do backend/core/config/defaults.env do "
             "build; a coleta do PyInstaller não copiou o arquivo certo."
         )
     print("Dados do backend embutidos (defaults.env idêntico ao do build).")
@@ -159,7 +159,7 @@ def _add_installed_test_runtime(dist_dir: Path) -> None:
 # build: o PyInstaller coleta TUDO que está no pacote (`--collect-data backend`)
 # para dentro do instalador, em claro, entregue a QUALQUER usuário que baixar
 # o instalador. Um `.env`/chave/credencial esquecido ali vira público. A única
-# exceção é backend/defaults.env (só valores padrão, sem segredo; ver
+# exceção é backend/core/config/defaults.env (só valores padrão, sem segredo; ver
 # `_assert_defaults_env_without_secrets`); segredos pessoais ficam num .env
 # fora do pacote, que o PyInstaller nunca varre.
 _FORBIDDEN_BACKEND_FILE_PATTERNS = (
@@ -194,7 +194,7 @@ _SECRET_NAME_MARKS = ("SECRET", "TOKEN", "PRIVATE_KEY")
 
 
 def _assert_defaults_env_without_secrets() -> None:
-    """`backend/defaults.env` vai para o instalador sem proteção: nenhuma
+    """`backend/core/config/defaults.env` vai para o instalador sem proteção: nenhuma
     variável de segredo pode carregar valor ali (o valor nunca é impresso)."""
     path = VECTORA / "backend" / "defaults.env"
     if not path.is_file():
@@ -210,7 +210,7 @@ def _assert_defaults_env_without_secrets() -> None:
             offenders.append(name)
     if offenders:
         sys.exit(
-            "FALHA: backend/defaults.env traz valor em variável de segredo "
+            "FALHA: backend/core/config/defaults.env traz valor em variável de segredo "
             f"({', '.join(offenders)}); ele vai legível para o instalador. "
             "Deixe vazio e defina por ambiente."
         )
@@ -299,8 +299,8 @@ def main() -> None:
     if sys.platform != "win32":
         exclude_modules.extend(
             [
-                "backend.services.ipc_pipe_win",
-                "backend.services.tray_win32",
+                "backend.host.desktop.ipc_pipe_win",
+                "backend.host.desktop.tray_win32",
                 "pystray._win32",
                 "pystray._util.win32",
             ]

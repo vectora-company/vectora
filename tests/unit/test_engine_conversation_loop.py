@@ -24,7 +24,10 @@ import pytest
 from aiosqlite import Connection
 from fastapi import Request
 
-from backend.engine.conversation_loop import (
+from backend.chat.context.context_manifest import ContextManifest
+from backend.chat.context.context_planner import PlannedContext, compute_transcript_hash
+from backend.chat.hitl.hitl import ApprovalGate
+from backend.chat.loop.conversation_loop import (
     LoopConfig,
     _bind_decision_model_snapshot,
     _build_selected_decision_harness,
@@ -34,9 +37,8 @@ from backend.engine.conversation_loop import (
     resume_conversation,
     run_conversation,
 )
-from backend.engine.guardrails import LoopCapConfig
-from backend.engine.hitl import ApprovalGate
-from backend.engine.stream_events import (
+from backend.chat.loop.guardrails import LoopCapConfig
+from backend.chat.streaming.stream_events import (
     EngineEvent,
     ErrorSignal,
     EventSink,
@@ -50,30 +52,9 @@ from backend.engine.stream_events import (
     TurnStateChanged,
     WorkbenchInvalidate,
 )
-from backend.llm.systemone.types import DecisionProviderType
-from backend.persistence.native.agent_run import AgentRun
-from backend.persistence.native.session_store import SessionStore
-from backend.persistence.telemetry import telemetry
-from backend.scheduling.dag import DAGStore
-from backend.services.context_manifest import ContextManifest
-from backend.services.context_planner import PlannedContext, compute_transcript_hash
-from backend.services.policy_compiler import PolicySnapshot, compile_policy_snapshot
-from backend.services.verification import VerificationResult
-from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.tools import media as _media_module
-from backend.tools import planning as _planning_module
-from backend.tools.context import ToolContext
-from backend.tools.registry import (
-    TOOL_REGISTRY,
-    ToolExtras,
-    ToolRegistry,
-    ToolSpec,
-    vtool,
-)
-from backend.vtypes import VectoraContext
-from backend.vtypes.context import ContextExtras
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import (
+from backend.chat.types.context import ContextExtras
+from backend.chat.verification import VerificationResult
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
@@ -81,6 +62,25 @@ from backend.vtypes.message import (
     VMessageChunk,
     text_message,
 )
+from backend.core.observability.telemetry import telemetry
+from backend.core.types import VectoraContext
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.models.decision.systemone.types import DecisionProviderType
+from backend.scheduling.dag import DAGStore
+from backend.storage.persistence.native.agent_run import AgentRun
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.storage.sqlite.pool import AsyncConnectionPool
+from backend.tools import media as _media_module
+from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot, compile_policy_snapshot
+from backend.tools.registry import (
+    TOOL_REGISTRY,
+    ToolExtras,
+    ToolRegistry,
+    ToolSpec,
+    vtool,
+)
+from backend.workbenches.plan.tools import planning as _planning_module
 from tests.chat_fakes import ScriptedChatClient, tool_call_chunk
 
 
@@ -166,7 +166,7 @@ def test_reported_cost_requires_finite_nonnegative_usd(
     expected_value: float | None,
     expected_reason: str | None,
 ) -> None:
-    from backend.engine.conversation_loop import _reported_cost_usd
+    from backend.chat.loop.conversation_loop import _reported_cost_usd
 
     assert _reported_cost_usd(usage) == (expected_value, expected_reason)
 
@@ -203,8 +203,8 @@ def _reasoning_chunk(text: str) -> VMessageChunk:
 def test_missing_decision_provider_does_not_select_global_default(
     monkeypatch: pytest.MonkeyPatch, ctx: ToolContext
 ) -> None:
-    from backend.llm.systemone import preferences
-    from backend.tools import systemone_tools
+    from backend.models.decision import tools as systemone_tools
+    from backend.models.decision.systemone import preferences
 
     monkeypatch.setattr(
         preferences, "selected_decision_model_provider", lambda _ctx: None
@@ -222,8 +222,8 @@ def test_missing_decision_provider_does_not_select_global_default(
 def test_decision_harness_uses_only_the_selected_provider(
     monkeypatch: pytest.MonkeyPatch, ctx: ToolContext
 ) -> None:
-    from backend.llm.systemone import preferences
-    from backend.tools import systemone_tools
+    from backend.models.decision import tools as systemone_tools
+    from backend.models.decision.systemone import preferences
 
     calls: list[str] = []
     sentinel = MagicMock()
@@ -246,8 +246,8 @@ def test_decision_harness_uses_only_the_selected_provider(
 async def test_decision_snapshot_survives_preference_change_without_duplicate_evidence(
     session_store: SessionStore, ctx: ToolContext
 ) -> None:
-    from backend.persistence.native.agent_run import AgentRun
     from backend.settings import settings
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     run_id = "run-decision-snapshot"
     await session_store.upsert_agent_run(
@@ -327,19 +327,19 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
 ) -> None:
     from pydantic import create_model
 
-    from backend.evaluation.recording import cassette_from_run
-    from backend.evaluation.verification import replay_cassette
-    from backend.persistence.native.agent_run import AgentRun
+    from backend.core.evaluation.recording import cassette_from_run
+    from backend.core.evaluation.verification import replay_cassette
     from backend.settings import settings
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
+    from backend.storage.persistence.native.agent_run import AgentRun
     from backend.tools.registry import ToolSpec
-    from backend.workspace.runtime_settings import RuntimeSettings
 
     preferences = RuntimeSettings(tmp_path / "surface-preferences.db")
     monkeypatch.setattr(settings, "evaluation_recording_enabled", True)
     monkeypatch.setenv("VECTORA_SOURCE_REVISION", "a" * 40)
     monkeypatch.setenv("VECTORA_SOURCE_DIRTY", "1")
     monkeypatch.setattr(
-        "backend.workspace.runtime_settings.runtime_settings", preferences
+        "backend.settings.workspace.runtime_settings.runtime_settings", preferences
     )
     monkeypatch.setattr(TOOL_REGISTRY, "_tools", {})
     surfaces = dict.fromkeys(
@@ -409,7 +409,8 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
         raise AssertionError("disabled surface must not construct a Decision Model")
 
     monkeypatch.setattr(
-        "backend.engine.conversation_loop._build_selected_decision_harness", unexpected
+        "backend.chat.loop.conversation_loop._build_selected_decision_harness",
+        unexpected,
     )
     try:
         result = await run_conversation(
@@ -514,7 +515,7 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
         assert isinstance(results, list) and isinstance(results[0], dict)
         assert decisions[0]["reason"] == "decision_model_surface_disabled"
         assert results[0]["result_digest"]
-        from backend.evaluation.cassette import Cassette
+        from backend.core.evaluation.cassette import Cassette
 
         target = tmp_path / "recorded.json"
         cassette.save(target)
@@ -535,15 +536,15 @@ async def test_snapshot_revocation_survives_aba_and_independent_connection(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.engine.hitl import _decision_snapshot_matches_runtime
-    from backend.persistence.native.agent_run import AgentRun
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.chat.hitl.hitl import _decision_snapshot_matches_runtime
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     first = RuntimeSettings(tmp_path / "decision-revisions.db")
     second = RuntimeSettings(tmp_path / "decision-revisions.db")
     try:
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings", second
+            "backend.settings.workspace.runtime_settings.runtime_settings", second
         )
         prefs: JsonObject = {
             "decisionModelsEnabled": True,
@@ -594,9 +595,9 @@ async def test_preapproval_grant_is_consumed_once_and_audited_before_execution(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.persistence.native.agent_run import AgentRun
-    from backend.services import smart_approval
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.chat import smart_approval
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     settings = RuntimeSettings(tmp_path / "preapproval.db")
     monkeypatch.setattr(smart_approval, "_runtime_settings", lambda: settings)
@@ -674,10 +675,10 @@ async def test_preapproval_never_overrides_revocation_or_human_decision(
     extra: ContextExtras,
     decision: str | None,
 ) -> None:
-    from backend.engine.hitl import _risk_assessment_key
-    from backend.persistence.native.agent_run import AgentRun
-    from backend.services import smart_approval
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.chat import smart_approval
+    from backend.chat.hitl.hitl import _risk_assessment_key
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     settings = RuntimeSettings(tmp_path / f"preapproval-{decision or 'revoked'}.db")
     monkeypatch.setattr(smart_approval, "_runtime_settings", lambda: settings)
@@ -717,9 +718,9 @@ async def test_preapproval_fails_closed_when_run_is_not_in_the_same_workspace(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.persistence.native.agent_run import AgentRun
-    from backend.services import smart_approval
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.chat import smart_approval
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     settings = RuntimeSettings(tmp_path / "preapproval-cross-scope.db")
     monkeypatch.setattr(smart_approval, "_runtime_settings", lambda: settings)
@@ -752,7 +753,7 @@ async def test_preapproval_fails_closed_when_run_is_not_in_the_same_workspace(
 async def test_decision_model_audit_persists_redacted_agent_run_and_ledger(
     session_store: SessionStore,
 ) -> None:
-    from backend.persistence.native.agent_run import AgentRun
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     run_id = "run-decision-audit"
     await session_store.upsert_agent_run(
@@ -844,8 +845,8 @@ class TestParadaNormal:
         terminal deixe o histórico com um status terminal sem o artefato que
         explica a decisão do gate.
         """
-        from backend.persistence.native.agent_run import AgentRun
-        from backend.services.verification import VerificationResult
+        from backend.chat.verification import VerificationResult
+        from backend.storage.persistence.native.agent_run import AgentRun
 
         await session_store.upsert_agent_run(
             AgentRun(run_id="run-gate-order", thread_id="thread-1", status="running")
@@ -872,7 +873,7 @@ class TestParadaNormal:
             )
 
         monkeypatch.setattr(
-            "backend.services.verification.run_verification", fake_verification
+            "backend.chat.verification.run_verification", fake_verification
         )
 
         result = await run_conversation(
@@ -903,12 +904,12 @@ class TestParadaNormal:
     ) -> None:
         """Sem quality gates, o motor real devolve ``not_run`` e o loop grava o
         run como ``degraded``, sem a mensagem de verificação bem-sucedida."""
-        from backend.contracts.models import WorkspaceVerificationProfile
-        from backend.persistence.native.agent_run import AgentRun
+        from backend.core.contracts.models import WorkspaceVerificationProfile
+        from backend.storage.persistence.native.agent_run import AgentRun
 
         monkeypatch.chdir(tmp_path)
         monkeypatch.setattr(
-            "backend.services.verification.engine.get_verification_profile",
+            "backend.chat.verification.engine.get_verification_profile",
             lambda workspace_id: WorkspaceVerificationProfile(
                 workspace_id=workspace_id or "default", enabled=True, gates=[]
             ),
@@ -942,7 +943,7 @@ class TestParadaNormal:
         self, session_store: SessionStore, ctx: ToolContext
     ) -> None:
         """Verifica o comportamento de checkpoint de tool impede reexecucao cego."""
-        from backend.persistence.native.agent_run import AgentRun
+        from backend.storage.persistence.native.agent_run import AgentRun
 
         await session_store.upsert_agent_run(
             AgentRun(run_id="run-recovery", thread_id="thread-1", status="running")
@@ -1118,7 +1119,7 @@ class TestParadaNormal:
             """Executa a operação on event."""
             events.append(event)
 
-        with caplog.at_level("INFO", logger="backend.engine.conversation_loop"):
+        with caplog.at_level("INFO", logger="backend.chat.loop.conversation_loop"):
             result = await run_conversation(
                 session_store=session_store,
                 chat_client=client,
@@ -1698,7 +1699,7 @@ class TestEmissaoDeEventos:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Verifica o comportamento de write terminal preserva entrada bruta ao aprovar."""
-        import backend.tools.terminal_sessions
+        import backend.workbenches.terminal.tools.terminal_sessions
 
         registry = ToolRegistry()
         _register(registry, "write_terminal")
@@ -1761,7 +1762,7 @@ class TestEmissaoDeEventos:
             )
 
         monkeypatch.setattr(
-            "backend.engine.conversation_loop._execute_single_call", fake_execute
+            "backend.chat.loop.conversation_loop._execute_single_call", fake_execute
         )
         assert await resume_conversation(
             session_store=session_store,
@@ -2243,11 +2244,11 @@ async def test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(
     import shutil
     from pathlib import Path
 
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as workspace_module
+    from backend.integrations.godot.tools import godot as godot_tools
     from backend.sandbox.policy import DISABLED_POLICY
-    from backend.tools import fs as fs_tools
-    from backend.tools import godot as godot_tools
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as workspace_module
+    from backend.workbenches.files.tools import fs as fs_tools
 
     fixture = Path(__file__).parents[1] / "fixtures" / "godot-platformer"
     project = tmp_path / "project"
@@ -2545,7 +2546,7 @@ class TestResumeConversation:
         from unittest.mock import AsyncMock
 
         usage = AsyncMock()
-        monkeypatch.setattr("backend.services.tool_usage.record_tool_usage", usage)
+        monkeypatch.setattr("backend.tools.tool_usage.record_tool_usage", usage)
         monkeypatch.setattr(TOOL_REGISTRY, "_tools", {})
 
         @vtool(extras=extras)
@@ -2630,7 +2631,7 @@ class TestResumeConversation:
         assert result.stopped_reason == "interrupted"
         assert await session_store.get_pending_approval("thread-1") is not None
 
-        from backend.engine.hitl import _risk_assessment_key
+        from backend.chat.hitl.hitl import _risk_assessment_key
 
         risk_key = _risk_assessment_key("escrever_arquivo2", {})
         ctx._extra["systemone_decisions"] = {
@@ -2688,7 +2689,7 @@ class TestResumeConversation:
             """Executa a operação registrar."""
             chamadas.append((user_id, tool_name, status))
 
-        monkeypatch.setattr("backend.services.tool_usage.record_tool_usage", registrar)
+        monkeypatch.setattr("backend.tools.tool_usage.record_tool_usage", registrar)
 
         @vtool(extras=ToolExtras(destructive=True))
         async def falhar_mcp(ctx: ToolContext) -> str:
@@ -2807,8 +2808,8 @@ class TestResumeConversation:
         args: dict[str, str],
     ) -> None:
         """O loop persiste apenas metadados e executa o payload efêmero após aprovação."""
-        from backend.persistence.telemetry import telemetry
-        from backend.services.media_quota import media_quota
+        from backend.core.observability.telemetry import telemetry
+        from backend.models.media.media_quota import media_quota
 
         chamadas: list[dict[str, JsonValue | VectoraContext]] = []
         eventos_quota: list[tuple[str, JsonObject]] = []
@@ -2923,7 +2924,7 @@ class TestResumeConversation:
         args: dict[str, str],
     ) -> None:
         """Após restart, a pendência continua segura e não reidrata o payload."""
-        from backend.services.media_quota import media_quota
+        from backend.models.media.media_quota import media_quota
 
         chamadas: list[dict[str, JsonValue | VectoraContext]] = []
 
@@ -2981,7 +2982,7 @@ class TestResumeConversation:
         self, session_store: SessionStore, ctx: ToolContext
     ) -> None:
         """Verifica o comportamento de run conversation restores untrusted content from run."""
-        from backend.persistence.native.agent_run import AgentRun
+        from backend.storage.persistence.native.agent_run import AgentRun
 
         await session_store.upsert_agent_run(
             AgentRun(
@@ -3016,7 +3017,7 @@ async def test_decision_snapshot_requires_durable_evidence(
 ) -> None:
     from unittest.mock import AsyncMock
 
-    from backend.persistence.native.agent_run import AgentRun
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     await session_store.upsert_agent_run(
         AgentRun(run_id="missing-run", thread_id="thread-1")
@@ -3041,9 +3042,9 @@ async def test_preapproval_audit_failure_does_not_authorize_or_reuse_grant(
 ) -> None:
     from unittest.mock import AsyncMock
 
-    from backend.persistence.native.agent_run import AgentRun
-    from backend.services import smart_approval
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.chat import smart_approval
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     settings = RuntimeSettings(tmp_path / "failed-audit.db")
     monkeypatch.setattr(smart_approval, "_runtime_settings", lambda: settings)
@@ -3088,13 +3089,17 @@ async def test_preapproval_audit_failure_does_not_authorize_or_reuse_grant(
 async def test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives_reload(
     session_store: SessionStore, ctx: ToolContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.engine.conversation_loop import _hydrate_plan_approvals
-    from backend.engine.hitl import should_require_approval
-    from backend.persistence.native.agent_run import AgentRun
+    from backend.chat.hitl.hitl import should_require_approval
+    from backend.chat.loop.conversation_loop import _hydrate_plan_approvals
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     monkeypatch.setattr(TOOL_REGISTRY, "_tools", {})
-    monkeypatch.setattr("backend.engine.hitl._workspace_is_jailed", lambda _wid: True)
-    monkeypatch.setattr("backend.engine.hitl._jail_controls_network", lambda _wid: True)
+    monkeypatch.setattr(
+        "backend.chat.hitl.hitl._workspace_is_jailed", lambda _wid: True
+    )
+    monkeypatch.setattr(
+        "backend.chat.hitl.hitl._jail_controls_network", lambda _wid: True
+    )
     effects: list[str] = []
 
     @vtool(extras=ToolExtras(destructive=True))
@@ -3213,11 +3218,11 @@ async def test_plan_approval_reload_discards_stale_or_untrusted_proof(
 ) -> None:
     from unittest.mock import AsyncMock
 
-    from backend.engine.conversation_loop import (
+    from backend.chat.loop.conversation_loop import (
         _hydrate_plan_approvals,
         _plan_turn_fingerprint,
     )
-    from backend.persistence.native.agent_run import AgentRun
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     history = [
         VMessage(
@@ -3265,10 +3270,10 @@ async def test_plan_proposal_approval_and_stages_complete_through_harness(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Percorre proposta do harness, aprovação HTTP e execução persistida das etapas."""
-    from backend.api.handlers import dag as dag_api
-    from backend.persistence.native.agent_run import AgentRun
     from backend.scheduling import dag_runner
     from backend.scheduling.dag import DAGStore
+    from backend.scheduling.http.handlers import dag as dag_api
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     database = tmp_path / "dag-harness-integration.db"
     run_id = "run-plan-harness-integration"
@@ -3335,9 +3340,7 @@ async def test_plan_proposal_approval_and_stages_complete_through_harness(
     monkeypatch.setattr(dag_api, "_assert_owns_thread", assert_thread)
     monkeypatch.setattr(dag_api, "_get_session_store", get_sessions)
     monkeypatch.setattr(dag_api, "_user_id", lambda _request: "alice")
-    monkeypatch.setattr(
-        "backend.services.agent_factory.get_session_store", get_sessions
-    )
+    monkeypatch.setattr("backend.chat.agent_factory.get_session_store", get_sessions)
 
     scheduled: list[_ScheduledTask] = []
 
@@ -3390,8 +3393,8 @@ async def test_plan_proposal_approval_and_stages_complete_through_harness(
 
 
 def test_prepare_model_history_uses_terminal_metadata_not_text_prefixes() -> None:
-    from backend.engine.conversation_loop import _prepare_model_history
-    from backend.vtypes.message import MessageRole, VMessage, text_message
+    from backend.chat.loop.conversation_loop import _prepare_model_history
+    from backend.conversations.types.message import MessageRole, VMessage, text_message
 
     question = text_message(MessageRole.USER, "qual o meu github?")
     cancelled = VMessage(
@@ -3420,8 +3423,8 @@ def test_prepare_model_history_uses_terminal_metadata_not_text_prefixes() -> Non
 
 
 def test_prepare_model_history_merges_users_after_terminal_run() -> None:
-    from backend.engine.conversation_loop import _prepare_model_history
-    from backend.vtypes.message import MessageRole, VMessage, text_message
+    from backend.chat.loop.conversation_loop import _prepare_model_history
+    from backend.conversations.types.message import MessageRole, VMessage, text_message
 
     a = text_message(MessageRole.USER, "primeira")
     b = text_message(MessageRole.USER, "segunda")
@@ -3445,7 +3448,7 @@ async def test_conversation_does_not_parse_user_text_to_filter_tools(
     session_store: SessionStore, ctx: ToolContext
 ) -> None:
     """Tool selection remains a model decision; the loop does not parse prose."""
-    import backend.tools.subagent_delegate  # registra a tool nativa
+    import backend.chat.subagents.tools  # registra a tool nativa
 
     delegate_spec = TOOL_REGISTRY.get("delegate_to_subagent")
     assert delegate_spec is not None

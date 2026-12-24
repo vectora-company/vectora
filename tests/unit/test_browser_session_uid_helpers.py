@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from backend.browser import session as browser_session
+from backend.workbenches.browser import session as browser_session
 
 
 class TestResolveUidCenter:

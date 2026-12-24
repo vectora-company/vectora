@@ -12,7 +12,7 @@ from typing import NoReturn
 
 import pytest
 
-from backend.services.gateway.messaging import (
+from backend.integrations.gateway.messaging import (
     IncomingMessage,
     handle_incoming_message,
     resolve_thread_id,
@@ -344,7 +344,7 @@ async def test_handle_incoming_message_com_attachments_preserva_no_retorno_via_i
 
 
 def test_outgoing_message_is_frozen_dataclass_immutable() -> None:
-    from backend.services.gateway.messaging import OutgoingMessage
+    from backend.integrations.gateway.messaging import OutgoingMessage
 
     msg = OutgoingMessage(platform="telegram", platform_user_id="1", text="oi")
 

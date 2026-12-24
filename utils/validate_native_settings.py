@@ -18,20 +18,20 @@ import urllib.request
 from pathlib import Path
 from typing import cast
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 def serve_python(port: int) -> None:
     import uvicorn
     from fastapi import FastAPI
 
-    from backend.api.handlers.admin import router as admin
-    from backend.api.handlers.auth import router as auth
-    from backend.api.handlers.flags import router as flags
-    from backend.api.handlers.protocol import router as protocol
-    from backend.api.handlers.rag import router as rag
-    from backend.api.handlers.transfer import router as transfer
-    from backend.api.middleware.auth import AuthMiddleware
+    from backend.auth.http.handlers.auth import router as auth
+    from backend.core.http.handlers.protocol import router as protocol
+    from backend.host.http.handlers.admin import router as admin
+    from backend.host.http.middleware.auth import AuthMiddleware
+    from backend.memory.http.handlers.rag import router as rag
+    from backend.onboarding.http.handlers.transfer import router as transfer
+    from backend.settings.http.handlers.flags import router as flags
 
     app = FastAPI()
     app.add_middleware(AuthMiddleware)

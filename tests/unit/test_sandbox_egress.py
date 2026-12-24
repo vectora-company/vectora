@@ -17,6 +17,7 @@ import pytest
 
 from backend.sandbox import egress_bridge, egress_proxy, workspace_jail
 from backend.sandbox.dry_run import build_bwrap_command
+from backend.sandbox.egress_policy import EgressPolicy
 from backend.sandbox.egress_proxy import (
     JAIL_PROXY_PORT,
     JAIL_SOCKET_DIR,
@@ -36,7 +37,6 @@ from backend.sandbox.policy import (
     resolve_policy,
     trusted_policy_path,
 )
-from backend.services.egress_policy import EgressPolicy
 from tests.json_values import as_container, as_str
 from tests.unit.test_sandbox_hardening import _bwrap_works, _exec
 
@@ -477,7 +477,7 @@ async def test_credencial_so_e_injetada_no_host_vinculado(
     monkeypatch.setattr(egress_proxy, "async_is_url_allowed", allow_local)
     monkeypatch.setattr(asyncio, "open_connection", connect_upstream)
     monkeypatch.setattr(egress_proxy, "_workspace_credential_user", lambda _: "owner")
-    monkeypatch.setattr("backend.secrets.get_secrets_provider", Secrets)
+    monkeypatch.setattr("backend.auth.secrets.get_secrets_provider", Secrets)
     monkeypatch.setattr(ssl, "create_default_context", ssl._create_unverified_context)
     proxy = EgressProxy(
         SandboxPolicy(
@@ -615,9 +615,9 @@ async def test_host_sem_binding_permanece_tunel_tls_sem_credencial(
 async def test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
     from backend.sandbox.tls_interception import WorkspaceTLSAuthority
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
 
     workspace = Workspace(
         id="ws-credential",
@@ -681,7 +681,7 @@ async def test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(
     monkeypatch.setattr(asyncio, "open_connection", connect_upstream)
     monkeypatch.setattr(egress_proxy, "async_is_url_allowed", allow_local)
     monkeypatch.setattr(ssl, "create_default_context", ssl._create_unverified_context)
-    monkeypatch.setattr("backend.secrets.get_secrets_provider", Secrets)
+    monkeypatch.setattr("backend.auth.secrets.get_secrets_provider", Secrets)
     policy = SandboxPolicy(
         enabled=True,
         allow_hosts=("api.example.com",),

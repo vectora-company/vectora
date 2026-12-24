@@ -16,9 +16,9 @@ from fastapi import Request
 async def test_workspace_events_reports_missing_workspace_directory(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import backend.workspace.workspace as workspace_module
-    from backend.api.handlers.workspaces import workspace_events
-    from backend.vtypes import Workspace
+    import backend.files.workspace.workspace as workspace_module
+    from backend.core.types import Workspace
+    from backend.files.http.handlers.workspaces import workspace_events
 
     missing = tmp_path / "deleted-workspace"
     workspace = Workspace(

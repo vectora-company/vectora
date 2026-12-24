@@ -10,8 +10,8 @@ from threading import Event
 import aiosqlite
 import pytest
 
-from backend.services.artifact_retention import ArtifactGcResult
-from backend.services.storage_maintenance import run_storage_maintenance
+from backend.files.artifact_retention import ArtifactGcResult
+from backend.storage.storage_maintenance import run_storage_maintenance
 
 
 def _old_artifact(path: Path) -> None:
@@ -74,8 +74,8 @@ async def test_maintenance_cancellation_stops_artifact_worker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Verifica o comportamento de maintenance cancellation stops artifact worker."""
-    import backend.services.storage_maintenance as maintenance_module
-    from backend.services.artifact_retention import ArtifactGcResult
+    import backend.storage.storage_maintenance as maintenance_module
+    from backend.files.artifact_retention import ArtifactGcResult
 
     started = threading.Event()
     stopped = threading.Event()

@@ -1,5 +1,5 @@
-from backend.services.context_compaction import _message_tokens, compact_messages
-from backend.vtypes.message import (
+from backend.chat.context.context_compaction import _message_tokens, compact_messages
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,

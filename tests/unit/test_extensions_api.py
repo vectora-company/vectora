@@ -11,19 +11,19 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from starlette.requests import Request
 
-import backend.extensions.host as host_module
-from backend.api.handlers import extensions as api
-from backend.extensions.host import (
+import backend.mcp.extensions.host as host_module
+from backend.core.types.contracts import JsonObject
+from backend.mcp.extensions.host import (
     ExtensionHost,
     GrantsUpdate,
     InstallRequest,
     compute_bundle_digest,
 )
-from backend.extensions.models import Contribution, ExtensionRelease
-from backend.extensions.store import ExtensionStore
+from backend.mcp.extensions.models import Contribution, ExtensionRelease
+from backend.mcp.extensions.store import ExtensionStore
+from backend.mcp.extensions.tools import call_extension_tool
+from backend.mcp.http.handlers import extensions as api
 from backend.tools.context import ToolContext
-from backend.tools.extensions import call_extension_tool
-from backend.vtypes.contracts import JsonObject
 
 
 class _Client:
@@ -226,7 +226,7 @@ async def test_harness_tool_rejects_invalid_arguments(host: ExtensionHost) -> No
 
 
 def test_extension_tool_requires_approval_like_mcp() -> None:
-    from backend.engine import hitl
+    from backend.chat.hitl import hitl
 
     names = {
         name

@@ -5,12 +5,13 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from backend.llm.systemone.api_adapters import ClefApiAdapter, JevApiAdapter
-from backend.llm.systemone.clef_local import ClefLocalAdapter
-from backend.llm.systemone.errors import SystemOneValidationError
-from backend.llm.systemone.policy import DecisionPolicyEngine
-from backend.llm.systemone.settings import SystemOneSettings
-from backend.llm.systemone.types import (
+from backend.core.types.contracts import JsonValue
+from backend.models.decision.systemone.api_adapters import ClefApiAdapter, JevApiAdapter
+from backend.models.decision.systemone.clef_local import ClefLocalAdapter
+from backend.models.decision.systemone.errors import SystemOneValidationError
+from backend.models.decision.systemone.policy import DecisionPolicyEngine
+from backend.models.decision.systemone.settings import SystemOneSettings
+from backend.models.decision.systemone.types import (
     ChoiceQuestion,
     ScoreQuestion,
     SystemOneMetadata,
@@ -18,7 +19,6 @@ from backend.llm.systemone.types import (
     SystemOneResponse,
     parse_systemone_response,
 )
-from backend.vtypes.contracts import JsonValue
 
 
 @pytest.mark.parametrize(

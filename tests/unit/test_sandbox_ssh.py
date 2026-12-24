@@ -28,7 +28,9 @@ async def test_successful_run_returns_remote_output() -> None:
     fake_transport.run = AsyncMock(return_value=fake_result)
     fake_transport.close = AsyncMock()
 
-    with patch("backend.transport.ssh.SshTransport", return_value=fake_transport):
+    with patch(
+        "backend.sandbox.transport.ssh.SshTransport", return_value=fake_transport
+    ):
         result = await run_ssh_sandboxed(
             ["echo", "hi"],
             "/ws",
@@ -46,7 +48,9 @@ async def test_connection_failure_returns_clear_error_and_still_closes() -> None
     fake_transport.run = AsyncMock(side_effect=RuntimeError("connection refused"))
     fake_transport.close = AsyncMock()
 
-    with patch("backend.transport.ssh.SshTransport", return_value=fake_transport):
+    with patch(
+        "backend.sandbox.transport.ssh.SshTransport", return_value=fake_transport
+    ):
         result = await run_ssh_sandboxed(
             ["ls"],
             "/ws",
@@ -75,7 +79,9 @@ async def test_timeout_during_remote_run_returns_error_and_still_closes() -> Non
     fake_transport.run = AsyncMock(side_effect=TimeoutError("comando travou"))
     fake_transport.close = AsyncMock()
 
-    with patch("backend.transport.ssh.SshTransport", return_value=fake_transport):
+    with patch(
+        "backend.sandbox.transport.ssh.SshTransport", return_value=fake_transport
+    ):
         result = await run_ssh_sandboxed(
             ["sleep", "999"],
             "/ws",
@@ -94,7 +100,9 @@ async def test_host_unreachable_returns_clear_error_and_still_closes() -> None:
     fake_transport.run = AsyncMock(side_effect=OSError("No route to host"))
     fake_transport.close = AsyncMock()
 
-    with patch("backend.transport.ssh.SshTransport", return_value=fake_transport):
+    with patch(
+        "backend.sandbox.transport.ssh.SshTransport", return_value=fake_transport
+    ):
         result = await run_ssh_sandboxed(
             ["ls"],
             "/ws",
@@ -114,7 +122,7 @@ async def test_transport_constructed_with_policy_ssh_key_id() -> None:
     fake_transport.close = AsyncMock()
 
     with patch(
-        "backend.transport.ssh.SshTransport", return_value=fake_transport
+        "backend.sandbox.transport.ssh.SshTransport", return_value=fake_transport
     ) as transport_cls:
         await run_ssh_sandboxed(
             ["true"],
@@ -139,7 +147,9 @@ async def test_close_is_awaited_even_when_run_returns_normally() -> None:
     fake_transport.run = AsyncMock(return_value=fake_result)
     fake_transport.close = AsyncMock()
 
-    with patch("backend.transport.ssh.SshTransport", return_value=fake_transport):
+    with patch(
+        "backend.sandbox.transport.ssh.SshTransport", return_value=fake_transport
+    ):
         result = await run_ssh_sandboxed(
             ["true"],
             "/ws",

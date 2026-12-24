@@ -19,13 +19,13 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.ollama.capabilities import (
+from backend.models.embedding.ollama.embeddings import OllamaEmbeddings
+from backend.providers.ollama.capabilities import (
     ModelCapabilities,
     clear_capabilities_cache,
     fetch_model_capabilities,
 )
-from backend.llm.ollama.client import OllamaClient, OllamaResponseError
-from backend.llm.ollama.embeddings import OllamaEmbeddings
+from backend.providers.ollama.client import OllamaClient, OllamaResponseError
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OllamaClient:

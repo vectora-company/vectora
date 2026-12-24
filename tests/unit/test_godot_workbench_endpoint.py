@@ -10,7 +10,7 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.api.handlers.workspaces import (
+from backend.files.http.handlers.workspaces import (
     GodotValidationRequest,
     validate_workspace_godot_project,
 )
@@ -28,8 +28,8 @@ def _request(user_id: str = "user-1") -> Request:
 async def test_validates_only_the_requested_workspace_project(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import workspaces
-    from backend.rbac import tool_policy
+    from backend.files.http.handlers import workspaces
+    from backend.tools import tool_policy
     from backend.tools.registry import TOOL_REGISTRY
 
     workspace = SimpleNamespace(trusted=True, transport="local")
@@ -71,7 +71,7 @@ async def test_validates_only_the_requested_workspace_project(
 async def test_rejects_untrusted_workspace_before_tool_execution(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import workspaces
+    from backend.files.http.handlers import workspaces
 
     monkeypatch.setattr(
         workspaces,
@@ -89,7 +89,7 @@ async def test_rejects_untrusted_workspace_before_tool_execution(
 
 @pytest.mark.asyncio
 async def test_rejects_remote_workspace(monkeypatch: pytest.MonkeyPatch) -> None:
-    from backend.api.handlers import workspaces
+    from backend.files.http.handlers import workspaces
 
     monkeypatch.setattr(
         workspaces,
@@ -107,8 +107,8 @@ async def test_rejects_remote_workspace(monkeypatch: pytest.MonkeyPatch) -> None
 
 @pytest.mark.asyncio
 async def test_obeys_disabled_tool_policy(monkeypatch: pytest.MonkeyPatch) -> None:
-    from backend.api.handlers import workspaces
-    from backend.rbac import tool_policy
+    from backend.files.http.handlers import workspaces
+    from backend.tools import tool_policy
 
     monkeypatch.setattr(
         workspaces,
@@ -129,8 +129,8 @@ async def test_obeys_disabled_tool_policy(monkeypatch: pytest.MonkeyPatch) -> No
 async def test_enforces_a_total_timeout_for_all_validation_stages(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import workspaces
-    from backend.rbac import tool_policy
+    from backend.files.http.handlers import workspaces
+    from backend.tools import tool_policy
     from backend.tools.registry import TOOL_REGISTRY
 
     monkeypatch.setattr(

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from backend.vtypes.message import (
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,

@@ -10,9 +10,9 @@ import httpcore
 import httpx
 from httpcore._backends.auto import AutoBackend
 
-from backend.services.egress_policy import EgressPolicy, async_is_url_allowed
-from backend.services.policy_compiler import PolicySnapshot
+from backend.sandbox.egress_policy import EgressPolicy, async_is_url_allowed
 from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot
 from backend.tools.registry import ToolExtras, vtool
 
 if TYPE_CHECKING:

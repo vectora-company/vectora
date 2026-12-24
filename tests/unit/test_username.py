@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from backend.rbac.username import slugify_username, unique_username
+from backend.identity.username import slugify_username, unique_username
 
 
 def test_slug_simples() -> None:

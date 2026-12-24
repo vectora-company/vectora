@@ -10,7 +10,8 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import Request
 
-from backend.api.handlers.mcp_marketplace import (
+from backend.core.types.contracts import JsonObject
+from backend.mcp.http.handlers.mcp_marketplace import (
     InstallRequest,
     MCPConnector,
     UninstallRequest,
@@ -22,8 +23,7 @@ from backend.api.handlers.mcp_marketplace import (
     list_registry,
     uninstall_mcp,
 )
-from backend.vtypes.contracts import JsonObject
-from backend.workspace.plugins import McpServer
+from backend.mcp.plugins.plugins import McpServer
 from tests.json_values import as_container
 
 
@@ -52,7 +52,7 @@ def _entry(
 
 @pytest.fixture
 def _catalog(monkeypatch: pytest.MonkeyPatch) -> list[JsonObject]:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     entries = [_entry("alpha", "Alpha", stars=10), _entry("beta", "Beta", stars=20)]
     monkeypatch.setattr(
@@ -69,7 +69,7 @@ def _functional_store(
     monkeypatch: pytest.MonkeyPatch,
     _catalog: list[JsonObject],
 ) -> ModuleType:
-    from backend.workspace import plugins
+    from backend.mcp.plugins import plugins
 
     monkeypatch.setattr(plugins, "_plugins_dir", lambda: tmp_path / "mcp")
     monkeypatch.setattr(plugins, "_versions", {})
@@ -82,7 +82,7 @@ def _functional_store(
 async def test_list_registry_uses_only_canonical_catalog(
     _catalog: list[JsonObject], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     official = AsyncMock(side_effect=AssertionError("raw registry must not be used"))
     monkeypatch.setattr(
@@ -97,7 +97,7 @@ async def test_list_registry_uses_only_canonical_catalog(
 async def test_list_registry_preserves_metadata_and_filters_malformed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     monkeypatch.setattr(
         mcp_marketplace.registry_client,
@@ -117,7 +117,7 @@ async def test_list_registry_preserves_metadata_and_filters_malformed(
 async def test_list_registry_ignores_non_official_sources(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     stale = _entry("stale", "Stale")
     stale["catalog_source"] = "github"
@@ -134,7 +134,7 @@ async def test_list_registry_ignores_non_official_sources(
 async def test_list_registry_keeps_official_curator_flag(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
+    from backend.mcp.http.handlers import mcp_marketplace
 
     entry = _entry("curated", "Curated")
     entry["vectora_verified"] = True
@@ -268,8 +268,8 @@ async def test_install_audita_negacao_da_allowlist(
     monkeypatch: pytest.MonkeyPatch,
     code: Literal["blocked", "policy_unavailable"],
 ) -> None:
-    from backend.api.handlers import mcp_marketplace
-    from backend.services.mcp_policy import McpPolicyDecision
+    from backend.mcp.http.handlers import mcp_marketplace
+    from backend.mcp.mcp_policy import McpPolicyDecision
 
     audit = AsyncMock()
     monkeypatch.setattr(mcp_marketplace, "_audit_mcp_decision", audit)

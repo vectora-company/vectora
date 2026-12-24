@@ -8,14 +8,19 @@ from pathlib import Path
 
 import pytest
 
-from backend.engine import steering
-from backend.engine.conversation_loop import LoopConfig, run_conversation
-from backend.engine.stream_events import EngineEvent, SteerApplied
-from backend.persistence.native.session_store import SessionStore
+from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
+from backend.chat.steering import steering
+from backend.chat.streaming.stream_events import EngineEvent, SteerApplied
+from backend.conversations.types.message import (
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+    text_message,
+)
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.vtypes.message import MessageRole, VMessage, VMessageChunk, text_message
 
 
 @pytest.fixture(autouse=True)
@@ -52,7 +57,7 @@ def test_discard_drops_leftovers() -> None:
 
 
 def test_steer_event_becomes_sse_event() -> None:
-    from backend.engine.sse_adapter import to_sse_line
+    from backend.chat.streaming.sse_adapter import to_sse_line
 
     payload = json.loads(
         to_sse_line(SteerApplied(content="use pnpm")).removeprefix("data: ")
@@ -141,8 +146,8 @@ async def test_loop_applies_a_steer_that_arrives_during_the_answer(
 async def test_steer_endpoint_queues_only_when_a_run_is_active(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.api.handlers import chat as chat_handlers
-    from backend.api.handlers import threads as thread_handlers
+    from backend.chat.http.handlers import chat as chat_handlers
+    from backend.conversations.http.handlers import threads as thread_handlers
 
     async def allow(*_args: str | None, **_kwargs: bool) -> None:
         return None
@@ -150,14 +155,18 @@ async def test_steer_endpoint_queues_only_when_a_run_is_active(
     monkeypatch.setattr(thread_handlers, "_assert_owns_thread", allow)
     request = chat_handlers.SteerRunRequest(thread_id="thread-e", text="mude o foco")
 
-    monkeypatch.setattr("backend.api.native_stream.has_active_run", lambda _t: False)
+    monkeypatch.setattr(
+        "backend.host.http.native_stream.has_active_run", lambda _t: False
+    )
     assert await chat_handlers.steer_run(request, None) == {  # ty: ignore[invalid-argument-type]
         "queued": False,
         "active": False,
     }
     assert not steering.has_pending_steers("thread-e")
 
-    monkeypatch.setattr("backend.api.native_stream.has_active_run", lambda _t: True)
+    monkeypatch.setattr(
+        "backend.host.http.native_stream.has_active_run", lambda _t: True
+    )
     assert await chat_handlers.steer_run(request, None) == {  # ty: ignore[invalid-argument-type]
         "queued": True,
         "active": True,

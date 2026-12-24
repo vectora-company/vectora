@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.services import rag_buckets
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.memory import rag_buckets
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 @pytest.fixture

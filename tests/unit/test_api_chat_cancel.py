@@ -6,7 +6,7 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.api.handlers.chat import CancelRunRequest, cancel_run
+from backend.chat.http.handlers.chat import CancelRunRequest, cancel_run
 
 
 def _request() -> Request:
@@ -18,10 +18,10 @@ async def test_cancel_run_checks_thread_ownership_and_reports_cancelled_count() 
     request = _request()
     with (
         patch(
-            "backend.api.handlers.threads._assert_owns_thread",
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
             new=AsyncMock(),
         ) as owns_thread,
-        patch("backend.api.native_stream.cancel_active_runs", return_value=2),
+        patch("backend.host.http.native_stream.cancel_active_runs", return_value=2),
     ):
         result = await cancel_run(CancelRunRequest(thread_id="thread-1"), request)
 
@@ -34,10 +34,10 @@ async def test_cancel_run_does_not_cancel_when_thread_is_not_owned() -> None:
     request = _request()
     with (
         patch(
-            "backend.api.handlers.threads._assert_owns_thread",
+            "backend.conversations.http.handlers.threads._assert_owns_thread",
             new=AsyncMock(side_effect=HTTPException(status_code=404)),
         ),
-        patch("backend.api.native_stream.cancel_active_runs") as cancel_active,
+        patch("backend.host.http.native_stream.cancel_active_runs") as cancel_active,
     ):
         with pytest.raises(HTTPException, match="404"):
             await cancel_run(CancelRunRequest(thread_id="other-user-thread"), request)

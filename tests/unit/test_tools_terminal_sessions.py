@@ -12,9 +12,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.services.pty_registry import pty_registry
 from backend.tools.context import ToolContext
-from backend.tools.terminal_sessions import (
+from backend.workbenches.terminal.pty_registry import pty_registry
+from backend.workbenches.terminal.tools.terminal_sessions import (
     PtySession,
     attach_terminal,
     close_terminal,
@@ -68,11 +68,11 @@ class TestListTerminals:
     ) -> None:
         workspace = SimpleNamespace(cwd="C:/workspace", trusted=True)
         monkeypatch.setattr(
-            "backend.workspace.workspace.workspace_registry.get",
+            "backend.files.workspace.workspace.workspace_registry.get",
             lambda _workspace_id: workspace,
         )
         monkeypatch.setattr(
-            "backend.tools.terminal_sessions.PtySession.create_async",
+            "backend.workbenches.terminal.tools.terminal_sessions.PtySession.create_async",
             lambda **kwargs: _async_session(
                 kwargs["terminal_id"], kwargs["thread_id"], kwargs["workspace_id"]
             ),

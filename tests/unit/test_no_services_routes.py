@@ -11,7 +11,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.api.server import create_app
+from backend.host.http.server import create_app
 
 
 class _NetworkTouchedError(AssertionError):
@@ -96,7 +96,7 @@ def test_validar_a_licenca_usa_so_o_cache_local_sem_rede(
 def test_login_social_nao_consulta_o_broker_do_services(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.api.handlers import oauth
+    from backend.auth.http.handlers import oauth
 
     consultas: list[str] = []
 

@@ -16,17 +16,17 @@ from aiosqlite import Connection
 from fastapi import FastAPI, HTTPException, Request
 from httpx import ASGITransport, AsyncClient
 
-from backend.api.handlers.threads import (
+from backend.conversations.http.handlers.threads import (
     SmartApprovalAllowlistRemoveRequest,
     SmartApprovalAllowlistRequest,
     add_smart_approval_allowlist,
     get_smart_approval_allowlist,
     remove_smart_approval_allowlist,
 )
-from backend.persistence.native.session_store import SessionStore
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.workspace import Workspace
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.files.types.workspace import Workspace
+from backend.settings.workspace.runtime_settings import RuntimeSettings
+from backend.storage.persistence.native.session_store import SessionStore
 
 
 class _FakeRequestImpl:
@@ -63,7 +63,7 @@ def _grant_request(
 def _install_pending(
     monkeypatch: pytest.MonkeyPatch, body: SmartApprovalAllowlistRequest
 ) -> None:
-    from backend.api.handlers import threads
+    from backend.conversations.http.handlers import threads
 
     class Store:
         async def get_pending_approval(self, _thread_id: str) -> JsonObject:
@@ -95,10 +95,10 @@ def _install_pending(
 def _runtime_settings_isolado(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> RuntimeSettings:
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
     isolado = RuntimeSettings(tmp_path / "rt.db")
-    import backend.services.smart_approval as sa
+    import backend.chat.smart_approval as sa
 
     monkeypatch.setattr(sa, "_runtime_settings", lambda: isolado)
     return isolado
@@ -130,7 +130,7 @@ async def test_add_e_remove_via_endpoint(monkeypatch: pytest.MonkeyPatch) -> Non
 async def test_get_workspace_desconhecido_no_modo_local_usa_store() -> None:
     """O launcher local não tem registry de workspaces, mas ainda deve
     conseguir listar regras persistidas como os endpoints POST/DELETE."""
-    from backend.services.smart_approval import add_to_allowlist
+    from backend.chat.smart_approval import add_to_allowlist
 
     add_to_allowlist(
         "ws-local", "terminal", {"command": "git status"}, run_id="run-local"
@@ -142,7 +142,7 @@ async def test_get_workspace_desconhecido_no_modo_local_usa_store() -> None:
 
 @pytest.mark.asyncio
 async def test_regra_longa_usa_id_opaco_e_pode_ser_revogada() -> None:
-    from backend.services.smart_approval import add_to_allowlist
+    from backend.chat.smart_approval import add_to_allowlist
 
     comando = "x" * 200
     add_to_allowlist("ws-long", "terminal", {"command": comando}, run_id="run-long")
@@ -186,8 +186,8 @@ async def test_persistence_failure_returns_503_and_rolls_back(
     failure: str,
 ) -> None:
     """HTTP failures preserve grants in SQLite and subsequent reloads."""
-    from backend.services.smart_approval import add_to_allowlist, get_allowlist
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.chat.smart_approval import add_to_allowlist, get_allowlist
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
     settings = _runtime_settings_isolado
     body = _grant_request(workspace_id="ws-failure")
@@ -269,7 +269,7 @@ async def test_endpoints_rejeitam_workspace_nao_autorizado(
     from fastapi import HTTPException
 
     monkeypatch.setattr(
-        "backend.api.handlers.workspaces.require_workspace_access",
+        "backend.files.http.handlers.workspaces.require_workspace_access",
         lambda _workspace_id, _request: None,
     )
     request = _authenticated_request()
@@ -297,8 +297,8 @@ async def test_endpoints_rejeitam_workspace_nao_autorizado(
 async def test_endpoints_rejeitam_workspace_de_outro_usuario(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.services.smart_approval import add_to_allowlist, get_allowlist
-    from backend.workspace.workspace import workspace_registry
+    from backend.chat.smart_approval import add_to_allowlist, get_allowlist
+    from backend.files.workspace.workspace import workspace_registry
 
     add_to_allowlist("ws-outro", "terminal", {"command": "git status"}, run_id="run")
     antes = get_allowlist("ws-outro")
@@ -339,7 +339,7 @@ async def test_endpoints_rejeitam_workspace_de_outro_usuario(
 
 @pytest.mark.asyncio
 async def test_mutacoes_concorrentes_preservam_todas_as_regras() -> None:
-    from backend.services.smart_approval import add_to_allowlist, get_allowlist
+    from backend.chat.smart_approval import add_to_allowlist, get_allowlist
 
     with ThreadPoolExecutor(max_workers=8) as executor:
         list(
@@ -361,10 +361,10 @@ async def test_mutacoes_concorrentes_preservam_todas_as_regras() -> None:
 async def test_auditoria_de_mutacao_nao_expoe_assinatura(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.rbac import auth
+    from backend.auth.rbac import auth
 
     monkeypatch.setattr(
-        "backend.api.handlers.workspaces.require_workspace_access",
+        "backend.files.http.handlers.workspaces.require_workspace_access",
         lambda _workspace_id, _request: SimpleNamespace(id="workspace"),
     )
     eventos: list[JsonObject] = []
@@ -405,7 +405,7 @@ async def test_auditoria_de_mutacao_nao_expoe_assinatura(
 
 @pytest.fixture
 async def session_store(tmp_path: Path) -> AsyncIterator[SessionStore]:
-    from backend.persistence.native.session_store import SessionStore
+    from backend.storage.persistence.native.session_store import SessionStore
     from backend.storage.sqlite.pool import AsyncConnectionPool
 
     pool = AsyncConnectionPool(
@@ -426,14 +426,14 @@ async def test_authenticated_http_grant_reaches_durable_executor_without_auth_by
 ) -> None:
     import aiosqlite
 
-    from backend.api.handlers import threads
-    from backend.api.server import create_app
-    from backend.engine.conversation_loop import _consume_preapproval_grant
-    from backend.persistence.native.agent_run import AgentRun
-    from backend.rbac import auth
+    from backend.auth.rbac import auth
+    from backend.chat.loop.conversation_loop import _consume_preapproval_grant
+    from backend.conversations.http.handlers import threads
+    from backend.conversations.types.message import ToolCall
+    from backend.files.workspace.workspace import workspace_registry
+    from backend.host.http.server import create_app
+    from backend.storage.persistence.native.agent_run import AgentRun
     from backend.tools.context import ToolContext
-    from backend.vtypes.message import ToolCall
-    from backend.workspace.workspace import workspace_registry
 
     monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "true")
     monkeypatch.setattr(

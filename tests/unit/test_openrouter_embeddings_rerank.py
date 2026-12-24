@@ -15,11 +15,14 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.llm.openrouter.embeddings import OpenRouterEmbeddings
-from backend.llm.openrouter.rerank import OpenRouterRerank
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.documents import Document
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.files.types.documents import Document
+from backend.models.embedding.openrouter.embeddings import OpenRouterEmbeddings
+from backend.models.rerank.openrouter.rerank import OpenRouterRerank
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:
@@ -223,7 +226,7 @@ class TestRerankerTypeAceitaOpenRouter:
     def test_literal_inclui_openrouter(self) -> None:
         """`f38f7b85` fechou o Literal em cohere/voyage/none com a justificativa
         errada de que o OpenRouter não teria API de rerank."""
-        from backend.settings import Settings
+        from backend.settings.settings import Settings
 
         s = Settings(reranker_type="openrouter")  # type: ignore[arg-type]
         assert s.reranker_type == "openrouter"
@@ -233,7 +236,7 @@ class TestRerankerTypeAceitaOpenRouter:
         desligaria o rerank em silêncio."""
         import pydantic
 
-        from backend.settings import Settings
+        from backend.settings.settings import Settings
 
         with pytest.raises(pydantic.ValidationError):
             Settings(reranker_type="ollama")  # type: ignore[arg-type]

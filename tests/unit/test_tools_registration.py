@@ -6,7 +6,7 @@ eram importadas em `nodes/tools.py`, então o agente nunca as recebia.
 
 from __future__ import annotations
 
-from backend.nodes.tools import ALL_TOOLS, CHAT_TOOLS
+from backend.tools.nodes.tools import ALL_TOOLS, CHAT_TOOLS
 
 _INTEGRATION_TOOLS = {
     "google_drive_list",

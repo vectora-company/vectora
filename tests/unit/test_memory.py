@@ -18,7 +18,7 @@ from typing import NoReturn
 
 import pytest
 
-from backend.testing.mocks import NativeInMemoryStore
+from backend.core.testing.mocks import NativeInMemoryStore
 from backend.tools.context import ToolContext
 from tests.json_values import dig
 
@@ -32,7 +32,7 @@ class TestUserIdFromCtx:
 
     def test_returns_user_namespace_when_user_id_present(self) -> None:
         """Verifica o comportamento de returns user namespace when user id present."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ctx = ToolContext(user_id="abc123", thread_id="t1")
         result = _user_id_from_ctx(ctx)
@@ -40,7 +40,7 @@ class TestUserIdFromCtx:
 
     def test_returns_workspace_namespace_when_no_user_id(self) -> None:
         """Verifica o comportamento de returns workspace namespace when no user id."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ctx = ToolContext(workspace_id="ws1", thread_id="t1")
         result = _user_id_from_ctx(ctx)
@@ -48,7 +48,7 @@ class TestUserIdFromCtx:
 
     def test_workspace_takes_precedence_over_thread_when_no_user(self) -> None:
         """Verifica o comportamento de workspace takes precedence over thread when no user."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ctx = ToolContext(workspace_id="ws1", thread_id="t1")  # sem user_id
         result = _user_id_from_ctx(ctx)
@@ -56,7 +56,7 @@ class TestUserIdFromCtx:
 
     def test_user_id_takes_precedence_over_workspace(self) -> None:
         """user_id autenticado supera workspace quando ambos presentes."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ctx = ToolContext(user_id="user_abc", workspace_id="ws1", thread_id="t1")
         result = _user_id_from_ctx(ctx)
@@ -64,7 +64,7 @@ class TestUserIdFromCtx:
 
     def test_returns_session_namespace_when_only_thread_id(self) -> None:
         """Verifica o comportamento de returns session namespace when only thread id."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ctx = ToolContext(thread_id="thread-xyz")
         result = _user_id_from_ctx(ctx)
@@ -72,7 +72,7 @@ class TestUserIdFromCtx:
 
     def test_returns_default_when_ctx_is_bare(self) -> None:
         """Verifica o comportamento de returns default when ctx is bare."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         result = _user_id_from_ctx(ToolContext())
         assert result == "local"
@@ -80,7 +80,7 @@ class TestUserIdFromCtx:
     def test_user_namespace_format(self) -> None:
         """Com user_id, o id retornado é o valor cru (sem prefixo); o prefixo
         de namespace ("user", <id>, "memories") vem de _memory_namespace."""
-        from backend.tools.memory import _memory_namespace, _user_id_from_ctx
+        from backend.memory.tools.memory import _memory_namespace, _user_id_from_ctx
 
         ctx = ToolContext(user_id="user-99")
         assert _user_id_from_ctx(ctx) == "user-99"
@@ -88,7 +88,7 @@ class TestUserIdFromCtx:
 
     def test_memory_namespace_isolated_by_org_and_workspace(self) -> None:
         """A mesma conta não pode cruzar escopos de tenant/workspace."""
-        from backend.tools.memory import _memory_namespace
+        from backend.memory.tools.memory import _memory_namespace
 
         first = _memory_namespace(
             ToolContext(user_id="user-99", org_id="org-a", workspace_id="ws-a")
@@ -123,26 +123,26 @@ class TestMemoryHandlerExists:
 
     def test_memory_handler_module_exists(self) -> None:
         """Verifica o comportamento de memory handler module exists."""
-        import backend.api.handlers.memory as mem_mod
+        import backend.memory.http.handlers.memory as mem_mod
 
         assert mem_mod is not None
 
     def test_router_exists(self) -> None:
         """Verifica o comportamento de router exists."""
-        from backend.api.handlers.memory import router
+        from backend.memory.http.handlers.memory import router
 
         assert router is not None
 
     def test_list_memories_route_registered(self) -> None:
         """Verifica o comportamento de list memories route registered."""
-        from backend.api.handlers.memory import router
+        from backend.memory.http.handlers.memory import router
 
         routes = [r.path for r in router.routes]  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         assert any("/memory" in r for r in routes)
 
     def test_delete_memory_route_registered(self) -> None:
         """Verifica o comportamento de delete memory route registered."""
-        from backend.api.handlers.memory import router
+        from backend.memory.http.handlers.memory import router
 
         routes = [r.path for r in router.routes]  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         assert any("/memory" in r for r in routes)
@@ -158,7 +158,7 @@ class TestNamespaceIsolation:
 
     def test_user_namespace_not_equal_to_session_namespace(self) -> None:
         """Verifica o comportamento de user namespace not equal to session namespace."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         user_ns = _user_id_from_ctx(ToolContext(user_id="u1", thread_id="t1"))
         session_ns = _user_id_from_ctx(ToolContext(thread_id="t1"))
@@ -167,7 +167,7 @@ class TestNamespaceIsolation:
 
     def test_user_namespace_not_equal_to_workspace_namespace(self) -> None:
         """Verifica o comportamento de user namespace not equal to workspace namespace."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         user_ns = _user_id_from_ctx(ToolContext(user_id="u1", workspace_id="ws1"))
         workspace_ns = _user_id_from_ctx(ToolContext(workspace_id="ws1"))
@@ -176,7 +176,7 @@ class TestNamespaceIsolation:
 
     def test_different_users_have_different_namespaces(self) -> None:
         """Verifica o comportamento de different users have different namespaces."""
-        from backend.tools.memory import _user_id_from_ctx
+        from backend.memory.tools.memory import _user_id_from_ctx
 
         ns_a = _user_id_from_ctx(ToolContext(user_id="alice"))
         ns_b = _user_id_from_ctx(ToolContext(user_id="bob"))
@@ -192,7 +192,7 @@ class TestNamespaceIsolation:
 class TestGetStore:
     def test_usa_ctx_store_quando_presente(self) -> None:
         """Happy: `ctx.store` populado pelo motor nativo — usado direto."""
-        from backend.tools.memory import _get_store
+        from backend.memory.tools.memory import _get_store
 
         injected_store = NativeInMemoryStore()
         ctx = ToolContext(store=injected_store)
@@ -204,7 +204,7 @@ class TestGetStore:
     def test_sem_ctx_store_levanta_runtime_error(self) -> None:
         """Erro/borda: sem `ctx.store` (execução fora do motor nativo) →
         RuntimeError tipado."""
-        from backend.tools.memory import _get_store
+        from backend.memory.tools.memory import _get_store
 
         ctx = ToolContext()  # store=None por padrão
 
@@ -223,13 +223,15 @@ class TestGetStore:
 def store(monkeypatch: pytest.MonkeyPatch) -> NativeInMemoryStore:
     """Executa a operação store."""
     real_store = NativeInMemoryStore()
-    monkeypatch.setattr("backend.tools.memory._get_store", lambda ctx: real_store)
+    monkeypatch.setattr(
+        "backend.memory.tools.memory._get_store", lambda ctx: real_store
+    )
 
     async def _fake_agent_store() -> NativeInMemoryStore:
         """Executa a operação  fake agent store."""
         return real_store
 
-    monkeypatch.setattr("backend.services.agent_factory.get_store", _fake_agent_store)
+    monkeypatch.setattr("backend.chat.agent_factory.get_store", _fake_agent_store)
     return real_store
 
 
@@ -238,7 +240,7 @@ class TestSaveMemoryCategory:
     async def test_proveniencia_nao_pode_ser_promovida_por_metadata(
         self, store: NativeInMemoryStore
     ) -> None:
-        from backend.tools.memory import save_memory
+        from backend.memory.tools.memory import save_memory
 
         ctx = ToolContext(user_id="u1", _extra={"untrusted_content": True})
         await save_memory(
@@ -255,7 +257,7 @@ class TestSaveMemoryCategory:
     async def test_contexto_sem_marcador_persiste_trusted_mesmo_com_extra_invalido(
         self, store: NativeInMemoryStore
     ) -> None:
-        from backend.tools.memory import save_memory
+        from backend.memory.tools.memory import save_memory
 
         for key, extra in (("default", {}), ("non-dict", "invalid")):
             ctx = ToolContext(user_id="u1")
@@ -274,7 +276,7 @@ class TestSaveMemoryCategory:
         self, store: NativeInMemoryStore
     ) -> None:
         """Verifica o comportamento de ttl persiste valid until e rejeita valor invalido."""
-        from backend.tools.memory import get_memory, save_memory
+        from backend.memory.tools.memory import get_memory, save_memory
 
         ctx = ToolContext(user_id="u1")
         saved = json.loads(
@@ -299,7 +301,7 @@ class TestSaveMemoryCategory:
         self, store: NativeInMemoryStore
     ) -> None:
         """Verifica o comportamento de memoria expirada nao aparece e e removida."""
-        from backend.tools.memory import get_memory
+        from backend.memory.tools.memory import get_memory
 
         ctx = ToolContext(user_id="u1")
         await store.aput(
@@ -318,7 +320,7 @@ class TestSaveMemoryCategory:
         self, store: NativeInMemoryStore
     ) -> None:
         """Verifica o comportamento de category e persistida e volta no get."""
-        from backend.tools.memory import get_memory, save_memory
+        from backend.memory.tools.memory import get_memory, save_memory
 
         ctx = ToolContext(user_id="u1")
         await save_memory(
@@ -334,7 +336,7 @@ class TestSaveMemoryCategory:
     ) -> None:
         """Chamadas existentes sem `category` continuam funcionando —
         parâmetro é opcional, não quebra nenhum caller atual."""
-        from backend.tools.memory import get_memory, save_memory
+        from backend.memory.tools.memory import get_memory, save_memory
 
         ctx = ToolContext(user_id="u1")
         await save_memory(ctx=ctx, key="sem_categoria", content="conteúdo qualquer")
@@ -372,7 +374,7 @@ class TestSaveMemoryCategory:
         self, store: NativeInMemoryStore
     ) -> None:
         """Verifica o comportamento de listar todas inclui category de cada uma."""
-        from backend.tools.memory import get_memory, save_memory
+        from backend.memory.tools.memory import get_memory, save_memory
 
         ctx = ToolContext(user_id="u1")
         await save_memory(ctx=ctx, key="a", content="x", category="gotcha")

@@ -2,9 +2,12 @@ from __future__ import annotations
 
 from typing import cast
 
-from backend.llm.prompt_cache import build_prompt_cache_key, classify_cache_status
+from backend.core.types.contracts import JsonObject
+from backend.models.cache.prompt_cache import (
+    build_prompt_cache_key,
+    classify_cache_status,
+)
 from backend.tools.registry import ToolSpec
-from backend.vtypes.contracts import JsonObject
 
 
 class _Tool:

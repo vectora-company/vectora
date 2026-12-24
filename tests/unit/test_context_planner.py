@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from backend.services.context_compaction import _message_tokens
-from backend.services.context_planner import (
+from backend.chat.context.context_compaction import _message_tokens
+from backend.chat.context.context_planner import (
     ContextPlanner,
     compute_transcript_hash,
     plan_context,
 )
-from backend.services.memory_store import MemoryConflictError, MemoryStore
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.memory.memory_store import MemoryConflictError, MemoryStore
 
 
 def _msg(role: MessageRole, text: str) -> VMessage:
@@ -51,7 +51,7 @@ def test_context_compaction_keeps_system_and_current_turn_without_old_prose() ->
 
 
 def test_context_compaction_keeps_tool_call_and_result_as_one_unit() -> None:
-    from backend.vtypes.message import ToolCall
+    from backend.conversations.types.message import ToolCall
 
     tool_call = VMessage(
         role=MessageRole.ASSISTANT,
@@ -358,7 +358,7 @@ def test_context_planner_preserves_latest_user_message_when_over_budget() -> Non
 
 def test_context_planner_does_not_reinject_omitted_user_request() -> None:
     """Compaction must not promote omitted user prose into a new instruction."""
-    from backend.vtypes.message import ToolCall
+    from backend.conversations.types.message import ToolCall
 
     planner = ContextPlanner()
     old_request = _msg(

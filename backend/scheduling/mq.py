@@ -24,7 +24,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
     from nats.aio.client import Client
@@ -322,11 +322,11 @@ async def get_mq() -> MQ:
     """
     global _mq
     if _mq is None:
-        from backend.persistence.kv import redis_reachable
         from backend.settings import settings
+        from backend.storage.persistence.kv import redis_reachable
 
         url = (settings.redis_url or "").strip()
-        from backend.services.license import get_effective_storage_mode
+        from backend.onboarding.license import get_effective_storage_mode
 
         if get_effective_storage_mode() == "complete" and url and redis_reachable(url):
             try:

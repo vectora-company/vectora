@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.services.subprocess_sidecar_utils import (
+from backend.host.sidecars.subprocess_sidecar_utils import (
     LazyLock,
     _terminate_windows_tree,
     sidecar_process_options,
@@ -24,7 +24,7 @@ def test_sidecar_process_options_isolates_windows_console_group(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "backend.services.subprocess_sidecar_utils.sys.platform", "win32"
+        "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
     )
 
     options = sidecar_process_options()
@@ -37,7 +37,7 @@ def test_sidecar_process_options_isolates_a_posix_process_group(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "backend.services.subprocess_sidecar_utils.sys.platform", "linux"
+        "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "linux"
     )
 
     assert sidecar_process_options() == {"start_new_session": True}
@@ -87,17 +87,19 @@ class TestTerminateGracefully:
             return _consume()
 
         with (
-            patch("backend.services.subprocess_sidecar_utils.sys.platform", "win32"),
             patch(
-                "backend.services.subprocess_sidecar_utils.shutil.which",
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils.shutil.which",
                 return_value="taskkill",
             ),
             patch(
-                "backend.services.subprocess_sidecar_utils.asyncio.create_subprocess_exec",
+                "backend.host.sidecars.subprocess_sidecar_utils.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=killer),
             ),
             patch(
-                "backend.services.subprocess_sidecar_utils.asyncio.wait_for",
+                "backend.host.sidecars.subprocess_sidecar_utils.asyncio.wait_for",
                 new=_wait_for_with_timeout,
             ),
         ):
@@ -115,9 +117,11 @@ class TestTerminateGracefully:
         logger = logging.getLogger("test")
 
         with (
-            patch("backend.services.subprocess_sidecar_utils.sys.platform", "win32"),
             patch(
-                "backend.services.subprocess_sidecar_utils._terminate_windows_tree",
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
             ),
         ):
@@ -143,9 +147,11 @@ class TestTerminateGracefully:
         logger = logging.getLogger("test")
 
         with (
-            patch("backend.services.subprocess_sidecar_utils.sys.platform", "win32"),
             patch(
-                "backend.services.subprocess_sidecar_utils._terminate_windows_tree",
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
             ),
         ):
@@ -163,9 +169,11 @@ class TestTerminateGracefully:
         logger = MagicMock()
 
         with (
-            patch("backend.services.subprocess_sidecar_utils.sys.platform", "win32"),
             patch(
-                "backend.services.subprocess_sidecar_utils._terminate_windows_tree",
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
             ),
         ):
@@ -188,9 +196,11 @@ class TestTerminateGracefully:
         logger = MagicMock()
 
         with (
-            patch("backend.services.subprocess_sidecar_utils.sys.platform", "win32"),
             patch(
-                "backend.services.subprocess_sidecar_utils._terminate_windows_tree",
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "win32"
+            ),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
             ),
         ):
@@ -209,14 +219,16 @@ class TestTerminateGracefully:
         logger = MagicMock()
 
         with (
-            patch("backend.services.subprocess_sidecar_utils.sys.platform", "linux"),
             patch(
-                "backend.services.subprocess_sidecar_utils._terminate_windows_tree",
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "linux"
+            ),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
             ),
-            patch("backend.services.subprocess_sidecar_utils.os.killpg") as killpg,
+            patch("backend.host.sidecars.subprocess_sidecar_utils.os.killpg") as killpg,
             patch(
-                "backend.services.subprocess_sidecar_utils._wait_posix_group_exit",
+                "backend.host.sidecars.subprocess_sidecar_utils._wait_posix_group_exit",
                 new=AsyncMock(return_value=None),
             ),
         ):
@@ -235,14 +247,16 @@ class TestTerminateGracefully:
         logger = MagicMock()
 
         with (
-            patch("backend.services.subprocess_sidecar_utils.sys.platform", "linux"),
             patch(
-                "backend.services.subprocess_sidecar_utils._terminate_windows_tree",
+                "backend.host.sidecars.subprocess_sidecar_utils.sys.platform", "linux"
+            ),
+            patch(
+                "backend.host.sidecars.subprocess_sidecar_utils._terminate_windows_tree",
                 new=AsyncMock(),
             ),
-            patch("backend.services.subprocess_sidecar_utils.os.killpg") as killpg,
+            patch("backend.host.sidecars.subprocess_sidecar_utils.os.killpg") as killpg,
             patch(
-                "backend.services.subprocess_sidecar_utils._wait_posix_group_exit",
+                "backend.host.sidecars.subprocess_sidecar_utils._wait_posix_group_exit",
                 new=AsyncMock(side_effect=TimeoutError),
             ),
         ):

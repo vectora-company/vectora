@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from backend.tools import discord
+from backend.integrations.discord.tools import discord
 from backend.tools.context import ToolContext
 
 

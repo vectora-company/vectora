@@ -9,9 +9,9 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from starlette.responses import StreamingResponse
 
-from backend.api.server import create_app
-from backend.persistence.native.ledger import ThreadLedgerEvent
-from backend.persistence.native.session_store import SessionStore
+from backend.host.http.server import create_app
+from backend.storage.persistence.native.ledger import ThreadLedgerEvent
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.storage.vectorstore.base import VectorHit, VectorRow
 from backend.storage.vectorstore.lancedb_backend import LanceDBBackend
@@ -96,7 +96,7 @@ async def test_thread_events_sse_stream_and_read(
 
     import aiosqlite
 
-    import backend.api.handlers.threads as th
+    import backend.conversations.http.handlers.threads as th
 
     # Isola banco de metadados e session store em memória para evitar concorrência com o host
     checkpoints_conn = await aiosqlite.connect(":memory:")
@@ -112,7 +112,7 @@ async def test_thread_events_sse_stream_and_read(
 
     try:
         # 1. Criar thread via CreateThread
-        from backend.api.schemas import CreateThreadRequest
+        from backend.host.http.schemas import CreateThreadRequest
 
         mock_http = MagicMock()
         mock_http.state = MagicMock(user=None)
@@ -234,8 +234,8 @@ async def test_thread_not_found_uniform_404(monkeypatch: pytest.MonkeyPatch) -> 
     import aiosqlite
     from fastapi import HTTPException
 
-    import backend.api.handlers.threads as th
-    from backend.api.schemas import GetThreadRequest
+    import backend.conversations.http.handlers.threads as th
+    from backend.host.http.schemas import GetThreadRequest
 
     checkpoints_conn = await aiosqlite.connect(":memory:")
     await th._ensure_schema(checkpoints_conn)

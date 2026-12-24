@@ -13,7 +13,7 @@ from collections.abc import AsyncIterator, Callable
 import httpx
 import pytest
 
-from backend.llm.openrouter.client import (
+from backend.providers.openrouter.client import (
     OpenRouterAuthError,
     OpenRouterClient,
     OpenRouterCreditError,

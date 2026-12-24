@@ -11,9 +11,8 @@ import json
 
 import pytest
 
-from backend.api import schemas
-from backend.engine.sse_adapter import to_sse_line
-from backend.engine.stream_events import (
+from backend.chat.streaming.sse_adapter import to_sse_line
+from backend.chat.streaming.stream_events import (
     Done,
     ErrorSignal,
     HitlRequested,
@@ -42,7 +41,8 @@ from backend.engine.stream_events import (
     VerificationFinished,
     WorkbenchInvalidate,
 )
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
+from backend.host.http import schemas
 
 
 def _parse(linha: str) -> JsonObject:

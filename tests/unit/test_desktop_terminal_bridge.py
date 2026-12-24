@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from starlette.types import Message, Receive, Scope, Send
 
-from backend.services.desktop_terminal_bridge import (
+from backend.workbenches.terminal.desktop_terminal_bridge import (
     DesktopTerminalWebSocketGate,
     create_desktop_sockets,
 )

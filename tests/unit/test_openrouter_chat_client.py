@@ -13,17 +13,20 @@ from collections.abc import Callable
 import httpx
 import pytest
 
-from backend.llm.openrouter.chat_client import OpenRouterChatClient
-from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import (
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
     VMessage,
     text_message,
 )
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.providers.openrouter.chat_client import OpenRouterChatClient
+from backend.providers.openrouter.client import (
+    OpenRouterClient,
+    OpenRouterResponseError,
+)
+from backend.tools.registry import ToolExtras, vtool
 from tests.json_values import as_list, as_object, as_str, dig
 
 
@@ -541,7 +544,7 @@ class TestStreamingToolCallsEUsage:
 
 class TestPromptCache:
     def _client(self, model: str, origin: str) -> OpenRouterChatClient:
-        from backend.llm.openrouter.chat_client import OpenRouterChatClient
+        from backend.providers.openrouter.chat_client import OpenRouterChatClient
 
         http = OpenRouterClient(
             api_key="k",
@@ -552,7 +555,7 @@ class TestPromptCache:
         return OpenRouterChatClient(model, http, media_model_id=f"{origin}:{model}")
 
     def _messages(self) -> list[VMessage]:
-        from backend.vtypes.message import MessageRole, text_message
+        from backend.conversations.types.message import MessageRole, text_message
 
         return [
             text_message(MessageRole.SYSTEM, "regras"),
@@ -593,7 +596,7 @@ class TestPromptCache:
 
 class TestRouterCacheKey:
     def _payload(self, origin: str) -> JsonObject:
-        from backend.llm.prompt_cache import prompt_cache_key
+        from backend.models.cache.prompt_cache import prompt_cache_key
 
         client = TestPromptCache()._client("cc/claude-sonnet", origin)
         token = prompt_cache_key.set("thread-9")
@@ -626,7 +629,7 @@ class TestRouterSessionAndUsage:
         return TestPromptCache()._client("modelo", origin)
 
     def _with_key(self, origin: str) -> dict[str, str] | None:
-        from backend.llm.prompt_cache import prompt_cache_key
+        from backend.models.cache.prompt_cache import prompt_cache_key
 
         token = prompt_cache_key.set("thread-7")
         try:
@@ -643,7 +646,7 @@ class TestRouterSessionAndUsage:
         assert self._client("openrouter")._session_headers() is None
 
     def test_usage_reads_cache_read_and_write_in_both_formats(self) -> None:
-        from backend.llm.openrouter.chat_client import _usage_metadata
+        from backend.providers.openrouter.chat_client import _usage_metadata
 
         openrouter = _usage_metadata(
             {

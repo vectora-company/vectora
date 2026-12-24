@@ -12,13 +12,13 @@ from typing import cast
 import pytest
 from fastapi import HTTPException, Request
 
-from backend.api.handlers.connect import (
+from backend.integrations.connect import manager
+from backend.integrations.http.handlers.connect import (
     SetEnabledRequest,
     get_status,
     set_platform_enabled,
 )
-from backend.services.connect import manager
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 from tests.json_values import dig
 
 
@@ -34,7 +34,7 @@ def _req(user_id: str | None = "u1") -> Request:
 
 @pytest.fixture(autouse=True)
 def _isolated_runtime_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from backend.workspace import runtime_settings as rs_module
+    from backend.settings.workspace import runtime_settings as rs_module
 
     fresh = RuntimeSettings(path=tmp_path / "settings.json")
     monkeypatch.setattr(rs_module, "runtime_settings", fresh)
