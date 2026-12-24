@@ -4,7 +4,7 @@ export type Role = "root" | "admin" | "member" | "viewer";
 
 export interface AuthUser {
   id: string;
-  /** Identidade do app (ex.: "bruno"; colisão vira "bruno#1234"). */
+  /** Identidade do app; colisão de username ganha sufixo numérico. */
   username?: string;
   /** Opcional — o app local não usa email (pertence ao company/services). */
   email?: string;
