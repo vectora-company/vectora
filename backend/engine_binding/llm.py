@@ -3,17 +3,10 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING, Any
+from collections.abc import AsyncIterator, Coroutine
+from typing import TYPE_CHECKING, cast
 
-from backend.engine_binding.core import (
-    ProviderSettings,
-    assert_engine_contracts,
-    engine_module,
-)
-from backend.vtypes.contracts import UsageSnapshot
-from backend.vtypes.documents import Document
-from backend.vtypes.message import (
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
@@ -21,6 +14,18 @@ from backend.vtypes.message import (
     VMessage,
     VMessageChunk,
 )
+from backend.core.types.contracts import (
+    JsonObject,
+    JsonValue,
+    UsageSnapshot,
+    object_or_empty,
+)
+from backend.engine_binding.core import (
+    ProviderSettings,
+    assert_engine_contracts,
+    engine_module,
+)
+from backend.files.types.documents import Document
 
 if TYPE_CHECKING:
     from backend.tools.registry import ToolSpec
@@ -51,7 +56,7 @@ NATIVE_CHAT_PROTOCOLS = {
 }
 
 
-def _run_sync(coro: Any) -> Any:
+def _run_sync[ResultT](coro: Coroutine[None, None, ResultT]) -> ResultT:
     """Executa a chamada assíncrona da Engine a partir de caller síncrono."""
     try:
         asyncio.get_running_loop()
@@ -70,7 +75,7 @@ class EngineEmbeddings:
         assert_engine_contracts()
         self.model = model
         self.settings = settings
-        self.last_usage: dict[str, Any] | None = None
+        self.last_usage: UsageSnapshot | None = None
 
     async def _embed(self, texts: list[str], input_type: str) -> list[list[float]]:
         if not texts:
@@ -84,15 +89,23 @@ class EngineEmbeddings:
                 "input_type": input_type,
             },
         )
-        vectors = result.get("embeddings") or []
+        raw_vectors = result.get("embeddings")
+        vectors = raw_vectors if isinstance(raw_vectors, list) else []
         dimensions = result.get("dimensions")
         if len(vectors) != len(texts):
             raise RuntimeError(
                 f"Engine devolveu {len(vectors)} vetores para {len(texts)} textos"
             )
-        if dimensions is not None and any(len(v) != dimensions for v in vectors):
-            raise RuntimeError("Engine devolveu vetor com dimensão divergente")
-        self.last_usage = result.get("usage")
+        if any(
+            not isinstance(vector, list)
+            or (isinstance(dimensions, int) and len(vector) != dimensions)
+            or any(not isinstance(value, int | float) for value in vector)
+            for vector in vectors
+        ):
+            raise RuntimeError(
+                "Engine devolveu vetor inválido ou com dimensão divergente"
+            )
+        self.last_usage = _usage_from_engine(object_or_empty(result.get("usage")))
         return [[float(value) for value in vector] for vector in vectors]
 
     async def aembed_documents(self, texts: list[str]) -> list[list[float]]:
@@ -120,9 +133,7 @@ class EngineRerank:
         self.settings = settings
         self.top_n = top_n
 
-    async def acompress(
-        self, documents: list[Document], query: str
-    ) -> list[Document]:
+    async def acompress(self, documents: list[Document], query: str) -> list[Document]:
         if not documents:
             return []
         result = await engine_module().rerank(
@@ -139,7 +150,9 @@ class EngineRerank:
         for item in result.get("results") or []:
             index = int(item["index"])
             if not 0 <= index < len(documents):
-                raise RuntimeError(f"Engine devolveu índice de rerank inválido: {index}")
+                raise RuntimeError(
+                    f"Engine devolveu índice de rerank inválido: {index}"
+                )
             doc = documents[index]
             metadata = dict(doc.metadata)
             metadata["rerank_score"] = float(item.get("score", 0.0))
@@ -152,21 +165,17 @@ class EngineRerank:
         return _run_sync(self.acompress(documents, query))
 
 
-def _message_to_engine(message: VMessage) -> dict[str, Any]:
-    content: list[dict[str, Any]] = []
+def _message_to_engine(message: VMessage) -> JsonObject:
+    content: list[JsonObject] = []
     for block in message.content:
         if block.kind == "text" and block.text:
             content.append({"type": "text", "text": block.text})
         elif block.kind == "image_url" and block.image_url:
-            content.append(
-                {"type": "image_url", "image_url": {"url": block.image_url}}
-            )
+            content.append({"type": "image_url", "image_url": {"url": block.image_url}})
         elif block.is_textual and block.text:
             content.append({"type": "text", "text": block.text})
-    payload: dict[str, Any] = {
-        "role": message.role.value,
-        "content": content or message.model_text(),
-    }
+    payload: JsonObject = {"role": message.role.value}
+    payload["content"] = cast("JsonValue", content or message.model_text())
     if message.tool_calls:
         payload["tool_calls"] = [
             {
@@ -181,27 +190,39 @@ def _message_to_engine(message: VMessage) -> dict[str, Any]:
     return payload
 
 
-def _tool_to_engine(tool: ToolSpec) -> dict[str, Any]:
-    return dict(tool.openai_schema())
+def _tool_to_engine(tool: ToolSpec) -> JsonObject:
+    return cast("JsonObject", dict(tool.openai_schema()))
 
 
-def _usage_from_engine(raw: dict[str, Any] | None) -> UsageSnapshot | None:
+def _usage_from_engine(raw: JsonObject | None) -> UsageSnapshot | None:
     if not raw:
         return None
+
+    def token_count(field: str) -> int:
+        value = raw.get(field)
+        if isinstance(value, int | float):
+            return max(0, int(value))
+        if isinstance(value, str):
+            try:
+                return max(0, int(value))
+            except ValueError:
+                return 0
+        return 0
+
     usage: UsageSnapshot = {
-        "input_tokens": int(raw.get("input_tokens") or 0),
-        "output_tokens": int(raw.get("output_tokens") or 0),
-        "total_tokens": int(raw.get("total_tokens") or 0),
-        "cached_input_tokens": int(raw.get("cached_input_tokens") or 0),
-        "cache_write_tokens": int(raw.get("cache_write_tokens") or 0),
+        "input_tokens": token_count("input_tokens"),
+        "output_tokens": token_count("output_tokens"),
+        "total_tokens": token_count("total_tokens"),
+        "cached_input_tokens": token_count("cached_input_tokens"),
+        "cache_write_tokens": token_count("cache_write_tokens"),
     }
     cost = raw.get("cost_usd", raw.get("cost"))
-    if cost is not None:
+    if isinstance(cost, int | float):
         usage["cost_usd"] = float(cost)
     return usage
 
 
-def _completion_to_message(result: dict[str, Any]) -> VMessage:
+def _completion_to_message(result: JsonObject) -> VMessage:
     blocks: list[ContentBlock] = []
     if result.get("reasoning"):
         blocks.append(
@@ -209,21 +230,27 @@ def _completion_to_message(result: dict[str, Any]) -> VMessage:
         )
     if result.get("content"):
         blocks.append(ContentBlock(kind="text", text=str(result["content"])))
-    calls = [
-        ToolCall(
-            id=str(call.get("id") or ""),
-            name=str((call.get("function") or {}).get("name") or call.get("name") or ""),
-            args=(call.get("function") or {}).get("arguments")
-            or call.get("arguments")
-            or {},
-        )
-        for call in result.get("tool_calls") or []
-    ]
+    raw_calls = result.get("tool_calls")
+    calls: list[ToolCall] = []
+    if isinstance(raw_calls, list):
+        for raw_call in raw_calls:
+            if not isinstance(raw_call, dict):
+                continue
+            function = object_or_empty(raw_call.get("function", {}))
+            raw_args = function.get("arguments", raw_call.get("arguments", {}))
+            calls.append(
+                ToolCall(
+                    id=str(raw_call.get("id") or ""),
+                    name=str(function.get("name") or raw_call.get("name") or ""),
+                    args=object_or_empty(raw_args),
+                )
+            )
+    finish_reason = result.get("finish_reason")
     return VMessage(
         role=MessageRole.ASSISTANT,
         content=blocks,
         tool_calls=calls,
-        finish_reason=result.get("finish_reason"),
+        finish_reason=finish_reason if isinstance(finish_reason, str) else None,
     )
 
 
@@ -255,15 +282,15 @@ class EngineChatClient:
         tools: list[ToolSpec] | None,
         temperature: float | None,
         max_tokens: int | None,
-    ) -> dict[str, Any]:
-        request: dict[str, Any] = {
+    ) -> JsonObject:
+        request: JsonObject = {
             "contract_version": 1,
             "model": self.model,
             "messages": [_message_to_engine(message) for message in messages],
         }
         if tools:
             request["tools"] = [_tool_to_engine(tool) for tool in tools]
-        options: dict[str, Any] = {}
+        options: JsonObject = {}
         if temperature is not None:
             options["temperature"] = temperature
         if max_tokens is not None:
@@ -311,9 +338,7 @@ class EngineChatClient:
             if kind == "text_delta":
                 yield VMessageChunk(delta_text=str(event.get("text") or ""))
             elif kind == "reasoning_delta":
-                yield VMessageChunk(
-                    delta_reasoning=str(event.get("text") or "")
-                )
+                yield VMessageChunk(delta_reasoning=str(event.get("text") or ""))
             elif kind == "tool_call_delta":
                 yield VMessageChunk(
                     tool_call_chunks=[

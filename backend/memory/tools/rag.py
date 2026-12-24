@@ -30,7 +30,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from backend.engine_binding.llm import EngineRerank
-    from backend.storage.vectorstore.base import VectorStoreBackend
     from backend.models.types.rerank import RagHit
     from backend.storage.vectorstore.base import VectorStoreBackend
 
@@ -95,7 +94,9 @@ def _build_voyage_reranker(model_override: str | None = None) -> EngineRerank | 
         return None
 
 
-def _build_openrouter_reranker(model_override: str | None = None) -> EngineRerank | None:
+def _build_openrouter_reranker(
+    model_override: str | None = None,
+) -> EngineRerank | None:
     """Rerank OpenRouter executado pela Engine."""
     try:
         from backend.engine_binding.core import provider_settings
@@ -106,7 +107,9 @@ def _build_openrouter_reranker(model_override: str | None = None) -> EngineReran
             return None
         return EngineRerank(
             model=model,
-            settings=provider_settings("open_router", api_key=settings.openrouter_api_key),
+            settings=provider_settings(
+                "open_router", api_key=settings.openrouter_api_key
+            ),
             top_n=int(_rag_runtime().get("reranker_top_k", settings.reranker_top_k)),
         )
     except Exception:
