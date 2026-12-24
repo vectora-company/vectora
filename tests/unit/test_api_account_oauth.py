@@ -13,7 +13,6 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 from types import TracebackType
-from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
@@ -21,28 +20,30 @@ from aiosqlite import Connection
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from backend.core.types.contracts import JsonObject, JsonValue
+
 
 class _FakeResponse:
-    def __init__(self, payload: dict[str, Any], status_code: int) -> None:
+    def __init__(self, payload: JsonObject, status_code: int) -> None:
         self._payload = payload
         self.status_code = status_code
 
-    def json(self) -> dict[str, Any]:
+    def json(self) -> JsonObject:
         return self._payload
 
 
 def _patch_services(
     monkeypatch: pytest.MonkeyPatch,
-    routes: dict[str, list[tuple[dict[str, Any], int]]],
-) -> list[tuple[str, str, dict[str, Any]]]:
+    routes: dict[str, list[tuple[JsonObject, int]]],
+) -> list[tuple[str, str, JsonObject]]:
     """Simula o Services: fila de respostas por fragmento de URL."""
     from backend.auth.http.handlers import account_oauth as handler
 
-    calls: list[tuple[str, str, dict[str, Any]]] = []
+    calls: list[tuple[str, str, JsonObject]] = []
     queues = {fragment: list(items) for fragment, items in routes.items()}
 
     class _FakeClient:
-        def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+        def __init__(self, *args: JsonValue, **kwargs: JsonValue) -> None: ...
 
         async def __aenter__(self) -> _FakeClient:
             return self
@@ -54,9 +55,7 @@ def _patch_services(
             _traceback: TracebackType | None,
         ) -> None: ...
 
-        async def _next(
-            self, method: str, url: str, body: dict[str, Any]
-        ) -> _FakeResponse:
+        async def _next(self, method: str, url: str, body: JsonObject) -> _FakeResponse:
             calls.append((method, url, body))
             for fragment, queue in queues.items():
                 if fragment in url and queue:
@@ -64,11 +63,11 @@ def _patch_services(
                     return _FakeResponse(payload, status)
             return _FakeResponse({}, 500)
 
-        async def get(self, url: str, **kwargs: Any) -> _FakeResponse:
+        async def get(self, url: str, **kwargs: JsonValue) -> _FakeResponse:
             return await self._next("GET", url, {})
 
         async def post(
-            self, url: str, json: dict[str, Any] | None = None, **kwargs: Any
+            self, url: str, json: JsonObject | None = None, **kwargs: JsonValue
         ) -> _FakeResponse:
             return await self._next("POST", url, json or {})
 
@@ -104,14 +103,14 @@ def app_and_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fast
     monkeypatch.setattr(auth_mod, "_get_db", _patched_get_db)
 
     # Persistência de tokens capturada, sem tocar no config.toml real.
-    persisted: dict[str, Any] = {}
+    persisted: JsonObject = {}
     import backend.onboarding.license as license_mod
 
     def _write_token(token: str) -> None:
         persisted["vectora_token"] = token
 
-    def _write_section(section: str, values: dict[str, Any]) -> None:
-        persisted[section] = values
+    def _write_section(section: str, values: JsonObject) -> None:
+        persisted[section] = dict(values)
 
     monkeypatch.setattr(license_mod, "write_token_to_config", _write_token)
     monkeypatch.setattr(license_mod, "write_config_section", _write_section)
@@ -140,7 +139,7 @@ def client(app_and_db: FastAPI) -> TestClient:
     return TestClient(app_and_db, raise_server_exceptions=False)
 
 
-def _success_payload(email: str = "bruno@example.com") -> dict[str, Any]:
+def _success_payload(email: str = "bruno@example.com") -> JsonObject:
     return {
         "provider": "github",
         "session_token": "session-abc",
@@ -161,7 +160,7 @@ def _success_payload(email: str = "bruno@example.com") -> dict[str, Any]:
     }
 
 
-def _start_ok() -> tuple[dict[str, Any], int]:
+def _start_ok() -> tuple[JsonObject, int]:
     return (
         {
             "state": "state-1",
@@ -203,8 +202,10 @@ class TestStart:
         assert r.json()["authorizationUrl"].startswith("https://github.com/")
         body = calls[0][2]
         assert set(body) == {"claimHash"}
-        assert len(body["claimHash"]) == 64
-        int(body["claimHash"], 16)  # hex
+        claim_hash = body["claimHash"]
+        assert isinstance(claim_hash, str)
+        assert len(claim_hash) == 64
+        int(claim_hash, 16)  # hex
 
     def test_provedor_desconhecido_e_404(
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch
@@ -264,6 +265,7 @@ class TestResult:
         # O resgate usa o verificador cujo hash foi mandado no start.
         claim_hash = calls[0][2]["claimHash"]
         verifier = calls[-1][2]["verifier"]
+        assert isinstance(verifier, str)
         assert 43 <= len(verifier) <= 128
         assert hashlib.sha256(verifier.encode()).hexdigest() == claim_hash
         # /auth/me enxerga nome, e-mail e avatar.
