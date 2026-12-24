@@ -248,6 +248,13 @@ describe("backendTransportOptions", () => {
     });
   });
 
+  it("uses TCP for the external Rust desktop host", () => {
+    const external = { port: 8080, pipePath: null, webMode: false, http: true };
+    expect(
+      backendTransportOptions("linux", "/home/user/.vectora", external),
+    ).toEqual({ host: "127.0.0.1", port: 8080 });
+  });
+
   it("uses loopback TCP for an external web backend on Linux and macOS", () => {
     const external = { port: 8080, pipePath: null, webMode: true };
     expect(

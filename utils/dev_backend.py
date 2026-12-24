@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import http.client
 import os
+import shutil
+import signal
 import socket
 import subprocess  # nosec B404
 import sys
@@ -41,6 +44,25 @@ def stop_process(process: subprocess.Popen[bytes]) -> None:
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait()
+
+
+def wait_for_host(port: int, children: list[subprocess.Popen[bytes]]) -> None:
+    """Wait for the public host before connecting the desktop."""
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        if any(child.poll() is not None for child in children):
+            raise RuntimeError("Backend terminou antes de iniciar o desktop")
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=1)
+        try:
+            connection.request("GET", "/health/live")
+            if connection.getresponse().status == 200:
+                return
+        except OSError:
+            pass
+        finally:
+            connection.close()
+        time.sleep(0.25)
+    raise TimeoutError("Backend não respondeu antes de iniciar o desktop")
 
 
 def run_backend(backend: str, port: int) -> int:
@@ -100,6 +122,35 @@ def run_backend(backend: str, port: int) -> int:
                 children.append(
                     subprocess.Popen([str(binary)], cwd=ROOT, env=environment)  # noqa: S603  # nosec B603
                 )
+            if backend == "rust" and (
+                os.name == "nt"
+                or sys.platform == "darwin"
+                or os.environ.get("DISPLAY")
+                or os.environ.get("WAYLAND_DISPLAY")
+            ):
+                wait_for_host(port, children)
+                desktop_env = dict(environment)
+                for key in (
+                    "VECTORA_HEADLESS",
+                    "VECTORA_WEB_MODE",
+                    "VECTORA_SPAWN_ELECTRON",
+                ):
+                    desktop_env.pop(key, None)
+                desktop_env.update(
+                    VECTORA_EXTERNAL_BACKEND="1",
+                    VECTORA_EXTERNAL_HTTP="1",
+                    VECTORA_PORT=str(port),
+                )
+                node = shutil.which("node")
+                if node is None:
+                    raise FileNotFoundError("Node.js necessário para iniciar o desktop")
+                children.append(
+                    subprocess.Popen(  # noqa: S603  # nosec B603
+                        [node, "electron/start-source-backend.mjs"],
+                        cwd=ROOT / "frontend",
+                        env=desktop_env,
+                    )
+                )
             print(f"Vectora ({backend}): http://127.0.0.1:{port}", flush=True)
             while all(child.poll() is None for child in children):
                 time.sleep(0.25)
@@ -107,9 +158,14 @@ def run_backend(backend: str, port: int) -> int:
         except KeyboardInterrupt:
             return 0
         finally:
-            for child in reversed(children):
-                with contextlib.suppress(ProcessLookupError):
-                    stop_process(child)
+            # A second terminal interrupt must not interrupt child cleanup.
+            previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+            try:
+                for child in reversed(children):
+                    with contextlib.suppress(ProcessLookupError):
+                        stop_process(child)
+            finally:
+                signal.signal(signal.SIGINT, previous)
 
 
 def main() -> None:
