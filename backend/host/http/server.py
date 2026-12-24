@@ -39,6 +39,7 @@ from fastapi.responses import Response as FastAPIResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from backend.auth.http.handlers.account_oauth import router as account_oauth_router
 from backend.auth.http.handlers.auth import router as auth_router
 from backend.auth.http.handlers.oauth import router as oauth_router
 from backend.auth.http.handlers.oidc import router as oidc_router
@@ -925,6 +926,7 @@ def create_app(serve_static: bool = True) -> FastAPI:
     app.include_router(memory_buckets_router)
     app.include_router(oauth_router)
     app.include_router(oidc_router)
+    app.include_router(account_oauth_router)
     app.include_router(gateway_router)
     app.include_router(webhooks_router)
     app.include_router(admin_router)

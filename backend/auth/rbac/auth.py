@@ -70,6 +70,7 @@ class User(BaseModel):
     email: str = ""
     role: Role
     name: str = ""
+    avatar_url: str = ""
     env_overrides: dict[str, str] = Field(default_factory=dict)
     created_at: str
     last_login_at: str | None = None
@@ -318,6 +319,10 @@ async def _ensure_schema(db: aiosqlite.Connection) -> None:
             "ALTER TABLE users ADD COLUMN username TEXT NOT NULL DEFAULT ''"
         )
     with contextlib.suppress(Exception):
+        await db.execute(
+            "ALTER TABLE users ADD COLUMN avatar_url TEXT NOT NULL DEFAULT ''"
+        )
+    with contextlib.suppress(Exception):
         await db.execute("ALTER TABLE invites ADD COLUMN portable_name TEXT")
     with contextlib.suppress(Exception):
         await db.execute("ALTER TABLE invites ADD COLUMN portable_username TEXT")
@@ -401,6 +406,7 @@ def _row_to_user(row: aiosqlite.Row) -> UserInDB:
         email=row["email"],
         role=row["role"],
         name=name,
+        avatar_url=_col(row, "avatar_url"),
         env_overrides=env,
         env_overrides_json=row["env_overrides_json"],
         password_hash=row["password_hash"],
@@ -480,6 +486,7 @@ async def signup(
     role: Role | None = None,
     name: str = "",
     username: str | None = None,
+    avatar_url: str = "",
 ) -> tuple[User, str, str]:
     """Cria um novo usuário.
 
@@ -529,8 +536,17 @@ async def signup(
     try:
         await db.execute(
             "INSERT INTO users (id, email, username, password_hash, role, name, "
-            "created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (user_id, email.lower().strip(), uname, ph, role, name_clean, now),
+            "avatar_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                user_id,
+                email.lower().strip(),
+                uname,
+                ph,
+                role,
+                name_clean,
+                avatar_url.strip()[:2048],
+                now,
+            ),
         )
         await db.commit()
     except Exception as exc:
@@ -547,6 +563,7 @@ async def signup(
         email=email.lower().strip(),
         role=role,
         name=name_clean,
+        avatar_url=avatar_url.strip()[:2048],
         created_at=now,
     )
     access_token = create_access_token(user)
@@ -595,6 +612,7 @@ async def signin(email: str, password: str, *, ip: str = "") -> tuple[User, str,
         email=user_in_db.email,
         role=user_in_db.role,
         name=user_in_db.name,
+        avatar_url=user_in_db.avatar_url,
         env_overrides=user_in_db.env_overrides,
         created_at=user_in_db.created_at,
         last_login_at=now,
@@ -616,7 +634,36 @@ async def verify_user_password(user_id: str, password: str) -> bool:
     return row is not None and verify_password(password, str(row["password_hash"]))
 
 
-async def provision_or_login_sso(email: str, name: str = "") -> tuple[User, str, str]:
+async def get_user_by_email(email: str) -> User | None:
+    """Retorna o usuário local pelo e-mail, ou None se não existir."""
+    db = await _get_db()
+    async with db.execute(
+        "SELECT * FROM users WHERE email = ?", (email.lower().strip(),)
+    ) as cur:
+        row = await cur.fetchone()
+    if row is None:
+        return None
+    u = _row_to_user(row)
+    return User(
+        id=u.id,
+        username=u.username,
+        email=u.email,
+        role=u.role,
+        name=u.name,
+        avatar_url=u.avatar_url,
+        env_overrides=u.env_overrides,
+        created_at=u.created_at,
+        last_login_at=u.last_login_at,
+    )
+
+
+async def provision_or_login_sso(
+    email: str,
+    name: str = "",
+    *,
+    avatar_url: str = "",
+    role: Role | None = None,
+) -> tuple[User, str, str]:
     """Autentica via SSO/OIDC (`backend.rbac.oidc`) — sem senha, o IDP já
     verificou a identidade. Usuário existente por `email` faz login direto;
     inexistente é provisionado na hora (mesma regra de `signup`: primeiro
@@ -636,15 +683,24 @@ async def provision_or_login_sso(email: str, name: str = "") -> tuple[User, str,
 
     if row is None:
         user, access_token, refresh_token = await signup(
-            email_norm, secrets.token_hex(32), name=name
+            email_norm,
+            secrets.token_hex(32),
+            role=role,
+            name=name,
+            avatar_url=avatar_url,
         )
         await _write_audit(db, user.id, "sso_provision", success=True)
         return user, access_token, refresh_token
 
     user_in_db = _row_to_user(row)
     now = datetime.now(UTC).isoformat()
+    # Perfil do provedor completa o local sem sobrescrever edição do
+    # usuário: nome só preenche vazio; avatar acompanha o provedor.
+    synced_name = user_in_db.name or " ".join(name.split())[:100]
+    synced_avatar = avatar_url.strip()[:2048] or user_in_db.avatar_url
     await db.execute(
-        "UPDATE users SET last_login_at = ? WHERE id = ?", (now, user_in_db.id)
+        "UPDATE users SET last_login_at = ?, name = ?, avatar_url = ? WHERE id = ?",
+        (now, synced_name, synced_avatar, user_in_db.id),
     )
     await db.commit()
 
@@ -653,7 +709,8 @@ async def provision_or_login_sso(email: str, name: str = "") -> tuple[User, str,
         username=user_in_db.username,
         email=user_in_db.email,
         role=user_in_db.role,
-        name=user_in_db.name,
+        name=synced_name,
+        avatar_url=synced_avatar,
         env_overrides=user_in_db.env_overrides,
         created_at=user_in_db.created_at,
         last_login_at=now,
@@ -707,6 +764,7 @@ async def refresh_tokens(refresh_token: str) -> tuple[User, str, str]:
         email=user_in_db.email,
         role=user_in_db.role,
         name=user_in_db.name,
+        avatar_url=user_in_db.avatar_url,
         env_overrides=user_in_db.env_overrides,
         created_at=user_in_db.created_at,
         last_login_at=user_in_db.last_login_at,
@@ -743,6 +801,7 @@ async def get_user_by_id(user_id: str) -> User | None:
         email=u.email,
         role=u.role,
         name=u.name,
+        avatar_url=u.avatar_url,
         env_overrides=u.env_overrides,
         created_at=u.created_at,
         last_login_at=u.last_login_at,
@@ -1008,6 +1067,7 @@ async def list_users() -> list[User]:
             email=r["email"],
             role=r["role"],
             name=_col(r, "name"),
+            avatar_url=_col(r, "avatar_url"),
             env_overrides={},
             created_at=r["created_at"],
             last_login_at=r["last_login_at"],

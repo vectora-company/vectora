@@ -140,6 +140,28 @@ export function ContaTab() {
         title={m.account_profile_title()}
         description={m.account_profile_description()}
       >
+        {/* Avatar e e-mail da conta (preenchidos no login com
+            GitHub/Google; vazios no modo local). */}
+        {(user.avatar_url || user.email) && (
+          <div className="flex items-center gap-3">
+            {user.avatar_url && (
+              <img
+                src={user.avatar_url}
+                alt=""
+                className="size-10 rounded-full border border-border object-cover"
+              />
+            )}
+            {user.email && (
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {m.account_email_label()}
+                </p>
+                <p className="truncate text-sm">{user.email}</p>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Nome */}
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">
