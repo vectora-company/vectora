@@ -8,7 +8,6 @@
   "backend/auth/rbac/auth.py::class::TokenPair",
   "backend/auth/rbac/auth.py::method::count_users",
   "backend/auth/rbac/auth.py::method::create_user",
-  "backend/auth/rbac/auth.py::method::get_user_by_email",
   "backend/auth/rbac/auth.py::method::revoke_refresh_tokens",
   "backend/auth/rbac/auth.py::method::upsert_refresh_token",
   "backend/auth/rbac/permissions.py::method::requires_interrupt",

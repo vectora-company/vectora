@@ -114,4 +114,17 @@ describe("SignInPage — botão de SSO", () => {
       expect(screen.queryByRole("link", { name: /sso/i })).toBeNull(),
     );
   });
+
+  it("botões de GitHub e Google aparecem com provedores configurados", async () => {
+    mockFetchSequence({
+      "/auth/has-users": { exists: true },
+      "/auth/oidc/status": { enabled: false },
+      "/auth/oauth/providers": { providers: ["github", "google"] },
+    });
+
+    render(<SignInPage />);
+
+    expect(await screen.findByRole("button", { name: /github/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /google/i })).toBeTruthy();
+  });
 });

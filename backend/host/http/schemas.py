@@ -924,6 +924,7 @@ class UserResponse(BaseModel):
     email: str = ""
     role: str
     name: str = ""
+    avatar_url: str = ""
     created_at: str
     last_login_at: str | None = None
     # `exp` (epoch seconds) do access token corrente, repassado pelo
@@ -941,6 +942,7 @@ class UserResponse(BaseModel):
             email=getattr(user, "email", "") or "",
             role=user.role,
             name=getattr(user, "name", "") or "",
+            avatar_url=getattr(user, "avatar_url", "") or "",
             created_at=user.created_at,
             last_login_at=getattr(user, "last_login_at", None),
             token_expires_at=token_expires_at,
