@@ -1337,7 +1337,7 @@ class TestBuildReranker:
 
     def test_voyage_with_key_returns_voyage_reranker(self) -> None:
         """Verifica o comportamento de voyage with key returns voyage reranker."""
-        from backend.llm.voyage.rerank import VectoraVoyageRerank
+        from backend.engine_binding.llm import EngineRerank
         from backend.tools.rag import _build_reranker
 
         with (
@@ -1356,9 +1356,9 @@ class TestBuildReranker:
             ms.reranker_top_k = 5
             ms.get_cohere_api_key.return_value = None  # sem secundário → voyage puro
             out = _build_reranker()
-        assert isinstance(out, VectoraVoyageRerank)
+        assert isinstance(out, EngineRerank)
         assert out.model == "rerank-2"
-        assert out.top_k == 5
+        assert out.top_n == 5
 
     def test_reranker_disabled_returns_none(self) -> None:
         # reranker_enabled=False nos settings de runtime → sem rerank (None).

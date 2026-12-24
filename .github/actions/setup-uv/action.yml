@@ -48,6 +48,16 @@ runs:
         # chave de cache e emitam o aviso "Unable to reserve cache".
         cache-suffix: ${{ github.job }}
 
+    - name: Set up Rust toolchain
+      if: ${{ inputs.sync == 'true' }}
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Set up protoc
+      if: ${{ inputs.sync == 'true' }}
+      uses: arduino/setup-protoc@v3
+      with:
+        repo-token: ${{ github.token }}
+
     - name: Sync dependencies
       if: ${{ inputs.sync == 'true' }}
       shell: bash
