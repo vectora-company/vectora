@@ -193,7 +193,7 @@
           "approvals": {
             "items": {
               "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue-Output"
+                "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
               },
               "type": "object"
             },
@@ -203,7 +203,7 @@
           "artifacts": {
             "items": {
               "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue-Output"
+                "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
               },
               "type": "object"
             },
@@ -224,7 +224,7 @@
           "commands_run": {
             "items": {
               "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue-Output"
+                "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
               },
               "type": "object"
             },
@@ -272,7 +272,7 @@
           "evidence": {
             "items": {
               "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue-Output"
+                "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
               },
               "type": "object"
             },
@@ -282,7 +282,7 @@
           "files_touched": {
             "items": {
               "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue-Output"
+                "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
               },
               "type": "object"
             },
@@ -365,7 +365,7 @@
           "tests_run": {
             "items": {
               "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue-Output"
+                "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
               },
               "type": "object"
             },
@@ -500,7 +500,7 @@
           },
           "payload": {
             "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue-Output"
+              "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
             },
             "title": "Payload",
             "type": "object"
@@ -3208,7 +3208,7 @@
             "title": "Error"
           },
           "result": {
-            "$ref": "#/components/schemas/JsonValue-Output"
+            "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
           },
           "status": {
             "title": "Status",
@@ -7394,7 +7394,7 @@
       },
       "JsonObject-Output": {
         "additionalProperties": {
-          "$ref": "#/components/schemas/JsonValue-Output"
+          "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
         },
         "type": "object"
       },
@@ -7431,25 +7431,6 @@
           {
             "additionalProperties": {
               "$ref": "#/components/schemas/JsonValue-Input"
-            },
-            "type": "object"
-          }
-        ]
-      },
-      "JsonValue-Output": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/JsonScalar"
-          },
-          {
-            "items": {
-              "$ref": "#/components/schemas/JsonValue-Output"
-            },
-            "type": "array"
-          },
-          {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue-Output"
             },
             "type": "object"
           }
@@ -14405,6 +14386,60 @@
         "title": "TranscriptionSettingsBody",
         "type": "object"
       },
+      "TransferRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "default": "",
+            "maxLength": 44739250,
+            "title": "File",
+            "type": "string"
+          },
+          "owners": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Owners",
+            "type": "object"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "roles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "object"
+          },
+          "selected": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10000,
+            "title": "Selected",
+            "type": "array"
+          },
+          "workspaces": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Workspaces",
+            "type": "object"
+          }
+        },
+        "title": "TransferRequest",
+        "type": "object"
+      },
       "TransferSessionOut": {
         "properties": {
           "cwd": {
@@ -15945,6 +15980,29 @@
         "title": "WorkspaceInfo",
         "type": "object"
       },
+      "WorkspacePreparation": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Owner",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner",
+          "name"
+        ],
+        "title": "WorkspacePreparation",
+        "type": "object"
+      },
       "WorktreeInfo": {
         "properties": {
           "branch": {
@@ -16406,7 +16464,27 @@
         ],
         "title": "InstallRequest",
         "type": "object"
-      }
+      },
+      "backend__vtypes__contracts__JsonValue-Output": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/JsonScalar"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
+            },
+            "type": "array"
+          },
+          {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "pydantic__types__JsonValue": {}
     }
   },
   "info": {
@@ -17579,7 +17657,7 @@
                   "additionalProperties": {
                     "anyOf": [
                       {
-                        "$ref": "#/components/schemas/JsonValue-Output"
+                        "$ref": "#/components/schemas/backend__vtypes__contracts__JsonValue-Output"
                       },
                       {
                         "additionalProperties": {
@@ -28621,6 +28699,261 @@
         "summary": "Update Prefs",
         "tags": [
           "flags"
+        ]
+      }
+    },
+    "/settings/transfer/destinations": {
+      "get": {
+        "description": "Lista destinos permitidos sem expor caminhos ou e-mails.",
+        "operationId": "transfer_destinations_settings_transfer_destinations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/pydantic__types__JsonValue"
+                  },
+                  "title": "Response Transfer Destinations Settings Transfer Destinations Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Transfer Destinations",
+        "tags": [
+          "transfer"
+        ]
+      }
+    },
+    "/settings/transfer/workspaces": {
+      "post": {
+        "description": "Cria um destino vazio e não confiável após ação explícita do administrador.",
+        "operationId": "prepare_workspace_settings_transfer_workspaces_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspacePreparation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Prepare Workspace Settings Transfer Workspaces Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Prepare Workspace",
+        "tags": [
+          "transfer"
+        ]
+      }
+    },
+    "/settings/transfer/{kind}/apply": {
+      "post": {
+        "operationId": "apply_transfer_settings_transfer__kind__apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "config",
+                "users",
+                "data"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/pydantic__types__JsonValue"
+                  },
+                  "title": "Response Apply Transfer Settings Transfer  Kind  Apply Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Transfer",
+        "tags": [
+          "transfer"
+        ]
+      }
+    },
+    "/settings/transfer/{kind}/export": {
+      "post": {
+        "operationId": "export_transfer_settings_transfer__kind__export_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "config",
+                "users",
+                "data"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Export Transfer Settings Transfer  Kind  Export Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Transfer",
+        "tags": [
+          "transfer"
+        ]
+      }
+    },
+    "/settings/transfer/{kind}/inspect": {
+      "post": {
+        "operationId": "inspect_transfer_settings_transfer__kind__inspect_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "config",
+                "users",
+                "data"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/pydantic__types__JsonValue"
+                  },
+                  "title": "Response Inspect Transfer Settings Transfer  Kind  Inspect Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Transfer",
+        "tags": [
+          "transfer"
         ]
       }
     },

@@ -84,6 +84,7 @@ impl Host {
                 post(project_context),
             )
             .route("/protocol/engine/chat/stream", post(engine_chat_stream))
+            .route("/settings/transfer/{kind}/{operation}", post(transfer))
             .fallback(any(forward))
             .with_state(self)
     }
@@ -385,6 +386,96 @@ fn strip_hop_headers(headers: &mut HeaderMap, upgrading: bool) {
             continue;
         }
         headers.remove(name);
+    }
+}
+
+/// Validates portable files natively before delegating authorized storage operations.
+async fn transfer(State(host): State<Host>, request: Request) -> Response {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    use vectora_transfer::Kind;
+
+    let path = request.uri().path().to_owned();
+    let parts: Vec<_> = path.split('/').collect();
+    if parts.len() != 5 {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let kind = match parts[3] {
+        "config" => Kind::Config,
+        "users" => Kind::Users,
+        "data" => Kind::Data,
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    let operation = match parts[4] {
+        "export" => "export",
+        "inspect" | "apply" => "import",
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    let capability = format!("transfer.{}.{}", parts[3], operation);
+    if let Err(response) = authenticate(&host, request.headers(), &capability).await {
+        return response;
+    }
+    let (head, body) = request.into_parts();
+    let bytes = match axum::body::to_bytes(body, 45 * 1024 * 1024).await {
+        Ok(bytes) => bytes,
+        Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+    };
+    let input: serde_json::Value = match serde_json::from_slice(&bytes) {
+        Ok(value) => value,
+        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    let password = input["password"].as_str();
+    if parts[4] != "export" {
+        let file = match input["file"].as_str().and_then(|s| STANDARD.decode(s).ok()) {
+            Some(file) => file,
+            None => return StatusCode::UNPROCESSABLE_ENTITY.into_response(),
+        };
+        let password = password.map(str::to_owned);
+        if tokio::task::spawn_blocking(move || {
+            vectora_transfer::inspect(&file, kind, password.as_deref())
+        })
+        .await
+        .map(|result| result.is_err())
+        .unwrap_or(true)
+        {
+            return StatusCode::UNPROCESSABLE_ENTITY.into_response();
+        }
+        return forward(State(host), Request::from_parts(head, Body::from(bytes))).await;
+    }
+    let password = password.map(str::to_owned);
+    let response = forward(State(host), Request::from_parts(head, Body::from(bytes))).await;
+    if !response.status().is_success() {
+        return response;
+    }
+    let bytes = match axum::body::to_bytes(response.into_body(), 45 * 1024 * 1024).await {
+        Ok(bytes) => bytes,
+        Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
+    };
+    let result: serde_json::Value = match serde_json::from_slice(&bytes) {
+        Ok(value) => value,
+        Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
+    };
+    let file = match result["file"]
+        .as_str()
+        .and_then(|s| STANDARD.decode(s).ok())
+    {
+        Some(file) => file,
+        None => return StatusCode::BAD_GATEWAY.into_response(),
+    };
+    let encoded = tokio::task::spawn_blocking(move || {
+        let payload = vectora_transfer::inspect(&file, kind, password.as_deref())?;
+        vectora_transfer::export(
+            kind,
+            &payload,
+            password.as_deref(),
+            env!("VECTORA_PRODUCT_VERSION"),
+        )
+    })
+    .await;
+    match encoded {
+        Ok(Ok(bytes)) => {
+            axum::Json(serde_json::json!({"file": STANDARD.encode(bytes)})).into_response()
+        }
+        _ => StatusCode::BAD_GATEWAY.into_response(),
     }
 }
 

@@ -1,0 +1,86 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "theme": {
+      "anyOf": [
+        {
+          "enum": [
+            "system",
+            "dark",
+            "light"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Theme"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "enum": [
+            "pt",
+            "en",
+            "es"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Language"
+    },
+    "timezone": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_]+(?:/[A-Za-z0-9_+-]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timezone"
+    },
+    "selectedModel": {
+      "anyOf": [
+        {
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_. -]*(?:/[A-Za-z0-9_][A-Za-z0-9_. -]*)?(?::[A-Za-z0-9_][A-Za-z0-9_.-]*)?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Selectedmodel"
+    },
+    "sidebarPosition": {
+      "anyOf": [
+        {
+          "enum": [
+            "left",
+            "right"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sidebarposition"
+    }
+  },
+  "title": "PortableConfig",
+  "type": "object"
+}

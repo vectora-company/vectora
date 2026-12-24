@@ -34,6 +34,7 @@ export type SettingsCategoryId =
   | "sandbox"
   | "chat_transfer"
   | "workbenches"
+  | "admin_data_transfer"
   | "admin_users"
   | "admin_tools"
   | "admin_saferoots"

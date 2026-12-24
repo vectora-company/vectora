@@ -121,6 +121,8 @@ export function PreAuthWizard({
     startAtContinuation ? "continuation" : "identity",
   );
   const [continuationIndex, setContinuationIndex] = useState(0);
+  const [canImportConfig, setCanImportConfig] = useState(false);
+  const [checkingTransfer, setCheckingTransfer] = useState(false);
   const [continuationValid, setContinuationValid] = useState(true);
   const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>(
     null,
@@ -277,7 +279,44 @@ export function PreAuthWizard({
     }
   }
 
-  function handleContinuationNext() {
+  async function handleContinuationNext() {
+    if (continuationIndex === 0) {
+      setCheckingTransfer(true);
+      let available = false;
+      try {
+        const response = await fetch("/protocol/capabilities", {
+          credentials: "include",
+        });
+        if (response.ok) {
+          const data = (await response.json()) as {
+            capabilities: {
+              id: string;
+              implemented: boolean;
+              installed: boolean | null;
+              configured: boolean | null;
+              authorized: boolean | null;
+            }[];
+          };
+          available =
+            Array.isArray(data.capabilities) &&
+            data.capabilities.some(
+              (cap) =>
+                cap.id === "transfer.config.import" &&
+                cap.implemented &&
+                cap.installed === true &&
+                cap.configured === true &&
+                cap.authorized === true,
+            );
+        }
+      } catch {
+        available = false;
+      } finally {
+        setCheckingTransfer(false);
+      }
+      setCanImportConfig(available);
+      setContinuationIndex(available ? 1 : 2);
+      return;
+    }
     if (continuationIndex < ONBOARDING_CONTINUATION_STEPS.length - 1) {
       setContinuationIndex((i) => i + 1);
       return;
@@ -287,13 +326,21 @@ export function PreAuthWizard({
   }
 
   function handleContinuationBack() {
-    setContinuationIndex((i) => Math.max(0, i - 1));
+    setContinuationIndex((i) =>
+      i === 2 && !canImportConfig ? 0 : Math.max(0, i - 1),
+    );
   }
 
   const ContinuationStep = ONBOARDING_CONTINUATION_STEPS[continuationIndex]!;
-  const continuationTotal = ONBOARDING_CONTINUATION_STEPS.length;
+  const continuationTotal =
+    ONBOARDING_CONTINUATION_STEPS.length - (canImportConfig ? 0 : 1);
+  const displayedIndex =
+    continuationIndex > 1 && !canImportConfig
+      ? continuationIndex - 1
+      : continuationIndex;
   const isFirstContinuationStep = continuationIndex === 0;
-  const isLastContinuationStep = continuationIndex === continuationTotal - 1;
+  const isLastContinuationStep =
+    continuationIndex === ONBOARDING_CONTINUATION_STEPS.length - 1;
 
   if (step === "continuation") {
     return (
@@ -326,7 +373,7 @@ export function PreAuthWizard({
             />
           </div>
 
-          <StepIndicator step={continuationIndex} total={continuationTotal} />
+          <StepIndicator step={displayedIndex} total={continuationTotal} />
 
           <div className="flex items-center justify-between gap-2">
             <button
@@ -341,8 +388,8 @@ export function PreAuthWizard({
             </button>
             <button
               type="button"
-              onClick={handleContinuationNext}
-              disabled={!continuationValid}
+              onClick={() => void handleContinuationNext()}
+              disabled={!continuationValid || checkingTransfer}
               className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-colors"
             >
               {isLastContinuationStep
