@@ -9,7 +9,12 @@ router = APIRouter(prefix="/protocol", tags=["protocol"])
 
 # These operations are exposed by the Python application. Runtime configuration
 # and per-request authorization are resolved by the owning services.
-PYTHON_CAPABILITIES = ("chat.stream", "chat.cancel", "threads.create", "workspaces")
+PYTHON_CAPABILITIES = (
+    "chat.stream",
+    "chat.cancel",
+    "threads.create",
+    "workspaces",
+)
 
 
 # Native host operations share the product's role policy even when the Python

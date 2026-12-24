@@ -11,7 +11,7 @@ Configuração (operacional, para VPS via SSH):
   vectora config docker [up|down|status]
   vectora config qdrant <url> [--api-key KEY]
   vectora config redis <url>
-  vectora storage <ação>         migrations, diagnóstico, backup/restore
+  vectora storage <ação>         migrations, diagnóstico
   vectora auth <ação>            signup | login | logout | whoami | refresh
   vectora sessions               lista as sessões salvas
   vectora mcp list               lista MCPs instalados
@@ -628,7 +628,7 @@ def _build_parser() -> argparse.ArgumentParser:
     # ── storage ───────────────────────────────────────────────────────────────
     storage_p = sub.add_parser(
         "storage",
-        help="Storage: migrations, diagnóstico, backup/restore, wizard BaaS",
+        help="Storage: migrations, diagnóstico, wizard BaaS",
         description=(
             "Comandos de storage:\n"
             "  info               status de saúde de todos os backends\n"
@@ -637,7 +637,6 @@ def _build_parser() -> argparse.ArgumentParser:
             "  wizard             configura o backend interativamente (BaaS)\n"
             "  migrate status|history|plan|upgrade\n"
             "  migrate-embedding-queue --offline\n"
-            "  backup / restore <arquivo>"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -652,8 +651,6 @@ def _build_parser() -> argparse.ArgumentParser:
             "wizard",
             "migrate",
             "migrate-embedding-queue",
-            "backup",
-            "restore",
         ],
         default="info",
         help="Ação de storage (default: info)",
@@ -662,16 +659,13 @@ def _build_parser() -> argparse.ArgumentParser:
         "subaction",
         nargs="?",
         default=None,
-        help="Sub-ação: status/history/plan/upgrade (migrate), DSN (test), arquivo (restore)",
+        help="Sub-ação: status/history/plan/upgrade (migrate), DSN (test)",
     )
     storage_p.add_argument(
         "version", nargs="?", default=None, help="Parâmetro extra (migrações de dados)"
     )
     storage_p.add_argument(
         "--db", metavar="PATH", default=None, help="Caminho do SQLite (settings.db_dsn)"
-    )
-    storage_p.add_argument(
-        "--output", metavar="FILE", default=None, help="Arquivo de saída do backup"
     )
     storage_p.add_argument(
         "--offline",

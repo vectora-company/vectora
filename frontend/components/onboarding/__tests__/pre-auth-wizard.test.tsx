@@ -130,3 +130,31 @@ describe("PreAuthWizard — username: autocomplete a partir do nome + obrigatór
     expect(screen.getByLabelText("Username")).toBeInTheDocument();
   });
 });
+
+describe("PreAuthWizard — continuação da configuração", () => {
+  it("continua do modo local para o token e o armazenamento", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string) => ({
+        ok: input === "/auth/setup-local",
+        json: async () => ({ ok: true }),
+      })),
+    );
+    renderWithQuery(<PreAuthWizard />);
+    fireEvent.change(screen.getByLabelText("Your name"), {
+      target: { value: "Bruno" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: /On my computer/ }));
+    expect(await screen.findByText("License token")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("Storage mode")).toBeInTheDocument();
+  });
+
+  it("continua o cadastro VPS diretamente pelas etapas comuns", async () => {
+    renderWithQuery(<PreAuthWizard startAtContinuation />);
+    expect(await screen.findByText("License token")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("Storage mode")).toBeInTheDocument();
+  });
+});

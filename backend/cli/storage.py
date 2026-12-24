@@ -1,4 +1,4 @@
-"""``vectora storage`` — migrations, diagnóstico, backup/restore e wizard BaaS."""
+"""``vectora storage`` — migrations, diagnóstico e wizard BaaS."""
 
 from __future__ import annotations
 
@@ -52,17 +52,6 @@ async def _run_storage_async(args: argparse.Namespace) -> None:
             await _storage_test(console, dsn)
         elif action == "wizard":
             await _storage_wizard(console)
-        elif action == "backup":
-            output = getattr(args, "output", None)
-            await _storage_backup(console, db_path, output)
-        elif action == "restore":
-            archive = subaction or ""
-            if not archive:
-                console.print(
-                    "[red]❌ Informe o arquivo: vectora storage restore <arquivo>[/red]"
-                )
-                sys.exit(1)
-            await _storage_restore(console, archive, db_path)
         elif action == "migrate":
             await _storage_migrate(console, db_path, subaction or "status", version)
         elif action == "migrate-embedding-queue":
@@ -274,53 +263,6 @@ def _save_qdrant_to_settings(url: str, api_key: str) -> None:
         _s.storage_mode = "complete"  # type: ignore[assignment]
     except Exception:
         pass
-
-
-async def _storage_backup(console: Console, db_path: str, output: str | None) -> None:
-    """``vectora storage backup`` — preserva o formato legado por padrão.
-
-    O formato manifestado é opt-in com extensão ``.vbackup.zip``; o restore
-    aceita ambos os formatos para não quebrar instalações existentes.
-    """
-    import gzip
-    import shutil
-    from datetime import UTC, datetime
-    from pathlib import Path as _Path
-
-    src = _Path(db_path)
-    if not src.is_file():
-        console.print(f"[red]Banco não encontrado: {db_path}[/red]")
-        sys.exit(1)
-
-    if not output:
-        ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
-        output = str(src.with_suffix(f".backup.{ts}.db.gz"))
-    if output.endswith(".db.gz"):
-        with src.open("rb") as source, gzip.open(output, "wb") as destination:
-            shutil.copyfileobj(source, destination)
-        size_mb = _Path(output).stat().st_size / 1024 / 1024
-    else:
-        from backend.storage.backup_manifest import create_backup
-
-        preview = create_backup(src, output)
-        size_mb = preview.size_bytes / 1024 / 1024
-    console.print(f"[green]✓ Backup criado:[/green] {output} ({size_mb:.2f} MiB)")
-
-
-async def _storage_restore(console: Console, archive: str, db_path: str) -> None:
-    """``vectora storage restore <arquivo>`` — restaura backup manifestado."""
-    from pathlib import Path as _Path
-
-    arc = _Path(archive)
-    if not arc.is_file():
-        console.print(f"[red]Arquivo não encontrado: {archive}[/red]")
-        sys.exit(1)
-
-    from backend.storage.backup_manifest import restore_backup
-
-    restore_backup(arc, _Path(db_path))
-
-    console.print(f"[green]✓ Restaurado:[/green] {db_path}")
 
 
 async def _storage_migrate(

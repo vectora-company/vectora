@@ -27,6 +27,8 @@ As correções incluídas nesta versão são listadas abaixo.
 
 ### Correções
 
+- Remove o sistema legado de backup, restauração e importação automática no onboarding.
+
 - Corrige validação de destino e credenciais do streaming nativo, limites de streams e autenticação dos endpoints do host Rust (#176).
 - Reforça a ponte local, o estado OAuth, a validação de terminal e a conformidade dos cenários de backend (#177).
 - Preserva capacidades com configuração desconhecida na descoberta do protocolo.
@@ -379,7 +381,6 @@ Os recursos incluídos nesta versão são listados abaixo.
 - feat: add owned multimodal asset metadata (#173)
 - feat: add durable media quota reservations (#172)
 - feat: sincronizar issues da company com o github (#185)
-- feat: adicionar backup local manifestado (#165)
 - feat: compact long conversation context (#170)
 - feat: compartilhar sessões com links sanitizados (#163)
 - feat: navigate conversation branches (#175)
@@ -393,7 +394,6 @@ Os recursos incluídos nesta versão são listados abaixo.
 - feat: resolve skills with reproducible lockfiles (#174)
 - feat: add isolated Browser Workbench profiles (#178)
 - feat: prepare company frontend for RTL layouts (#181)
-- feat: criar backups rotativos antes de updates Electron (#167)
 - feat: resume threads across devices (#157)
 - feat: control interactive terminal sessions from the agent (#155)
 - feat: implementar decisões HITL estruturadas (#162)
@@ -788,7 +788,6 @@ O CLI oferece operações de diagnóstico, configuração e manutenção sem dep
 - Diagnostica sidecars NATS, disponibilidade de sandbox e condições do ambiente por plataforma.
 - Exibe saúde dos backends, testa DSNs, inicializa e encerra stacks locais de Postgres, Redis e Qdrant.
 - Oferece wizard para configurar serviços BaaS, executar migrations e consultar o estado do schema.
-- Cria e restaura backups manifestados e mantém compatibilidade com formatos legados.
 - Lista e invoca ferramentas de mídia com contexto confiável e oferece comandos para chaves, configuração, tarefas e marketplace.
 - Oferece wizard de providers que testa a conexão antes de salvar chaves, modelo e provedor ativo, com suporte a Gemini, Cohere, OpenAI, Anthropic e Ollama e fallback opcional de Cohere/Tavily.
 - Expõe migrações de schema com status, histórico, plano, checksum e upgrade, além de migrações de dados de SQLite para Postgres, LanceDB para Qdrant ou pgvector e memória para o store nativo.
@@ -896,19 +895,16 @@ A conta e o aplicativo possuem controles de assinatura, privacidade e entrega de
 - Distribui atualizações desktop por canal, sistema operacional e arquitetura exatos, com downloads iniciais sem login, rollout gradual, fallback para versão estável e quarentena automática após falhas repetidas.
 - Mantém manifestos e instaladores versionados em armazenamento de objetos e expõe a versão estável do canal para o site e para o atualizador nativo.
 
-### Backup, compartilhamento e continuidade
+### Compartilhamento e continuidade
 
 Sessões e resultados podem ser preservados, recuperados ou compartilhados com controles explícitos.
 
-- Cria backups manifestados de banco, workspaces, threads e memórias e restaura componentes selecionados em janela de manutenção.
 - Lista, pagina, fixa, renomeia, exclui e reabre threads com tombstones e validação de propriedade.
 - Cria links públicos de leitura para threads com expiração, revogação, auditoria e sanitização de segredos.
 - Gera tokens aleatórios de compartilhamento com prazo limitado, redige credenciais do título e do histórico, registra auditoria obrigatória e desfaz a operação se a trilha não puder ser persistida.
 - Armazena artifacts tipados de planos, documentos, guias e mídia por sessão, lista previews limitados, exige autenticação do proprietário e bloqueia traversal em sessões, slugs e nomes de arquivos.
 - Persiste feedback permitido em formato estruturado e aplica rate limit ao endpoint de envio.
-- Permite inspecionar um backup durante o onboarding e restaurar seletivamente workspaces, threads e memórias antes de entrar no aplicativo.
 - Cria links públicos somente para leitura de threads com token aleatório, prazo configurável, sanitização de valores que parecem secrets, auditoria e revogação pelo proprietário.
-- Protege a restauração local por token efêmero do bridge desktop, confirmação explícita, lock de operação e janela de manutenção antes de alterar banco ou snapshots.
 - Serve artifacts Markdown e mídia gerada com autenticação de proprietário, nomes de caminho sanitizados, previews limitados e bloqueio de traversal.
 
 ### Tools, integrações e automações
@@ -975,7 +971,6 @@ As ferramentas de interação permitem verificar páginas, operar ambientes loca
 - Mantém a ponte IPC tipada entre renderer e processo principal, aceita backend externo em desenvolvimento e trata respostas JSON e falhas de transporte sem travar a interface.
 - Gerencia WebContentsView independentes para abas reais do browser, com perfis persistentes, histórico, navegação, eventos de título/favicon/carregamento e bloqueio de esquemas e pop-ups inseguros.
 - Pesquisa temas de cor no marketplace do VS Code, filtra extensões de ícones, baixa apenas pacotes permitidos e extrai temas de arquivos VSIX sem instalar conteúdo arbitrário.
-- Cria snapshots rotativos do estado do usuário antes de atualizações, valida manifestos e hashes, ignora dados voláteis, limita tamanho dos arquivos e restaura de forma transacional com rollback.
 
 ### Mídia, assets e arquivos gerados
 
@@ -1064,6 +1059,4 @@ A inicialização orienta a configuração local ou remota e preserva o ambiente
 - Resolve o binário do backend e do NATS por plataforma ou override de desenvolvimento, reserva uma porta livre, aceita backend externo e extrai o pipe IPC mesmo quando o handshake chega fragmentado.
 - Aguarda o backend com health-check e backoff exponencial, falha imediatamente quando o processo encerra no boot e inclui os logs recentes no diagnóstico de inicialização.
 - Consulta, baixa e instala atualizações com progresso visível, checagem manual ou periódica e respeito à preferência de atualização automática.
-- Cria backups rotativos do diretório de dados antes da atualização, verifica manifestos e hashes e restaura automaticamente após falhas de inicialização.
-- Mantém até cinco snapshots rotativos com manifestos SHA-256, exclui caches, tokens e segredos, rejeita symlinks e arquivos acima do limite e restaura com validação de caminho, lock e rollback transacional.
 - Mantém perfis de navegador Chromium isolados, com armazenamento persistente por perfil, limpeza de dados e validação de esquemas e destinos navegáveis.

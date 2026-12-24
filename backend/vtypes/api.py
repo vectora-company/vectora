@@ -6,7 +6,6 @@ from typing import NotRequired, TypedDict
 
 from backend.vtypes.contracts import JsonObject
 from backend.vtypes.services import ModelEntry
-from backend.vtypes.storage import BackupCategoryResult
 
 
 class SystemInfo(TypedDict):
@@ -25,18 +24,6 @@ class BrowserTabState(TypedDict):
     loading: bool
     can_go_back: bool
     can_go_forward: bool
-
-
-class BackupPreviewPayload(TypedDict):
-    """Prévia de um arquivo de backup antes da importação."""
-
-    version: int
-    app_version: str
-    size_bytes: int
-    categories: dict[str, int]
-    compatible: bool
-    storage_mode: str
-    results: dict[str, BackupCategoryResult]
 
 
 class Integration(TypedDict):

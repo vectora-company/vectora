@@ -269,7 +269,7 @@ ignore = [
     "PTH123",  # os.path vs pathlib
     "PLW0602", # global sem assign — padrão de singletons
     "PLW1510", # subprocess sem check= — código portado
-    "DTZ011",  # date.today() sem tz — backup timestamp
+    "DTZ011",
     "B904",    # raise from — código portado
     "B007",    # loop var não usado — idiomático
     "B005",    # .strip() com multi-char — intencional

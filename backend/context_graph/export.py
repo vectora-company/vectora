@@ -8,10 +8,8 @@ import logging
 import math
 import os
 import re
-import shutil
 from collections import Counter
 from collections.abc import Callable
-from datetime import date
 from pathlib import Path
 
 from backend.vtypes.contracts import (
@@ -29,88 +27,8 @@ from .analyze import _node_community_map
 from .build import edge_data
 from .security import sanitize_label
 
+
 # Artifacts worth preserving across rebuilds (non-regenerable without LLM or curation).
-_BACKUP_ARTIFACTS = [
-    "graph.json",
-    "GRAPH_REPORT.md",
-    ".vectora_labels.json",
-    ".vectora_analysis.json",
-    "manifest.json",
-    ".vectora_semantic_marker",
-    "cost.json",
-]
-
-
-def backup_if_protected(out_dir: Path) -> Path | None:
-    """Snapshot graph artifacts to a dated subfolder before an overwrite.
-
-    Triggers when graph.json exists AND either:
-    - .vectora_semantic_marker is present (graph cost real LLM tokens), or
-    - .vectora_labels.json contains at least one non-default community label
-      (graph has been curated by a human or skill).
-
-    Returns the backup folder path, or None if no backup was taken.
-    Never raises — backup failure prints a warning but never blocks the write.
-    Set GRAPH_NO_BACKUP=1 to disable.
-    """
-    if os.environ.get("GRAPH_NO_BACKUP"):
-        return None
-    out = Path(out_dir)
-    if not (out / "graph.json").exists():
-        return None
-
-    is_semantic = (out / ".vectora_semantic_marker").exists()
-    is_curated = False
-    labels_file = out / ".vectora_labels.json"
-    if labels_file.exists():
-        try:
-            labels = json.loads(labels_file.read_text(encoding="utf-8"))
-            is_curated = any(v != f"Community {k}" for k, v in labels.items())
-        except Exception:
-            pass
-
-    if not is_semantic and not is_curated:
-        return None
-
-    reason = "+".join(
-        filter(
-            None, ["semantic" if is_semantic else "", "curated" if is_curated else ""]
-        )
-    )
-    today = date.today().isoformat()
-    backup_dir = out / today
-    graph_src = out / "graph.json"
-
-    # Skip re-copying if today's backup already has identical graph.json content.
-    # If content differs (graph changed since the last backup today), overwrite
-    # the backup in place — one folder per day, always the latest pre-overwrite state.
-    if backup_dir.exists() and (backup_dir / "graph.json").exists():
-        src_hash = hashlib.sha256(graph_src.read_bytes()).hexdigest()
-        bak_hash = hashlib.sha256((backup_dir / "graph.json").read_bytes()).hexdigest()
-        if src_hash == bak_hash:
-            return backup_dir  # identical content, nothing to do
-
-    try:
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        copied = 0
-        for name in _BACKUP_ARTIFACTS:
-            src = out / name
-            if src.exists():
-                try:
-                    shutil.copy2(src, backup_dir / name)
-                    copied += 1
-                except Exception:
-                    pass
-        if copied:
-            logger.debug(
-                "backed up %s graph (%d files) -> %s/", reason, copied, backup_dir.name
-            )
-        return backup_dir
-    except Exception as exc:
-        logger.warning("backup failed (%s) - continuing with overwrite", exc)
-        return None
-
-
 def _obsidian_tag(name: str) -> str:
     """Sanitize a community name for use as an Obsidian tag.
 
@@ -189,7 +107,6 @@ def _viz_node_limit() -> int:
     Falls back to MAX_NODES_FOR_VIZ when the env var is unset, empty, or non-integer.
     Set to 0 to disable HTML viz unconditionally (useful for CI runners).
     """
-    import os
 
     raw = os.environ.get("GRAPH_VIZ_NODE_LIMIT")
     if raw is None or not raw.strip():
