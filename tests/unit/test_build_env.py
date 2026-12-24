@@ -399,6 +399,29 @@ class TestContratoDoSConstruct:
         assert not (REPO / "native").exists()
         assert "native/" not in text
 
+    def test_web_inicia_backend_para_navegador_e_compila_rust(self) -> None:
+        text = self._text()
+        assert '_cmd("web", _action_web_backend, deps=[_build_chat])' in text
+        action = re.search(
+            r"def _action_web_backend\(.*?\n\n\ndef _action_dev_backend",
+            text,
+            re.DOTALL,
+        )
+        assert action is not None
+        assert '"--web"' in action.group(0)
+        assert "_action_build_rust(target, source, env)" in action.group(0)
+        assert "run_backend(args.backend, args.port, web_mode=args.web)" in (
+            REPO / "utils" / "dev_backend.py"
+        ).read_text(encoding="utf-8")
+        assert "scons web backend=rust" in text
+        utility = (REPO / "utils" / "dev_backend.py").read_text(encoding="utf-8")
+        assert 'environment.pop("VECTORA_HEADLESS", None)' in utility
+        assert 'environment["VECTORA_SPAWN_ELECTRON"] = "1"' in utility
+        assert 'VECTORA_EXTERNAL_BACKEND="1"' in utility
+        assert "not web_mode" in utility
+        assert 'VECTORA_EXTERNAL_BACKEND="1"' in utility
+        assert 'VECTORA_EXTERNAL_HTTP="1"' in utility
+
     def test_release_garante_o_helper_antes_do_build_hibrido(self) -> None:
         text = self._text()
         assert '_fetch_speech  = _node("build-macos-speech"' in text
