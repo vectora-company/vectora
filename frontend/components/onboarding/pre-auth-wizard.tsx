@@ -35,6 +35,8 @@ import {
   Laptop,
 } from "lucide-react";
 import { m } from "@/lib/paraglide/messages";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
+import { useAuthStore } from "@/lib/stores/auth-store";
 import {
   ServicesOffNotice,
   useServicesDisabled,
@@ -104,6 +106,7 @@ export function PreAuthWizard({
   startAtContinuation = false,
 }: PreAuthWizardProps) {
   const navigate = useNavigate();
+  const setUser = useAuthStore((s) => s.setUser);
   const language = useSettingsStore((s) => s.language);
   const setLanguage = useSettingsStore((s) => s.setLanguage);
   const theme = useSettingsStore((s) => s.theme);
@@ -427,6 +430,13 @@ export function PreAuthWizard({
             <p className="text-sm text-muted-foreground text-center">
               {m.onboarding_pre_identity_title()}
             </p>
+            <OAuthButtons
+              onSuccess={(user) => {
+                setUser(user);
+                setStep("continuation");
+                setContinuationIndex(0);
+              }}
+            />
             <div className="space-y-1">
               <label
                 className="text-sm font-medium text-foreground"

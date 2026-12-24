@@ -4,13 +4,15 @@ export type Role = "root" | "admin" | "member" | "viewer";
 
 export interface AuthUser {
   id: string;
-  /** Identidade do app (ex.: "bruno"; colisão vira "bruno#1234"). */
+  /** Identidade do app; colisão de username ganha sufixo numérico. */
   username?: string;
   /** Opcional — o app local não usa email (pertence ao company/services). */
   email?: string;
   role: Role;
   /** Nome de exibição do usuário (UTF-8 livre, espaços permitidos). */
   name?: string;
+  /** Avatar do provedor (GitHub/Google), quando a conta veio de OAuth. */
+  avatar_url?: string;
   created_at: string;
   last_login_at?: string | null;
   /**
