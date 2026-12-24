@@ -208,7 +208,11 @@ async def get_vector_store(
 
 
 def _engine_embeddings(
-    provider: str, model: str, *, base_url: str | None = None, api_key: str | None = None
+    provider: str,
+    model: str,
+    *,
+    base_url: str | None = None,
+    api_key: str | None = None,
 ) -> _ConfiguredEmbeddings:
     """Embeddings executados pela Engine; Google segue lacuna declarada."""
     from backend.engine_binding.core import provider_settings

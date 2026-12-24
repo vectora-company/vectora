@@ -127,9 +127,9 @@ def load_chat_client(model_id: str) -> ChatClient:
     pela Engine. Seleção de modelo, credenciais, sidecar gerenciado e a
     troca explícita de visão continuam no host.
     """
+    from backend.core.config.env import get_env
     from backend.engine_binding.core import provider_settings
     from backend.engine_binding.llm import NATIVE_CHAT_PROTOCOLS, EngineChatClient
-    from backend.core.config.env import get_env
     from backend.settings import settings
 
     provider, _sep, model_name = model_id.partition(":")
