@@ -33,7 +33,9 @@ def _redis_active() -> bool:
     from backend.settings import settings
 
     url = (settings.redis_url or "").strip()
-    if settings.storage_mode != "complete" or not url:
+    from backend.services.license import get_effective_storage_mode
+
+    if get_effective_storage_mode() != "complete" or not url:
         return False
     from backend.persistence.kv import redis_reachable
 

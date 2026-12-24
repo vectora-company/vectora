@@ -21,13 +21,19 @@ from backend.workspace.runtime_settings import RuntimeSettings
 @pytest.fixture
 async def admin_client(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> AsyncIterator[AsyncClient]:
     """httpx.AsyncClient apontando para a app FastAPI em memória."""
     from httpx import ASGITransport
 
     import backend.api.handlers.admin as admin_handlers
     from backend.api.server import create_app
+    from backend.workspace import runtime_settings as runtime_module
 
+    monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "false")
+    monkeypatch.setattr(
+        runtime_module, "runtime_settings", RuntimeSettings(tmp_path / "checkpoints.db")
+    )
     monkeypatch.setattr(admin_handlers, "require_admin", lambda _user: None)
 
     app = create_app()
