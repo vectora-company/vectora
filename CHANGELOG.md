@@ -5,14 +5,6 @@
 - Corrige validação de destino e credenciais do streaming nativo, limites de streams e autenticação dos endpoints do host Rust (#176).
 - Reforça a ponte local, o estado OAuth, a validação de terminal e a conformidade dos cenários de backend (#177).
 - Preserva capacidades com configuração desconhecida na descoberta do protocolo.
-
-## Não publicado
-
-### Correções
-
-- Corrige validação de destino e credenciais do streaming nativo, limites de streams e autenticação dos endpoints do host Rust (#176).
-- Reforça a ponte local, o estado OAuth, a validação de terminal e a conformidade dos cenários de backend (#177).
-- Preserva capacidades com configuração desconhecida na descoberta do protocolo.
 - Integra o backend Rust ao fluxo SCons com a Engine do checkout irmão, abre o desktop com esse backend e disponibiliza o logo antes da autenticação.
 
 ## [0.1.28] (2026-12-15)
