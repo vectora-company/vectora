@@ -1,3 +1,28 @@
+## [0.1.29] (2026-12-24)
+
+Esta seção reúne as alterações publicadas nesta versão.
+
+### Features
+
+Os recursos incluídos nesta versão são listados abaixo.
+
+- feat: conecta streaming de providers à Engine (#176)
+- feat: conecta projeção de contexto da Engine ao host Rust (#175)
+- feat: compartilha cursores e erros do protocolo (#174)
+- feat: adiciona host Rust com ponte Python (#173)
+- feat: define o protocolo versionado de capacidades (#172)
+- feat: adiciona teste de conexão do Laya (#169)
+
+### Bug Fixes
+
+As correções incluídas nesta versão são listadas abaixo.
+
+- fix: exceção temporária da CVE do Pillow até release corrigida (#187)
+- fix: corrige registros e descoberta de capacidades do host (#178)
+- fix: reutiliza a Engine e o cache Cargo locais (#177)
+- fix: remove dependência da Engine do OAuth local (#167)
+- fix: conecta integrações OAuth sem licença Vectora (#165)
+
 ## Não publicado
 
 ### Correções
