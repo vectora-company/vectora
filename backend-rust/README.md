@@ -6,10 +6,11 @@ O host usa a Engine do checkout irmão `../engine` como biblioteca Rust local. A
 
 - `scons build-rust` compila o host com o lockfile.
 - `scons dev backend=python` inicia o backend Python.
-- `scons dev backend=rust` compila e inicia o host Rust e sua ponte Python.
+- `scons dev backend=rust` compila e inicia o host Rust, sua ponte Python e o app Electron quando há ambiente gráfico.
+- `scons web backend=rust` inicia o host Rust e a ponte Python; o Electron pode rodar oculto quando o ambiente gráfico e o build já estão disponíveis. Acesse `http://127.0.0.1:8080` no navegador.
 - `port=8080` seleciona a porta pública. O padrão é 8080.
 
-O seletor é destinado ao servidor de desenvolvimento acessível pelo navegador. Execute o frontend Vite com `pnpm --dir frontend run dev` ou use o build estático do frontend. O ambiente de desenvolvimento usa `~/.vectora-dev/backend-comparison` por padrão. Defina `VECTORA_HOME` para escolher outro diretório. Os dois modos usam o mesmo diretório e não podem ser executados simultaneamente com ele.
+O alvo `web` serve o frontend estático pelo backend no navegador. O seletor é destinado ao servidor de desenvolvimento acessível pelo navegador. Execute o frontend Vite com `pnpm --dir frontend run dev` quando precisar de HMR. O ambiente de desenvolvimento usa `~/.vectora-dev/backend-comparison` por padrão. Defina `VECTORA_HOME` para escolher outro diretório. Os dois modos usam o mesmo diretório e não podem ser executados simultaneamente com ele.
 
 ## Verificação
 
