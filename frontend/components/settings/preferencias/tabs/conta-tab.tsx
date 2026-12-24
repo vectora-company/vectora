@@ -140,17 +140,16 @@ export function ContaTab() {
         title={m.account_profile_title()}
         description={m.account_profile_description()}
       >
-        {/* Avatar e e-mail da conta (preenchidos no login com
-            GitHub/Google; vazios no modo local). */}
-        {(user.avatar_url || user.email) && (
+        {/* Avatar e e-mail da conta conectada via GitHub/Google. Sem
+            avatar (modo local ou conta só de e-mail e senha), a identidade
+            segue sendo o username, como antes. */}
+        {user.avatar_url && (
           <div className="flex items-center gap-3">
-            {user.avatar_url && (
-              <img
-                src={user.avatar_url}
-                alt=""
-                className="size-10 rounded-full border border-border object-cover"
-              />
-            )}
+            <img
+              src={user.avatar_url}
+              alt=""
+              className="size-10 rounded-full border border-border object-cover"
+            />
             {user.email && (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">
