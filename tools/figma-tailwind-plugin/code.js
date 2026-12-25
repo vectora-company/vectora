@@ -126,7 +126,11 @@ function build(spec) {
   if (p.shadow) f.effects = [{ type: "DROP_SHADOW", color: { r: 0, g: 0, b: 0, a: 0.25 }, offset: { x: 0, y: 1 }, radius: 2, visible: true, blendMode: "NORMAL" }];
   f.opacity = p.opacity;
   f.clipsContent = p.radius >= 999;
-  for (const child of spec.children || []) f.appendChild(build(child));
+  for (const child of spec.children || []) {
+    const n = build(child); f.appendChild(n);
+    if (/\bw-full\b/.test(child.cls || "")) { n.layoutAlign = "STRETCH"; n.layoutSizingHorizontal = "FILL"; }
+    if (/\bflex-1\b/.test(child.cls || "")) n.layoutGrow = 1;
+  }
   // hug por padrão; tamanho fixo quando a classe manda
   f.primaryAxisSizingMode = "AUTO"; f.counterAxisSizingMode = "AUTO";
   if (p.w) { f.resize(p.w, f.height); if (f.layoutMode === "HORIZONTAL") f.primaryAxisSizingMode = "FIXED"; else f.counterAxisSizingMode = "FIXED"; }
@@ -295,7 +299,7 @@ async function main() {
 
   add("ui/accordion", variantSet("ui/accordion", "state", ["closed", "open"], "size", ["default"],
     (s) => ({ cls: "flex flex-col w-96", children: [
-      { name: "item", cls: "border-b border-border flex flex-col", children: [
+      { name: "item", cls: "border-b border-border flex w-full flex-col", children: [
         { name: "trigger", cls: "flex items-center justify-between gap-2 py-3 text-sm font-medium",
           children: [T("Título", "text-sm font-medium text-foreground"), ICON("size-4")] },
         ...(s === "open" ? [{ name: "content", cls: "pb-4 text-sm", children: [T("Conteúdo", "text-sm text-muted-foreground")] }] : []),
