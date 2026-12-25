@@ -1,6 +1,6 @@
 # Host Rust do Vectora
 
-O host usa a Engine como biblioteca Rust fixada por revisão. A integração com Python usa uma ponte HTTP local autenticada que também encaminha SSE e WebSocket. PyO3 não é usado nessa ponte. O protocolo do produto fica em `protocol/vectora`. O host encaminha as operações ainda atendidas pelo Python por HTTP local, preservando os fluxos SSE e os upgrades WebSocket. O Python continua responsável pela autenticação dessas operações e pelos efeitos executados nelas.
+O host usa a Engine do checkout irmão `../engine` como biblioteca Rust local. A integração com Python usa uma ponte HTTP local autenticada que também encaminha SSE e WebSocket. PyO3 não é usado nessa ponte. O protocolo do produto fica em `protocol/vectora`. O host encaminha as operações ainda atendidas pelo Python por HTTP local, preservando os fluxos SSE e os upgrades WebSocket. O Python continua responsável pela autenticação dessas operações e pelos efeitos executados nelas.
 
 ## Desenvolvimento
 
@@ -15,7 +15,7 @@ O seletor é destinado ao servidor de desenvolvimento acessível pelo navegador.
 
 `cargo test --locked --manifest-path backend-rust/Cargo.toml` verifica o host. O contrato de descoberta é autenticado pela ponte e informa o host selecionado. O endpoint `/protocol/engine/contracts` informa as versões dos contratos efetivamente vinculados da Engine. O backend Python retorna uma lista vazia quando não possui a Engine nativa. O encaminhamento mantém o corpo em streaming e não concede permissões próprias.
 
-A distribuição desktop ainda usa o launcher Python. A adoção nativa das capacidades da Engine e a retirada da ponte exigem validação por capacidade antes da troca do padrão.
+O desktop empacotado inicia `vectora-backend --desktop` por padrão. O host supervisiona a ponte Python para as operações ainda não migradas. Ambos os transportes locais são autenticados. `VECTORA_DESKTOP_BACKEND=python` seleciona o launcher Python para diagnóstico. O release inclui os dois executáveis.
 
 ## Comparação
 
@@ -40,10 +40,10 @@ provider não são seguidos pela Engine. O acesso requer o papel admin.
 A projeção de contexto requer o papel member ou superior.
 O host limita a quatro streams simultâneos e libera a vaga ao encerrar a conexão.
 
-A revisão da Engine é definida em `Cargo.toml`. Para atualizá-la, altere o
-`rev`, execute `cargo update -p vectora-engine --manifest-path backend-rust/Cargo.toml`
-e valide os testes com `--locked`. Um checkout isolado do Vectora é suficiente
-para compilar.
+O caminho da Engine é definido em `Cargo.toml`. O build do SCons compartilha
+o diretório `engine/target` para reaproveitar artefatos locais. O comando
+`scons dev backend=rust port=8080` inicia o executável Rust com a ponte Python
+de desenvolvimento. O host ainda depende dessa ponte para operações não migradas.
 
 ## Cenários de conformidade
 

@@ -1,0 +1,74 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "enum": [
+        "config",
+        "users",
+        "data"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "format_version": {
+      "const": 1,
+      "title": "Format Version",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "application_version": {
+      "maxLength": 64,
+      "title": "Application Version",
+      "type": "string"
+    },
+    "encryption": {
+      "enum": [
+        "none",
+        "pbkdf2-aes256gcm"
+      ],
+      "title": "Encryption",
+      "type": "string"
+    },
+    "salt": {
+      "title": "Salt",
+      "type": "string"
+    },
+    "nonce": {
+      "title": "Nonce",
+      "type": "string"
+    },
+    "count": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Count",
+      "type": "integer"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "payload": {
+      "title": "Payload",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "format_version",
+    "schema_version",
+    "application_version",
+    "encryption",
+    "salt",
+    "nonce",
+    "count",
+    "sha256",
+    "payload"
+  ],
+  "title": "Envelope",
+  "type": "object"
+}

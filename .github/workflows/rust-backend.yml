@@ -7,6 +7,8 @@ on:
       - "backend-rust/**"
       - "protocol/**"
       - "pyproject.toml"
+      - "SConstruct"
+      - "utils/dev_backend.py"
       - ".github/workflows/rust-backend.yml"
   push:
     branches: [master, "release/**"]
@@ -14,6 +16,8 @@ on:
       - "backend-rust/**"
       - "protocol/**"
       - "pyproject.toml"
+      - "SConstruct"
+      - "utils/dev_backend.py"
       - ".github/workflows/rust-backend.yml"
 
 permissions:
@@ -28,17 +32,31 @@ jobs:
       CARGO_BUILD_JOBS: "2"
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: vectora
+      # O host consome a Engine do checkout irmão; a CI reproduz esse layout.
+      - uses: actions/checkout@v7
+        with:
+          repository: vectora-company/engine
+          # Bruno Soares mantém este SHA ao atualizar a compatibilidade com a Engine.
+          ref: 7f60c80db4fc116ccc910e66c418e25dcbe5ff74
+          path: engine
       - name: Install Protobuf compiler
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Install Rust
         run: rustup toolchain install 1.95 --profile minimal --component rustfmt --component clippy
       - name: Check protocol formatting
+        working-directory: vectora
         run: cargo +1.95 fmt --manifest-path protocol/vectora/Cargo.toml -- --check
       - name: Check backend formatting
+        working-directory: vectora
         run: cargo +1.95 fmt --manifest-path backend-rust/Cargo.toml -- --check
       - name: Test protocol
+        working-directory: vectora
         run: cargo +1.95 test --locked --manifest-path protocol/vectora/Cargo.toml
       - name: Test backend
+        working-directory: vectora
         run: cargo +1.95 test --locked --manifest-path backend-rust/Cargo.toml
       - name: Lint backend
+        working-directory: vectora
         run: cargo +1.95 clippy --locked --manifest-path backend-rust/Cargo.toml --all-targets -- -D warnings

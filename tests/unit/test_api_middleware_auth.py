@@ -50,6 +50,8 @@ class TestIsPublicRoute:
 
         assert _is_public_route("/static/app.js") is True
         assert _is_public_route("/favicon.ico") is True
+        assert _is_public_route("/vectora.svg") is True
+        assert _is_public_route("/vectora.svg", "POST") is False
         assert _is_public_route("/assets/logo.png") is True
 
     def test_chat_endpoints_are_private(self) -> None:

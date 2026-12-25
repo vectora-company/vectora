@@ -41,10 +41,14 @@ def test_setup_uv_defaults_to_the_repository_root() -> None:
 
     assert default == "."
     assert (github.parent / default / "pyproject.toml").is_file()
+    # Só é resíduo do layout antigo quem chama a action setup-uv apontando
+    # para a subpasta; outros workflows podem ter checkout em subpasta por
+    # desenho (o backend Rust consome a Engine do checkout irmão).
     stale = [
         path.name
         for path in sorted((github / "workflows").glob("*.yml"))
-        if "working-directory: vectora\n" in path.read_text(encoding="utf-8")
+        if "actions/setup-uv" in (content := path.read_text(encoding="utf-8"))
+        and "working-directory: vectora\n" in content
     ]
     assert stale == []
 

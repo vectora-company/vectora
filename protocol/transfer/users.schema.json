@@ -1,0 +1,69 @@
+{
+  "$defs": {
+    "PortableUser": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.-]+$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "username": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.#-]+$",
+          "title": "Username",
+          "type": "string"
+        },
+        "email": {
+          "maxLength": 254,
+          "title": "Email",
+          "type": "string"
+        },
+        "proposed_role": {
+          "enum": [
+            "root",
+            "admin",
+            "member",
+            "viewer"
+          ],
+          "title": "Proposed Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "name",
+        "username",
+        "email",
+        "proposed_role"
+      ],
+      "title": "PortableUser",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "users": {
+      "items": {
+        "$ref": "#/$defs/PortableUser"
+      },
+      "maxItems": 10000,
+      "title": "Users",
+      "type": "array"
+    }
+  },
+  "required": [
+    "users"
+  ],
+  "title": "UsersPayload",
+  "type": "object"
+}

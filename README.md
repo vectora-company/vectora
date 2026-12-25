@@ -182,6 +182,14 @@ uv run vectora eval compare-runs --baseline base.json --candidate candidate.json
 
 ---
 
+## Backend Rust e Engine
+
+O desktop distribuído pelo GHA inicia o host Rust por padrão. Ele supervisiona o backend Python para as operações ainda não migradas. Para diagnóstico, `VECTORA_DESKTOP_BACKEND=python` seleciona o launcher Python.
+
+O backend Rust usa a Engine como biblioteca pelo checkout irmão `../engine`. Para compilar ou executar esse backend, instale Cargo/Rust e mantenha os repositórios lado a lado. O backend Python continua disponível sem esse checkout.
+
+A dependência por caminho permite desenvolver e testar alterações locais da Engine sem clonar ou compilar uma segunda cópia. Na CI, o workflow `rust-backend.yml` fixa o SHA da Engine para reproduzir o build. Bruno Soares é responsável por atualizar esse SHA após validar a compatibilidade do host e os testes Rust.
+
 ## Build (SCons)
 
 O sistema de build usa [SCons](https://scons.org/), incluído como dependência de dev, invocado a partir da **raiz do repositório**. Funciona direto no PowerShell, cmd, bash ou zsh — sem dependência de sintaxe shell específica.
@@ -204,7 +212,7 @@ build frontend (Vite)  -->  build híbrido do backend  -->  Electron + electron-
 frontend/dist/               dist/vectora/vectora(.exe)    frontend/dist-electron/
 ```
 
-O empacotamento do backend (`build-hybrid.py`, chamado pelo `scons`) usa só o **PyInstaller** em modo `--onedir`: ele coleta o launcher, o pacote `backend/` (código e arquivos de dados, inclusive `backend/defaults.env`, onde o release injeta o `VECTORA_APP_SECRET`) e as libs Python em `dist/vectora/`, com os sidecars NATS e FFmpeg/FFprobe (e o helper de fala no macOS). O backend não é compilado em C e o build não exige toolchain C (MSVC, clang ou gcc). O app secret fica no instalador como arquivo legível: não é proteção, quem baixa o instalador consegue lê-lo.
+O empacotamento do backend (`build-hybrid.py`, chamado pelo `scons`) usa só o **PyInstaller** em modo `--onedir`: ele coleta o launcher, o pacote `backend/` (código e arquivos de dados, inclusive `backend/defaults.env`, onde o release injeta o `VECTORA_APP_SECRET`) e as libs Python em `dist/vectora/`, com os sidecars NATS e FFmpeg/FFprobe (e o helper de fala no macOS). O release também compila o host Rust e o inclui ao lado do backend Python. O app secret fica no instalador como arquivo legível: não é proteção, quem baixa o instalador consegue lê-lo.
 
 ### Qualidade
 
@@ -261,7 +269,7 @@ Comandos:
   start --headless     Sobe somente o backend, sem janela Electron
   web                  Sobe o webapp HTTP com Electron/Chromium, sem bandeja Python
   config               Mostra/edita settings; subcomandos: keys, docker, qdrant, redis
-  storage              Migrations, diagnóstico, backup/restore, wizard BaaS
+  storage              Migrations, diagnóstico, wizard BaaS
   sessions             Listar todas as sessões salvas
 
 Opções de start:

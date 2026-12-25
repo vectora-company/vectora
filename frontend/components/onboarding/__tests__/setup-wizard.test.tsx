@@ -18,6 +18,8 @@ import {
   fireEvent,
 } from "@testing-library/react";
 import {
+  ONBOARDING_CONTINUATION_STEPS,
+  ONBOARDING_CONTINUATION_TITLE_KEYS,
   StepToken,
   StepMode,
   StepApiKeys,
@@ -462,5 +464,16 @@ describe("StepCapabilities", () => {
   it("renderiza a introdução de capacidades do agente", () => {
     render(<StepCapabilities />);
     expect(screen.getByText(/Sandbox/)).toBeInTheDocument();
+  });
+});
+
+describe("ordem da continuação do onboarding", () => {
+  it("posiciona a importação opcional de configurações após o token", () => {
+    expect(ONBOARDING_CONTINUATION_STEPS[0]).toBe(StepToken);
+    expect(ONBOARDING_CONTINUATION_TITLE_KEYS[1]).toBe("transfer.config_step");
+    expect(ONBOARDING_CONTINUATION_STEPS[2]).toBe(StepMode);
+    expect(ONBOARDING_CONTINUATION_STEPS).toHaveLength(
+      ONBOARDING_CONTINUATION_TITLE_KEYS.length,
+    );
   });
 });

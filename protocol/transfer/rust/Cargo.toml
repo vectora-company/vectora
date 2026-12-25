@@ -1,0 +1,13 @@
+[package]
+name = "vectora-transfer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-only"
+
+[dependencies]
+base64 = "0.22"
+jsonschema = { version = "0.61", default-features = false }
+ring = "0.17"
+serde = "1"
+serde_json = "1"

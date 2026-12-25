@@ -39,7 +39,29 @@ describe("backendLaunch", () => {
     });
   });
 
-  it("mantém o backend empacotado como padrão", () => {
+  it("inicia o host Rust no desktop empacotado", () => {
+    expect(
+      backendLaunch({}, "linux", "/resources", "/workspace/vectora", true),
+    ).toEqual({
+      executable: "/resources/vectora-core/vectora-backend",
+      args: ["--desktop"],
+    });
+    expect(
+      backendLaunch({}, "win32", "/resources", "/workspace/vectora", true)
+        .executable,
+    ).toContain("vectora-backend.exe");
+    expect(
+      backendLaunch(
+        { VECTORA_DESKTOP_BACKEND: "python" },
+        "linux",
+        "/resources",
+        "/workspace/vectora",
+        true,
+      ).args,
+    ).toEqual(["start"]);
+  });
+
+  it("mantém o backend de desenvolvimento como padrão", () => {
     expect(
       backendLaunch({}, "linux", "/resources", "/workspace/vectora"),
     ).toEqual({
@@ -246,6 +268,13 @@ describe("backendTransportOptions", () => {
     ).toEqual({
       socketPath: path.join("/Users/user/.vectora", "vectora.sock"),
     });
+  });
+
+  it("uses TCP for the external Rust desktop host", () => {
+    const external = { port: 8080, pipePath: null, webMode: false, http: true };
+    expect(
+      backendTransportOptions("linux", "/home/user/.vectora", external),
+    ).toEqual({ host: "127.0.0.1", port: 8080 });
   });
 
   it("uses loopback TCP for an external web backend on Linux and macOS", () => {

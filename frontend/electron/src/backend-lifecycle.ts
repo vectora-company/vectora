@@ -49,6 +49,8 @@ export interface PathResolutionEnv {
   VECTORA_DEV_BACKEND?: string;
   VECTORA_DEV_BACKEND_EXECUTABLE?: string;
   VECTORA_NATS_BINARY?: string;
+  VECTORA_DESKTOP_BACKEND?: string;
+  VECTORA_EXTERNAL_BACKEND?: string;
 }
 
 export interface BackendLaunch {
@@ -79,11 +81,23 @@ export function backendPath(
 }
 
 /** Resolve o backend que o Electron deve iniciar no modo alternativo de dev. */
+export function usesRustDesktop(
+  env: PathResolutionEnv,
+  packaged: boolean,
+): boolean {
+  return (
+    packaged &&
+    env.VECTORA_EXTERNAL_BACKEND !== "1" &&
+    env.VECTORA_DESKTOP_BACKEND !== "python"
+  );
+}
+
 export function backendLaunch(
   env: PathResolutionEnv,
   platform: NodeJS.Platform,
   resourcesPath: string,
   sourceRoot: string,
+  packaged = false,
 ): BackendLaunch {
   if (env.VECTORA_DEV_BACKEND === "source") {
     return {
@@ -92,6 +106,16 @@ export function backendLaunch(
         (platform === "win32" ? "uv.exe" : "uv"),
       args: ["run", "vectora", "start"],
       cwd: sourceRoot,
+    };
+  }
+  if (usesRustDesktop(env, packaged)) {
+    return {
+      executable: path.join(
+        resourcesPath,
+        "vectora-core",
+        platform === "win32" ? "vectora-backend.exe" : "vectora-backend",
+      ),
+      args: ["--desktop"],
     };
   }
   return {
@@ -112,6 +136,7 @@ export interface ExternalBackendConnection {
   port: number | null;
   pipePath: string | null;
   webMode: boolean;
+  http?: boolean;
 }
 
 /** Selects the desktop IPC transport or the externally exposed web transport. */
@@ -125,8 +150,8 @@ export function backendTransportOptions(
     return { host: "127.0.0.1", port: external?.port ?? undefined };
   }
   if (external) {
-    if (external.webMode) {
-      return { host: "127.0.0.1", port: external.port ?? undefined };
+    if ((external.webMode || external.http) && external.port) {
+      return { host: "127.0.0.1", port: external.port };
     }
     return { socketPath: path.join(runtimeHome, "vectora.sock") };
   }
@@ -138,12 +163,14 @@ export function resolveExternalBackendConnection(env: {
   VECTORA_PORT?: string;
   VECTORA_IPC_PIPE?: string;
   VECTORA_WEB_MODE?: string;
+  VECTORA_EXTERNAL_HTTP?: string;
 }): ExternalBackendConnection | null {
   if (env.VECTORA_EXTERNAL_BACKEND !== "1") return null;
   return {
     port: Number(env.VECTORA_PORT) || null,
     pipePath: env.VECTORA_IPC_PIPE ?? null,
     webMode: env.VECTORA_WEB_MODE === "1",
+    ...(env.VECTORA_EXTERNAL_HTTP === "1" ? { http: true } : {}),
   };
 }
 
@@ -282,6 +309,7 @@ export function signLaunchHandshake(
         method: "POST",
         path: "/internal/desktop/handshake",
         headers: {
+          ...(transport.headers as Record<string, string> | undefined),
           "x-vectora-launch-mode": mode,
           "x-vectora-launch-token": token,
         },
@@ -344,7 +372,10 @@ export function fetchBackendJson<T = unknown>(
         ...transport,
         method: "GET",
         path: urlPath,
-        ...(Object.keys(headers).length > 0 ? { headers } : {}),
+        headers: {
+          ...(transport.headers as Record<string, string> | undefined),
+          ...headers,
+        },
       },
       (res) => {
         if ((res.statusCode ?? 500) >= 400) {
@@ -385,6 +416,7 @@ export function postBackendJson<T = unknown>(
         method: "POST",
         path: urlPath,
         headers: {
+          ...(transport.headers as Record<string, string> | undefined),
           "content-type": "application/json",
           "content-length": Buffer.byteLength(body),
           ...headers,

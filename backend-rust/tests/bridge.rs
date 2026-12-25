@@ -350,3 +350,44 @@ async fn engine_chat_stream_translates_provider_deltas() {
     upstream_task.abort();
     proxy_task.abort();
 }
+
+#[tokio::test]
+async fn private_bridge_replaces_client_supplied_credentials() {
+    let upstream = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = upstream.local_addr().unwrap();
+    let app = Router::new().route(
+        "/probe",
+        get(|headers: axum::http::HeaderMap| async move {
+            let valid = headers.get("x-vectora-rust-bridge").unwrap() == "private-token"
+                && !headers.contains_key("x-vectora-desktop-host");
+            if valid {
+                StatusCode::OK
+            } else {
+                StatusCode::FORBIDDEN
+            }
+        }),
+    );
+    let upstream_task = tokio::spawn(async move {
+        axum::serve(upstream, app).await.unwrap();
+    });
+    let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_address = proxy.local_addr().unwrap();
+    let proxy_task = tokio::spawn(async move {
+        axum::serve(
+            proxy,
+            Host::new(address)
+                .unwrap()
+                .with_bridge_token("private-token".into())
+                .router(),
+        )
+        .await
+        .unwrap();
+    });
+    let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
+    connection.write_all(b"GET /probe HTTP/1.1\r\nHost: localhost\r\nx-vectora-rust-bridge: attacker\r\nx-vectora-desktop-host: attacker\r\nConnection: close\r\n\r\n").await.unwrap();
+    let mut response = String::new();
+    connection.read_to_string(&mut response).await.unwrap();
+    assert!(response.starts_with("HTTP/1.1 200"));
+    upstream_task.abort();
+    proxy_task.abort();
+}

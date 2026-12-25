@@ -38,7 +38,6 @@ from fastapi.responses import FileResponse
 from fastapi.responses import Response as FastAPIResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from starlette.middleware.base import RequestResponseEndpoint
 
 from backend.api.handlers.admin import router as admin_router
 from backend.api.handlers.agent_profiles import router as agent_profiles_router
@@ -46,7 +45,6 @@ from backend.api.handlers.artifacts import router as artifacts_router
 from backend.api.handlers.auth import router as auth_router
 from backend.api.handlers.autopsy import router as autopsy_router
 from backend.api.handlers.background import router as background_router
-from backend.api.handlers.backup import router as backup_router
 from backend.api.handlers.boards import router as boards_router
 from backend.api.handlers.browser_workbench import router as browser_workbench_router
 from backend.api.handlers.chat import router as chat_router
@@ -76,6 +74,7 @@ from backend.api.handlers.skills import router as skills_router
 from backend.api.handlers.terminal import router as terminal_router
 from backend.api.handlers.threads import router as thread_router
 from backend.api.handlers.tools import router as tools_router
+from backend.api.handlers.transfer import router as transfer_router
 from backend.api.handlers.url_preview import router as url_preview_router
 from backend.api.handlers.usage import router as usage_router
 from backend.api.handlers.webhooks import router as webhooks_router
@@ -499,8 +498,8 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
         logger.warning("api/server: falha ao iniciar cleanup de threads: %s", exc)
 
     # Maintenance is deliberately outside the request path.  It uses the
-    # shared storage gate coordinates maintenance with backup/restore and
-    # state-file operations; artifact collection remains dry-run until an
+    # shared storage gate coordinates maintenance with state-file operations and
+    # artifact collection remains dry-run until an
     # explicit retention policy opts into deletion.
     try:
         from backend.services.storage_maintenance import run_storage_maintenance
@@ -802,21 +801,6 @@ def create_app(serve_static: bool = True) -> FastAPI:
     ) -> JSONResponse:
         return JSONResponse(status_code=503, content={"detail": str(exc)})
 
-    @app.middleware("http")
-    async def _track_storage_operation(
-        request: Request, call_next: RequestResponseEndpoint
-    ) -> FastAPIResponse:
-        """Keep the restore barrier active for the full HTTP operation."""
-        from backend.services.maintenance import storage_operation
-
-        # The restore endpoint owns the maintenance window itself; counting
-        # that request would make it wait for its own operation to finish.
-        # Sonda de liveness não deve travar em operações/janelas de manutenção.
-        if request.url.path in ("/storage/backup/restore", "/health/live"):
-            return await call_next(request)
-        async with storage_operation():
-            return await call_next(request)
-
     # ── Exceção não tratada: loga antes do 500 genérico ────────────────────────
     # Sem isso, uma exceção em qualquer handler vira "500 Internal Server
     # Error" sem rastro nenhum no log — Starlette imprime via
@@ -845,6 +829,12 @@ def create_app(serve_static: bool = True) -> FastAPI:
     from backend.api.middleware.auth import AuthMiddleware
 
     app.add_middleware(AuthMiddleware)
+    if os.environ.get("VECTORA_RUST_BRIDGE") == "1":
+        from backend.api.middleware.rust_bridge import RustBridgeMiddleware
+
+        app.add_middleware(
+            RustBridgeMiddleware, token=os.environ.get("VECTORA_RUST_BRIDGE_TOKEN", "")
+        )
 
     # ── Rate limiting ─────────────────────────────────────────────────────────
     from backend.api.middleware.rate_limit import attach_limiter
@@ -906,6 +896,7 @@ def create_app(serve_static: bool = True) -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     app.include_router(flags_router)
+    app.include_router(transfer_router)
     app.include_router(autopsy_router)
     app.include_router(feedback_router)
     app.include_router(auth_router)
@@ -923,7 +914,6 @@ def create_app(serve_static: bool = True) -> FastAPI:
     app.include_router(admin_router)
     app.include_router(extensions_router)
     app.include_router(distribution_router)
-    app.include_router(backup_router)
     app.include_router(usage_router)
     app.include_router(github_router)
     app.include_router(workspace_router)

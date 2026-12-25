@@ -3,7 +3,6 @@
 
 import { createSendQueue, type QueueStatus } from "@/lib/chat/send-queue";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import type { ClientProfile } from "@/lib/hooks";
 import type { EditedFile, Message, ImageAttachment } from "@/lib/types";
 import {
   createUserMessage,
@@ -92,7 +91,6 @@ interface ChatInterfaceProps {
     threadId: string,
     title: string,
     lastMessage: string,
-    client?: ClientProfile,
     messageCount?: number,
   ) => void;
   onThreadNotFound?: () => void;
@@ -1035,13 +1033,7 @@ export function ChatInterface({
             (item) => item.role === "assistant",
           );
           if (customTitle) {
-            onThreadUpdate(
-              threadId,
-              customTitle,
-              lastMessage,
-              undefined,
-              messageCount,
-            );
+            onThreadUpdate(threadId, customTitle, lastMessage, messageCount);
           } else if (isFirstExchange) {
             // Best-effort: o backend resume a conversa em ≤6 palavras. Falha
             // não quebra o envio (mantém o título provisório otimista).
@@ -1052,7 +1044,6 @@ export function ChatInterface({
                     threadId,
                     res.title,
                     lastMessage,
-                    undefined,
                     messageCount,
                   );
               })
@@ -1088,7 +1079,6 @@ export function ChatInterface({
               truncate(userMessage.content, 60) ||
               "New conversation",
             truncate(errorMessage.content, 100),
-            undefined,
             messageCount,
           );
         }
@@ -1345,7 +1335,7 @@ export function ChatInterface({
     if (previousMessages.length === 0 && onThreadUpdate) {
       const optimisticTitle =
         customTitle || truncate(currentInput, 60) || "New conversation";
-      onThreadUpdate(threadId, optimisticTitle, "", undefined, 1);
+      onThreadUpdate(threadId, optimisticTitle, "", 1);
     }
 
     const outcome = await processMessage(
@@ -1512,7 +1502,6 @@ export function ChatInterface({
           threadId,
           title,
           truncate(assistantContent, 100),
-          undefined,
           messageCount,
         );
       }
@@ -1592,7 +1581,6 @@ export function ChatInterface({
             threadId,
             title,
             truncate(assistantContent, 100),
-            undefined,
             messageCount,
           );
         }

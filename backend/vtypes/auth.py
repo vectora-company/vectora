@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Protocol, TypedDict
+from typing import TYPE_CHECKING, NotRequired, Protocol, TypedDict
 
 if TYPE_CHECKING:
     from backend.rbac.auth import Role
@@ -22,9 +22,11 @@ class Principal(Protocol):
 class InviteInfo(TypedDict):
     """Convite ainda utilizável."""
 
-    email: str
+    email: str | None
     role: Role
     expires_at: str
+    portable_name: NotRequired[str | None]
+    portable_username: NotRequired[str | None]
 
 
 class InviteRecord(InviteInfo):

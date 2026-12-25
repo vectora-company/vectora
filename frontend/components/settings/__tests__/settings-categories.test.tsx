@@ -33,11 +33,12 @@ function adminCategoryIds() {
 }
 
 describe("buildSettingsCategoryGroups — Administração achatada", () => {
-  it("usuário admin vê Acesso às ferramentas e as quatro categorias de admin", () => {
+  it("usuário admin vê Acesso às ferramentas e as categorias de admin", () => {
     const ids = adminCategoryIds();
     expect(ids).toEqual([
       "tool_policy",
       "admin_users",
+      "admin_data_transfer",
       "admin_saferoots",
       "admin_system",
       "admin_storage",
