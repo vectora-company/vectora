@@ -1302,7 +1302,6 @@ def _action_build_chat_and_electron(target, source, env):
     _action_build_desktop(target, source, env)
 
 
-
 def _action_build_rust(target, source, env):
     """Compila o host usando o checkout irmão da Engine."""
     _run(
