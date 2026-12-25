@@ -1,0 +1,16 @@
+{
+  "api": "1.0.0",
+  "documentAccess": "dynamic-page",
+  "editorType": [
+    "figma"
+  ],
+  "id": "vectora-tailwind-figma",
+  "main": "code.js",
+  "name": "Vectora Tailwind \u2192 Figma",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  },
+  "ui": "ui.html"
+}
