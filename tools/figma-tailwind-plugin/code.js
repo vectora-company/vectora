@@ -151,6 +151,13 @@ function component(name, spec) {
   while (node.children.length) comp.appendChild(node.children[0]);
   comp.primaryAxisSizingMode = node.primaryAxisSizingMode;
   comp.counterAxisSizingMode = node.counterAxisSizingMode;
+  const w = comp.layoutMode === "HORIZONTAL"
+    ? (comp.primaryAxisSizingMode === "FIXED" ? node.width : comp.width)
+    : (comp.counterAxisSizingMode === "FIXED" ? node.width : comp.width);
+  const h = comp.layoutMode === "HORIZONTAL"
+    ? (comp.counterAxisSizingMode === "FIXED" ? node.height : comp.height)
+    : (comp.primaryAxisSizingMode === "FIXED" ? node.height : comp.height);
+  comp.resize(w, h);
   node.remove();
   return comp;
 }
