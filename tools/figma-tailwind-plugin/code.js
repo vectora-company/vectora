@@ -129,8 +129,8 @@ function build(spec) {
   for (const child of spec.children || []) f.appendChild(build(child));
   // hug por padrão; tamanho fixo quando a classe manda
   f.primaryAxisSizingMode = "AUTO"; f.counterAxisSizingMode = "AUTO";
-  if (p.w) { f.resize(p.w, f.height); f.primaryAxisSizingMode = f.layoutMode === "HORIZONTAL" ? "FIXED" : f.primaryAxisSizingMode; }
-  if (p.h) { f.resize(f.width, p.h); f.counterAxisSizingMode = f.layoutMode === "HORIZONTAL" ? "FIXED" : f.counterAxisSizingMode; }
+  if (p.w) { f.resize(p.w, f.height); if (f.layoutMode === "HORIZONTAL") f.primaryAxisSizingMode = "FIXED"; else f.counterAxisSizingMode = "FIXED"; }
+  if (p.h) { f.resize(f.width, p.h); if (f.layoutMode === "HORIZONTAL") f.counterAxisSizingMode = "FIXED"; else f.primaryAxisSizingMode = "FIXED"; }
   if (p.minH && f.height < p.minH) f.resize(f.width, p.minH);
   if (p.minW && f.width < p.minW) f.resize(p.minW, f.height);
   return f;
@@ -151,7 +151,6 @@ function component(name, spec) {
   while (node.children.length) comp.appendChild(node.children[0]);
   comp.primaryAxisSizingMode = node.primaryAxisSizingMode;
   comp.counterAxisSizingMode = node.counterAxisSizingMode;
-  comp.resize(node.width, node.height);
   node.remove();
   return comp;
 }
