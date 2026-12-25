@@ -164,7 +164,9 @@ function variantSet(name, propA, valuesA, propB, valuesB, make) {
   }
   const set = figma.combineAsVariants(comps, figma.currentPage);
   set.name = name;
-  set.layoutMode = "VERTICAL"; set.itemSpacing = 16;
+  set.layoutMode = "HORIZONTAL"; set.layoutWrap = "WRAP";
+  set.itemSpacing = 16; set.counterAxisSpacing = 16;
+  set.resize(1000, set.height);
   set.paddingTop = set.paddingBottom = set.paddingLeft = set.paddingRight = 16;
   set.fills = [];
   return set;
@@ -216,6 +218,8 @@ async function main() {
   const add = (title, node) => {
     const wrap = figma.createFrame(); wrap.name = title; wrap.layoutMode = "VERTICAL";
     wrap.itemSpacing = 16; wrap.fills = [];
+    wrap.counterAxisSizingMode = "AUTO"; wrap.primaryAxisSizingMode = "AUTO";
+    wrap.clipsContent = false;
     const label = build(T(title, "text-sm font-medium text-foreground"));
     wrap.appendChild(label); wrap.appendChild(node); root.appendChild(wrap);
   };
