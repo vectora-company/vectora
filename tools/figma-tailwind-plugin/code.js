@@ -300,7 +300,7 @@ async function main() {
   add("ui/accordion", variantSet("ui/accordion", "state", ["closed", "open"], "size", ["default"],
     (s) => ({ cls: "flex flex-col w-96", children: [
       { name: "item", cls: "border-b border-border flex w-full flex-col", children: [
-        { name: "trigger", cls: "flex items-center justify-between gap-2 py-3 text-sm font-medium",
+        { name: "trigger", cls: "flex w-full items-center justify-between gap-2 py-3 text-sm font-medium",
           children: [T("Título", "text-sm font-medium text-foreground"), ICON("size-4")] },
         ...(s === "open" ? [{ name: "content", cls: "pb-4 text-sm", children: [T("Conteúdo", "text-sm text-muted-foreground")] }] : []),
       ] } ] })));
