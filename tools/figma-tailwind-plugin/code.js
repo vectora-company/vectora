@@ -347,4 +347,61 @@ async function main() {
   figma.viewport.scrollAndZoomIntoView([root]);
   figma.closePlugin("Vectora: componentes gerados na página Componentes (Auto Layout, literal do Tailwind).");
 }
-main();
+if (typeof figma === "undefined" || !figma.showUI) main();
+
+// ===== Importação do bundle (scan.mjs): theme + componentes + telas =====
+// Registro único nome -> componente: quem usa, instancia. Nunca duplica.
+const REGISTRY = new Map();
+function importTheme(theme) {
+  const col = figma.variables.createVariableCollection("Vectora");
+  const dark = col.modes[0].modeId;
+  col.renameMode(dark, "dark");
+  const light = col.addMode("light");
+  for (const [name, value] of Object.entries(theme.dark)) {
+    if (!/^#[0-9a-f]{6}$/i.test(value)) continue;
+    const v = figma.variables.createVariable(name, col, "COLOR");
+    const rgb = (hex) => { const n = parseInt(hex.slice(1), 16);
+      return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 }; };
+    v.setValueForMode(dark, rgb(value));
+    const lv = theme.light[name];
+    if (lv && /^#[0-9a-f]{6}$/i.test(lv)) v.setValueForMode(light, rgb(lv));
+  }
+  return col;
+}
+async function importBundle(bundle) {
+  await loadFonts();
+  importTheme(bundle.theme);
+  await main(); // ui/* literais primeiro, registrados abaixo
+  for (const node of figma.currentPage.findAll((n) => n.type === "COMPONENT" || n.type === "COMPONENT_SET"))
+    REGISTRY.set(node.name, node);
+  const byPath = new Map([...bundle.components, ...bundle.screens].map((n) => [n.path, n]));
+  const page = figma.currentPage;
+  for (const path of bundle.importOrder) {
+    const node = byPath.get(path);
+    if (!node || path.startsWith("components/ui/")) continue;
+    const isScreen = path.startsWith("src/routes/");
+    const frame = isScreen ? figma.createFrame() : figma.createComponent();
+    frame.name = (isScreen ? "tela/" : "") + node.name;
+    frame.layoutMode = "VERTICAL"; frame.itemSpacing = 8;
+    frame.paddingTop = frame.paddingBottom = frame.paddingLeft = frame.paddingRight = 16;
+    frame.fills = [colorOf("background")];
+    if (isScreen) frame.resize(1440, 900);
+    for (const [tag, count] of Object.entries(node.instances || {})) {
+      const target = REGISTRY.get("ui/" + tag.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase())
+        || REGISTRY.get(tag) || REGISTRY.get(tag.toLowerCase());
+      if (!target) continue;
+      for (let i = 0; i < count; i++)
+        frame.appendChild(target.type === "COMPONENT_SET"
+          ? target.defaultVariant.createInstance() : target.createInstance());
+    }
+    page.appendChild(frame);
+    if (!isScreen) for (const e of node.exports) REGISTRY.set(e, frame);
+  }
+}
+if (typeof figma !== "undefined" && figma.showUI) {
+  figma.showUI(__html__, { width: 320, height: 120 });
+  figma.ui.onmessage = async (msg) => {
+    if (msg.type === "import-bundle") { await importBundle(msg.bundle);
+      figma.closePlugin("Importação concluída: theme, componentes e telas."); }
+  };
+}
