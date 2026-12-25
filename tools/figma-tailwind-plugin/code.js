@@ -166,7 +166,8 @@ function variantSet(name, propA, valuesA, propB, valuesB, make) {
   set.name = name;
   set.layoutMode = "HORIZONTAL"; set.layoutWrap = "WRAP";
   set.itemSpacing = 16; set.counterAxisSpacing = 16;
-  set.resize(1000, set.height);
+  set.primaryAxisSizingMode = "FIXED"; set.counterAxisSizingMode = "AUTO";
+  set.resize(1000, set.height); set.clipsContent = false;
   set.paddingTop = set.paddingBottom = set.paddingLeft = set.paddingRight = 16;
   set.fills = [];
   return set;
@@ -222,6 +223,8 @@ async function main() {
     wrap.clipsContent = false;
     const label = build(T(title, "text-sm font-medium text-foreground"));
     wrap.appendChild(label); wrap.appendChild(node); root.appendChild(wrap);
+    wrap.layoutAlign = "STRETCH"; wrap.layoutSizingHorizontal = "FILL";
+    node.layoutAlign = "STRETCH"; node.layoutSizingHorizontal = "FILL";
   };
 
   add("ui/button", variantSet("ui/button", "variant", Object.keys(BTN_VARIANT), "size", Object.keys(BTN_SIZE),
@@ -384,12 +387,14 @@ async function importBundle(bundle) {
     const node = byPath.get(path);
     if (!node || path.startsWith("components/ui/")) continue;
     const isScreen = path.startsWith("src/routes/");
+    const SIZES = { mobile: [390, 844], tablet: [768, 1024], laptop: [1440, 900], widescreen: [1920, 1080] };
+    for (const [sizeName, [w, h]] of isScreen ? Object.entries(SIZES) : [["default", [0, 0]]]) {
     const frame = isScreen ? figma.createFrame() : figma.createComponent();
-    frame.name = (isScreen ? "tela/" : "") + node.name;
+    frame.name = (isScreen ? `tela/${node.name}/${sizeName}` : node.name);
     frame.layoutMode = "VERTICAL"; frame.itemSpacing = 8;
     frame.paddingTop = frame.paddingBottom = frame.paddingLeft = frame.paddingRight = 16;
-    frame.fills = [colorOf("background")];
-    if (isScreen) frame.resize(1440, 900);
+    frame.fills = [colorOf("background")]; frame.clipsContent = true;
+    if (isScreen) { frame.primaryAxisSizingMode = "FIXED"; frame.counterAxisSizingMode = "FIXED"; frame.resize(w, h); }
     for (const [tag, count] of Object.entries(node.instances || {})) {
       const target = REGISTRY.get("ui/" + tag.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase())
         || REGISTRY.get(tag) || REGISTRY.get(tag.toLowerCase());
@@ -400,6 +405,7 @@ async function importBundle(bundle) {
     }
     page.appendChild(frame);
     if (!isScreen) for (const e of node.exports) REGISTRY.set(e, frame);
+    }
   }
 }
 if (typeof figma !== "undefined" && figma.showUI) {
