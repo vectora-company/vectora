@@ -354,7 +354,7 @@ async function main() {
   figma.viewport.scrollAndZoomIntoView([root]);
   figma.closePlugin("Vectora: componentes gerados na página Componentes (Auto Layout, literal do Tailwind).");
 }
-if (typeof figma === "undefined" || !figma.showUI) main();
+if (typeof __html__ === "undefined") main();
 
 // ===== Importação do bundle (scan.mjs): theme + componentes + telas =====
 // Registro único nome -> componente: quem usa, instancia. Nunca duplica.
@@ -408,7 +408,7 @@ async function importBundle(bundle) {
     }
   }
 }
-if (typeof figma !== "undefined" && figma.showUI) {
+if (typeof __html__ !== "undefined" && figma.showUI) {
   figma.showUI(__html__, { width: 320, height: 120 });
   figma.ui.onmessage = async (msg) => {
     if (msg.type === "import-bundle") { await importBundle(msg.bundle);
