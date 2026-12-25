@@ -1,0 +1,7 @@
+<input type="file" id="f" accept=".json">
+<script>
+document.getElementById('f').onchange = async (e) => {
+  const bundle = JSON.parse(await e.target.files[0].text());
+  parent.postMessage({ pluginMessage: { type: 'import-bundle', bundle } }, '*');
+};
+</script>
