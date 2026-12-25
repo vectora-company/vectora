@@ -385,7 +385,7 @@ function importTheme(theme) {
   }
   return col;
 }
-async function importBundle(bundle) {
+async function importBundle(bundle, sizes) {
   await loadFonts();
   importTheme(bundle.theme);
   await main(); // ui/* literais primeiro, registrados abaixo
@@ -398,7 +398,7 @@ async function importBundle(bundle) {
     if (!node || path.startsWith("components/ui/")) continue;
     const isScreen = path.startsWith("src/routes/");
     const SIZES = { mobile: [390, 844], tablet: [768, 1024], laptop: [1440, 900], widescreen: [1920, 1080] };
-    for (const [sizeName, [w, h]] of isScreen ? Object.entries(SIZES) : [["default", [0, 0]]]) {
+    for (const [sizeName, [w, h]] of isScreen ? Object.entries(SIZES).filter(([n]) => !sizes || sizes.includes(n)) : [["default", [0, 0]]]) {
     const frame = isScreen ? figma.createFrame() : figma.createComponent();
     frame.name = (isScreen ? `tela/${node.name}/${sizeName}` : node.name);
     frame.layoutMode = "VERTICAL"; frame.itemSpacing = 8;
@@ -421,7 +421,14 @@ async function importBundle(bundle) {
 if (globalThis.__html__ && figma.showUI) {
   figma.showUI(globalThis.__html__, { width: 320, height: 120 });
   figma.ui.onmessage = async (msg) => {
-    if (msg.type === "import-bundle") { await importBundle(msg.bundle);
-      figma.closePlugin("Importação concluída: theme, componentes e telas."); }
+    if (msg.type !== "import-bundle") return;
+    try {
+      if (!msg.bundle || msg.bundle.version !== 1) throw new Error("Bundle inválido ou versão não suportada.");
+      figma.ui.postMessage({ type: "progress", percent: 10, label: "Importando theme…" });
+      await importBundle(msg.bundle, msg.sizes);
+      figma.ui.postMessage({ type: "done", label: "Importação concluída: theme, componentes e telas." });
+    } catch (err) {
+      figma.ui.postMessage({ type: "error", label: String(err && err.message || err) });
+    }
   };
 }

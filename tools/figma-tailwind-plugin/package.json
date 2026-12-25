@@ -1,0 +1,10 @@
+{
+  "name": "vectora-figma-tailwind-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Importa theme, componentes e telas do frontend React/Tailwind para o Figma, com Layout automático e instâncias sem duplicação.",
+  "scripts": {
+    "scan": "node scan.mjs ../../frontend vectora-figma-bundle.json",
+    "test": "node --check code.js && node test-mock.js"
+  }
+}
