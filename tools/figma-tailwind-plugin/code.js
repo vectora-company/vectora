@@ -224,7 +224,7 @@ async function main() {
     const label = build(T(title, "text-sm font-medium text-foreground"));
     wrap.appendChild(label); wrap.appendChild(node); root.appendChild(wrap);
     wrap.layoutAlign = "STRETCH"; wrap.layoutSizingHorizontal = "FILL";
-    node.layoutAlign = "STRETCH"; node.layoutSizingHorizontal = "FILL";
+    if (node.type === "COMPONENT_SET") { node.layoutAlign = "STRETCH"; node.layoutSizingHorizontal = "FILL"; }
   };
 
   add("ui/button", variantSet("ui/button", "variant", Object.keys(BTN_VARIANT), "size", Object.keys(BTN_SIZE),
@@ -284,7 +284,7 @@ async function main() {
   add("ui/segmented-control", variantSet("ui/segmented-control", "active", ["1", "2", "3"], "size", ["default"],
     (a) => ({ cls: "inline-grid rounded-md bg-muted p-0.5",
       children: ["Opção 1", "Opção 2", "Opção 3"].map((t, i) => ({
-        name: "item", cls: "flex items-center justify-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium" + (String(i + 1) === a ? " bg-background text-foreground shadow-sm" : ""),
+        name: "item", cls: "flex w-28 items-center justify-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium" + (String(i + 1) === a ? " bg-background text-foreground shadow-sm" : ""),
         children: [T(t, "text-xs font-medium " + (String(i + 1) === a ? "text-foreground" : "text-muted-foreground"))] })) })));
 
   add("ui/accordion", variantSet("ui/accordion", "state", ["closed", "open"], "size", ["default"],
