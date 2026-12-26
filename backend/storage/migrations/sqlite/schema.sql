@@ -50,9 +50,7 @@ CREATE TABLE IF NOT EXISTS invites (
     created_by  TEXT,
     expires_at  TEXT    NOT NULL,
     used_at     TEXT,
-  created_at  TEXT    NOT NULL,
-  portable_name TEXT,
-  portable_username TEXT
+    created_at  TEXT    NOT NULL
 );
 ALTER TABLE invites ADD COLUMN portable_name TEXT;
 ALTER TABLE invites ADD COLUMN portable_username TEXT;
