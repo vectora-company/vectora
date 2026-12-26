@@ -508,8 +508,10 @@ async def signup(
 
     db = await _get_db()
     count = await _count_users(db)
-    if role is None:
-        role = "root" if count == 0 else "member"
+    if count == 0:
+        role = "root"
+    elif role is None:
+        role = "member"
 
     from backend.rbac.username import normalize_username, unique_username
 
