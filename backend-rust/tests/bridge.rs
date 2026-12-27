@@ -11,13 +11,15 @@ use vectora_backend::Host;
 
 fn signed_token(user_id: &str) -> String {
     let header = URL_SAFE_NO_PAD.encode(br#"{"alg":"HS256","typ":"JWT"}"#);
-    let payload = URL_SAFE_NO_PAD.encode(
-        json!({"sub": user_id, "exp": 4_102_444_800_i64}).to_string(),
-    );
+    let payload =
+        URL_SAFE_NO_PAD.encode(json!({"sub": user_id, "exp": 4_102_444_800_i64}).to_string());
     let message = format!("{header}.{payload}");
     let mut mac = Hmac::<Sha256>::new_from_slice(b"test-secret").unwrap();
     mac.update(message.as_bytes());
-    format!("{message}.{}", URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes()))
+    format!(
+        "{message}.{}",
+        URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes())
+    )
 }
 
 #[tokio::test]

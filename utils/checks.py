@@ -327,6 +327,14 @@ def _strip_issue_links(body: str) -> str:
     )
 
 
+def _strip_review_invocation(body: str) -> str:
+    """Ignora a chamada de revisão obrigatória quando abre o walkthrough."""
+    lines = body.splitlines()
+    if lines and lines[0].strip().casefold() == "@coderabbitai full review":
+        return "\n".join(lines[1:])
+    return body
+
+
 #: Título dos PRs gerados pelo Release Please. O corpo é o CHANGELOG gerado, que
 #: lista os PRs da versão com seus números e nada do que se escreve à mão.
 _RELEASE_PR_TITLE = re.compile(r"^chore\([^)]+\): release \d+\.\d+\.\d+")
@@ -337,7 +345,9 @@ def pr_metadata_main() -> int:
     title = os.environ.get("PR_TITLE", "")
     if _RELEASE_PR_TITLE.match(title):
         return 0
-    body = _strip_issue_links(_strip_bot_blocks(os.environ.get("PR_BODY", "") or ""))
+    body = _strip_review_invocation(
+        _strip_issue_links(_strip_bot_blocks(os.environ.get("PR_BODY", "") or ""))
+    )
 
     violations: list[tuple[str, str]] = []
     if _PR_METADATA_PATTERN.search(title):

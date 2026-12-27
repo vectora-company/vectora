@@ -237,6 +237,18 @@ class TestTitulo:
 
 
 class TestDescricao:
+    def test_permite_chamada_obrigatoria_de_review_na_primeira_linha(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        body = "@coderabbitai full review\n\n## Escopo\nConsolida os módulos.\n"
+        assert _run(monkeypatch, "chore: consolida os módulos", body) == 0
+
+    def test_bloqueia_mencao_a_ferramenta_de_ia_fora_da_primeira_linha(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        body = "## Escopo\n@coderabbitai full review\n"
+        assert _run(monkeypatch, "chore: consolida os módulos", body) == 1
+
     def test_bloqueia_sprint_na_descricao(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
