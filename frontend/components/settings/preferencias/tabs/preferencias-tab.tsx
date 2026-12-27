@@ -8,7 +8,6 @@
  * - System prompt personalizado + blocos de treinamento
  */
 
-import { TransferPanel } from "@/components/settings/transfer-panel";
 import { Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
@@ -427,7 +426,6 @@ export function PreferenciasTab() {
 
   return (
     <SettingsStack>
-      <TransferPanel kind="config" />
       {/* Aparência — tema (com preview) + UI Scale, agrupados numa seção só,
           em vez de espalhados sem relação visual entre si. */}
       <SettingsSection title={m.prefs_appearance_section()}>
