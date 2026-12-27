@@ -65,7 +65,10 @@
           "type": "string"
         }
       },
-      "required": ["thread_id", "type"],
+      "required": [
+        "thread_id",
+        "type"
+      ],
       "title": "DoneEvent",
       "type": "object"
     },
@@ -94,7 +97,10 @@
         },
         "severity": {
           "default": "error",
-          "enum": ["warning", "error"],
+          "enum": [
+            "warning",
+            "error"
+          ],
           "title": "Severity",
           "type": "string"
         },
@@ -104,7 +110,10 @@
           "type": "string"
         }
       },
-      "required": ["message", "type"],
+      "required": [
+        "message",
+        "type"
+      ],
       "title": "ErrorEvent",
       "type": "object"
     },
@@ -208,7 +217,12 @@
           "type": "string"
         }
       },
-      "required": ["args_json", "interrupt_id", "tool_name", "type"],
+      "required": [
+        "args_json",
+        "interrupt_id",
+        "tool_name",
+        "type"
+      ],
       "title": "HITLEvent",
       "type": "object"
     },
@@ -224,7 +238,11 @@
           "type": "string"
         },
         "mode": {
-          "enum": ["native", "image", "text"],
+          "enum": [
+            "native",
+            "image",
+            "text"
+          ],
           "title": "Mode",
           "type": "string"
         },
@@ -284,7 +302,10 @@
           "type": "string"
         }
       },
-      "required": ["routes", "type"],
+      "required": [
+        "routes",
+        "type"
+      ],
       "title": "MediaRoutedEvent",
       "type": "object"
     },
@@ -308,7 +329,9 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "title": "MessageBreakEvent",
       "type": "object"
     },
@@ -340,7 +363,11 @@
           "type": "string"
         }
       },
-      "required": ["from_model", "to_model", "type"],
+      "required": [
+        "from_model",
+        "to_model",
+        "type"
+      ],
       "title": "ModelSwitchedEvent",
       "type": "object"
     },
@@ -372,7 +399,10 @@
           "type": "integer"
         },
         "status": {
-          "enum": ["started", "finished"],
+          "enum": [
+            "started",
+            "finished"
+          ],
           "title": "Status",
           "type": "string"
         },
@@ -382,12 +412,22 @@
           "type": "string"
         }
       },
-      "required": ["node", "status", "type"],
+      "required": [
+        "node",
+        "status",
+        "type"
+      ],
       "title": "NodeEvent",
       "type": "object"
     },
     "PermissionMode": {
-      "enum": ["ask", "accept_edits", "plan", "auto", "bypass"],
+      "enum": [
+        "ask",
+        "accept_edits",
+        "plan",
+        "auto",
+        "bypass"
+      ],
       "type": "string"
     },
     "RagCitation": {
@@ -406,7 +446,10 @@
           "type": "string"
         }
       },
-      "required": ["index", "source"],
+      "required": [
+        "index",
+        "source"
+      ],
       "title": "RagCitation",
       "type": "object"
     },
@@ -437,7 +480,10 @@
           "type": "string"
         }
       },
-      "required": ["citations", "type"],
+      "required": [
+        "citations",
+        "type"
+      ],
       "title": "RagCitationEvent",
       "type": "object"
     },
@@ -465,7 +511,10 @@
           "type": "string"
         }
       },
-      "required": ["content", "type"],
+      "required": [
+        "content",
+        "type"
+      ],
       "title": "ReasoningEvent",
       "type": "object"
     },
@@ -493,7 +542,10 @@
           "type": "string"
         }
       },
-      "required": ["content", "type"],
+      "required": [
+        "content",
+        "type"
+      ],
       "title": "SteerAppliedEvent",
       "type": "object"
     },
@@ -605,7 +657,10 @@
           "type": "string"
         }
       },
-      "required": ["subagent_type", "type"],
+      "required": [
+        "subagent_type",
+        "type"
+      ],
       "title": "SubagentOutputEvent",
       "type": "object"
     },
@@ -633,7 +688,10 @@
           "type": "string"
         }
       },
-      "required": ["line", "type"],
+      "required": [
+        "line",
+        "type"
+      ],
       "title": "TerminalLineEvent",
       "type": "object"
     },
@@ -678,7 +736,10 @@
           "type": "string"
         }
       },
-      "required": ["thread_id", "type"],
+      "required": [
+        "thread_id",
+        "type"
+      ],
       "title": "ThreadEvent",
       "type": "object"
     },
@@ -702,7 +763,11 @@
           "title": "Quality Gate"
         },
         "status": {
-          "enum": ["pending", "in_progress", "completed"],
+          "enum": [
+            "pending",
+            "in_progress",
+            "completed"
+          ],
           "title": "Status",
           "type": "string"
         },
@@ -719,7 +784,10 @@
           "title": "Step Id"
         }
       },
-      "required": ["content", "status"],
+      "required": [
+        "content",
+        "status"
+      ],
       "title": "TodoItem",
       "type": "object"
     },
@@ -750,7 +818,10 @@
           "type": "string"
         }
       },
-      "required": ["todos", "type"],
+      "required": [
+        "todos",
+        "type"
+      ],
       "title": "TodosUpdatedEvent",
       "type": "object"
     },
@@ -782,7 +853,10 @@
           "type": "string"
         }
       },
-      "required": ["content", "type"],
+      "required": [
+        "content",
+        "type"
+      ],
       "title": "TokenEvent",
       "type": "object"
     },
@@ -832,7 +906,10 @@
           "type": "string"
         }
       },
-      "required": ["tool_name", "type"],
+      "required": [
+        "tool_name",
+        "type"
+      ],
       "title": "ToolActivityEvent",
       "type": "object"
     },
@@ -947,7 +1024,12 @@
           "type": "string"
         }
       },
-      "required": ["args_json", "tool_call_id", "tool_name", "type"],
+      "required": [
+        "args_json",
+        "tool_call_id",
+        "tool_name",
+        "type"
+      ],
       "title": "ToolCallEvent",
       "type": "object"
     },
@@ -963,7 +1045,10 @@
           "type": "string"
         }
       },
-      "required": ["label", "value"],
+      "required": [
+        "label",
+        "value"
+      ],
       "title": "ToolOption",
       "type": "object"
     },
@@ -999,7 +1084,11 @@
           "type": "string"
         }
       },
-      "required": ["content_json", "tool_call_id", "type"],
+      "required": [
+        "content_json",
+        "tool_call_id",
+        "type"
+      ],
       "title": "ToolResultEvent",
       "type": "object"
     },
@@ -1033,7 +1122,9 @@
           "type": "string"
         }
       },
-      "required": ["path"],
+      "required": [
+        "path"
+      ],
       "title": "TurnFileChange",
       "type": "object"
     },
@@ -1065,7 +1156,10 @@
         },
         "status": {
           "default": "finalized",
-          "enum": ["active", "finalized"],
+          "enum": [
+            "active",
+            "finalized"
+          ],
           "title": "Status",
           "type": "string"
         },
@@ -1075,7 +1169,9 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "title": "TurnFilesChangedEvent",
       "type": "object"
     },
@@ -1123,7 +1219,14 @@
           "type": "string"
         }
       },
-      "required": ["phase", "run_id", "sequence", "status", "turn_id", "type"],
+      "required": [
+        "phase",
+        "run_id",
+        "sequence",
+        "status",
+        "turn_id",
+        "type"
+      ],
       "title": "TurnStateEvent",
       "type": "object"
     },
@@ -1174,7 +1277,9 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "title": "UIMetricsEvent",
       "type": "object"
     },
@@ -1211,7 +1316,11 @@
           "type": "string"
         }
       },
-      "required": ["outcome", "status", "type"],
+      "required": [
+        "outcome",
+        "status",
+        "type"
+      ],
       "title": "VerificationEvent",
       "type": "object"
     },
@@ -1247,7 +1356,10 @@
           "type": "string"
         }
       },
-      "required": ["tabs", "type"],
+      "required": [
+        "tabs",
+        "type"
+      ],
       "title": "WorkbenchInvalidateEvent",
       "type": "object"
     }

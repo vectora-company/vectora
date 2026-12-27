@@ -37,15 +37,15 @@ class TestGeminiSafetySettings:
     def test_provider_sem_suporte_nao_recebe_safety_settings(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Erro/borda: o client nativo do OpenRouter nem aceita
+        """Erro/borda: o adapter da Engine não aceita
         ``safety_settings`` — diferentemente do SDK do Google."""
-        from backend.providers.openrouter.chat_client import OpenRouterChatClient
+        from backend.engine_binding.llm import EngineChatClient
 
         monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
 
         modelo = load_chat_client("openrouter:openrouter/auto")
 
-        assert isinstance(modelo, OpenRouterChatClient)
+        assert isinstance(modelo, EngineChatClient)
         assert not hasattr(modelo, "safety_settings")
 
 

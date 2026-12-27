@@ -1,13 +1,13 @@
 /**
  * CANONICAL TYPESCRIPT CONTRACTS (AUTO-GENERATED)
  *
- * Fonte da verdade: backend/contracts/
- * Atualizado via: uv run python -m backend.contracts export
+ * Fonte da verdade: backend/core/contracts/
+ * Atualizado via: uv run python -m backend.core.contracts export
  * NÃO EDITAR MANUALMENTE.
  */
 
 // ============================================================================
-// Errors Matrix (backend/contracts/errors/matrix.json)
+// Errors Matrix (backend/core/contracts/errors/matrix.json)
 // ============================================================================
 
 export type CanonicalErrorCode =
@@ -31,7 +31,7 @@ export interface CanonicalErrorSpec {
 }
 
 // ============================================================================
-// Settings Schema v1 (backend/contracts/settings/v1.schema.json)
+// Settings Schema v1 (backend/core/contracts/settings/v1.schema.json)
 // ============================================================================
 
 export interface LocaleSettings {
@@ -110,7 +110,7 @@ export interface UserSettingsV1 {
 }
 
 // ============================================================================
-// Quality Gates & Post-Run Verification (backend/contracts/quality_gates/schema.json)
+// Quality Gates & Post-Run Verification (backend/core/contracts/quality_gates/schema.json)
 // ============================================================================
 
 export type QualityGatePolicy = "block" | "degrade" | "inform";
@@ -143,7 +143,7 @@ export interface QualityGateRunResult {
 }
 
 // ============================================================================
-// Execution runtime contracts (backend/contracts/harness/schema.json)
+// Execution runtime contracts (backend/core/contracts/harness/schema.json)
 // ============================================================================
 
 export type HarnessRunStatus =

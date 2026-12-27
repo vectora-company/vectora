@@ -250,7 +250,7 @@ git mv backend/vtypes/safe_root.py backend/settings/types/safe_root.py
 git mv backend/workspace/preference_schema.py backend/settings/workspace/preference_schema.py
 git mv backend/workspace/runtime_settings.py backend/settings/workspace/runtime_settings.py
 
-# --- backend/providers (33 movimentações) ---
+# --- backend/providers (31 movimentações) ---
 mkdir -p backend/providers
 mkdir -p backend/providers/anthropic
 mkdir -p backend/providers/cohere
@@ -288,33 +288,23 @@ git mv backend/llm/openai/__init__.py backend/providers/openai/__init__.py
 git mv backend/llm/openai/chat_client.py backend/providers/openai/chat_client.py
 git mv backend/llm/openai/client.py backend/providers/openai/client.py
 git mv backend/llm/openrouter/__init__.py backend/providers/openrouter/__init__.py
-git mv backend/llm/openrouter/chat_client.py backend/providers/openrouter/chat_client.py
 git mv backend/llm/openrouter/client.py backend/providers/openrouter/client.py
 git mv backend/llm/provider_fallback.py backend/providers/provider_fallback.py
 git mv backend/vtypes/dmr.py backend/providers/types/dmr.py
 git mv backend/vtypes/providers.py backend/providers/types/providers.py
 git mv backend/llm/voyage/__init__.py backend/providers/voyage/__init__.py
-git mv backend/llm/voyage/client.py backend/providers/voyage/client.py
 
-# --- backend/models (57 movimentações) ---
+# --- backend/models (49 movimentações) ---
 mkdir -p backend/models
 mkdir -p backend/models/cache
 mkdir -p backend/models/cache/google
 mkdir -p backend/models/decision
 mkdir -p backend/models/decision/systemone
 mkdir -p backend/models/embedding
-mkdir -p backend/models/embedding/cohere
 mkdir -p backend/models/embedding/google
-mkdir -p backend/models/embedding/ollama
-mkdir -p backend/models/embedding/openai
-mkdir -p backend/models/embedding/openrouter
-mkdir -p backend/models/embedding/voyage
 mkdir -p backend/models/http/handlers
 mkdir -p backend/models/media
 mkdir -p backend/models/media/openrouter
-mkdir -p backend/models/rerank/cohere
-mkdir -p backend/models/rerank/openrouter
-mkdir -p backend/models/rerank/voyage
 mkdir -p backend/models/search/ollama
 mkdir -p backend/models/speech/macos
 mkdir -p backend/models/transcription
@@ -341,15 +331,10 @@ git mv backend/embedding/__init__.py backend/models/embedding/__init__.py
 git mv backend/embedding/background.py backend/models/embedding/background.py
 git mv backend/embedding/cache_embeddings.py backend/models/embedding/cache_embeddings.py
 git mv backend/embedding/cache_sync.py backend/models/embedding/cache_sync.py
-git mv backend/llm/cohere/embeddings.py backend/models/embedding/cohere/embeddings.py
 git mv backend/embedding/curator.py backend/models/embedding/curator.py
 git mv backend/llm/google/embeddings.py backend/models/embedding/google/embeddings.py
-git mv backend/llm/ollama/embeddings.py backend/models/embedding/ollama/embeddings.py
-git mv backend/llm/openai/embeddings.py backend/models/embedding/openai/embeddings.py
-git mv backend/llm/openrouter/embeddings.py backend/models/embedding/openrouter/embeddings.py
 git mv backend/embedding/queue.py backend/models/embedding/queue.py
 git mv backend/embedding/rag_ingest.py backend/models/embedding/rag_ingest.py
-git mv backend/llm/voyage/embeddings.py backend/models/embedding/voyage/embeddings.py
 git mv backend/api/handlers/models.py backend/models/http/handlers/models.py
 git mv backend/api/handlers/usage.py backend/models/http/handlers/usage.py
 git mv backend/services/image_token_cost.py backend/models/media/image_token_cost.py
@@ -364,9 +349,6 @@ git mv backend/services/media_types.py backend/models/media/media_types.py
 git mv backend/llm/openrouter/media.py backend/models/media/openrouter/media.py
 git mv backend/llm/openrouter/video.py backend/models/media/openrouter/video.py
 git mv backend/llm/reasoning.py backend/models/reasoning.py
-git mv backend/llm/cohere/rerank.py backend/models/rerank/cohere/rerank.py
-git mv backend/llm/openrouter/rerank.py backend/models/rerank/openrouter/rerank.py
-git mv backend/llm/voyage/rerank.py backend/models/rerank/voyage/rerank.py
 git mv backend/llm/ollama/web_search.py backend/models/search/ollama/web_search.py
 git mv backend/speech/macos/main.swift backend/models/speech/macos/main.swift
 git mv backend/llm/openrouter/stt.py backend/models/transcription/openrouter/stt.py
@@ -824,7 +806,7 @@ git mv backend/services/subprocess_sidecar_utils.py backend/host/sidecars/subpro
 git mv backend/vtypes/api.py backend/host/types/api.py
 git mv backend/vtypes/desktop.py backend/host/types/desktop.py
 
-# Total: 585 arquivos mapeados, 500 movimentações, 85 já estão no destino, 0 sem destino claro.
+# Total: 575 arquivos mapeados, 490 movimentações, 85 já estão no destino, 0 sem destino claro.
 
 # ---------------------------------------------------------------------------
 # Correção automática de imports após as movimentações acima.

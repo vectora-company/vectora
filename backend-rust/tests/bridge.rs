@@ -1,9 +1,24 @@
 use axum::{Router, http::StatusCode, response::IntoResponse, routing::get};
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use hmac::{Hmac, Mac};
+use serde_json::json;
+use sha2::Sha256;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,
 };
 use vectora_backend::Host;
+
+fn signed_token(user_id: &str) -> String {
+    let header = URL_SAFE_NO_PAD.encode(br#"{"alg":"HS256","typ":"JWT"}"#);
+    let payload = URL_SAFE_NO_PAD.encode(
+        json!({"sub": user_id, "exp": 4_102_444_800_i64}).to_string(),
+    );
+    let message = format!("{header}.{payload}");
+    let mut mac = Hmac::<Sha256>::new_from_slice(b"test-secret").unwrap();
+    mac.update(message.as_bytes());
+    format!("{message}.{}", URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes()))
+}
 
 #[tokio::test]
 async fn native_settings_reject_unauthenticated_and_non_admin_requests() {
@@ -33,13 +48,13 @@ async fn native_settings_reject_unauthenticated_and_non_admin_requests() {
         .unwrap()
     });
     for (authorization, expected) in [
-        ("", "401"),
+        (String::new(), "401"),
         (
-            concat!("Authorization: Bearer ", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", ".", "eyJzdWIiOiJtZW1iZXIiLCJleHAiOjQxMDI0NDQ4MDB9", ".", "TmCfnSW_IXSEztDICEKagYe7VFf5CLOnhSpzRRCj64A", "\\r\\n"),
+            format!("Authorization: Bearer {}\r\n", signed_token("member")),
             "403",
         ),
         (
-            concat!("Authorization: Bearer ", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", ".", "eyJzdWIiOiJhZG1pbiIsImV4cCI6NDEwMjQ0NDgwMH0", ".", "xxLd0J7GTgjgVb_16Y2Ervya8R4PpeBFBnfgR9Alj9w", "\\r\\n"),
+            format!("Authorization: Bearer {}\r\n", signed_token("admin")),
             "200",
         ),
     ] {

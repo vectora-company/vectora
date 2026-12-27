@@ -10,9 +10,10 @@ from __future__ import annotations
 import importlib
 from dataclasses import dataclass
 from types import ModuleType
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from backend.core.types.contracts import JsonObject
 
 ENGINE_REVISION = "31d66eb"
 
@@ -53,9 +54,9 @@ class ProviderSettings(BaseModel):
     api_key: str | None = Field(default=None, repr=False)
     headers: dict[str, str] = Field(default_factory=dict)
 
-    def to_engine(self) -> dict[str, Any]:
+    def to_engine(self) -> JsonObject:
         """Serializa no envelope ``protocol`` + ``settings`` do binding."""
-        settings: dict[str, Any] = {}
+        settings: JsonObject = {}
         if self.base_url:
             settings["base_url"] = self.base_url
         if self.api_key:
@@ -64,9 +65,9 @@ class ProviderSettings(BaseModel):
             settings["headers"] = dict(self.headers)
         return {"protocol": self.protocol, "settings": settings}
 
-    def to_native_chat(self) -> dict[str, Any]:
+    def to_native_chat(self) -> JsonObject:
         """Serializa no formato plano de ``native_chat_*``."""
-        payload: dict[str, Any] = {"provider": self.protocol}
+        payload: JsonObject = {"provider": self.protocol}
         if self.base_url:
             payload["base_url"] = self.base_url
         if self.api_key:

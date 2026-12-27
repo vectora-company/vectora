@@ -89,7 +89,7 @@ def test_model_id_explicito_nunca_depende_de_runtime_settings() -> None:
 @pytest.mark.parametrize(
     ("contract", "expected_type"),
     [
-        ("openai", "OpenRouterChatClient"),
+        ("openai", "EngineChatClient"),
         ("ollama", "OllamaChatClient"),
     ],
 )

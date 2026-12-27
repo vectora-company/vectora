@@ -1,7 +1,7 @@
 """FastAPI app factory da Vectora API.
 
 Modos:
-    chat     — API + StaticFiles da SPA (``chat/dist/``)
+    chat     — API + StaticFiles da SPA (``frontend/dist/``)
     headless — apenas API (sem catch-all SPA)
 
 Schemas request/response vivem em ``src/api/schemas.py`` (Pydantic).
@@ -160,8 +160,16 @@ def _chat_static_root() -> Path | None:
     if override:
         candidates.append(Path(override))
 
-    repo_dist = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
-    candidates.append(repo_dist)
+    repo_root = next(
+        (
+            parent
+            for parent in Path(__file__).resolve().parents
+            if (parent / "SConstruct").is_file()
+        ),
+        None,
+    )
+    if repo_root is not None:
+        candidates.append(repo_root / "frontend" / "dist")
 
     for c in candidates:
         if (c / "index.html").is_file():
@@ -1133,7 +1141,7 @@ def create_app(serve_static: bool = True) -> FastAPI:
         return app
 
     # ── SPA Vite (preferido) ──────────────────────────────────────────────────
-    # Em produção (binário do PyInstaller) ou após `pnpm --dir chat build`, servimos
+    # Em produção (binário do PyInstaller) ou após `pnpm --dir frontend build`, servimos
     # o bundle estático diretamente. O catch-all devolve `index.html` para
     # rotas client-side (TanStack Router resolve no browser).
     chat_static = _chat_static_root()
@@ -1174,9 +1182,9 @@ def create_app(serve_static: bool = True) -> FastAPI:
         return app
 
     # ── Frontend proxy (fallback dev sem build) ───────────────────────────────
-    # Quando `chat/dist/` não existe, encaminhamos qualquer rota não-API para
-    # o servidor de dev externo (Vite em :5173 ou Next.js legado em :3000).
-    # Configurável via VECTORA_FRONTEND_URL.
+    # Quando o bundle `frontend/dist/` não existe, encaminhamos rotas não-API
+    # para o servidor Vite de desenvolvimento. Configurável via
+    # VECTORA_FRONTEND_URL.
     _frontend_url = os.environ.get(
         "VECTORA_FRONTEND_URL", "http://localhost:5173"
     ).rstrip("/")
@@ -1190,15 +1198,15 @@ def create_app(serve_static: bool = True) -> FastAPI:
 
     @app.api_route("/{path:path}", methods=["GET", "HEAD"])
     async def _frontend_proxy(request: Request, path: str) -> FastAPIResponse:
-        """Proxy reverso: encaminha requests não-API para o Next.js frontend.
+        """Proxy reverso: encaminha requests não-API para o Vite de desenvolvimento.
 
         Notas importantes:
         - accept-encoding é suprimido para o upstream receber conteúdo plain
           (sem gzip), evitando mismatch de content-length na resposta.
         - content-length é omitido da resposta — FastAPI recalcula com base
           no conteúdo já descomprimido pelo httpx.
-        - Endpoints SSE/streaming do Next.js dev (ex: /_next/webpack-hmr)
-          são redirecionados direto para o frontend, sem buffer.
+        - Respostas HTTP são encaminhadas sem reinterpretação do conteúdo,
+          preservando os headers compatíveis com o proxy.
         """
         target = f"{_frontend_url}/{path}"
         if request.url.query:
@@ -1235,15 +1243,13 @@ def create_app(serve_static: bool = True) -> FastAPI:
         except httpx.ConnectError:
             logger.warning("frontend_proxy: frontend indisponível em %s", _frontend_url)
             # Mensagem hardcoded em pt-BR — backend ainda não tem i18n
-            # estruturado (ver `src/ui/strings/` futuro, espelhando o CSV
-            # de `chat/lib/i18n/strings.csv.ts`). `.encode("utf-8")` evita
-            # restrição ASCII-only dos bytes literals do Python.
+            # estruturado. `.encode("utf-8")` mantém os bytes explícitos.
             return FastAPIResponse(
                 content=(
                     "<html><body><h2>Frontend indisponível</h2>"
-                    "<p>Rode <code>pnpm --dir chat dev</code> ou faça o build "
-                    "com <code>pnpm --dir chat build</code> para gerar "
-                    "<code>chat/dist/</code>.</p></body></html>"
+                    "<p>Rode <code>pnpm --dir frontend dev</code> ou faça o build "
+                    "com <code>pnpm --dir frontend build</code> para gerar "
+                    "<code>frontend/dist/</code>.</p></body></html>"
                 ).encode(),
                 status_code=502,
                 media_type="text/html; charset=utf-8",

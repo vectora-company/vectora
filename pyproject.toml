@@ -337,7 +337,7 @@ missing-attribute = "ignore"
 
 [[tool.ty.overrides]]
 # Integrações opcionais do context graph: cada uso trata o ImportError.
-include = ["backend/context_graph/*.py"]
+include = ["backend/memory/context_graph/*.py"]
 
 [tool.ty.overrides.analysis]
 allowed-unresolved-imports = [

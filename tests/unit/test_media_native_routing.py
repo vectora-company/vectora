@@ -138,12 +138,6 @@ class TestProviderPayloads:
             "file_data": PDF_URL,
         }
 
-    def test_openrouter_recebe_a_forma_textual(self) -> None:
-        from backend.providers.openrouter.chat_client import _to_openrouter_message
-
-        message = _to_openrouter_message(_user(_pdf_block()))
-        assert message["content"] == "resuma[Documento: r.pdf]\ntexto extraído"
-
     def test_ollama_recebe_a_forma_textual(self) -> None:
         from backend.providers.ollama.chat_client import _split_conteudo
 

@@ -83,23 +83,6 @@ def test_gemini_function_response_com_parte_inline() -> None:
     assert dig(parts, 1, "inlineData", "mimeType") == "image/png"
 
 
-def test_openrouter_imagem_vai_em_mensagem_de_usuario_depois_das_tools() -> None:
-    from backend.providers.openrouter.chat_client import _to_openrouter_messages
-
-    payload = _to_openrouter_messages(
-        [_assistant("c1", "c2"), _tool("c1"), _tool("c2", asset="a2")]
-    )
-    roles = [message["role"] for message in payload]
-    assert roles == ["assistant", "tool", "tool", "user"]
-    assert payload[1]["content"] == '{"status": "ok"}'
-    images = [
-        part
-        for part in as_list(dig(payload[3], "content"))
-        if dig(part, "type") == "image_url"
-    ]
-    assert len(images) == 2
-
-
 def test_so_as_imagens_de_ferramenta_mais_recentes_sao_carregadas() -> None:
     total = max_recent_tool_images() + 2
     messages = [_tool(f"c{i}", image_url=None, asset=f"a{i}") for i in range(total)]

@@ -1366,7 +1366,6 @@ class TestBuildReranker:
         """Verifica o comportamento de voyage with key returns voyage reranker."""
         from backend.engine_binding.llm import EngineRerank
         from backend.memory.tools.rag import _build_reranker
-        from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
 
         with (
             patch("backend.memory.tools.rag.settings") as ms,

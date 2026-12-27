@@ -147,20 +147,3 @@ def test_modelo_so_com_imagem_recebe_texto_legenda_e_paginas() -> None:
 def test_arquivo_nativo_tem_prioridade_e_sem_imagem_vira_texto() -> None:
     assert prepare_content([_pdf_block(native=True)], "anthropic")[0].kind == "media"
     assert [b.kind for b in prepare_content([_pdf_block(native=True)], {})] == ["text"]
-
-
-def test_openrouter_envia_paginas_como_image_url() -> None:
-    from backend.providers.openrouter.chat_client import _to_openrouter_content
-
-    parts = _to_openrouter_content(
-        [ContentBlock(kind="text", text="veja"), _pdf_block(native=True)],
-        media_for_modalities({"text", "image"}),
-    )
-    assert isinstance(parts, list)
-    assert [dig(part, "type") for part in parts] == [
-        "text",
-        "text",
-        "text",
-        "image_url",
-        "image_url",
-    ]

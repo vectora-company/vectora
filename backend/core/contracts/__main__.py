@@ -34,6 +34,11 @@ def _contracts_root() -> Path:
     return Path(__file__).resolve().parent
 
 
+def _repo_root() -> Path:
+    """Resolve a raiz do repositório sem depender da profundidade do módulo."""
+    return _contracts_root().parents[2]
+
+
 def _contract_baseline_ref() -> str:
     """Return the pull request base used for compatibility checks."""
     explicit = os.environ.get("VECTORA_CONTRACT_BASE_REF", "").strip()
@@ -45,29 +50,32 @@ def _contract_baseline_ref() -> str:
     return "origin/release/0.2"
 
 
-def _baseline_contains_contracts(repo_root: Path, baseline_ref: str) -> bool:
-    """Return whether a baseline commit already has the contract tree.
+def _baseline_contract_root(repo_root: Path, baseline_ref: str) -> Path | None:
+    """Return the contract tree path present in a baseline commit, if any.
 
     The contracts are introduced by the first contracts PR, so its release
-    baseline legitimately has no ``backend/contracts`` directory yet.  A
-    missing directory is an initialization case; once the tree exists, a
-    missing generated file remains an actionable baseline error.
+    baseline legitimately has no contract directory yet. A missing directory
+    is an initialization case; the legacy path covers pre-reorganization
+    baselines, and a missing generated file in either tree remains actionable.
     """
-    result = subprocess.run(  # nosec B603, B607  # noqa: S603
-        [  # noqa: S607
-            "git",
-            "ls-tree",
-            "-d",
-            "--name-only",
-            baseline_ref,
-            "backend/contracts",
-        ],
-        cwd=repo_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return result.returncode == 0 and result.stdout.strip() == "backend/contracts"
+    for contract_root in ("backend/core/contracts", "backend/contracts"):
+        result = subprocess.run(  # nosec B603, B607  # noqa: S603
+            [  # noqa: S607
+                "git",
+                "ls-tree",
+                "-d",
+                "--name-only",
+                baseline_ref,
+                contract_root,
+            ],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode == 0 and result.stdout.strip() == contract_root:
+            return Path(contract_root)
+    return None
 
 
 def export_http(contracts_dir: Path) -> None:
@@ -556,7 +564,7 @@ def _format_typescript(path: Path) -> bool:
     O arquivo rastreado em ``frontend/lib/contracts/index.ts`` é commitado já
     formatado; sem isso a exportação gera um diff só de formatação.
     """
-    frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+    frontend_dir = _repo_root() / "frontend"
     bin_dir = frontend_dir / "node_modules" / ".bin"
     prettier = bin_dir / "prettier.cmd"
     if not prettier.exists():
@@ -603,7 +611,7 @@ def export_typescript(contracts_dir: Path, target_dir: Path | None = None) -> No
     out_dir = (
         target_dir
         if target_dir is not None
-        else (Path(__file__).resolve().parents[2] / "frontend" / "lib" / "contracts")
+        else (_repo_root() / "frontend" / "lib" / "contracts")
     )
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -667,13 +675,13 @@ def export_typescript(contracts_dir: Path, target_dir: Path | None = None) -> No
     ts_content = f"""/**
  * CANONICAL TYPESCRIPT CONTRACTS (AUTO-GENERATED)
  *
- * Fonte da verdade: backend/contracts/
- * Atualizado via: uv run python -m backend.contracts export
+ * Fonte da verdade: backend/core/contracts/
+ * Atualizado via: uv run python -m backend.core.contracts export
  * NÃO EDITAR MANUALMENTE.
  */
 
 // ============================================================================
-// Errors Matrix (backend/contracts/errors/matrix.json)
+// Errors Matrix (backend/core/contracts/errors/matrix.json)
 // ============================================================================
 
 export type CanonicalErrorCode =
@@ -686,19 +694,19 @@ export interface CanonicalErrorSpec {{
 }}
 
 // ============================================================================
-// Settings Schema v1 (backend/contracts/settings/v1.schema.json)
+// Settings Schema v1 (backend/core/contracts/settings/v1.schema.json)
 // ============================================================================
 
 {settings_interfaces}
 
 // ============================================================================
-// Quality Gates & Post-Run Verification (backend/contracts/quality_gates/schema.json)
+// Quality Gates & Post-Run Verification (backend/core/contracts/quality_gates/schema.json)
 // ============================================================================
 
 {quality_gate_interfaces}
 
 // ============================================================================
-// Execution runtime contracts (backend/contracts/harness/schema.json)
+// Execution runtime contracts (backend/core/contracts/harness/schema.json)
 // ============================================================================
 
 {harness_interfaces}
@@ -746,7 +754,7 @@ def check_all(contracts_dir: Path) -> int:
 
     _setup_isolation_env()
 
-    repo_root = _contracts_root().parents[1]
+    repo_root = _repo_root()
     baseline_ref = _contract_baseline_ref()
     breaking_change_declared = _breaking_change_declared()
     if breaking_change_declared:
@@ -774,12 +782,13 @@ def check_all(contracts_dir: Path) -> int:
         "CONTRACT_BASELINE_SHA: "
         f"{baseline_sha or 'unavailable (compatibility checks skipped)'}"
     )
-    baseline_has_contracts = bool(baseline_sha) and _baseline_contains_contracts(
-        repo_root, baseline_ref
+    baseline_contract_root = (
+        _baseline_contract_root(repo_root, baseline_ref) if baseline_sha else None
     )
+    baseline_has_contracts = baseline_contract_root is not None
     if not baseline_has_contracts:
         print(
-            "INFO: baseline sem backend/contracts; compatibilidade será inicializada "
+            "INFO: baseline sem backend/core/contracts; compatibilidade será inicializada "
             "sem comparação histórica."
         )
 
@@ -791,13 +800,7 @@ def check_all(contracts_dir: Path) -> int:
         has_diff = False
 
         # Verifica index.ts em relação ao arquivo rastreado no frontend sem modificar working tree
-        tracked_ts = (
-            Path(__file__).resolve().parents[2]
-            / "frontend"
-            / "lib"
-            / "contracts"
-            / "index.ts"
-        )
+        tracked_ts = _repo_root() / "frontend" / "lib" / "contracts" / "index.ts"
         generated_ts = temp_ts_dir / "index.ts"
         if not tracked_ts.exists():
             print("MISSING: frontend/lib/contracts/index.ts")
@@ -835,8 +838,9 @@ def check_all(contracts_dir: Path) -> int:
                 if rel.is_absolute() or ".." in rel.parts:
                     print(f"WARNING: caminho de baseline inválido: {rel}")
                     continue
-                repo_root = _contracts_root().parents[1]
-                git_rel = _contracts_root().relative_to(repo_root) / rel
+                repo_root = _repo_root()
+                contract_root = baseline_contract_root or Path("backend/core/contracts")
+                git_rel = contract_root / rel
                 res = subprocess.run(  # nosec B603, B607  # noqa: S603
                     [  # noqa: S607
                         "git",

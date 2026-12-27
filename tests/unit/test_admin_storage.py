@@ -290,7 +290,7 @@ class TestImageFallbackModelEndpoint:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         self._fresh_runtime(tmp_path, monkeypatch)
-        from backend.settings import settings
+        from backend.settings.settings import settings
 
         monkeypatch.setattr(settings, "openai_api_key", "test-openai-key")
         resp = await admin_client.patch(
@@ -306,7 +306,7 @@ class TestImageFallbackModelEndpoint:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         self._fresh_runtime(tmp_path, monkeypatch)
-        from backend.settings import settings
+        from backend.settings.settings import settings
 
         monkeypatch.setattr(settings, "nine_router_api_key", "test-nine-key")
         monkeypatch.setattr(settings, "nine_router_base_url", None)
@@ -357,7 +357,7 @@ class TestPatchStorageFree:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         from backend.host.http.handlers.admin import update_storage_config
-        from backend.settings import settings as _s
+        from backend.settings.settings import settings as _s
         from backend.settings.workspace.runtime_settings import runtime_settings
 
         self._write_license(tmp_path, monkeypatch, "free")
@@ -378,7 +378,7 @@ class TestPatchStorageFree:
         """As URLs e credenciais são do operador, sem gate de assinatura."""
         import backend.host.http.handlers.admin as admin_handlers
         from backend.host.http.handlers.admin import update_storage_config
-        from backend.settings import settings
+        from backend.settings.settings import settings
 
         self._write_license(tmp_path, monkeypatch, "free")
         env_file = tmp_path / "settings.env"
@@ -414,7 +414,7 @@ class TestPatchStorageFree:
         """`lite` nunca é bloqueado — gatear a volta prenderia um usuário que
         perdeu a licença no modo que ele não pode mais usar."""
         from backend.host.http.handlers.admin import update_storage_config
-        from backend.settings import settings as _s
+        from backend.settings.settings import settings as _s
         from backend.settings.workspace.runtime_settings import runtime_settings
 
         self._write_license(tmp_path, monkeypatch, "free")
@@ -430,7 +430,7 @@ class TestPatchStorageFree:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         from backend.host.http.handlers.admin import update_storage_config
-        from backend.settings import settings as _s
+        from backend.settings.settings import settings as _s
         from backend.settings.workspace.runtime_settings import runtime_settings
 
         self._write_license(tmp_path, monkeypatch, "pro")

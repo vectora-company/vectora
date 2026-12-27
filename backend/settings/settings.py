@@ -1348,9 +1348,7 @@ def configured_gateway_model(provider: str, capability: str) -> str:
         # capacidade.
         pass
 
-    from backend.settings import settings as _settings
-
-    return str(getattr(_settings, key, "") or "").strip()
+    return str(getattr(settings, key, "") or "").strip()
 
 
 # Modelos que rejeitam REPLAY de tool_calls no histórico da conversa — não é

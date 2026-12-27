@@ -291,12 +291,48 @@ def test_baseline_contract_tree_is_detected(
 
     class Result:
         returncode = 0
-        stdout = "backend/contracts\n"
+        stdout = "backend/core/contracts\n"
+
+    calls: list[list[str]] = []
 
     monkeypatch.setattr(
-        contracts_cli.subprocess, "run", lambda *args, **kwargs: Result()
+        contracts_cli.subprocess,
+        "run",
+        lambda args, **kwargs: calls.append(args) or Result(),
     )
-    assert contracts_cli._baseline_contains_contracts(tmp_path, "origin/release/0.2")
+    assert contracts_cli._baseline_contract_root(
+        tmp_path, "origin/release/0.2"
+    ) == Path("backend/core/contracts")
+    assert calls[0][-1] == "backend/core/contracts"
+
+
+def test_baseline_legacy_contract_tree_is_detected(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Baselines from before the backend reorganization still enable compatibility checks."""
+    import backend.core.contracts.__main__ as contracts_cli
+
+    class Result:
+        returncode = 0
+
+        def __init__(self, stdout: str) -> None:
+            self.stdout = stdout
+
+    def run(
+        args: list[str],
+        *,
+        cwd: Path,
+        capture_output: bool,
+        text: bool,
+        check: bool,
+    ) -> Result:
+        path = args[-1]
+        return Result(f"{path}\n" if path == "backend/contracts" else "")
+
+    monkeypatch.setattr(contracts_cli.subprocess, "run", run)
+    assert contracts_cli._baseline_contract_root(tmp_path, "origin/master") == Path(
+        "backend/contracts"
+    )
 
 
 def test_baseline_contract_tree_missing_is_not_treated_as_drift(
@@ -312,6 +348,4 @@ def test_baseline_contract_tree_missing_is_not_treated_as_drift(
     monkeypatch.setattr(
         contracts_cli.subprocess, "run", lambda *args, **kwargs: Result()
     )
-    assert not contracts_cli._baseline_contains_contracts(
-        tmp_path, "origin/release/0.2"
-    )
+    assert contracts_cli._baseline_contract_root(tmp_path, "origin/release/0.2") is None

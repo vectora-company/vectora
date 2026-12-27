@@ -1,6 +1,6 @@
 # Contratos Canônicos do Backend Vectora (v1)
 
-Este diretório contém os contratos formais versionados do backend Python da Vectora (`backend/contracts/`).
+Este diretório contém os contratos formais versionados do backend Python da Vectora (`backend/core/contracts/`).
 Eles servem como fonte canônica da verdade para comunicação HTTP, streaming Server-Sent Events (SSE), catálogo de ferramentas (Tools) do agente e catálogo de erros.
 
 ## Estrutura do Diretório
@@ -52,8 +52,8 @@ e os registros persistidos da mesma execução sem depender de texto livre.
 
 Para qualquer PR subsequente que introduza ou modifique schemas de tools, rotas ou eventos:
 
-1. Os contratos em `backend/contracts/` devem ser atualizados via `uv run python -m backend.contracts export`.
-2. A suíte de validação de drift `uv run python -m backend.contracts check` deve passar sem diferenças.
+1. Os contratos em `backend/core/contracts/` devem ser atualizados via `uv run python -m backend.core.contracts export`.
+2. A suíte de validação de drift `uv run python -m backend.core.contracts check` deve passar sem diferenças.
 3. Mudanças não podem remover campos obrigatórios de contratos sem versão semântica compatível.
 
 ## Gerenciamento e Verificação
@@ -61,11 +61,11 @@ Para qualquer PR subsequente que introduza ou modifique schemas de tools, rotas 
 Para re-exportar os contratos após alterações na aplicação:
 
 ```bash
-uv run python -m backend.contracts export
+uv run python -m backend.core.contracts export
 ```
 
 Para verificar em CI se houve drift (divergência não commitada) entre a implementação e os contratos:
 
 ```bash
-uv run python -m backend.contracts check
+uv run python -m backend.core.contracts check
 ```

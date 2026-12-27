@@ -4,17 +4,16 @@ from __future__ import annotations
 
 import types
 from collections.abc import AsyncIterator
-from typing import Any
+from pathlib import Path
 
 import pytest
 
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.engine_binding import core
 from backend.engine_binding.core import provider_settings
-from backend.engine_binding.harness import EngineHarness
 from backend.engine_binding.llm import EngineChatClient, EngineEmbeddings, EngineRerank
-from backend.engine_binding.storage import EngineStorage, engine_db_path
-from backend.vtypes.documents import Document
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+from backend.files.types.documents import Document
 
 
 def _fake_module() -> types.ModuleType:
@@ -22,20 +21,22 @@ def _fake_module() -> types.ModuleType:
     for name, version in core.EXPECTED_CONTRACTS.items():
         setattr(module, name, lambda version=version: version)
 
-    async def embed(settings: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    async def embed(settings: JsonObject, request: JsonObject) -> JsonObject:
         assert settings["protocol"] == "cohere"
+        texts = request["texts"]
+        assert isinstance(texts, list)
         return {
-            "embeddings": [[0.1, 0.2]] * len(request["texts"]),
+            "embeddings": [[0.1, 0.2]] * len(texts),
             "dimensions": 2,
             "usage": {"input_tokens": 3},
         }
 
-    async def rerank(settings: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    async def rerank(settings: JsonObject, request: JsonObject) -> JsonObject:
         return {"results": [{"index": 1, "score": 0.9}, {"index": 0, "score": 0.4}]}
 
     async def native_chat_complete(
-        settings: dict[str, Any], request: dict[str, Any]
-    ) -> dict[str, Any]:
+        settings: JsonObject, request: JsonObject
+    ) -> JsonObject:
         assert settings["provider"] == "anthropic"
         return {
             "content": "olá",
@@ -45,8 +46,8 @@ def _fake_module() -> types.ModuleType:
         }
 
     async def native_chat_stream(
-        settings: dict[str, Any], request: dict[str, Any]
-    ) -> AsyncIterator[dict[str, Any]]:
+        settings: JsonObject, request: JsonObject
+    ) -> AsyncIterator[JsonObject]:
         yield {"type": "text_delta", "text": "ol"}
         yield {"type": "text_delta", "text": "á"}
         yield {"type": "completed", "finish_reason": "stop"}
@@ -117,23 +118,3 @@ async def test_chat_complete_and_stream_go_through_engine() -> None:
     assert message.text() == "olá"
     chunks = [chunk async for chunk in client.astream(messages)]
     assert "".join(chunk.delta_text for chunk in chunks) == "olá"
-
-
-def test_engine_db_is_dedicated(tmp_path: Any) -> None:
-    assert engine_db_path(tmp_path).name == "engine.db"
-    storage = EngineStorage(db_path=engine_db_path(tmp_path), config={})
-    assert storage.db_path.endswith("engine.db")
-
-
-def test_policy_shadow_never_blocks(fake_engine: types.ModuleType) -> None:
-    def authorize(*args: Any) -> dict[str, Any]:
-        raise RuntimeError("tool sem classificação")
-
-    fake_engine.authorize_tool_dispatch = authorize  # ty: ignore[missing-attribute]
-    harness = EngineHarness()
-    assert (
-        harness.policy_shadow(
-            lifecycle={}, completion={}, contracts=[], snapshot={}, host_allowed=True
-        )
-        is None
-    )

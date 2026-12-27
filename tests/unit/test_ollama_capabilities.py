@@ -19,7 +19,6 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.models.embedding.ollama.embeddings import OllamaEmbeddings
 from backend.providers.ollama.capabilities import (
     ModelCapabilities,
     clear_capabilities_cache,
@@ -140,62 +139,7 @@ class TestApiShow:
         assert vistos == ["modelo-a", "modelo-b"]
 
 
-class TestEmbeddings:
-    @pytest.mark.asyncio
-    async def test_devolve_um_vetor_por_documento(self) -> None:
-        def handler(_req: Request) -> Response:
-            return httpx.Response(200, json={"embeddings": [[0.1, 0.2], [0.3, 0.4]]})
-
-        emb = OllamaEmbeddings(model="nomic-embed-text", client=_client(handler))
-        assert await emb.aembed_documents(["um", "dois"]) == [[0.1, 0.2], [0.3, 0.4]]
-
-    @pytest.mark.asyncio
-    async def test_query_devolve_um_vetor_so(self) -> None:
-        def handler(_req: Request) -> Response:
-            return httpx.Response(200, json={"embeddings": [[0.5]]})
-
-        emb = OllamaEmbeddings(model="m", client=_client(handler))
-        assert await emb.aembed_query("consulta") == [0.5]
-
-    @pytest.mark.asyncio
-    async def test_embeddings_vazio_vira_erro_e_nao_lista_vazia(self) -> None:
-        """Erro/borda: `[]` gravaria vetores nulos no índice do RAG — mesma
-        trava do OpenRouter. Melhor falhar a ingestão."""
-
-        def handler(_req: Request) -> Response:
-            return httpx.Response(200, json={"embeddings": []})
-
-        emb = OllamaEmbeddings(model="m", client=_client(handler))
-        with pytest.raises(OllamaResponseError):
-            await emb.aembed_documents(["algo"])
-
-    @pytest.mark.asyncio
-    async def test_quantidade_diferente_do_pedido_falha(self) -> None:
-        """Erro/borda: 2 textos e 1 vetor de volta significa que algum chunk
-        ficaria sem embedding — associar na ordem corromperia o índice."""
-
-        def handler(_req: Request) -> Response:
-            return httpx.Response(200, json={"embeddings": [[0.1]]})
-
-        emb = OllamaEmbeddings(model="m", client=_client(handler))
-        with pytest.raises(OllamaResponseError, match="2"):
-            await emb.aembed_documents(["um", "dois"])
-
-    @pytest.mark.asyncio
-    async def test_lista_vazia_nao_chama_a_api(self) -> None:
-        chamou = False
-
-        def handler(_req: httpx.Request) -> httpx.Response:
-            nonlocal chamou
-            chamou = True
-            return httpx.Response(200, json={"embeddings": []})
-
-        emb = OllamaEmbeddings(model="m", client=_client(handler))
-        assert await emb.aembed_documents([]) == []
-        assert not chamou
-
-
-class TestFactoryUsaClienteNativo:
+class TestFactoryUsaEngine:
     def test_build_ollama_embeddings_anota_provider_e_modelo(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -210,10 +154,11 @@ class TestFactoryUsaClienteNativo:
         assert emb is not None
         assert emb.vectora_provider == "ollama"
         assert emb.vectora_model == "nomic-embed-text"
-        assert isinstance(emb.inner, OllamaEmbeddings)
-        # Erro/borda: client nativo, sem dependência de SDK externo — um
-        # import quebrado falharia alto, não passaria silenciosamente.
-        assert emb.inner.client.base_url == "http://127.0.0.1:11434"
+        from backend.engine_binding.llm import EngineEmbeddings
+
+        assert isinstance(emb.inner, EngineEmbeddings)
+        assert emb.inner.settings.protocol == "ollama"
+        assert emb.inner.settings.base_url == "http://127.0.0.1:11434"
 
     def test_sem_modelo_configurado_devolve_none(
         self, monkeypatch: pytest.MonkeyPatch

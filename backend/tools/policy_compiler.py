@@ -122,9 +122,7 @@ class PolicySnapshot:
 
         return True, ""
 
-    def validate_call(  # noqa: PLR0911
-        self, tool_name: str, args: JsonObject
-    ) -> tuple[bool, str]:
+    def validate_call(self, tool_name: str, args: JsonObject) -> tuple[bool, str]:
         """Validação estrita de pré-execução para argumentos e destinos de rede."""
         allowed, reason = self.is_tool_allowed(tool_name)
         if not allowed:

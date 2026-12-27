@@ -11,7 +11,7 @@ const currentDir = dirname(fileURLToPath(import.meta.url));
 const shimsDir = resolve(currentDir, "src/shims");
 
 // Apenas o `vite dev` consulta este proxy. O FastAPI da build de produção
-// serve `chat/dist/` no mesmo origin do browser, então não há request HTTP
+// serve `frontend/dist/` no mesmo origin do browser, então não há request HTTP
 // cruzando a rede.
 const VECTORA_API_URL = process.env.VECTORA_API_URL ?? "http://127.0.0.1:8080";
 

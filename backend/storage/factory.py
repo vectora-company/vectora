@@ -229,7 +229,7 @@ def _engine_embeddings(
 def _build_cohere_embeddings(
     model_override: str | None = None,
 ) -> _ConfiguredEmbeddings | None:
-    """``VectoraCohereEmbeddings`` (nativo) se a key Cohere estiver configurada."""
+    """embeddings da Engine se a key Cohere estiver configurada."""
     try:
         from backend.settings import settings as _s
 
@@ -287,7 +287,7 @@ def _build_google_embeddings(
 def _build_voyage_embeddings(
     model_override: str | None = None,
 ) -> _ConfiguredEmbeddings | None:
-    """``VectoraVoyageEmbeddings`` (nativo) se a key VoyageAI estiver configurada."""
+    """embeddings da Engine se a key VoyageAI estiver configurada."""
     try:
         from backend.settings import settings as _s
 
@@ -303,7 +303,7 @@ def _build_voyage_embeddings(
 def _build_ollama_embeddings(
     model_override: str | None = None,
 ) -> _ConfiguredEmbeddings | None:
-    """``OllamaEmbeddings`` nativo (``POST /api/embed``) se
+    """embeddings Ollama executados pela Engine se
     ``ollama_embedding_model`` (ou ``model_override``, vindo de
     ``rag_settings.embed_model`` em runtime) estiver configurado."""
     try:
@@ -325,9 +325,7 @@ def _build_ollama_embeddings(
 def _build_openrouter_embeddings(
     model_override: str | None = None,
 ) -> _ConfiguredEmbeddings | None:
-    """``OpenRouterEmbeddings`` nativo — expõe `input_type` (modelos
-    assimétricos precisam saber se o texto é consulta ou documento) e
-    `usage.cost`, que o `OpenAIEmbeddings` com base_url trocado descartava.
+    """Embeddings OpenRouter executados pela Engine.
     ``model_override`` vem de ``rag_settings.embed_model`` em runtime."""
     try:
         from backend.settings import settings as _s
