@@ -102,7 +102,7 @@ def run_backend(backend: str, port: int, *, web_mode: bool = False) -> int:
             os.environ.pop("VECTORA_DESKTOP", None)
             os.environ.pop("VECTORA_HEADLESS", None)
             os.environ["VECTORA_WEB_MODE"] = "1"
-            from backend.services.electron_sidecar import should_spawn_electron
+            from backend.host.desktop.electron_sidecar import should_spawn_electron
 
             if should_spawn_electron():
                 environment["VECTORA_SPAWN_ELECTRON"] = "1"
