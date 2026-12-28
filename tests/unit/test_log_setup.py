@@ -120,7 +120,7 @@ def test_todo_caminho_de_shutdown_marca_o_encerramento() -> None:
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[2] / "backend"
-    for rel in ("main.py", "services/tray.py"):
+    for rel in ("main.py", "host/desktop/tray.py"):
         text = (root / rel).read_text(encoding="utf-8")
         assert text.count("mark_shutdown_requested()") >= text.count(
             "server.should_exit = True"

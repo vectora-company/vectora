@@ -104,7 +104,7 @@ def _assert_backend_data_bundled(dist_dir: Path) -> None:
         )
     if not any(dist_dir.rglob("backend/host/assets")):
         sys.exit(f"FALHA: backend/host/assets não apareceu em {dist_dir}.")
-    source = VECTORA / "backend" / "defaults.env"
+    source = VECTORA / "backend" / "core" / "config" / "defaults.env"
     digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()  # noqa: E731
     if digest(source) != digest(bundled_root):
         sys.exit(
@@ -174,7 +174,7 @@ _FORBIDDEN_BACKEND_FILE_PATTERNS = (
 
 def _assert_no_secrets_inside_backend() -> None:
     backend_dir = VECTORA / "backend"
-    allowed = {backend_dir / "defaults.env"}
+    allowed = {backend_dir / "core" / "config" / "defaults.env"}
     found: set[Path] = set()
     for pattern in _FORBIDDEN_BACKEND_FILE_PATTERNS:
         found.update(p for p in backend_dir.rglob(pattern) if p.is_file())
@@ -196,7 +196,7 @@ _SECRET_NAME_MARKS = ("SECRET", "TOKEN", "PRIVATE_KEY")
 def _assert_defaults_env_without_secrets() -> None:
     """`backend/core/config/defaults.env` vai para o instalador sem proteção: nenhuma
     variável de segredo pode carregar valor ali (o valor nunca é impresso)."""
-    path = VECTORA / "backend" / "defaults.env"
+    path = VECTORA / "backend" / "core" / "config" / "defaults.env"
     if not path.is_file():
         return
     offenders: list[str] = []

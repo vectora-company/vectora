@@ -22,13 +22,14 @@ def test_openai_usa_cliente_nativo_e_nao_chat_openai(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de openai usa cliente nativo e nao chat openai."""
-    from backend.providers.openai.chat_client import OpenAIChatClient
+    from backend.engine_binding.llm import EngineChatClient
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
 
     modelo = load_chat_client("openai:gpt-5")
 
-    assert isinstance(modelo, OpenAIChatClient)
+    assert isinstance(modelo, EngineChatClient)
+    assert modelo.native is True
 
 
 def test_openrouter_usa_cliente_nativo_e_nao_chat_openai(
@@ -89,7 +90,7 @@ def test_ollama_usa_cliente_nativo_e_nao_init_chat_model(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de ollama usa cliente nativo e nao init chat model."""
-    from backend.providers.ollama.chat_client import OllamaChatClient
+    from backend.engine_binding.llm import EngineChatClient
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "ollama_base_url", "https://ollama.example/v1")
@@ -97,9 +98,10 @@ def test_ollama_usa_cliente_nativo_e_nao_init_chat_model(
 
     modelo = load_chat_client("ollama:gpt-oss:20b")
 
-    assert isinstance(modelo, OllamaChatClient)
-    assert modelo.client.base_url == "https://ollama.example/v1"
-    assert modelo.client._headers() == {"Authorization": "Bearer test-bearer"}
+    assert isinstance(modelo, EngineChatClient)
+    assert modelo.native is True
+    assert modelo.settings.base_url == "https://ollama.example/v1"
+    assert modelo.settings.api_key == "test-bearer"
 
 
 def test_llamacpp_uses_the_native_local_chat_adapter(

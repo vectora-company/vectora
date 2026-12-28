@@ -46,6 +46,7 @@ def test_quality_gates_schema_file_matches_models() -> None:
     schema_file = (
         Path(__file__).resolve().parents[3]
         / "backend"
+        / "core"
         / "contracts"
         / "quality_gates"
         / "schema.json"
@@ -109,6 +110,7 @@ def test_quality_gates_bundle_all_refs_resolve() -> None:
     schema_file = (
         Path(__file__).resolve().parents[3]
         / "backend"
+        / "core"
         / "contracts"
         / "quality_gates"
         / "schema.json"

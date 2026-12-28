@@ -13,7 +13,11 @@ from backend.host.http.server import create_app
 def test_contract_version_matches_version_file() -> None:
     """Verifica o comportamento de contract version matches version file."""
     version_file = (
-        Path(__file__).resolve().parents[3] / "backend" / "contracts" / "VERSION"
+        Path(__file__).resolve().parents[3]
+        / "backend"
+        / "core"
+        / "contracts"
+        / "VERSION"
     )
     assert version_file.read_text(encoding="utf-8").strip() == CONTRACT_VERSION
     assert CONTRACT_VERSION == "1"

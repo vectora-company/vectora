@@ -67,7 +67,13 @@ def test_settings_set_model_updates_llamacpp_model() -> None:
 
 def test_defaults_env_nao_embute_nenhum_secret() -> None:
     """Nenhuma variável de segredo de `defaults.env` carrega valor de produção."""
-    defaults = Path(__file__).resolve().parents[2] / "backend" / "defaults.env"
+    defaults = (
+        Path(__file__).resolve().parents[2]
+        / "backend"
+        / "core"
+        / "config"
+        / "defaults.env"
+    )
     secrets = {}
     for raw in defaults.read_text(encoding="utf-8").splitlines():
         line = raw.strip()

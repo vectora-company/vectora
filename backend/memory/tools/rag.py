@@ -64,7 +64,7 @@ def _build_cohere_reranker(model_override: str | None = None) -> EngineRerank | 
         from backend.engine_binding.llm import EngineRerank
 
         key = settings.get_cohere_api_key()
-        if not key:
+        if not key or not key.strip():
             return None
         return EngineRerank(
             model=model_override or settings.reranker_model,

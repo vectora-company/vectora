@@ -13,6 +13,7 @@ from collections.abc import (
     Awaitable,
     Callable,
 )
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 from typing import (
@@ -438,7 +439,7 @@ def test_runtime_settings_indisponivel_cai_na_env_sem_estourar(
 ) -> None:
     """Erro/borda: uma checagem de capacidade não pode explodir só porque o
     runtime_settings ainda não subiu (boot muito cedo, teste isolado)."""
-    import backend.settings.settings as settings_mod
+    settings_mod = import_module("backend.settings.settings")
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "openrouter_tts_model", "voz-da-env", raising=False)
@@ -494,8 +495,10 @@ class TestOpenRouterLigadoNasTools:
         from backend.tools import media
 
         monkeypatch.setattr(_s, "openrouter_api_key", "sk-or-test", raising=False)
+        settings_module = import_module("backend.settings.settings")
         monkeypatch.setattr(
-            "backend.settings.settings.configured_gateway_model",
+            settings_module,
+            "configured_gateway_model",
             lambda _p, _c: "openai/gpt-image-1",
         )
 
@@ -523,8 +526,10 @@ class TestOpenRouterLigadoNasTools:
         from backend.tools import media
 
         monkeypatch.setattr(_s, "openrouter_api_key", "sk-or-test", raising=False)
+        settings_module = import_module("backend.settings.settings")
         monkeypatch.setattr(
-            "backend.settings.settings.configured_gateway_model",
+            settings_module,
+            "configured_gateway_model",
             lambda _p, _c: "openai/gpt-4o-mini-tts",
         )
 
@@ -554,8 +559,10 @@ class TestOpenRouterLigadoNasTools:
         OpenRouter não pode ter transformado o erro claro num silêncio."""
         from backend.tools import media
 
+        settings_module = import_module("backend.settings.settings")
         monkeypatch.setattr(
-            "backend.settings.settings.configured_gateway_model",
+            settings_module,
+            "configured_gateway_model",
             lambda _p, _c: "algum-modelo",
         )
 

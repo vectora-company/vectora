@@ -9,6 +9,7 @@ def test_sse_schema_exists_and_valid() -> None:
     schema_path = (
         Path(__file__).resolve().parents[3]
         / "backend"
+        / "core"
         / "contracts"
         / "sse"
         / "events.schema.json"
@@ -83,6 +84,7 @@ def test_sse_error_codes_in_matrix() -> None:
     matrix_path = (
         Path(__file__).resolve().parents[3]
         / "backend"
+        / "core"
         / "contracts"
         / "errors"
         / "matrix.json"

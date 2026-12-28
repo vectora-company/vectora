@@ -12,24 +12,36 @@ levanta erro claro quando nada foi configurado.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from importlib import import_module
+from pathlib import Path
 from unittest.mock import MagicMock, _patch, patch
 
 import pytest
 
 from backend.core.utils import load_native_llm
+from backend.engine_binding.llm import EngineChatClient
 from backend.providers.fallback_chat_client import load_chat_client
 from backend.settings import settings
-from backend.settings.workspace.runtime_settings import runtime_settings
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 @pytest.fixture(autouse=True)
-def _isolated_runtime_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+def _isolated_runtime_settings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[RuntimeSettings]:
     """Nunca deixa este teste ler/escrever o `checkpoints.db` real do
     usuário — cada teste começa com provider/modelo genuinamente vazios."""
-    monkeypatch.setattr(runtime_settings, "_data", {})
+    runtime_settings_module = import_module(
+        "backend.settings.workspace.runtime_settings"
+    )
+    isolated = RuntimeSettings(tmp_path / "checkpoints.db")
+    monkeypatch.setattr(runtime_settings_module, "runtime_settings", isolated)
     monkeypatch.delenv("LLM_PROVIDER", raising=False)
     monkeypatch.delenv("GOOGLE_MODEL", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    yield isolated
+    isolated._conn.close()
 
 
 def _mock_load_chat_client() -> _patch:
@@ -47,30 +59,36 @@ def test_sem_provider_nem_modelo_configurado_levanta_erro_claro() -> None:
             load_native_llm()
 
 
-def test_provider_configurado_sem_modelo_levanta_erro_claro() -> None:
+def test_provider_configurado_sem_modelo_levanta_erro_claro(
+    _isolated_runtime_settings: RuntimeSettings,
+) -> None:
     """Erro/borda: usuário escolheu um provider mas nunca um modelo
     (ex.: wizard interrompido) — não cai num modelo de outro provider
     nem num hardcoded de fábrica, erro específico do provider ativo."""
-    runtime_settings.set("active_provider", "google-genai")
+    _isolated_runtime_settings.set("active_provider", "google-genai")
     with _mock_load_chat_client():
         with pytest.raises(ValueError, match="google_genai"):
             load_native_llm()
 
 
-def test_provider_e_modelo_configurados_resolve_normalmente() -> None:
+def test_provider_e_modelo_configurados_resolve_normalmente(
+    _isolated_runtime_settings: RuntimeSettings,
+) -> None:
     """Caminho feliz: com provider+modelo explicitamente configurados via
     `set_active_model`, resolve pro model_id certo — sem qualquer
     dependência de default hardcoded."""
-    runtime_settings.set_active_model("openai", "gpt-5.2")
+    _isolated_runtime_settings.set_active_model("openai", "gpt-5.2")
     with _mock_load_chat_client() as mock_load:
         load_native_llm()
     mock_load.assert_called_once_with("openai:gpt-5.2")
 
 
-def test_env_var_sobrepoe_active_model(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_env_var_sobrepoe_active_model(
+    _isolated_runtime_settings: RuntimeSettings, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """`GOOGLE_MODEL` no ambiente continua tendo prioridade sobre
     `runtime_settings.active_model` — comportamento preexistente mantido."""
-    runtime_settings.set_active_model("google-genai", "gemini-3.6-flash")
+    _isolated_runtime_settings.set_active_model("google-genai", "gemini-3.6-flash")
     monkeypatch.setenv("GOOGLE_MODEL", "gemini-3.6-pro")
     with _mock_load_chat_client() as mock_load:
         load_native_llm()
@@ -87,19 +105,17 @@ def test_model_id_explicito_nunca_depende_de_runtime_settings() -> None:
 
 
 @pytest.mark.parametrize(
-    ("contract", "expected_type"),
-    [
-        ("openai", "EngineChatClient"),
-        ("ollama", "OllamaChatClient"),
-    ],
+    "contract",
+    ["openai", "ollama"],
 )
-def test_dmr_chat_client_respeita_contrato_anunciado(
+def test_dmr_chat_uses_engine_openai_compatible_adapter(
     monkeypatch: pytest.MonkeyPatch,
     contract: str,
-    expected_type: str,
 ) -> None:
-    """O cliente DMR deve usar o contrato descoberto, não sempre OpenAI."""
+    """O chat do DMR usa o endpoint OpenAI-compatible da Engine."""
     monkeypatch.setattr(settings, "dmr_base_url", "http://127.0.0.1:12434")
     monkeypatch.setattr(settings, "dmr_contract", contract)
     client = load_chat_client("dmr:hf.co/Qwen/Qwen3-0.6B")
-    assert type(client).__name__ == expected_type
+    assert isinstance(client, EngineChatClient)
+    assert client.native is False
+    assert client.settings.base_url == "http://127.0.0.1:12434/engines/v1"

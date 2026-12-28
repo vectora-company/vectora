@@ -10,7 +10,9 @@ import pytest
 from backend.core.evaluation.scenarios import assess_scenario_readiness, load_scenarios
 from backend.host.cli import eval as eval_cli
 
-_CATALOG = Path(__file__).parents[2] / "backend/evaluation/scenarios/v1/catalog.json"
+_CATALOG = (
+    Path(__file__).parents[2] / "backend/core/evaluation/scenarios/v1/catalog.json"
+)
 
 
 def test_versioned_catalog_covers_requested_core_flow_groups() -> None:

@@ -63,10 +63,15 @@ def test_require_pro_passes_on_pro() -> None:
 
 
 def test_storage_mode_complete_nao_depende_da_assinatura(
-    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from backend.settings import settings
+    from backend.settings.workspace import runtime_settings as runtime_module
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
+    monkeypatch.setattr(
+        runtime_module, "runtime_settings", RuntimeSettings(tmp_path / "runtime.db")
+    )
     monkeypatch.setattr(settings, "storage_mode", "complete")
     _write_cache("free")
 

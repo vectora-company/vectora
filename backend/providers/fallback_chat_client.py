@@ -136,13 +136,14 @@ def load_chat_client(model_id: str) -> ChatClient:
     provider = provider.replace("-", "_")
     native = NATIVE_CHAT_PROTOCOLS.get(provider)
     if native is not None:
-        keys = {
-            "openai": get_env("OPENAI_API_KEY"),
-            "anthropic": get_env("ANTHROPIC_API_KEY"),
-            "cohere": get_env("COHERE_API_KEY"),
-            "google_genai": get_env("GOOGLE_API_KEY"),
-            "ollama": settings.ollama_api_key,
+        key_environment_variables = {
+            "openai": "OPENAI_API_KEY",
+            "anthropic": "ANTHROPIC_API_KEY",
+            "cohere": "COHERE_API_KEY",
+            "google_genai": "GOOGLE_API_KEY",
         }
+        key_name = key_environment_variables.get(provider)
+        api_key = get_env(key_name) if key_name is not None else settings.ollama_api_key
         base_url = (
             settings.ollama_base_url or "http://127.0.0.1:11434"
             if provider == "ollama"
@@ -150,34 +151,38 @@ def load_chat_client(model_id: str) -> ChatClient:
         )
         return EngineChatClient(
             model=model_name,
-            settings=provider_settings(
-                native, base_url=base_url, api_key=keys.get(provider)
-            ),
+            settings=provider_settings(native, base_url=base_url, api_key=api_key),
             native=True,
             media_model_id=model_id,
         )
-    compatible: dict[str, tuple[str | None, str | None]] = {
-        "openrouter": ("https://openrouter.ai/api/v1", get_env("OPENROUTER_API_KEY")),
-        "nine_router": (settings.nine_router_base_url, settings.nine_router_api_key),
-        "llamacpp": (
-            settings.llamacpp_base_url or "http://127.0.0.1:18080/v1",
-            settings.llamacpp_api_key,
-        ),
-        "dmr": (settings.dmr_base_url, None),
-    }
-    if provider in compatible:
-        base_url, api_key = compatible[provider]
-        if provider == "openrouter" and not api_key:
+    if provider == "openrouter":
+        base_url = "https://openrouter.ai/api/v1"
+        api_key = get_env("OPENROUTER_API_KEY")
+        if not api_key:
             raise ValueError(
                 "OPENROUTER_API_KEY não configurado. Adicione ao seu .env "
                 "para usar o provider openrouter."
             )
-        if provider == "nine_router" and (not base_url or not api_key):
+    elif provider == "nine_router":
+        base_url = settings.nine_router_base_url
+        api_key = settings.nine_router_api_key
+        if not base_url or not api_key:
             raise ValueError(
                 "9Router não configurado. Defina nine_router_base_url e "
                 "nine_router_api_key nas Settings (Environment Router) "
                 "para usar o provider nine_router."
             )
+    elif provider == "llamacpp":
+        base_url = settings.llamacpp_base_url or "http://127.0.0.1:18080/v1"
+        api_key = settings.llamacpp_api_key
+    elif provider == "dmr":
+        base_url = settings.dmr_base_url
+        api_key = None
+    else:
+        base_url = None
+        api_key = None
+
+    if provider in {"openrouter", "nine_router", "llamacpp", "dmr"}:
         if provider == "dmr" and base_url:
             from backend.providers.local.docker_model_runner import normalize_base_url
 

@@ -174,15 +174,13 @@ class TestStorageHealthUnit:
     async def test_health_returns_dict(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.settings.settings as _settings_mod
+        from backend.settings import settings as _settings
         from backend.storage.factory import storage_health
 
-        monkeypatch.setattr(_settings_mod.settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "db_dsn", str(tmp_path / "health.db"))
         monkeypatch.setattr(
-            _settings_mod.settings, "db_dsn", str(tmp_path / "health.db")
-        )
-        monkeypatch.setattr(
-            _settings_mod.settings,
+            _settings,
             "lancedb_dir",
             str(tmp_path / "lancedb"),
         )
@@ -201,15 +199,13 @@ class TestStorageHealthUnit:
     async def test_health_sqlite_ok_on_lite(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.settings.settings as _settings_mod
+        from backend.settings import settings as _settings
         from backend.storage.factory import storage_health
 
-        monkeypatch.setattr(_settings_mod.settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "db_dsn", str(tmp_path / "health2.db"))
         monkeypatch.setattr(
-            _settings_mod.settings, "db_dsn", str(tmp_path / "health2.db")
-        )
-        monkeypatch.setattr(
-            _settings_mod.settings,
+            _settings,
             "lancedb_dir",
             str(tmp_path / "lancedb2"),
         )

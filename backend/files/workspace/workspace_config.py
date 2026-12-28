@@ -19,7 +19,7 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import (
     BaseModel,
@@ -29,7 +29,8 @@ from pydantic import (
     field_validator,
 )
 
-from backend.sandbox.types.sandbox import TomlValue
+if TYPE_CHECKING:
+    from backend.sandbox.types.sandbox import TomlValue
 
 logger = logging.getLogger(__name__)
 

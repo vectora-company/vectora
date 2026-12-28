@@ -31,6 +31,7 @@ def test_user_settings_v1_schema_file_matches_model() -> None:
     schema_file = (
         Path(__file__).resolve().parents[3]
         / "backend"
+        / "core"
         / "contracts"
         / "settings"
         / "v1.schema.json"

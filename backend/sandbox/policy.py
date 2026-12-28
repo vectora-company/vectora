@@ -23,8 +23,6 @@ from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
-from backend.files.workspace.workspace_config import existing_workspace_config_path
-
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -489,6 +487,10 @@ def resolve_policy(root: Path) -> SandboxPolicy:
     variáveis e `.git`. Qualquer pedido que amplie o acesso, ou desligue o
     sandbox, é ignorado e registrado em `ignored_repo_keys`. Um `vectora.toml`
     malformado, como sempre, vira lockdown (falha fechada)."""
+    # workspace_config imports sandbox TOML types. Keep this import local so
+    # importing that module does not cycle through backend.sandbox.__init__.
+    from backend.files.workspace.workspace_config import existing_workspace_config_path
+
     root = Path(root)
     repo_toml = existing_workspace_config_path(root)
     user_file = trusted_policy_path(root)

@@ -11,6 +11,7 @@ como provider de STT, junto com Whisper e Gemini.
 from __future__ import annotations
 
 from collections.abc import Callable
+from importlib import import_module
 
 import httpx
 import pytest
@@ -176,8 +177,9 @@ class TestCadeiaDeTranscricao:
         def configured_model(_provider: str, _capability: str) -> str:
             return "whisper"
 
+        settings_module = import_module("backend.settings.settings")
         monkeypatch.setattr(
-            "backend.settings.settings.configured_gateway_model", configured_model
+            settings_module, "configured_gateway_model", configured_model
         )
 
         async def _fake(_client: OpenRouterClient, **kwargs: bytes | str | None) -> str:
@@ -241,8 +243,9 @@ class TestCadeiaDeTranscricao:
         def configured_model(_provider: str, _capability: str) -> str:
             return "whisper"
 
+        settings_module = import_module("backend.settings.settings")
         monkeypatch.setattr(
-            "backend.settings.settings.configured_gateway_model", configured_model
+            settings_module, "configured_gateway_model", configured_model
         )
 
         async def _fake(_client: OpenRouterClient, **kwargs: bytes | str | None) -> str:

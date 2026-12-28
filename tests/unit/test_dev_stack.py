@@ -34,7 +34,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 def test_defaults_env_contem_urls_da_stack() -> None:
     """Verifica o comportamento de defaults env contem urls da stack."""
-    defaults = (REPO_ROOT / "backend" / "defaults.env").read_text(encoding="utf-8")
+    defaults = (REPO_ROOT / "backend" / "core" / "config" / "defaults.env").read_text(
+        encoding="utf-8"
+    )
     assert f"POSTGRES_DSN={DEFAULT_POSTGRES_DSN}" in defaults
     assert f"REDIS_URL={DEFAULT_REDIS_URL}" in defaults
     assert f"QDRANT_URL={DEFAULT_QDRANT_URL}" in defaults
