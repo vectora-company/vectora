@@ -192,7 +192,12 @@ export interface CheckpointRef {
 export interface MemoryRecord {
   memory_id: string;
   scope:
-    "short_term" | "session" | "project" | "workspace" | "user" | "vector_rag";
+    | "short_term"
+    | "session"
+    | "project"
+    | "workspace"
+    | "user"
+    | "vector_rag";
   subject: string;
   content: string;
   source_run_id?: string | null;
