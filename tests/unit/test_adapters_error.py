@@ -7,7 +7,7 @@ partir do ``code`` e nunca exibe o JSON cru como se fosse resposta da IA.
 
 from __future__ import annotations
 
-from backend.api.adapters import classify_stream_error
+from backend.host.http.adapters import classify_stream_error
 
 _GEMINI_429 = (
     "Error calling model 'gemini-2.5-flash' (Too Many Requests): 429 "
@@ -64,7 +64,7 @@ def test_timeout_not_auth_not_rate_limit() -> None:
 
 
 def test_missing_key_getenv_classified() -> None:
-    from backend.services.env import GetEnvError
+    from backend.core.config.env import GetEnvError
 
     code, message = classify_stream_error(
         GetEnvError("Env variable 'COHERE_API_KEY' does not exist")
@@ -94,7 +94,7 @@ def test_missing_key_plain_env_message() -> None:
 
 def test_missing_key_takes_precedence_over_auth() -> None:
     # Falta de chave cita "api key" mas não é AUTH (401/403) — MISSING_KEYS ganha.
-    from backend.services.env import GetEnvError
+    from backend.core.config.env import GetEnvError
 
     code, _ = classify_stream_error(GetEnvError("api_key not configured"))
     assert code == "MISSING_KEYS"
@@ -106,7 +106,7 @@ def test_model_incompatible_not_confused_with_real_quota() -> None:
     QuotaExhaustedError, cuja mensagem contém a palavra "quota" e casava
     com o classificador RATE_LIMIT, mentindo pro usuário que o limite de
     uso foi atingido quando na verdade é incompatibilidade de schema."""
-    from backend.llm.provider_fallback import QuotaExhaustedError
+    from backend.providers.provider_fallback import QuotaExhaustedError
 
     root_cause = Exception(
         "invalid request: invalid message provided at index 3: "

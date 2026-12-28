@@ -8,8 +8,8 @@ import aiosqlite
 import pytest
 
 import backend
-from backend.api.handlers.background import RunOut
 from backend.scheduling import background_tasks as bg
+from backend.scheduling.http.handlers.background import RunOut
 
 _SCHEMA = (
     Path(backend.__file__).parent / "storage" / "migrations" / "sqlite" / "schema.sql"

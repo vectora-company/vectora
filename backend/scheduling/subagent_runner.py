@@ -13,13 +13,13 @@ import logging
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from backend.agents.souls import Soul
+    from backend.chat.agents.souls import Soul
 
 logger = logging.getLogger(__name__)
 
 
 def _spec_for(subagent_type: str) -> Soul:
-    from backend.agents.souls import SOUL_CATALOG
+    from backend.chat.agents.souls import SOUL_CATALOG
 
     soul = SOUL_CATALOG.get(subagent_type)
     if soul is None:

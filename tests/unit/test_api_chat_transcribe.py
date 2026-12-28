@@ -17,16 +17,17 @@ import numpy as np
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers.chat import transcribe_audio_endpoint, transcription_readiness
-from backend.api.schemas import (
+from backend.chat.http.handlers.chat import (
+    transcribe_audio_endpoint,
+    transcription_readiness,
+)
+from backend.core.types.contracts import JsonValue
+from backend.host.http.schemas import (
     _ATTACHMENT_MAX_SIZE_AUDIO_BYTES,
     TranscribeAudioRequest,
     _max_base64_length,
 )
-from backend.llm.transcription import TranscriptionError
-from backend.vtypes.contracts import (
-    JsonValue,
-)
+from backend.models.transcription.transcription import TranscriptionError
 
 
 def test_transcreve_audio_com_sucesso() -> None:
@@ -43,7 +44,9 @@ def test_transcreve_audio_com_sucesso() -> None:
     ) -> str:
         return "olá, isso é um teste"
 
-    with patch("backend.llm.transcription.transcribe_audio", _fake_transcribe):
+    with patch(
+        "backend.models.transcription.transcription.transcribe_audio", _fake_transcribe
+    ):
         result = asyncio.run(transcribe_audio_endpoint(request))
 
     assert result.text == "olá, isso é um teste"
@@ -68,8 +71,11 @@ def test_modo_local_nao_chama_provider_remoto() -> None:
         return "transcrição local"
 
     with (
-        patch("backend.llm.transcription.transcribe_audio_local", _fake_local),
-        patch("backend.llm.transcription.transcribe_audio") as remote,
+        patch(
+            "backend.models.transcription.transcription.transcribe_audio_local",
+            _fake_local,
+        ),
+        patch("backend.models.transcription.transcription.transcribe_audio") as remote,
     ):
         result = asyncio.run(transcribe_audio_endpoint(request))
 
@@ -88,7 +94,7 @@ def test_readiness_local_expoe_dependencia_e_cache_sem_tocar_modelo(
         "diagnostic": "modelo base ainda não baixado",
     }
     monkeypatch.setattr(
-        "backend.llm.transcription.local_transcription_readiness",
+        "backend.models.transcription.transcription.local_transcription_readiness",
         lambda: readiness,
     )
 
@@ -109,7 +115,7 @@ def test_readiness_probe_usa_caminho_explicito(monkeypatch: pytest.MonkeyPatch) 
         "diagnostic": "modelo carregado e inferência local concluída",
     }
     monkeypatch.setattr(
-        "backend.llm.transcription.probe_local_transcription_readiness",
+        "backend.models.transcription.transcription.probe_local_transcription_readiness",
         lambda: _async_value(readiness),
     )
 
@@ -125,12 +131,12 @@ async def _async_value(value: dict[str, str | bool]) -> dict[str, str | bool]:
 def test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.llm.transcription import local_transcription_readiness
+    from backend.models.transcription.transcription import local_transcription_readiness
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     monkeypatch.setattr(
-        "backend.llm.transcription.importlib.util.find_spec",
+        "backend.models.transcription.transcription.importlib.util.find_spec",
         lambda _name: object(),
     )
 
@@ -163,12 +169,14 @@ def test_local_transcription_probe_runs_cached_model_without_network(
     import sys
     import types
 
-    from backend.llm.transcription import _probe_local_transcription_sync
+    from backend.models.transcription.transcription import (
+        _probe_local_transcription_sync,
+    )
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     monkeypatch.setattr(
-        "backend.llm.transcription.importlib.util.find_spec",
+        "backend.models.transcription.transcription.importlib.util.find_spec",
         lambda _name: object(),
     )
     snapshot = (
@@ -208,12 +216,14 @@ def test_local_transcription_probe_runs_cached_model_without_network(
 def test_local_transcription_probe_does_not_load_or_download_missing_model(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.llm.transcription import _probe_local_transcription_sync
+    from backend.models.transcription.transcription import (
+        _probe_local_transcription_sync,
+    )
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     monkeypatch.setattr(
-        "backend.llm.transcription.importlib.util.find_spec",
+        "backend.models.transcription.transcription.importlib.util.find_spec",
         lambda _name: object(),
     )
 
@@ -221,7 +231,7 @@ def test_local_transcription_probe_does_not_load_or_download_missing_model(
 
 
 def test_local_transcription_readiness_reports_probe_in_progress() -> None:
-    from backend.llm.transcription import (
+    from backend.models.transcription.transcription import (
         _LOCAL_PROBE_LOCK,
         local_transcription_readiness,
     )
@@ -241,12 +251,14 @@ def test_local_transcription_probe_reports_timeout_without_claiming_readiness(
 ) -> None:
     import threading
 
-    from backend.llm.transcription import probe_local_transcription_readiness
+    from backend.models.transcription.transcription import (
+        probe_local_transcription_readiness,
+    )
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     monkeypatch.setattr(
-        "backend.llm.transcription.importlib.util.find_spec",
+        "backend.models.transcription.transcription.importlib.util.find_spec",
         lambda _name: object(),
     )
     snapshot = (
@@ -259,9 +271,11 @@ def test_local_transcription_probe_reports_timeout_without_claiming_readiness(
     )
     snapshot.mkdir(parents=True)
     (snapshot / "model.bin").write_bytes(b"weights")
-    monkeypatch.setattr("backend.llm.transcription._LOCAL_PROBE_TIMEOUT_S", 0.001)
     monkeypatch.setattr(
-        "backend.llm.transcription._probe_local_transcription_sync",
+        "backend.models.transcription.transcription._LOCAL_PROBE_TIMEOUT_S", 0.001
+    )
+    monkeypatch.setattr(
+        "backend.models.transcription.transcription._probe_local_transcription_sync",
         lambda: (threading.Event().wait(0.05), "ready")[1],
     )
 
@@ -276,12 +290,13 @@ def test_local_transcription_probe_reports_timeout_without_claiming_readiness(
 def test_local_transcription_readiness_fails_when_dependency_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.llm.transcription import local_transcription_readiness
+    from backend.models.transcription.transcription import local_transcription_readiness
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     monkeypatch.setattr(
-        "backend.llm.transcription.importlib.util.find_spec", lambda _name: None
+        "backend.models.transcription.transcription.importlib.util.find_spec",
+        lambda _name: None,
     )
 
     result = local_transcription_readiness()
@@ -294,12 +309,15 @@ def test_local_transcription_readiness_fails_when_dependency_missing(
 def test_probe_without_dependency_returns_diagnostic_without_loading_model(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.llm.transcription import probe_local_transcription_readiness
+    from backend.models.transcription.transcription import (
+        probe_local_transcription_readiness,
+    )
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
     monkeypatch.setattr(
-        "backend.llm.transcription.importlib.util.find_spec", lambda _name: None
+        "backend.models.transcription.transcription.importlib.util.find_spec",
+        lambda _name: None,
     )
 
     result = asyncio.run(probe_local_transcription_readiness())
@@ -345,7 +363,9 @@ def test_falha_na_transcricao_retorna_502() -> None:
     ) -> str:
         raise TranscriptionError("openai_api_key não configurada")
 
-    with patch("backend.llm.transcription.transcribe_audio", _fake_transcribe):
+    with patch(
+        "backend.models.transcription.transcription.transcribe_audio", _fake_transcribe
+    ):
         with pytest.raises(HTTPException) as exc:
             asyncio.run(transcribe_audio_endpoint(request))
 

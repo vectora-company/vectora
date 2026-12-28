@@ -12,16 +12,16 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.persistence.native.session_store import SessionStore
-from backend.services import agent_factory as af
-from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.vtypes.message import (
+from backend.chat import agent_factory as af
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
     VMessage,
     text_message,
 )
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.storage.sqlite.pool import AsyncConnectionPool
 
 
 @pytest.fixture(autouse=True)
@@ -47,7 +47,7 @@ class TestGetNativeAgent:
     def test_unknown_workspace_does_not_fall_back_to_process_directory(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.workspace.workspace import workspace_registry
+        from backend.files.workspace.workspace import workspace_registry
 
         monkeypatch.setattr(workspace_registry, "get", lambda _workspace_id: None)
 
@@ -232,7 +232,7 @@ class TestGetNativeAgent:
 
     async def test_native_agent_catalog_matches_node_contract(self) -> None:
         """O dispatch em produção não pode perder tools entre node e agente."""
-        from backend.nodes.tools import ALL_TOOL_NAMES, CHAT_TOOL_NAMES
+        from backend.tools.nodes.tools import ALL_TOOL_NAMES, CHAT_TOOL_NAMES
 
         code_agent = await af.get_native_agent(user_id="contract", chat_mode=False)
         code_names = {tool.name for tool in code_agent.tool_registry.all()}
@@ -290,7 +290,7 @@ class TestGetNativeAgent:
 class TestNativeSubagentCatalogAbac:
     def test_souls_expoem_matrizes_de_tools_sem_excesso_de_permissao(self) -> None:
         """Cada Soul deve receber exatamente a superfície do seu contrato."""
-        from backend.agents.souls import SOUL_CATALOG
+        from backend.chat.agents.souls import SOUL_CATALOG
 
         def names(soul_name: str) -> set[str]:
             return {tool.name for tool in SOUL_CATALOG[soul_name].tools}
@@ -372,7 +372,7 @@ class TestNativeSubagentCatalogAbac:
     ) -> None:
         """ABAC/kill-switch: tools desabilitadas saem das specs nativas de
         subagente (substitui a cobertura do antigo _subagent_specs legado)."""
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         monkeypatch.setattr(
             tool_policy, "effective_disabled", lambda user_id: {"file_write"}
@@ -394,7 +394,7 @@ class TestNativeSubagentCatalogAbac:
         `tool_groups`) permanece sem tool de escrita mesmo com
         `effective_disabled` vazio, ou seja, que a resolução de tool_groups
         em si (não o kill-switch) é quem garante o enforcement."""
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         monkeypatch.setattr(tool_policy, "effective_disabled", lambda user_id: set())
 
@@ -759,7 +759,7 @@ class TestAgetThreadTodosNativo:
 
 def test_soul_prompts_preserve_tool_boundaries() -> None:
     """Prompts must agree with each SOUL's allowed tools."""
-    from backend.agents.souls import SOUL_CATALOG
+    from backend.chat.agents.souls import SOUL_CATALOG
 
     coder = SOUL_CATALOG["coder"].system_prompt
     assert "unrestricted" not in coder

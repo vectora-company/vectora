@@ -7,13 +7,13 @@ import sys
 
 import pytest
 
-from backend.services import log_setup
-from backend.services.log_setup import JSONFormatter, TextFormatter
+from backend.core.observability import log_setup
+from backend.core.observability.log_setup import JSONFormatter, TextFormatter
 
 
 def test_text_formatter_exposes_safe_tool_context_and_redacts_credentials() -> None:
     record = logging.LogRecord(
-        "backend.tools.fs",
+        "backend.workbenches.files.tools.fs",
         logging.INFO,
         __file__,
         1,
@@ -35,7 +35,7 @@ def test_text_formatter_exposes_safe_tool_context_and_redacts_credentials() -> N
 
 def test_text_formatter_identifies_model_for_each_llm_attempt() -> None:
     record = logging.LogRecord(
-        "backend.engine.conversation_loop",
+        "backend.chat.loop.conversation_loop",
         logging.INFO,
         __file__,
         1,
@@ -59,7 +59,7 @@ def test_text_formatter_identifies_model_for_each_llm_attempt() -> None:
 
 def test_json_formatter_emits_safe_context_without_raw_token() -> None:
     record = logging.LogRecord(
-        "backend.tools.github",
+        "backend.integrations.github.tools.github",
         logging.INFO,
         __file__,
         1,
@@ -120,7 +120,7 @@ def test_todo_caminho_de_shutdown_marca_o_encerramento() -> None:
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[2] / "backend"
-    for rel in ("main.py", "services/tray.py"):
+    for rel in ("main.py", "host/desktop/tray.py"):
         text = (root / rel).read_text(encoding="utf-8")
         assert text.count("mark_shutdown_requested()") >= text.count(
             "server.should_exit = True"

@@ -241,11 +241,11 @@ def test_tray_exposes_icon_via_icon_ref() -> None:
 
     with (
         patch.dict("sys.modules", {"pystray": pystray_mock}),
-        patch("backend.services.tray.has_display", return_value=True),
-        patch("backend.services.tray._build_icon_image", return_value=MagicMock()),
-        patch("backend.services.tray._enable_dark_mode_win32"),
-        patch("backend.services.tray.threading.Thread") as mock_thread,
-        patch("backend.services.tray.threading.Timer") as mock_timer,
+        patch("backend.host.desktop.tray.has_display", return_value=True),
+        patch("backend.host.desktop.tray._build_icon_image", return_value=MagicMock()),
+        patch("backend.host.desktop.tray._enable_dark_mode_win32"),
+        patch("backend.host.desktop.tray.threading.Thread") as mock_thread,
+        patch("backend.host.desktop.tray.threading.Timer") as mock_timer,
         patch.dict(os.environ, {}, clear=False),
     ):
         os.environ.pop("VECTORA_DESKTOP", None)
@@ -253,7 +253,7 @@ def test_tray_exposes_icon_via_icon_ref() -> None:
         mock_thread.return_value = MagicMock()
         mock_timer.return_value = MagicMock()
 
-        import backend.services.tray as tray_mod
+        import backend.host.desktop.tray as tray_mod
 
         tray_mod.run_server_with_tray(
             server,

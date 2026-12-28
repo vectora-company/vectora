@@ -9,18 +9,18 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from backend.core.types import Workspace
+from backend.core.types.contracts import JsonObject
 from backend.sandbox.workspace_jail import WorkerSpawnError
-from backend.tools import fs as fs_mod
 from backend.tools.context import ctx_from_config
-from backend.vtypes import Workspace
-from backend.vtypes.contracts import JsonObject
+from backend.workbenches.files.tools import fs as fs_mod
 
 
 @pytest.fixture
 def trusted_ws(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> dict[str, dict[str, str]]:
-    from backend.workspace import workspace as ws_mod
+    from backend.files.workspace import workspace as ws_mod
 
     ws = Workspace(
         id="testws",

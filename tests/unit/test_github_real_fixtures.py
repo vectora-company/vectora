@@ -26,8 +26,8 @@ from unittest.mock import MagicMock
 import pytest
 from pydantic import BaseModel
 
-from backend.api.handlers import github
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
+from backend.integrations.http.handlers import github
 from tests.fake_requests import fake_request
 
 ROOT = Path(__file__).resolve().parents[2]

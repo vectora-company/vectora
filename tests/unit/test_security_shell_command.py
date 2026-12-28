@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.services.security import is_safe_shell_command
+from backend.auth.security import is_safe_shell_command
 
 
 @pytest.mark.parametrize(

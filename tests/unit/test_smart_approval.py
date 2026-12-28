@@ -19,9 +19,9 @@ from typing import NoReturn
 
 import pytest
 
-from backend.services import smart_approval as sa
-from backend.vtypes.contracts import JsonObject
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.chat import smart_approval as sa
+from backend.core.types.contracts import JsonObject
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 @pytest.fixture(autouse=True)
@@ -29,7 +29,7 @@ def _runtime_settings_isolado(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> RuntimeSettings:
     """Evita que os testes leiam/gravem no `app_settings` real do usuário."""
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
     isolado = RuntimeSettings(tmp_path / "rt.db")
     monkeypatch.setattr(sa, "_runtime_settings", lambda: isolado)
@@ -70,7 +70,7 @@ class TestAllowlist:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Caches stale de processos distintos não podem consumir a mesma grant."""
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         path = tmp_path / "runtime-settings.db"
         primeira = RuntimeSettings(path)
@@ -240,7 +240,7 @@ class TestEvaluateCommand:
         """O sinal do avaliador nunca é importado pelo predicado do HITL."""
         import inspect
 
-        from backend.engine import hitl
+        from backend.chat.hitl import hitl
 
         # A dependência é de fora pra dentro (adapters chama smart_approval),
         # nunca o contrário — hitl não conhece este módulo.

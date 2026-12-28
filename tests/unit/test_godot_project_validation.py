@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from backend.tools import godot
+from backend.integrations.godot.tools import godot
 from backend.tools.context import ToolContext
 
 

@@ -30,7 +30,7 @@ pytestmark = pytest.mark.asyncio
 async def test_filesystem_mcp_3rd_party_lista_tools_reais(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.workspace import plugins
+    from backend.mcp.plugins import plugins
 
     # Store funcional isolado (mesmo caminho que o marketplace usa para gravar).
     monkeypatch.setattr(plugins, "_plugins_dir", lambda: tmp_path / "mcp")

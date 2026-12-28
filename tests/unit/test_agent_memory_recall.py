@@ -9,12 +9,12 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.api.handlers import memory as memory_api
-from backend.persistence.native.store import VectoraStore
-from backend.services.context_planner import ContextPlanner
+from backend.chat.context.context_planner import ContextPlanner
+from backend.conversations.types.message import MessageRole, text_message
+from backend.memory.http.handlers import memory as memory_api
+from backend.memory.tools.memory import get_memory, save_memory
+from backend.storage.persistence.native.store import VectoraStore
 from backend.tools.context import ToolContext
-from backend.tools.memory import get_memory, save_memory
-from backend.vtypes.message import MessageRole, text_message
 
 
 @pytest.fixture

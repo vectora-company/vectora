@@ -9,8 +9,8 @@ import pytest
 from git import Repo
 from starlette.requests import Request
 
-from backend.services import git_people as gp
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
+from backend.workbenches.git import git_people as gp
 
 SHORTLOG = (
     "    42\tAna Souza <ana@example.com>\n"
@@ -175,8 +175,8 @@ class TestFilter:
 def ws_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
     import git
 
-    from backend.vtypes import Workspace
-    from backend.workspace import workspace as ws_mod
+    from backend.core.types import Workspace
+    from backend.files.workspace import workspace as ws_mod
 
     repo = git.Repo.init(tmp_path)
     repo.config_writer().set_value("user", "name", "Eu Mesmo").release()
@@ -212,8 +212,8 @@ def _request() -> Request:
 async def test_route_lists_committers_without_the_current_user(
     ws_repo: Repo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.api.handlers.workspaces import git_contributors
-    from backend.services import github_cli
+    from backend.files.http.handlers.workspaces import git_contributors
+    from backend.integrations.github import github_cli
 
     async def no_gh(*_a: list[str], **_k: str) -> JsonObject:
         return {"status": "error", "message": "gh not found in PATH"}
@@ -229,8 +229,8 @@ async def test_route_lists_committers_without_the_current_user(
 async def test_route_adds_github_collaborators_and_filters(
     ws_repo: Repo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.api.handlers.workspaces import git_contributors
-    from backend.services import github_cli
+    from backend.files.http.handlers.workspaces import git_contributors
+    from backend.integrations.github import github_cli
 
     calls: list[list[str]] = []
 
@@ -255,8 +255,8 @@ async def test_route_adds_github_collaborators_and_filters(
 async def test_route_finds_an_unknown_github_user_by_username(
     ws_repo: Repo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.api.handlers.workspaces import git_contributors
-    from backend.services import github_cli
+    from backend.files.http.handlers.workspaces import git_contributors
+    from backend.integrations.github import github_cli
 
     async def fake_gh(args: list[str], **_k: str) -> JsonObject:
         if args[1].startswith("users/"):
@@ -278,8 +278,8 @@ async def test_route_finds_an_unknown_github_user_by_username(
 async def test_route_never_runs_gh_for_a_malicious_username(
     ws_repo: Repo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.api.handlers.workspaces import git_contributors
-    from backend.services import github_cli
+    from backend.files.http.handlers.workspaces import git_contributors
+    from backend.integrations.github import github_cli
 
     seen: list[list[str]] = []
 

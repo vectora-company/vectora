@@ -8,42 +8,39 @@ from pathlib import Path
 import httpx
 import pytest
 
-from backend.engine.conversation_loop import (
+from backend.chat.loop.conversation_loop import (
     LoopConfig,
     _strip_reasoning_blocks,
     run_conversation,
 )
-from backend.engine.stream_events import EngineEvent, ReasoningChunk
-from backend.llm.anthropic.chat_client import AnthropicChatClient
-from backend.llm.anthropic.client import AnthropicClient
-from backend.llm.google.chat_client import (
-    GoogleChatClient,
-    _parse_candidate_parts,
-    _thought_text,
-)
-from backend.llm.openai.chat_client import OpenAIChatClient
-from backend.llm.openai.client import OpenAIClient
-from backend.llm.reasoning import (
-    gemini_thinking_config,
-    openai_reasoning,
-    reasoning_effort,
-    thinking_budget,
-)
-from backend.persistence.native.session_store import SessionStore
-from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.tools.context import ToolContext
-from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.vtypes.contracts import (
-    JsonObject,
-    as_int,
-)
-from backend.vtypes.message import (
+from backend.chat.streaming.stream_events import EngineEvent, ReasoningChunk
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     VMessage,
     VMessageChunk,
     text_message,
 )
+from backend.core.types.contracts import JsonObject, as_int
+from backend.models.reasoning import (
+    gemini_thinking_config,
+    openai_reasoning,
+    reasoning_effort,
+    thinking_budget,
+)
+from backend.providers.anthropic.chat_client import AnthropicChatClient
+from backend.providers.anthropic.client import AnthropicClient
+from backend.providers.google.chat_client import (
+    GoogleChatClient,
+    _parse_candidate_parts,
+    _thought_text,
+)
+from backend.providers.openai.chat_client import OpenAIChatClient
+from backend.providers.openai.client import OpenAIClient
+from backend.storage.persistence.native.session_store import SessionStore
+from backend.storage.sqlite.pool import AsyncConnectionPool
+from backend.tools.context import ToolContext
+from backend.tools.registry import ToolRegistry, ToolSpec
 from tests.json_values import dig
 
 
@@ -211,7 +208,7 @@ def test_reasoning_blocks_never_go_back_to_the_model() -> None:
 def test_reasoning_chunk_becomes_sse_event() -> None:
     import json
 
-    from backend.engine.sse_adapter import to_sse_line
+    from backend.chat.streaming.sse_adapter import to_sse_line
 
     line = to_sse_line(ReasoningChunk(content="passo 1"))
 

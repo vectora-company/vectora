@@ -2,10 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from backend.services.ignore_validator import (
-    IgnorePatternValidator,
-    get_ignore_validator,
-)
+from backend.files.ignore_validator import IgnorePatternValidator, get_ignore_validator
 
 
 def test_validator_applies_workspace_gitignore_and_negation(tmp_path: Path) -> None:

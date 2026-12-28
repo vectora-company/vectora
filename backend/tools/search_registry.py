@@ -19,7 +19,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +41,8 @@ class SearchBackend:
 
 
 async def _search_tavily(query: str, max_results: int = 5) -> list[JsonObject]:
+    from backend.integrations.tavily.tools.client import TavilyClient
     from backend.settings import settings
-    from backend.tools.tavily.client import TavilyClient
 
     client = TavilyClient(api_key=settings.tavily_api_key or "")
     try:
@@ -54,7 +54,7 @@ async def _search_tavily(query: str, max_results: int = 5) -> list[JsonObject]:
 
 
 async def _search_ollama_web(query: str, max_results: int = 5) -> list[JsonObject]:
-    from backend.llm.ollama.web_search import ollama_web_search
+    from backend.models.search.ollama.web_search import ollama_web_search
     from backend.settings import settings
 
     return await ollama_web_search(
@@ -66,13 +66,13 @@ async def _search_ollama_web(query: str, max_results: int = 5) -> list[JsonObjec
 
 async def _search_browser(query: str, max_results: int = 5) -> list[JsonObject]:
     """Busca no Chromium do Electron, reaproveitando os logins do usuário."""
-    from backend.browser.search_fallback import search_fallback
+    from backend.workbenches.browser.search_fallback import search_fallback
 
     return search_fallback(query, max_results=max_results)
 
 
 async def _search_duckduckgo(query: str, max_results: int = 5) -> list[JsonObject]:
-    from backend.browser.search_fallback import search_fallback
+    from backend.workbenches.browser.search_fallback import search_fallback
 
     return search_fallback(query, max_results=max_results)
 
@@ -84,7 +84,7 @@ def _tem_tavily() -> bool:
 
 
 def _tem_ollama_cloud() -> bool:
-    from backend.llm.ollama.web_search import web_search_available
+    from backend.models.search.ollama.web_search import web_search_available
 
     return web_search_available()
 
@@ -133,7 +133,7 @@ def available_backends() -> list[SearchBackend]:
 
 def _escolha_do_usuario() -> str:
     try:
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         return str(
             runtime_settings.rag_settings.get("search_backend", "") or ""

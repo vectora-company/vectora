@@ -5,8 +5,8 @@ from typing import Literal
 
 import pytest
 
-from backend.evaluation.metrics import BenchmarkMetric, RunProvenance
-from backend.evaluation.reports import (
+from backend.core.evaluation.metrics import BenchmarkMetric, RunProvenance
+from backend.core.evaluation.reports import (
     BenchmarkRun,
     aggregate_runs,
     compare_runs,

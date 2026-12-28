@@ -24,7 +24,7 @@ from fastapi.testclient import TestClient
 @pytest.fixture(scope="module")
 def client() -> TestClient:
     os.environ["VECTORA_AUTH_REQUIRED"] = "false"
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     return TestClient(app, raise_server_exceptions=False)
@@ -43,7 +43,7 @@ class TestModelsProviders:
     def test_tool_incompatible_models_includes_cohere_command_a_plus(
         self, client: TestClient
     ) -> None:
-        from backend.settings import TOOL_CALLING_INCOMPATIBLE_MODELS
+        from backend.settings.settings import TOOL_CALLING_INCOMPATIBLE_MODELS
 
         resp = client.get("/models/providers")
         assert resp.status_code == 200
@@ -61,7 +61,7 @@ async def test_ollama_runtime_status_reports_missing_runtime(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """O wizard precisa distinguir Ollama ausente de um servidor parado."""
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
 
     monkeypatch.setattr(provider_routing, "_ollama_executable", lambda: None)
     monkeypatch.setattr(provider_routing, "_ollama_install_phase", "idle")
@@ -83,7 +83,7 @@ async def test_ollama_runtime_status_reports_active_install(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Uma instalação em andamento não deve aparecer como runtime ausente."""
-    from backend.api.handlers import provider_routing
+    from backend.providers.http.handlers import provider_routing
 
     monkeypatch.setattr(provider_routing, "_ollama_executable", lambda: None)
     monkeypatch.setattr(

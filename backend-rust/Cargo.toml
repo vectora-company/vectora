@@ -19,7 +19,46 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-uti
 vectora-protocol = { path = "../protocol/vectora" }
 vectora-transfer = { path = "../protocol/transfer/rust" }
 base64 = "0.22"
-vectora-engine = { path = "../../engine/crates/vectora-engine" }
+vectora-core = { path = "crates/vectora-core" }
+vectora-integrations = { path = "crates/vectora-integrations" }
+vectora-onboarding = { path = "crates/vectora-onboarding" }
+vectora-sandbox = { path = "crates/vectora-sandbox" }
+vectora-scheduling = { path = "crates/vectora-scheduling" }
+vectora-files = { path = "crates/vectora-files" }
+vectora-memory = { path = "crates/vectora-memory" }
+vectora-mcp = { path = "crates/vectora-mcp" }
+vectora-tools = { path = "crates/vectora-tools" }
+vectora-chat = { path = "crates/vectora-chat" }
+vectora-conversations = { path = "crates/vectora-conversations" }
+vectora-storage = { path = "crates/vectora-storage" }
+vectora-models = { path = "crates/vectora-models" }
+vectora-identity = { path = "crates/vectora-identity" }
+vectora-auth = { path = "crates/vectora-auth" }
+vectora-settings = { path = "crates/vectora-settings" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[dependencies.chrono]
+version = "0.4"
+
+[dependencies.chrono-tz]
+version = "0.10"
+
+
+
+[dependencies.fs2]
+version = "0.4"
+
+[dependencies.sha2]
+version = "0.10"
+
+[dependencies.tempfile]
+version = "3"
+
+[dependencies.toml_edit]
+version = "0.25"
+
+[dev-dependencies]
+hmac = "0.12"
+rusqlite = "0.41"

@@ -12,11 +12,11 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import Response
 
-from backend.api.handlers import chat_transfer, threads
-from backend.persistence.native.session_store import SessionStore
-from backend.services.chat_transfer.discovery import list_local_sessions
-from backend.services.chat_transfer.importer import store_conversation
-from backend.services.chat_transfer.parsers import parse_transcript
+from backend.conversations.http.handlers import chat_transfer, threads
+from backend.conversations.transfer.discovery import list_local_sessions
+from backend.conversations.transfer.importer import store_conversation
+from backend.conversations.transfer.parsers import parse_transcript
+from backend.storage.persistence.native.session_store import SessionStore
 from tests.chat_transfer_fixtures import (
     CLAUDE_ID,
     CODEX_ID,
@@ -64,7 +64,7 @@ def test_sem_pastas_dos_agentes_a_lista_e_vazia(home: Path) -> None:
 def test_importacao_materializa_workspace_da_sessao(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     project = tmp_path / "projeto"
     project.mkdir()
@@ -83,7 +83,7 @@ def test_importacao_materializa_workspace_da_sessao(
 def test_importacao_preserva_workspace_de_volume_nao_montado(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     monkeypatch.setattr(workspace_registry, "_workspaces", {})
     monkeypatch.setattr(workspace_registry, "_load", lambda: None)

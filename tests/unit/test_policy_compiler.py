@@ -7,15 +7,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.rbac import tool_policy
-from backend.services.egress_policy import EgressPolicy
-from backend.services.policy_compiler import (
-    PolicySnapshot,
-    compile_policy_snapshot,
-)
-from backend.tools import browser as browser_tools
-from backend.tools import browser_devtools
+from backend.sandbox.egress_policy import EgressPolicy
+from backend.tools import tool_policy
 from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot, compile_policy_snapshot
+from backend.workbenches.browser.tools import browser as browser_tools
+from backend.workbenches.browser.tools import browser_devtools
 
 
 @pytest.fixture(autouse=True)
@@ -255,7 +252,7 @@ def test_policy_snapshot_call_mcp_tool_resolution(
             """Executa a operação tools by server."""
             return {"known_tool": "my_server"}
 
-    import backend.tools.mcp as mcp_mod
+    import backend.mcp.tools.mcp as mcp_mod
 
     monkeypatch.setattr(mcp_mod, "_mcp_client", _FakeMcpClient())
 

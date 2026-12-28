@@ -17,9 +17,9 @@ from __future__ import annotations
 
 import pytest
 
-from backend.services.utils import load_native_llm
+from backend.conversations.types.message import MessageRole, VMessage, text_message
+from backend.core.utils import load_native_llm
 from backend.settings import settings
-from backend.vtypes.message import MessageRole, VMessage, text_message
 
 pytestmark = pytest.mark.live
 
@@ -126,7 +126,7 @@ async def test_completion_google_model_id_inexistente_real_levanta_erro() -> Non
 async def test_quota_exhausted_is_wrapped_without_switching_provider(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.llm import provider_fallback
+    from backend.providers import provider_fallback
 
     monkeypatch.setenv("GOOGLE_API_KEY", "invalid-key-forced-for-live-test")
     monkeypatch.setattr(provider_fallback, "is_quota_error", lambda exc: True)

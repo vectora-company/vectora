@@ -11,9 +11,9 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
 
+from backend.core.types import Workspace
+from backend.core.types.contracts import JsonObject
 from backend.tools.context import ctx_from_config
-from backend.vtypes import Workspace
-from backend.vtypes.contracts import JsonObject
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -30,7 +30,7 @@ def trusted_ws(
     registram um workspace confiável em tmp_path e passam seu id no config para
     que leituras/escritas ocorram dentro da pasta de teste.
     """
-    from backend.workspace import workspace as ws_mod
+    from backend.files.workspace import workspace as ws_mod
 
     ws = Workspace(
         id="testws",
@@ -66,7 +66,7 @@ class TestFileRead:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de reads existing file."""
-        from backend.tools.fs import file_read
+        from backend.workbenches.files.tools.fs import file_read
 
         f = tmp_path / "hello.txt"
         f.write_text("conteudo do arquivo", encoding="utf-8")
@@ -76,9 +76,9 @@ class TestFileRead:
     async def test_reads_associated_source_root_by_explicit_virtual_path(
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
-        from backend.tools.fs import file_read
-        from backend.workspace import workspace as ws_mod
-        from backend.workspace.workspace import WorkspaceRegistry
+        from backend.files.workspace import workspace as ws_mod
+        from backend.files.workspace.workspace import WorkspaceRegistry
+        from backend.workbenches.files.tools.fs import file_read
 
         secondary = tmp_path / "shared"
         secondary.mkdir()
@@ -103,7 +103,7 @@ class TestFileRead:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de file not found."""
-        from backend.tools.fs import file_read
+        from backend.workbenches.files.tools.fs import file_read
 
         result = await file_read(
             file_path=str(tmp_path / "nao_existe.txt"), ctx=ctx_from_config(trusted_ws)
@@ -114,7 +114,7 @@ class TestFileRead:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de blocked path."""
-        from backend.tools.fs import file_read
+        from backend.workbenches.files.tools.fs import file_read
 
         outside = tmp_path.parent / "fora_do_workspace.txt"
         result = await file_read(
@@ -130,7 +130,7 @@ class TestFileRead:
         """Chave SSH versionada por engano dentro do workspace confiável
         continua bloqueada — segunda camada de defesa independente do
         sandbox nativo estar ativo."""
-        from backend.tools.fs import file_read
+        from backend.workbenches.files.tools.fs import file_read
 
         ssh_dir = tmp_path / ".ssh"
         ssh_dir.mkdir()
@@ -145,7 +145,7 @@ class TestFileRead:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.workspace import workspace as ws_mod
+        from backend.files.workspace import workspace as ws_mod
 
         ws = Workspace(
             id="remote-read",
@@ -169,9 +169,11 @@ class TestFileRead:
             },
         )()
         transport.read_file = AsyncMock(return_value=b"print('remote')")
-        monkeypatch.setattr("backend.transport.get_transport", lambda _ws: transport)
+        monkeypatch.setattr(
+            "backend.sandbox.transport.get_transport", lambda _ws: transport
+        )
 
-        from backend.tools import fs as fs_mod
+        from backend.workbenches.files.tools import fs as fs_mod
 
         result = await fs_mod.file_read(
             "src/a.py", ctx_from_config({"configurable": {"workspace_id": ws.id}})
@@ -187,8 +189,8 @@ class TestFileRead:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.tools import fs as fs_mod
-        from backend.workspace import workspace as ws_mod
+        from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools import fs as fs_mod
 
         ws = Workspace(
             id="remote-escape",
@@ -201,7 +203,9 @@ class TestFileRead:
         )
         monkeypatch.setattr(ws_mod.workspace_registry, "get", lambda _wid: ws)
         transport = AsyncMock()
-        monkeypatch.setattr("backend.transport.get_transport", lambda _ws: transport)
+        monkeypatch.setattr(
+            "backend.sandbox.transport.get_transport", lambda _ws: transport
+        )
 
         result = await fs_mod.file_read(
             "../outside.txt", ctx_from_config({"configurable": {"workspace_id": ws.id}})
@@ -216,8 +220,8 @@ class TestFileRead:
     ) -> None:
         from unittest.mock import AsyncMock
 
-        from backend.tools import fs as fs_mod
-        from backend.workspace import workspace as ws_mod
+        from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools import fs as fs_mod
 
         ws = Workspace(
             id="remote-write",
@@ -239,7 +243,9 @@ class TestFileRead:
                 "stderr": "",
             },
         )()
-        monkeypatch.setattr("backend.transport.get_transport", lambda _ws: transport)
+        monkeypatch.setattr(
+            "backend.sandbox.transport.get_transport", lambda _ws: transport
+        )
 
         result = await fs_mod.file_write(
             "new.txt",
@@ -263,7 +269,7 @@ class TestFileWorkbenchParity:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de create move search delete."""
-        from backend.tools.fs import (
+        from backend.workbenches.files.tools.fs import (
             file_create_dir,
             file_delete,
             file_move,
@@ -290,7 +296,7 @@ class TestFileWrite:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de creates new file."""
-        from backend.tools.fs import file_write
+        from backend.workbenches.files.tools.fs import file_write
 
         dest = tmp_path / "novo.txt"
         result = await file_write(
@@ -303,7 +309,7 @@ class TestFileWrite:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de overwrites existing file."""
-        from backend.tools.fs import file_write
+        from backend.workbenches.files.tools.fs import file_write
 
         dest = tmp_path / "existente.txt"
         dest.write_text("velho", encoding="utf-8")
@@ -316,7 +322,7 @@ class TestFileWrite:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de creates parent dirs."""
-        from backend.tools.fs import file_write
+        from backend.workbenches.files.tools.fs import file_write
 
         dest = tmp_path / "sub" / "dir" / "arquivo.txt"
         await file_write(
@@ -328,7 +334,7 @@ class TestFileWrite:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de blocked path."""
-        from backend.tools.fs import file_write
+        from backend.workbenches.files.tools.fs import file_write
 
         outside = tmp_path.parent / "evil.txt"
         result = await file_write(
@@ -340,8 +346,8 @@ class TestFileWrite:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de requires trust."""
-        from backend.tools.fs import file_write
-        from backend.workspace import workspace as ws_mod
+        from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import file_write
 
         untrusted = Workspace(
             id="untrusted",
@@ -377,7 +383,7 @@ class TestFileEdit:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de replaces text."""
-        from backend.tools.fs import file_edit
+        from backend.workbenches.files.tools.fs import file_edit
 
         f = tmp_path / "code.py"
         f.write_text("foo = 1\nbar = 2\n", encoding="utf-8")
@@ -394,7 +400,7 @@ class TestFileEdit:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de replace all."""
-        from backend.tools.fs import file_edit
+        from backend.workbenches.files.tools.fs import file_edit
 
         f = tmp_path / "rep.txt"
         f.write_text("a a a", encoding="utf-8")
@@ -411,7 +417,7 @@ class TestFileEdit:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de creates file when old text empty."""
-        from backend.tools.fs import file_edit
+        from backend.workbenches.files.tools.fs import file_edit
 
         dest = tmp_path / "new.txt"
         result = await file_edit(
@@ -427,7 +433,7 @@ class TestFileEdit:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de text not found."""
-        from backend.tools.fs import file_edit
+        from backend.workbenches.files.tools.fs import file_edit
 
         f = tmp_path / "f.txt"
         f.write_text("abc", encoding="utf-8")
@@ -450,7 +456,7 @@ class TestGrep:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de finds pattern in file."""
-        from backend.tools.fs import grep
+        from backend.workbenches.files.tools.fs import grep
 
         f = tmp_path / "backend.py"
         f.write_text("def foo():\n    pass\n", encoding="utf-8")
@@ -463,7 +469,7 @@ class TestGrep:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de no match returns message."""
-        from backend.tools.fs import grep
+        from backend.workbenches.files.tools.fs import grep
 
         f = tmp_path / "empty.py"
         f.write_text("nothing here", encoding="utf-8")
@@ -476,9 +482,12 @@ class TestGrep:
 
     async def test_invalid_pattern(self, trusted_ws: dict[str, dict[str, str]]) -> None:
         """Verifica o comportamento de invalid pattern."""
-        from backend.tools.fs import grep
+        from backend.workbenches.files.tools.fs import grep
 
-        with patch("backend.tools.fs.is_safe_regex_pattern", return_value=False):
+        with patch(
+            "backend.workbenches.files.tools.fs.is_safe_regex_pattern",
+            return_value=False,
+        ):
             result = await grep(
                 pattern="[invalid", path=".", ctx=ctx_from_config(trusted_ws)
             )
@@ -495,7 +504,7 @@ class TestListDir:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de lists files."""
-        from backend.tools.fs import list_dir
+        from backend.workbenches.files.tools.fs import list_dir
 
         (tmp_path / "a.txt").write_text("x")
         (tmp_path / "b.txt").write_text("y")
@@ -507,7 +516,7 @@ class TestListDir:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de recursive."""
-        from backend.tools.fs import list_dir
+        from backend.workbenches.files.tools.fs import list_dir
 
         sub = tmp_path / "sub"
         sub.mkdir()
@@ -521,7 +530,7 @@ class TestListDir:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Verifica o comportamento de nonexistent dir."""
-        from backend.tools.fs import list_dir
+        from backend.workbenches.files.tools.fs import list_dir
 
         result = await list_dir(
             path=str(tmp_path / "nope"), ctx=ctx_from_config(trusted_ws)
@@ -531,9 +540,9 @@ class TestListDir:
     async def test_lists_associated_roots_with_explicit_alias(
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
-        from backend.tools.fs import list_dir
-        from backend.workspace import workspace as ws_mod
-        from backend.workspace.workspace import WorkspaceRegistry
+        from backend.files.workspace import workspace as ws_mod
+        from backend.files.workspace.workspace import WorkspaceRegistry
+        from backend.workbenches.files.tools.fs import list_dir
 
         secondary = tmp_path / "shared"
         secondary.mkdir()
@@ -561,9 +570,9 @@ class TestActiveWorkspaceFallback:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de sem workspace id usa o workspace ativo do usuario."""
+        from backend.files.workspace import workspace as ws_mod
         from backend.tools.context import ToolContext
-        from backend.tools.fs import _active_workspace
-        from backend.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import _active_workspace
 
         ativo = Workspace(
             id="ws-ativo",
@@ -595,9 +604,9 @@ class TestActiveWorkspaceFallback:
         """Erro/borda: nenhum workspace ativo registrado (primeiro uso,
         registry vazio) — só aí o último recurso (cwd do processo) é
         aceitável."""
+        from backend.files.workspace import workspace as ws_mod
         from backend.tools.context import ToolContext
-        from backend.tools.fs import _active_workspace
-        from backend.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import _active_workspace
 
         fallback = Workspace(
             id="fallback",
@@ -642,7 +651,7 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de creates file and returns json."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -666,7 +675,7 @@ class TestCreateArtifact:
     async def test_subagent_artifact_is_saved_under_parent_session(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         ctx = ctx_from_config(_cfg("parent-thread"))
@@ -689,7 +698,7 @@ class TestCreateArtifact:
     async def test_rejects_invalid_artifact_session_path(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         ctx = ctx_from_config(_cfg("parent-thread"))
@@ -711,7 +720,7 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de saved under session dir."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -733,7 +742,7 @@ class TestCreateArtifact:
         atual estável (a UI sempre acha a versão mais recente no mesmo
         lugar) — a versão anterior vira histórico imutável numerado, não é
         perdida nem gera um path novo pra cada save."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         cfg = _cfg("999999")
@@ -771,7 +780,7 @@ class TestCreateArtifact:
     async def test_replay_exato_do_artifact_nao_cria_duplicata_no_historico(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         cfg = _cfg("888888")
@@ -790,7 +799,7 @@ class TestCreateArtifact:
     async def test_planos_com_titulos_diferentes_compartilham_chave_da_sessao(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         cfg = _cfg("888889")
@@ -817,7 +826,7 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de third write rotates history without losing the first."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         cfg = _cfg("777777")
@@ -853,7 +862,7 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Uma falha ao mover o sidecar não pode perder o Markdown atual."""
-        from backend.tools.fs import _rotate_artifact_history
+        from backend.workbenches.files.tools.fs import _rotate_artifact_history
 
         artifact_dir = tmp_path / "artifacts"
         artifact_dir.mkdir()
@@ -881,7 +890,7 @@ class TestCreateArtifact:
         """A API (handlers/artifacts.py) lê `{slug}.artifact_type` pra
         colorir/iconizar a Plan tab por tipo — precisa existir ao lado do
         .md da versão atual."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -902,7 +911,7 @@ class TestCreateArtifact:
         """Erro/borda: título só com o nome do tipo ('Plano') é rejeitado —
         viraria plan.md sem dizer do que trata (bug real observado ao vivo:
         artifact criado sem título descritivo)."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -919,7 +928,7 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de descriptive title still accepted."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -938,8 +947,8 @@ class TestCreateArtifact:
         """Com workspace_id no config, a versão atual é espelhada em
         <workspace>/.vectora/{tipo}s/{slug}.md — sem histórico, sempre a
         última versão, visível direto no projeto (não só em ~/.vectora)."""
-        from backend.tools.fs import create_artifact
-        from backend.workspace import workspace as ws_mod
+        from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import create_artifact
 
         home_dir = tmp_path / "home"
         home_dir.mkdir()
@@ -979,8 +988,8 @@ class TestCreateArtifact:
         """Erro/borda: sem workspace_id explícito, nunca chama
         get_or_create (não força a criação/uso de um workspace default só
         pra tentar espelhar o artifact)."""
-        from backend.tools.fs import create_artifact
-        from backend.workspace import workspace as ws_mod
+        from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
@@ -1002,7 +1011,7 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de invalid type returns error."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -1018,7 +1027,7 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de empty title returns error."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -1034,7 +1043,7 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de empty content returns error."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -1050,7 +1059,10 @@ class TestCreateArtifact:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Verifica o comportamento de all valid types accepted."""
-        from backend.tools.fs import _VALID_ARTIFACT_TYPES, create_artifact
+        from backend.workbenches.files.tools.fs import (
+            _VALID_ARTIFACT_TYPES,
+            create_artifact,
+        )
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         for artifact_type in _VALID_ARTIFACT_TYPES:
@@ -1073,7 +1085,7 @@ class TestCreateArtifact:
         Plano da UI, que busca pelo threadId real, mostrava "Sem planos"
         mesmo com a Vectora confirmando que salvou. Agora falha alto (erro
         explícito) em vez de salvar silenciosamente no lugar errado."""
-        from backend.tools.fs import create_artifact
+        from backend.workbenches.files.tools.fs import create_artifact
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         result = await create_artifact(
@@ -1094,7 +1106,7 @@ class TestCreateArtifact:
 class TestArtifactSlug:
     def test_basic_slug(self) -> None:
         """Verifica o comportamento de basic slug."""
-        from backend.tools.fs import _artifact_slug
+        from backend.workbenches.files.tools.fs import _artifact_slug
 
         slug = _artifact_slug("Plano de Implementacao")
         assert slug == "plano-de-implementacao"
@@ -1102,27 +1114,27 @@ class TestArtifactSlug:
     def test_long_title_not_truncated(self) -> None:
         """Sem limite de comprimento (ver tests/unit/test_artifact_slug.py —
         um limite de 50 chars foi um bug já corrigido de propósito)."""
-        from backend.tools.fs import _artifact_slug
+        from backend.workbenches.files.tools.fs import _artifact_slug
 
         long_title = "a" * 100
         assert len(_artifact_slug(long_title)) == 100
 
     def test_empty_falls_back(self) -> None:
         """Verifica o comportamento de empty falls back."""
-        from backend.tools.fs import _artifact_slug
+        from backend.workbenches.files.tools.fs import _artifact_slug
 
         assert _artifact_slug("") == "artifact"
         assert _artifact_slug("   !@#  ") == "artifact"
 
     def test_spaces_become_hyphens(self) -> None:
         """Verifica o comportamento de spaces become hyphens."""
-        from backend.tools.fs import _artifact_slug
+        from backend.workbenches.files.tools.fs import _artifact_slug
 
         assert _artifact_slug("hello world") == "hello-world"
 
     def test_no_consecutive_hyphens(self) -> None:
         """Verifica o comportamento de no consecutive hyphens."""
-        from backend.tools.fs import _artifact_slug
+        from backend.workbenches.files.tools.fs import _artifact_slug
 
         slug = _artifact_slug("a  b   c")
         assert "--" not in slug
@@ -1135,8 +1147,11 @@ class TestArtifactSlug:
 
 def _approve_current_hooks(root: Path) -> None:
     """Grava no workspace do fixture o digest dos hooks atuais do vectora.toml."""
-    from backend.workspace import workspace as ws_mod
-    from backend.workspace.workspace_config import hooks_digest, load_workspace_config
+    from backend.files.workspace import workspace as ws_mod
+    from backend.files.workspace.workspace_config import (
+        hooks_digest,
+        load_workspace_config,
+    )
 
     config = load_workspace_config(root)
     assert config is not None
@@ -1150,7 +1165,7 @@ class TestPostWriteHooksAndAutoCommit:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """[hooks] post_file_write roda com {file} substituído pelo path real."""
-        from backend.tools.fs import file_write
+        from backend.workbenches.files.tools.fs import file_write
 
         marker = tmp_path / "hook-ran.txt"
         (tmp_path / "vectora.toml").write_text(
@@ -1172,7 +1187,7 @@ class TestPostWriteHooksAndAutoCommit:
     ) -> None:
         """O digest cobre post_file_write: comando trocado depois da aprovação
         não executa e a resposta avisa."""
-        from backend.tools.fs import file_write
+        from backend.workbenches.files.tools.fs import file_write
 
         (tmp_path / "vectora.toml").write_text(
             '[hooks]\npost_file_write = ["python -c pass"]\n', encoding="utf-8"
@@ -1195,7 +1210,7 @@ class TestPostWriteHooksAndAutoCommit:
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:
         """Sem vectora.toml (ou sem seções configuradas), nenhum hook roda — edge."""
-        from backend.tools.fs import file_write
+        from backend.workbenches.files.tools.fs import file_write
 
         dest = tmp_path / "sem-config.txt"
         result = await file_write(
@@ -1209,8 +1224,8 @@ class TestPostWriteHooksAndAutoCommit:
         """Workspace confiável mas sem aprovação de hooks — hook NÃO roda, e a
         resposta da tool avisa o motivo: efeito de shell arbitrário vindo de
         vectora.toml não herda a confiança de leitura/escrita."""
-        from backend.tools.fs import file_write
-        from backend.workspace import workspace as ws_mod
+        from backend.files.workspace import workspace as ws_mod
+        from backend.workbenches.files.tools.fs import file_write
 
         ws = Workspace(
             id="testws-noapprove",
@@ -1245,13 +1260,15 @@ class TestPostWriteHooksAndAutoCommit:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Depois de WorkspaceRegistry.approve_hooks(...), o hook passa a rodar."""
-        from backend.tools.fs import file_write
-        from backend.workspace.workspace import WorkspaceRegistry
+        from backend.files.workspace.workspace import WorkspaceRegistry
+        from backend.workbenches.files.tools.fs import file_write
 
         registry = WorkspaceRegistry()
         registry._loaded = True
         monkeypatch.setattr(registry, "_save", lambda: None)
-        monkeypatch.setattr("backend.workspace.workspace.workspace_registry", registry)
+        monkeypatch.setattr(
+            "backend.files.workspace.workspace.workspace_registry", registry
+        )
 
         proj = tmp_path / "proj"
         proj.mkdir()
@@ -1278,7 +1295,7 @@ class TestPostWriteHooksAndAutoCommit:
         """Nome de arquivo com metacaracteres de shell vira argumento literal,
         não comando novo — a classe de injeção que motivou a troca de
         create_subprocess_shell por create_subprocess_exec."""
-        from backend.tools.fs import _build_hook_argv
+        from backend.workbenches.files.tools.fs import _build_hook_argv
 
         malicious = tmp_path / "arquivo; rm -rf /tmp/x.txt"
         argv = _build_hook_argv("python -c \"print(r'{file}')\"", malicious)
@@ -1296,7 +1313,7 @@ class TestPostWriteHooksAndAutoCommit:
         """agent.auto_commit=true faz file_edit gerar um commit git automático."""
         import git
 
-        from backend.tools.fs import file_edit
+        from backend.workbenches.files.tools.fs import file_edit
 
         repo = git.Repo.init(tmp_path)
         repo.config_writer().set_value("user", "name", "Test").release()
@@ -1328,7 +1345,7 @@ class TestPostWriteHooksAndAutoCommit:
         """Edge — sem auto_commit=true (default), a edição NÃO vira commit."""
         import git
 
-        from backend.tools.fs import file_edit
+        from backend.workbenches.files.tools.fs import file_edit
 
         repo = git.Repo.init(tmp_path)
         repo.config_writer().set_value("user", "name", "Test").release()

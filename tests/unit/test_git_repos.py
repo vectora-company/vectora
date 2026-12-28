@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.workspace import git_repos
-from backend.workspace.git_repos import (
+from backend.files.workspace import git_repos
+from backend.files.workspace.git_repos import (
     discover_repos,
     normalize_repo_path,
     read_git_repo_setting,
@@ -16,7 +16,7 @@ from backend.workspace.git_repos import (
     set_git_repo_in_toml,
     write_git_repo_setting,
 )
-from backend.workspace.workspace_config import workspace_config_path
+from backend.files.workspace.workspace_config import workspace_config_path
 
 
 def _init(path: Path) -> Path:

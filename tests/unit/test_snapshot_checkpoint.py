@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.persistence.checkpoint import (
+from backend.storage.persistence.checkpoint import (
     create_snapshot_checkpoint,
     gc_snapshots,
     restore_snapshot_checkpoint,

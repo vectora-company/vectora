@@ -41,7 +41,7 @@ def _reset_sidecar_state(
     # de verdade rodando na máquina. `TestJobObjectIntegration` sobrescreve
     # este patch localmente pra testar o caminho de verdade.
     monkeypatch.setattr(
-        "backend.services.win_job_object.create_job_object", lambda: None
+        "backend.host.desktop.win_job_object.create_job_object", lambda: None
     )
     # All child-process PIDs in this module are simulated. The shared POSIX
     # shutdown helper signals the process group by PID, so keep lifecycle
@@ -552,7 +552,9 @@ class TestJobObjectIntegration:
             patch(
                 "asyncio.create_subprocess_exec", new=AsyncMock(return_value=fake_proc)
             ),
-            patch("backend.services.win_job_object.create_job_object") as create_mock,
+            patch(
+                "backend.host.desktop.win_job_object.create_job_object"
+            ) as create_mock,
         ):
             url = await nats_sidecar.ensure_nats_sidecar()
 
@@ -577,10 +579,10 @@ class TestJobObjectIntegration:
                 "asyncio.create_subprocess_exec", new=AsyncMock(return_value=fake_proc)
             ),
             patch(
-                "backend.services.win_job_object.create_job_object", return_value=99
+                "backend.host.desktop.win_job_object.create_job_object", return_value=99
             ) as create_mock,
             patch(
-                "backend.services.win_job_object.assign_process_to_job",
+                "backend.host.desktop.win_job_object.assign_process_to_job",
                 return_value=True,
             ) as assign_mock,
         ):
@@ -611,7 +613,7 @@ class TestJobObjectIntegration:
                 "asyncio.create_subprocess_exec", new=AsyncMock(return_value=fake_proc)
             ),
             patch(
-                "backend.services.win_job_object.create_job_object",
+                "backend.host.desktop.win_job_object.create_job_object",
                 side_effect=RuntimeError("boom"),
             ),
         ):
@@ -638,9 +640,11 @@ class TestJobObjectIntegration:
             patch(
                 "asyncio.create_subprocess_exec", new=AsyncMock(return_value=fake_proc)
             ),
-            patch("backend.services.win_job_object.create_job_object") as create_mock,
             patch(
-                "backend.services.win_job_object.assign_process_to_job",
+                "backend.host.desktop.win_job_object.create_job_object"
+            ) as create_mock,
+            patch(
+                "backend.host.desktop.win_job_object.assign_process_to_job",
                 return_value=True,
             ) as assign_mock,
         ):

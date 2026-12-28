@@ -6,19 +6,19 @@ from __future__ import annotations
 
 import pytest
 
-from backend.testing.assertions import (
+from backend.conversations.types.message import ToolCall
+from backend.core.testing.assertions import (
     assert_last_message_is_ai,
     assert_message_contains_text,
     assert_tool_called,
     assert_tool_called_with_args,
     assert_tool_result_in_messages,
 )
-from backend.testing.message_factory import (
+from backend.core.testing.message_factory import (
     make_assistant_message,
     make_tool_result,
     make_user_message,
 )
-from backend.vtypes.message import ToolCall
 
 
 class TestAssertToolCalled:

@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from backend.services.artifact_retention import collect_artifacts
+from backend.files.artifact_retention import collect_artifacts
 
 
 def _artifact(path: Path, *, retention_class: str = "run", age_days: int = 60) -> None:

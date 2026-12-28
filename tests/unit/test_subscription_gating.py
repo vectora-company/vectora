@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from backend.rbac import subscription as sub
-from backend.services import license as lic
-from backend.services.license import get_effective_storage_mode
+from backend.onboarding import license as lic
+from backend.onboarding import subscription as sub
+from backend.onboarding.license import get_effective_storage_mode
 
 
 @pytest.fixture(autouse=True)
@@ -63,10 +63,15 @@ def test_require_pro_passes_on_pro() -> None:
 
 
 def test_storage_mode_complete_nao_depende_da_assinatura(
-    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from backend.settings import settings
+    from backend.settings.workspace import runtime_settings as runtime_module
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
+    monkeypatch.setattr(
+        runtime_module, "runtime_settings", RuntimeSettings(tmp_path / "runtime.db")
+    )
     monkeypatch.setattr(settings, "storage_mode", "complete")
     _write_cache("free")
 

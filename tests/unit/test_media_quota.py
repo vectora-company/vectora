@@ -9,7 +9,11 @@ from typing import NoReturn
 
 import pytest
 
-from backend.services.media_quota import MONTHLY_LIMITS, MediaQuota, QuotaReservation
+from backend.models.media.media_quota import (
+    MONTHLY_LIMITS,
+    MediaQuota,
+    QuotaReservation,
+)
 
 
 class _FreeMediaQuota(MediaQuota):

@@ -16,9 +16,9 @@ import os
 import sys
 from pathlib import Path
 
+from backend.core.types.contracts import JsonObject
 from backend.sandbox.landlock import apply_landlock, set_no_new_privs
 from backend.sandbox.rlimits import apply_rlimits, limits_from_environment
-from backend.vtypes.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 

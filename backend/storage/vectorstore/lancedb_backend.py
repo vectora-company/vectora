@@ -15,13 +15,9 @@ import lancedb
 import lancedb.db
 import pyarrow as pa
 
+from backend.core.types.contracts import JsonObject
 from backend.storage.lancedb.index import create_fts_index
-from backend.storage.vectorstore.base import (
-    VectorHit,
-    VectorRow,
-    VectorStoreHealth,
-)
-from backend.vtypes.contracts import JsonObject
+from backend.storage.vectorstore.base import VectorHit, VectorRow, VectorStoreHealth
 
 logger = logging.getLogger(__name__)
 

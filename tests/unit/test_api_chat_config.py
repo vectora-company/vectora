@@ -11,12 +11,12 @@ from typing import NoReturn
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers.chat import (
+from backend.chat.http.handlers.chat import (
     _build_configurable,
     _resolve_image_fallback_model,
     _resolve_workspace_id,
 )
-from backend.api.schemas import ChatConfig
+from backend.host.http.schemas import ChatConfig
 
 # ---------------------------------------------------------------------------
 # Campos sempre presentes
@@ -181,7 +181,7 @@ def test_resolve_reuses_active_workspace(monkeypatch: pytest.MonkeyPatch) -> Non
             return True
 
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry", _FakeRegistry()
+        "backend.files.workspace.workspace.workspace_registry", _FakeRegistry()
     )
     result = _resolve_workspace_id("", "thread1", "u")
     assert result == "ws-ativo"
@@ -220,7 +220,7 @@ def test_resolve_force_new_skips_active_workspace_reuse(
             return True
 
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry", _FakeRegistry()
+        "backend.files.workspace.workspace.workspace_registry", _FakeRegistry()
     )
 
     forced = _resolve_workspace_id("", "thread1", "u", force_new=True)
@@ -260,7 +260,7 @@ def test_resolve_creates_session_workspace_when_no_active(
             return True
 
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry", _FakeRegistry()
+        "backend.files.workspace.workspace.workspace_registry", _FakeRegistry()
     )
     result = _resolve_workspace_id("", "thread1", "u")
     assert result == "sess-ws"
@@ -281,7 +281,7 @@ def test_resolve_surfaces_failure_to_create_session_workspace(
             raise OSError("documents directory is read-only")
 
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry", _FakeRegistry()
+        "backend.files.workspace.workspace.workspace_registry", _FakeRegistry()
     )
 
     with pytest.raises(HTTPException) as error:
@@ -301,7 +301,7 @@ def test_resolve_surfaces_failure_to_create_session_workspace(
 async def test_sem_fallback_configurado_devolve_none(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.workspace.runtime_settings import runtime_settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
 
     monkeypatch.setattr(runtime_settings, "get", lambda key, default=None: "")
 
@@ -312,7 +312,7 @@ async def test_sem_fallback_configurado_devolve_none(
 async def test_fallback_configurado_e_com_visao_e_devolvido(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.workspace.runtime_settings import runtime_settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
 
     async def _sempre_com_visao(spec: str) -> bool:
         return True
@@ -323,7 +323,7 @@ async def test_fallback_configurado_e_com_visao_e_devolvido(
         lambda key, default=None: "google-genai:gemini-2.5-flash",
     )
     monkeypatch.setattr(
-        "backend.api.handlers.chat._model_supports_vision", _sempre_com_visao
+        "backend.chat.http.handlers.chat._model_supports_vision", _sempre_com_visao
     )
 
     assert await _resolve_image_fallback_model() == "google-genai:gemini-2.5-flash"
@@ -336,7 +336,7 @@ async def test_fallback_configurado_mas_tambem_sem_visao_devolve_none(
     """Bad path: config inconsistente (fallback apontando pra outro modelo
     sem visão) não vira loop de bloqueio disfarçado de fallback — trata
     como se não houvesse fallback."""
-    from backend.workspace.runtime_settings import runtime_settings
+    from backend.settings.workspace.runtime_settings import runtime_settings
 
     async def _nunca_com_visao(spec: str) -> bool:
         return False
@@ -345,7 +345,7 @@ async def test_fallback_configurado_mas_tambem_sem_visao_devolve_none(
         runtime_settings, "get", lambda key, default=None: "cohere:command-a"
     )
     monkeypatch.setattr(
-        "backend.api.handlers.chat._model_supports_vision", _nunca_com_visao
+        "backend.chat.http.handlers.chat._model_supports_vision", _nunca_com_visao
     )
 
     assert await _resolve_image_fallback_model() is None

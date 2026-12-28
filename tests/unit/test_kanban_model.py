@@ -26,7 +26,7 @@ import aiosqlite
 import pytest
 from aiosqlite import Connection
 
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.core.types.contracts import JsonObject, JsonValue
 from tests.json_values import dig
 
 
@@ -161,10 +161,7 @@ class TestClaimExpirado:
     ) -> None:
         """Worker que morreu sem liberar: o TTL é o que evita o card ficar
         preso em `running` para sempre."""
-        from backend.scheduling.kanban import (
-            claim_task,
-            release_stale_claims,
-        )
+        from backend.scheduling.kanban import claim_task, release_stale_claims
 
         await _cria(db, "t1", status="ready")
         await claim_task("t1", "run-morto", ttl_s=-1)
@@ -603,11 +600,7 @@ class TestEscalonamentoDeBloqueio:
     async def test_sucesso_zera_o_contador_de_bloqueio(self, db: Connection) -> None:
         """O contador não acumula pra sempre — sair de `blocked` com
         sucesso (via `set_status` pra `ready`/`done`) reseta a régua."""
-        from backend.scheduling.kanban import (
-            block_task,
-            get_task_status,
-            set_status,
-        )
+        from backend.scheduling.kanban import block_task, get_task_status, set_status
 
         await _cria(db, "t1", status="ready")
         await block_task("t1", "transient", "falhou 1x")
@@ -705,7 +698,7 @@ class TestEventoSSE:
     async def test_set_status_emite_evento_com_task_id_e_status(
         self, db: Connection, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import webhooks
+        from backend.integrations.http.handlers import webhooks
         from backend.scheduling.kanban import set_status
 
         await _cria(db, "t1", status="ready")
@@ -727,7 +720,7 @@ class TestEventoSSE:
     async def test_block_task_emite_status_e_block_kind_reason(
         self, db: Connection, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import webhooks
+        from backend.integrations.http.handlers import webhooks
         from backend.scheduling.kanban import block_task
 
         await _cria(db, "t1", status="ready")
@@ -758,7 +751,7 @@ class TestEventoSSE:
         """Um board reconciliando por SSE precisa saber
         se o evento é dele; sem `board_id` no payload, cairia sempre no
         fallback de refetch completo (perde o ponto de usar SSE)."""
-        from backend.api.handlers import webhooks
+        from backend.integrations.http.handlers import webhooks
         from backend.scheduling.kanban import set_status
 
         await _cria(db, "t1", status="ready")
@@ -780,7 +773,7 @@ class TestEventoSSE:
     async def test_unblock_task_emite_status_ready_sem_block_kind(
         self, db: Connection, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import webhooks
+        from backend.integrations.http.handlers import webhooks
         from backend.scheduling.kanban import block_task, unblock_task
 
         await _cria(db, "t1", status="ready")
@@ -808,7 +801,7 @@ class TestEventoSSE:
         (fila cheia, KV fora do ar), o status já commitado no banco precisa
         permanecer — só a notificação em tempo real que se perde, coberta
         pelo polling de reconciliação."""
-        from backend.api.handlers import webhooks
+        from backend.integrations.http.handlers import webhooks
         from backend.scheduling.kanban import get_task_status, set_status
 
         await _cria(db, "t1", status="ready")

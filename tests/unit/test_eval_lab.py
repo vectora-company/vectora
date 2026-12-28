@@ -10,18 +10,18 @@ from pathlib import Path
 
 import pytest
 
-from backend.cli.eval import handle_eval
-from backend.evaluation.cassette import Cassette, CassetteInteraction
-from backend.evaluation.replay_client import ReplayChatClient
-from backend.evaluation.runner import _total_tokens, compare_cassettes
-from backend.vtypes import JsonObject
-from backend.vtypes.message import MessageRole, text_message
+from backend.conversations.types.message import MessageRole, text_message
+from backend.core.evaluation.cassette import Cassette, CassetteInteraction
+from backend.core.evaluation.replay_client import ReplayChatClient
+from backend.core.evaluation.runner import _total_tokens, compare_cassettes
+from backend.core.types import JsonObject
+from backend.host.cli.eval import handle_eval
 
 
 def test_export_run_cli_preserves_provenance_and_rejects_invalid_recording(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from backend.persistence.native.agent_run import AgentRun
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     interaction = CassetteInteraction(
         interaction_id="one",
@@ -67,7 +67,7 @@ def test_export_run_cli_preserves_provenance_and_rejects_invalid_recording(
 
 @pytest.mark.asyncio
 async def test_fixture_replay_preserves_tool_history_without_external_calls() -> None:
-    from backend.evaluation.verification import replay_cassette
+    from backend.core.evaluation.verification import replay_cassette
 
     cassette = Cassette(
         cassette_id="tool-history",
@@ -703,7 +703,7 @@ def test_empty_cassette_is_unsupported_not_success(
 
 
 def test_fixture_replay_reports_failed_case_and_continues_later_cases() -> None:
-    from backend.evaluation.verification import replay_cassette
+    from backend.core.evaluation.verification import replay_cassette
 
     cassette = Cassette(
         cassette_id="partial",
@@ -773,7 +773,7 @@ def test_fixture_replay_requires_a_complete_human_approval_audit(
     expected_status: str,
     expected_reason: str | None,
 ) -> None:
-    from backend.evaluation.verification import replay_cassette
+    from backend.core.evaluation.verification import replay_cassette
 
     cassette = Cassette(
         cassette_id="human-approval",
@@ -803,8 +803,8 @@ def test_fixture_replay_requires_a_complete_human_approval_audit(
 
 
 def test_cassette_export_keeps_approval_evidence_for_related_tool_calls() -> None:
-    from backend.evaluation.recording import cassette_from_run
-    from backend.persistence.native.agent_run import AgentRun
+    from backend.core.evaluation.recording import cassette_from_run
+    from backend.storage.persistence.native.agent_run import AgentRun
 
     approval = {
         "source": "human",
@@ -879,7 +879,7 @@ def test_fixture_replay_does_not_create_temporary_execution_directories(
 def test_fixture_report_directory_is_removed_when_markdown_write_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.evaluation.verification import (
+    from backend.core.evaluation.verification import (
         FixtureReplayReport,
         ReplayCaseResult,
         write_replay_report,
@@ -1024,11 +1024,11 @@ def test_cli_compare_reports_incomparable_cassettes_without_traceback(
 async def test_recorded_run_export_survives_store_restart_and_session_purge(
     tmp_path: Path,
 ) -> None:
-    from backend.evaluation.recording import cassette_from_run, record_interaction
-    from backend.persistence.native.agent_run import AgentRun
-    from backend.persistence.native.session_store import SessionStore
+    from backend.conversations.types.message import MessageRole, text_message
+    from backend.core.evaluation.recording import cassette_from_run, record_interaction
+    from backend.storage.persistence.native.agent_run import AgentRun
+    from backend.storage.persistence.native.session_store import SessionStore
     from backend.storage.sqlite.pool import AsyncConnectionPool
-    from backend.vtypes.message import MessageRole, text_message
 
     path = str(tmp_path / "recording.db")
     pool = AsyncConnectionPool(path, min_size=1, max_size=2)
@@ -1058,7 +1058,7 @@ async def test_recorded_run_export_survives_store_restart_and_session_purge(
         assert run is not None
         cassette = cassette_from_run(run)
         assert cassette.interactions[0].response_text == "recorded"
-        from backend.evaluation.verification import replay_cassette
+        from backend.core.evaluation.verification import replay_cassette
 
         replay = await replay_cassette(cassette, command=["vectora", "eval", "run"])
         assert replay.status == "replayed"

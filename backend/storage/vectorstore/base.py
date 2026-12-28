@@ -11,7 +11,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 
 class VectorStoreHealth(BaseModel):

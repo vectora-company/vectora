@@ -11,15 +11,15 @@ import pytest
 from _pytest.monkeypatch import MonkeyPatch
 from fastapi import Request
 
-from backend.rbac.safe_roots import SafeRootPersistenceError, SafeRootRegistry
-from backend.vtypes import SafeRoot
+from backend.core.types import SafeRoot
+from backend.settings.safe_roots import SafeRootPersistenceError, SafeRootRegistry
 
 
 def test_builtin_root_tracks_the_current_documents_location(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:
     """A raiz builtin antiga sai do registro quando a localização muda."""
-    import backend.rbac.safe_roots as safe_roots_module
+    import backend.settings.safe_roots as safe_roots_module
 
     safe_file = tmp_path / "safe-roots.json"
     monkeypatch.setattr(safe_roots_module, "_safe_roots_file", lambda: safe_file)
@@ -41,7 +41,7 @@ def test_archived_root_is_excluded_from_authorization_and_can_be_restored(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:
     """Arquivar bloqueia acesso sem apagar o registro restaurável."""
-    import backend.rbac.safe_roots as safe_roots_module
+    import backend.settings.safe_roots as safe_roots_module
 
     monkeypatch.setattr(
         safe_roots_module,
@@ -72,7 +72,7 @@ def test_archive_failure_does_not_change_effective_state(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:
     """Falha de persistência não pode revogar a autorização apenas em memória."""
-    import backend.rbac.safe_roots as safe_roots_module
+    import backend.settings.safe_roots as safe_roots_module
 
     monkeypatch.setattr(
         safe_roots_module,
@@ -101,7 +101,7 @@ def test_corrupt_registry_does_not_replace_last_known_snapshot(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """JSON inválido não pode apagar raízes já carregadas nem ser sobrescrito."""
-    import backend.rbac.safe_roots as safe_roots_module
+    import backend.settings.safe_roots as safe_roots_module
 
     safe_file = tmp_path / "safe-roots.json"
     monkeypatch.setattr(safe_roots_module, "_safe_roots_file", lambda: safe_file)
@@ -122,7 +122,7 @@ def test_concurrent_registry_instances_preserve_both_mutations(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Instâncias concorrentes não podem perder uma atualização da outra."""
-    import backend.rbac.safe_roots as safe_roots_module
+    import backend.settings.safe_roots as safe_roots_module
 
     monkeypatch.setattr(
         safe_roots_module,
@@ -148,7 +148,7 @@ def test_lock_setup_failure_is_reported_as_persistence_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Falhas ao preparar o lock não devem escapar como OSError cru."""
-    import backend.rbac.safe_roots as safe_roots_module
+    import backend.settings.safe_roots as safe_roots_module
 
     monkeypatch.setattr(
         safe_roots_module, "_safe_roots_file", lambda: tmp_path / "safe-roots.json"
@@ -169,7 +169,7 @@ def test_windows_lock_retries_from_byte_zero(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A contenção transitória no Windows deve ser retentada sem perder o lock."""
-    import backend.rbac.safe_roots as safe_roots_module
+    import backend.settings.safe_roots as safe_roots_module
 
     monkeypatch.setattr(
         safe_roots_module, "_safe_roots_file", lambda: tmp_path / "safe-roots.json"
@@ -206,7 +206,7 @@ def test_registry_operation_errors_are_not_relabelled_as_storage_failures(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Erros da transação devem preservar seu tipo original após o lock."""
-    import backend.rbac.safe_roots as safe_roots_module
+    import backend.settings.safe_roots as safe_roots_module
 
     monkeypatch.setattr(
         safe_roots_module, "_safe_roots_file", lambda: tmp_path / "safe-roots.json"
@@ -226,7 +226,7 @@ async def test_admin_safe_root_list_offloads_blocking_registry_read(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A listagem administrativa não deve bloquear o event loop."""
-    from backend.api.handlers import admin
+    from backend.host.http.handlers import admin
 
     entered = Event()
     release = Event()
@@ -237,7 +237,7 @@ async def test_admin_safe_root_list_offloads_blocking_registry_read(
         return []
 
     monkeypatch.setattr(
-        "backend.rbac.safe_roots.get_safe_root_registry",
+        "backend.settings.safe_roots.get_safe_root_registry",
         lambda: SimpleNamespace(all_roots=all_roots),
     )
     request = SimpleNamespace(
@@ -256,7 +256,7 @@ async def test_workspace_authorization_offloads_blocking_registry_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """O guard compartilhado de workspace também roda fora do event loop."""
-    from backend.api.handlers import workspaces
+    from backend.files.http.handlers import workspaces
 
     entered = Event()
     release = Event()
@@ -294,8 +294,8 @@ async def test_workspace_creation_maps_safe_root_persistence_failure(
     """Falha ao registrar o root privilegiado vira erro HTTP 503."""
     from fastapi import HTTPException
 
-    from backend.api.handlers import workspaces
-    from backend.workspace import workspace as workspace_module
+    from backend.files.http.handlers import workspaces
+    from backend.files.workspace import workspace as workspace_module
 
     workspace_dir = tmp_path / "workspace"
     workspace_dir.mkdir()
@@ -305,7 +305,7 @@ async def test_workspace_creation_maps_safe_root_persistence_failure(
         )
     )
     monkeypatch.setattr(
-        "backend.rbac.safe_roots.get_safe_root_registry", lambda: registry
+        "backend.settings.safe_roots.get_safe_root_registry", lambda: registry
     )
     monkeypatch.setattr(
         workspace_module.workspace_registry,
@@ -331,8 +331,8 @@ async def test_restore_endpoint_returns_archived_root(
     """A restauração administrativa expõe o contrato HTTP validado."""
     from httpx import ASGITransport, AsyncClient
 
-    from backend.api.handlers import admin
-    from backend.api.server import create_app
+    from backend.host.http.handlers import admin
+    from backend.host.http.server import create_app
 
     root = SafeRoot(
         id="root-1",
@@ -347,7 +347,7 @@ async def test_restore_endpoint_returns_archived_root(
         restore=lambda root_id: restored if root_id == root.id else None
     )
     monkeypatch.setattr(
-        "backend.rbac.safe_roots.get_safe_root_registry", lambda: registry
+        "backend.settings.safe_roots.get_safe_root_registry", lambda: registry
     )
     monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "false")
     app = create_app(serve_static=False)
@@ -373,7 +373,7 @@ async def test_update_safe_root_maps_persistence_failure(
     """Renomear uma raiz traduz falha de persistência em HTTP 503."""
     from fastapi import HTTPException
 
-    from backend.api.handlers import admin
+    from backend.host.http.handlers import admin
 
     registry = SimpleNamespace(
         update_label=lambda *_args, **_kwargs: (_ for _ in ()).throw(
@@ -381,7 +381,7 @@ async def test_update_safe_root_maps_persistence_failure(
         )
     )
     monkeypatch.setattr(
-        "backend.rbac.safe_roots.get_safe_root_registry", lambda: registry
+        "backend.settings.safe_roots.get_safe_root_registry", lambda: registry
     )
     request = SimpleNamespace(
         state=SimpleNamespace(user=SimpleNamespace(id="admin", role="admin"))
@@ -401,8 +401,8 @@ async def test_create_workspace_privileged_registers_canonical_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A criação privilegiada registra a mesma pasta canônica autorizada."""
-    from backend.api.handlers import workspaces
-    from backend.workspace import workspace as workspace_module
+    from backend.files.http.handlers import workspaces
+    from backend.files.workspace import workspace as workspace_module
 
     workspace_dir = tmp_path / "workspace"
     workspace_dir.mkdir()
@@ -414,7 +414,7 @@ async def test_create_workspace_privileged_registers_canonical_path(
         id="ws-1", name="workspace", cwd=str(workspace_dir)
     )
     monkeypatch.setattr(
-        "backend.rbac.safe_roots.get_safe_root_registry", lambda: registry
+        "backend.settings.safe_roots.get_safe_root_registry", lambda: registry
     )
     monkeypatch.setattr(
         workspace_module.workspace_registry,

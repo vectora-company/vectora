@@ -8,8 +8,8 @@ from typing import NoReturn
 
 import pytest
 
-from backend.persistence import kv as kv_mod
-from backend.persistence.kv import (
+from backend.storage.persistence import kv as kv_mod
+from backend.storage.persistence.kv import (
     MemoryKV,
     RedisKV,
     get_kv,

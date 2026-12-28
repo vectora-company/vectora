@@ -8,11 +8,11 @@ from typing import cast
 
 import pytest
 
-from backend.embedding import cache_sync
-from backend.persistence.kv import MemoryKV, get_kv, kv_initialized, reset_kv
-from backend.rbac import tool_policy
+from backend.mcp.plugins import plugins
+from backend.models.embedding import cache_sync
+from backend.storage.persistence.kv import MemoryKV, get_kv, kv_initialized, reset_kv
+from backend.tools import tool_policy
 from backend.tools.registry import ToolSpec
-from backend.workspace import plugins
 
 
 @pytest.fixture(autouse=True)
@@ -45,7 +45,7 @@ async def test_start_cache_sync_registra_bridge_sse() -> None:
     inscrever ANTES do primeiro kv.start() — start_cache_sync é o único
     ponto que chama isso, então é onde essa inscrição precisa acontecer
     (registrar depois não teria efeito: o reader já capturou os canais)."""
-    from backend.api.handlers.webhooks import CHANNEL_SSE
+    from backend.integrations.http.handlers.webhooks import CHANNEL_SSE
 
     await cache_sync.start_cache_sync()
     kv = await get_kv()
@@ -126,7 +126,7 @@ async def test_policy_changed_avanca_versao() -> None:
 async def test_ws_active_changed_aplica_no_registry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     calls: list[tuple[str, str]] = []
     monkeypatch.setattr(

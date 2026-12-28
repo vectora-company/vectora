@@ -7,14 +7,14 @@ from pathlib import Path
 
 import networkx as nx
 
-from backend.context_graph.query import (
+from backend.core.types.contracts import JsonObject
+from backend.memory.context_graph.query import (
     affected_summary,
     explain_node,
     load_graph_nx,
     path_between,
     query_nodes,
 )
-from backend.vtypes.contracts import JsonObject
 from tests.json_values import as_list
 
 

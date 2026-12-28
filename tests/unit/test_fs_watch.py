@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from watchdog.events import FileSystemEvent
 
-from backend.workspace.fs_watch import (
+from backend.files.workspace.fs_watch import (
     IGNORED_DIR_NAMES,
     _OverflowWarningThrottle,
     create_observer,

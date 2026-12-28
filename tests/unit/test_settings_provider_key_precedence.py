@@ -6,12 +6,13 @@ esquecido no filesystem sobrescreve tudo."""
 from __future__ import annotations
 
 import os
+from importlib import import_module
 from pathlib import Path
 
 import pytest
 
-from backend.settings import PROVIDER_API_KEY_ENV, Settings
-from backend.vtypes.contracts import JsonValue
+from backend.core.types.contracts import JsonValue
+from backend.settings.settings import PROVIDER_API_KEY_ENV, Settings
 
 
 class TestProviderApiKeyEnvRegistry:
@@ -33,7 +34,7 @@ def _isolated_env_hierarchy(
 ) -> tuple[Path, Path]:
     """Isola `_load_environment_hierarchy`: home do usuário e cwd apontam
     pra diretórios temporários, sem tocar no `.env` real do repo."""
-    import backend.settings as settings_mod
+    settings_mod = import_module("backend.settings.settings")
 
     vectora_home = tmp_path / "vectora_home"
     vectora_home.mkdir()
@@ -71,8 +72,8 @@ class TestTavilyKeyPrecedence:
         _isolated_env_hierarchy: tuple[Path, Path],
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        import backend.settings as settings_mod
-        from backend.workspace.runtime_settings import runtime_settings
+        settings_mod = import_module("backend.settings.settings")
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         original_get = runtime_settings.get
 

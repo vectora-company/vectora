@@ -18,7 +18,7 @@ import pytest
 from pydantic import BaseModel
 from rich.console import Console as _Console
 
-from backend.cli import infra, keys, marketplace
+from backend.host.cli import infra, keys, marketplace
 from backend.main import _build_parser
 
 
@@ -49,7 +49,7 @@ def test_modo_de_testes_delega_para_runner_e_propaga_exit_code(
 
     monkeypatch.setattr("sys.argv", ["vectora", "--tests"])
     monkeypatch.setattr(
-        "backend.cli.runtime_tests.run_installed_runtime_tests", lambda: 7
+        "backend.host.cli.runtime_tests.run_installed_runtime_tests", lambda: 7
     )
     with pytest.raises(SystemExit) as exc_info:
         main.run()
@@ -259,7 +259,7 @@ def test_run_docker_status_ok(
 def test_run_docker_falha_sai_com_erro(monkeypatch: pytest.MonkeyPatch) -> None:
     from backend.storage.dev_stack import StackResult
 
-    monkeypatch.setattr("backend.cli.infra.Console", _null_console)
+    monkeypatch.setattr("backend.host.cli.infra.Console", _null_console)
     monkeypatch.setattr(
         "backend.storage.dev_stack.stack_up",
         lambda: StackResult(ok=False, messages=["Docker não encontrado"]),
@@ -276,10 +276,10 @@ def test_run_docker_falha_sai_com_erro(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_run_qdrant_ok_persiste_env(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from backend.workspace import runtime_settings as rs_module
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.settings.workspace import runtime_settings as rs_module
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
-    monkeypatch.setattr("backend.cli.infra.Console", _null_console)
+    monkeypatch.setattr("backend.host.cli.infra.Console", _null_console)
     monkeypatch.setattr(infra.settings, "vectora_home", tmp_path)
 
     fresh = RuntimeSettings(path=tmp_path / "checkpoints.db")
@@ -299,7 +299,7 @@ def test_run_qdrant_ok_persiste_env(
 
 
 def test_run_qdrant_sem_url_sai(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("backend.cli.infra.Console", _null_console)
+    monkeypatch.setattr("backend.host.cli.infra.Console", _null_console)
     with pytest.raises(SystemExit):
         infra.run_qdrant("", None)
 
@@ -307,7 +307,7 @@ def test_run_qdrant_sem_url_sai(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_run_redis_falha_conexao_sai(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setattr("backend.cli.infra.Console", _null_console)
+    monkeypatch.setattr("backend.host.cli.infra.Console", _null_console)
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
 
     async def _boom(url: str) -> NoReturn:

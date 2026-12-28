@@ -15,9 +15,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import EventSink, MessageChunk
-from backend.vtypes.contracts import JsonObject
+from backend.chat.streaming.stream_events import EventSink, MessageChunk
+from backend.core.types.contracts import JsonObject
+from backend.host.http.native_stream import stream_engine_events
 from tests.json_values import as_container
 
 
@@ -70,7 +70,7 @@ async def test_each_chunk_emits_one_token_in_order() -> None:
 @pytest.mark.asyncio
 async def test_explicit_cancel_stops_server_run_and_finishes_stream() -> None:
     """The stop action must cancel server work, not only disconnect SSE."""
-    from backend.api.native_stream import cancel_active_runs
+    from backend.host.http.native_stream import cancel_active_runs
 
     started = asyncio.Event()
     cancelled = asyncio.Event()
@@ -119,7 +119,7 @@ async def test_loop_cap_exceeded_persists_failed_terminal_outcome() -> None:
         return "loop_cap_exceeded"
 
     with patch(
-        "backend.services.agent_factory.get_session_store",
+        "backend.chat.agent_factory.get_session_store",
         new=AsyncMock(return_value=store),
     ):
         _ = [_parse(s) async for s in stream_engine_events(run, thread_id="tid")]
@@ -209,7 +209,7 @@ async def test_first_token_marks_thread_as_having_real_content() -> None:
     marcada como "real" (message_count=1) sem nenhuma resposta."""
     run = _token_run(["oi", " tudo bem?"])
     with patch(
-        "backend.api.handlers.threads._increment_message_count",
+        "backend.conversations.http.handlers.threads._increment_message_count",
         new=AsyncMock(),
     ) as mock_increment:
         _ = [_parse(s) async for s in stream_engine_events(run, thread_id="tid-123")]
@@ -228,7 +228,7 @@ async def test_no_token_never_marks_thread_as_having_content() -> None:
     quota antes do 1º chunk) NÃO deve marcar a thread como tendo conteúdo
     real — senão ela vira sessão fantasma na sidebar."""
     with patch(
-        "backend.api.handlers.threads._increment_message_count",
+        "backend.conversations.http.handlers.threads._increment_message_count",
         new=AsyncMock(),
     ) as mock_increment:
         _ = [
@@ -375,17 +375,17 @@ async def test_record_turn_checkpoint_nonexistent_directory_no_error(
     import logging
     from unittest.mock import MagicMock
 
-    from backend.api.adapters import _record_turn_checkpoint
+    from backend.host.http.adapters import _record_turn_checkpoint
 
     ws = MagicMock()
     ws.cwd = str(tmp_path / "nonexistent_workspace_dir_xyz")  # não existe
 
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry",
+        "backend.files.workspace.workspace.workspace_registry",
         MagicMock(get=MagicMock(return_value=ws)),
     )
 
-    with caplog.at_level(logging.ERROR, logger="backend.api.adapters"):
+    with caplog.at_level(logging.ERROR, logger="backend.host.http.adapters"):
         await _record_turn_checkpoint("ws-1", "thread-1", {"run_id": "r1"})
 
     error_msgs = [r.message for r in caplog.records if r.levelno >= logging.ERROR]
@@ -401,13 +401,13 @@ async def test_record_turn_checkpoint_nonexistent_directory_returns_silently(
     """_record_turn_checkpoint retorna sem levantar exceção se diretório não existe."""
     from unittest.mock import MagicMock
 
-    from backend.api.adapters import _record_turn_checkpoint
+    from backend.host.http.adapters import _record_turn_checkpoint
 
     ws = MagicMock()
     ws.cwd = str(tmp_path / "also_nonexistent_xyz")
 
     monkeypatch.setattr(
-        "backend.workspace.workspace.workspace_registry",
+        "backend.files.workspace.workspace.workspace_registry",
         MagicMock(get=MagicMock(return_value=ws)),
     )
 
@@ -429,7 +429,7 @@ async def test_resume_stream_recebe_o_que_o_cliente_perdeu_ao_cair(
     store.get_branch_head_id = AsyncMock(return_value=None)
     store.append_message = AsyncMock()
     with patch(
-        "backend.services.agent_factory.get_session_store",
+        "backend.chat.agent_factory.get_session_store",
         new=AsyncMock(return_value=store),
     ):
         await _resume_stream_scenario()
@@ -438,7 +438,7 @@ async def test_resume_stream_recebe_o_que_o_cliente_perdeu_ao_cair(
 async def _resume_stream_scenario() -> None:
     """Cliente cai depois do 1º token; o run termina sem ele e a retomada pelo
     cursor entrega o restante, com o evento terminal."""
-    from backend.api.sse_sequence import get_run_log
+    from backend.host.http.sse_sequence import get_run_log
 
     release = asyncio.Event()
 

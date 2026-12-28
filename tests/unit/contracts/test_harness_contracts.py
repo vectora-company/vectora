@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from backend.contracts.models import (
+from backend.core.contracts.models import (
     ArtifactRef,
     CheckpointRef,
     MemoryRecord,
@@ -82,6 +82,7 @@ def test_harness_schema_is_generated_and_contains_all_domains() -> None:
     schema_file = (
         Path(__file__).resolve().parents[3]
         / "backend"
+        / "core"
         / "contracts"
         / "harness"
         / "schema.json"

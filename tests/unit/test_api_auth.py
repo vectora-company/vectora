@@ -48,7 +48,7 @@ def app_and_db(
 
     import aiosqlite
 
-    import backend.rbac.auth as auth_mod
+    import backend.auth.rbac.auth as auth_mod
 
     # Reset estado global
     original_get_db = auth_mod._get_db
@@ -70,7 +70,7 @@ def app_and_db(
 
     auth_mod._get_db = _patched_get_db  # type: ignore[assignment]  # ty: ignore[invalid-assignment]
 
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     yield app, auth_mod
@@ -398,7 +398,7 @@ class TestToolsPolicy:
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         monkeypatch.setattr(tool_policy, "_policy_dir", lambda: tmp_path / "tp")
         access, _, _ = root_tokens
@@ -426,7 +426,7 @@ class TestToolsPolicy:
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         monkeypatch.setattr(tool_policy, "_policy_dir", lambda: tmp_path / "tp")
         access, _, _ = root_tokens
@@ -563,7 +563,7 @@ class TestPasswordResetEndpoints:
 
         import asyncio
 
-        from backend.rbac import auth as auth_mod
+        from backend.auth.rbac import auth as auth_mod
 
         token = asyncio.run(auth_mod.request_password_reset("http-reset@test.com"))
         assert token is not None
@@ -674,7 +674,7 @@ class TestEnvOverridesEndpoints:
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """Telegram/Discord/Slack/Email (Connect) exigem tier pro."""
-        from backend.services import license as lic
+        from backend.onboarding import license as lic
 
         monkeypatch.setattr(lic, "CACHE_PATH", tmp_path / "license_cache.json")
         monkeypatch.delenv("VECTORA_LICENSE_BYPASS", raising=False)
@@ -695,7 +695,7 @@ class TestEnvOverridesEndpoints:
         # sync_adapters tentaria conectar de verdade com um token falso —
         # isola o efeito colateral, o teste cobre o gate, não o adapter.
         monkeypatch.setattr(
-            "backend.api.handlers.auth._sync_connect_adapters",
+            "backend.auth.http.handlers.auth._sync_connect_adapters",
             AsyncMock(return_value=None),
         )
         access = self._get_fresh_token(client)
@@ -713,12 +713,12 @@ class TestEnvOverridesEndpoints:
     ) -> None:
         """Remover a própria credencial nunca é bloqueado — mesmo caído pra
         Free depois de ter salvo com Pro, o usuário sempre pode limpar."""
-        from backend.services import license as lic
+        from backend.onboarding import license as lic
 
         monkeypatch.setattr(lic, "CACHE_PATH", tmp_path / "license_cache.json")
         monkeypatch.setenv("VECTORA_LICENSE_BYPASS", "1")
         monkeypatch.setattr(
-            "backend.api.handlers.auth._sync_connect_adapters",
+            "backend.auth.http.handlers.auth._sync_connect_adapters",
             AsyncMock(return_value=None),
         )
         access = self._get_fresh_token(client)
@@ -738,7 +738,7 @@ class TestEnvOverridesEndpoints:
     ) -> None:
         """Erro/borda inverso: uma key fora de CONNECT_ENV_KEYS (ex. token do
         GitHub, usado por git tools/RAG) nunca passa por require_pro."""
-        from backend.services import license as lic
+        from backend.onboarding import license as lic
 
         monkeypatch.setattr(lic, "CACHE_PATH", tmp_path / "license_cache.json")
         monkeypatch.delenv("VECTORA_LICENSE_BYPASS", raising=False)

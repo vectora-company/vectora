@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
-from backend.workspace.skills_lock import (
+from backend.core.types.contracts import JsonObject
+from backend.mcp.skills.skills_lock import (
     Version,
     read_lockfile,
     resolve_dependencies,

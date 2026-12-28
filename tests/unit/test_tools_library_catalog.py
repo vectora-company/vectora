@@ -14,8 +14,8 @@ from typing import NoReturn
 
 import pytest
 
-from backend.tools import library
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
+from backend.workbenches.library.tools import library
 
 
 @pytest.mark.asyncio
@@ -32,7 +32,9 @@ async def test_list_mcp_catalog_filtra_e_degrada_sem_lancar(
             ),
         ]
 
-    monkeypatch.setattr("backend.api.handlers.mcp_marketplace.list_registry", _registry)
+    monkeypatch.setattr(
+        "backend.mcp.http.handlers.mcp_marketplace.list_registry", _registry
+    )
 
     todos = json.loads(await library.list_mcp_catalog())
     assert todos["total"] == 2
@@ -51,7 +53,9 @@ async def test_list_mcp_catalog_filtra_e_degrada_sem_lancar(
     async def _explode() -> NoReturn:
         raise OSError("registry inacessível")
 
-    monkeypatch.setattr("backend.api.handlers.mcp_marketplace.list_registry", _explode)
+    monkeypatch.setattr(
+        "backend.mcp.http.handlers.mcp_marketplace.list_registry", _explode
+    )
     caido = json.loads(await library.list_mcp_catalog())
     assert caido["items"] == []
     assert "registry inacessível" in caido["error"]
@@ -64,14 +68,14 @@ async def test_list_skills_catalog_happy_e_catalogo_vazio(
     async def _catalog(_kind: str) -> list[dict[str, str]]:
         return [{"id": "revisar-pr", "name": "Revisar PR", "description": "Como"}]
 
-    monkeypatch.setattr("backend.services.registry_client.fetch_catalog", _catalog)
+    monkeypatch.setattr("backend.mcp.registry_client.fetch_catalog", _catalog)
     out = json.loads(await library.list_skills_catalog())
     assert [i["id"] for i in out["items"]] == ["revisar-pr"]
 
     async def _vazio(_kind: str) -> list[JsonObject]:
         return []
 
-    monkeypatch.setattr("backend.services.registry_client.fetch_catalog", _vazio)
+    monkeypatch.setattr("backend.mcp.registry_client.fetch_catalog", _vazio)
     assert json.loads(await library.list_skills_catalog())["total"] == 0
 
 
@@ -82,14 +86,14 @@ async def test_list_memory_bucket_catalog_happy_e_falha(
     async def _catalog() -> list[dict[str, str]]:
         return [{"id": "leis-br", "name": "Leis BR", "description": "Legislação"}]
 
-    monkeypatch.setattr("backend.services.memory_buckets.list_catalog", _catalog)
+    monkeypatch.setattr("backend.memory.memory_buckets.list_catalog", _catalog)
     out = json.loads(await library.list_memory_bucket_catalog())
     assert [i["id"] for i in out["items"]] == ["leis-br"]
 
     async def _explode() -> NoReturn:
         raise RuntimeError("library fora do ar")
 
-    monkeypatch.setattr("backend.services.memory_buckets.list_catalog", _explode)
+    monkeypatch.setattr("backend.memory.memory_buckets.list_catalog", _explode)
     caido = json.loads(await library.list_memory_bucket_catalog())
     assert caido["items"] == []
     assert "library fora do ar" in caido["error"]
@@ -108,14 +112,16 @@ async def test_catalogo_grande_e_truncado_com_total_real(
             for i in range(200)
         ]
 
-    monkeypatch.setattr("backend.api.handlers.mcp_marketplace.list_registry", _registry)
+    monkeypatch.setattr(
+        "backend.mcp.http.handlers.mcp_marketplace.list_registry", _registry
+    )
     out = json.loads(await library.list_mcp_catalog())
     assert len(out["items"]) == library._CATALOG_PAGE_SIZE
     assert out["total"] == 200
 
 
 def test_hitl_cobre_escrita_e_deixa_leitura_livre() -> None:
-    from backend.engine.hitl import REQUIRE_APPROVAL
+    from backend.chat.hitl.hitl import REQUIRE_APPROVAL
 
     # Toda tool que remove, publica ou grava credencial precisa pausar.
     for sensivel in (

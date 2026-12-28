@@ -18,7 +18,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pandas as pd
 import pytest
 
-from backend.embedding.curator import _sample_recent_docs
+from backend.models.embedding.curator import _sample_recent_docs
+from backend.settings import settings
 
 
 @pytest.fixture
@@ -33,7 +34,7 @@ def mock_db() -> Iterator[AsyncMock]:
 
 @pytest.fixture
 def mock_settings() -> Iterator[None]:
-    with patch("backend.settings.settings.lancedb_dir", "/tmp/fake-lancedb"):
+    with patch.object(settings, "lancedb_dir", "/tmp/fake-lancedb"):
         yield
 
 

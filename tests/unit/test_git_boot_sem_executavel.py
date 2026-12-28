@@ -65,14 +65,16 @@ def test_git_realmente_nao_resolve_sem_git_no_path() -> None:
 
 
 def test_import_tools_git_sem_git_no_path_nao_crasha() -> None:
-    result = _run_without_git_on_path("import backend.tools.git; print('OK')")
+    result = _run_without_git_on_path(
+        "import backend.workbenches.git.tools.git; print('OK')"
+    )
     assert result.returncode == 0, result.stderr
     assert "OK" in result.stdout
 
 
 def test_import_persistence_checkpoint_sem_git_no_path_nao_crasha() -> None:
     result = _run_without_git_on_path(
-        "import backend.persistence.checkpoint; print('OK')"
+        "import backend.storage.persistence.checkpoint; print('OK')"
     )
     assert result.returncode == 0, result.stderr
     assert "OK" in result.stdout

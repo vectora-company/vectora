@@ -9,7 +9,7 @@ from pathlib import Path
 
 import networkx as nx
 
-from backend.context_graph.affected import (
+from backend.memory.context_graph.affected import (
     DEFAULT_AFFECTED_RELATIONS,
     AffectedHit,
     _bare_name,

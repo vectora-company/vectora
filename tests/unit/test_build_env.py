@@ -391,13 +391,38 @@ class TestContratoDoSConstruct:
         assert "ignorado: este sistema é" in text
 
     def test_fonte_do_helper_de_fala_fica_no_backend(self) -> None:
-        """O helper é parte do backend (``speech_to_text.py`` o consome); uma
+        """O helper é parte do backend (``models/transcription`` o consome); uma
         pasta ``native/`` na raiz sugeria uma versão nativa da Vectora."""
         text = self._text()
-        assert '"backend", "speech", "macos", "main.swift"' in text
-        assert (REPO / "backend" / "speech" / "macos" / "main.swift").is_file()
+        assert '"backend", "models", "speech", "macos", "main.swift"' in text
+        assert (
+            REPO / "backend" / "models" / "speech" / "macos" / "main.swift"
+        ).is_file()
         assert not (REPO / "native").exists()
         assert "native/" not in text
+
+    def test_web_inicia_backend_para_navegador_e_compila_rust(self) -> None:
+        text = self._text()
+        assert '_cmd("web", _action_web_backend, deps=[_build_chat])' in text
+        action = re.search(
+            r"def _action_web_backend\(.*?\n\n\ndef _action_dev_backend",
+            text,
+            re.DOTALL,
+        )
+        assert action is not None
+        assert '"--web"' in action.group(0)
+        assert "_action_build_rust(target, source, env)" in action.group(0)
+        assert "run_backend(args.backend, args.port, web_mode=args.web)" in (
+            REPO / "utils" / "dev_backend.py"
+        ).read_text(encoding="utf-8")
+        assert "scons web backend=rust" in text
+        utility = (REPO / "utils" / "dev_backend.py").read_text(encoding="utf-8")
+        assert 'environment.pop("VECTORA_HEADLESS", None)' in utility
+        assert 'environment["VECTORA_SPAWN_ELECTRON"] = "1"' in utility
+        assert 'VECTORA_EXTERNAL_BACKEND="1"' in utility
+        assert "not web_mode" in utility
+        assert 'VECTORA_EXTERNAL_BACKEND="1"' in utility
+        assert 'VECTORA_EXTERNAL_HTTP="1"' in utility
 
     def test_release_garante_o_helper_antes_do_build_hibrido(self) -> None:
         text = self._text()

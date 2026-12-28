@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from backend.context_graph.semantic_cleanup import (
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.memory.context_graph.semantic_cleanup import (
     MAX_SEMANTIC_FRAGMENT_BYTES,
     MAX_SEMANTIC_HYPEREDGE_NODES,
     MAX_SEMANTIC_ID_LENGTH,
@@ -16,7 +17,6 @@ from backend.context_graph.semantic_cleanup import (
     sanitize_semantic_fragment,
     validate_semantic_fragment,
 )
-from backend.vtypes.contracts import JsonObject, JsonValue
 from tests.json_values import as_container, as_list, as_object, as_str, dig
 
 # ─────────────────────────── validate_semantic_fragment ──────────────────────

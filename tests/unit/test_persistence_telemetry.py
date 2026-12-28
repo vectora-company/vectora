@@ -13,14 +13,14 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.persistence.telemetry import (
+from backend.core.observability.telemetry import (
     TelemetryJSONFormatter,
     VectoraTelemetry,
     _summarize_args,
     _truncate,
     telemetry,
 )
-from backend.vtypes.contracts import JsonValue
+from backend.core.types.contracts import JsonValue
 from tests.json_values import as_str
 
 
@@ -234,8 +234,8 @@ class TestServerStartupWiresTelemetry:
         import os
 
         os.environ["VECTORA_AUTH_REQUIRED"] = "false"
-        from backend.api.server import create_app
-        from backend.persistence import telemetry as telemetry_module
+        from backend.core.observability import telemetry as telemetry_module
+        from backend.host.http.server import create_app
 
         app = create_app()
 
@@ -410,7 +410,7 @@ class TestConfigure:
         """Se ``backend.settings`` não puder ser importado, o padrão seguro é
         manter a telemetria ligada (nunca falhar o startup por causa disso)."""
         instance = VectoraTelemetry()
-        with patch.dict("sys.modules", {"backend.settings": None}):
+        with patch.dict("sys.modules", {"backend.settings.settings": None}):
             enabled = instance.configure()
 
         assert enabled is True

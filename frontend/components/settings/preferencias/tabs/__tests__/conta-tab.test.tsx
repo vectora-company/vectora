@@ -38,6 +38,7 @@ async function renderContaTab(user: {
   email?: string;
   role: string;
   name?: string;
+  avatar_url?: string;
 }) {
   vi.doMock("@/lib/stores/auth-store", () => ({
     useAuthStore: (
@@ -68,6 +69,22 @@ describe("ContaTab — identidade da conta", () => {
     expect(screen.getByText("bruno")).toBeInTheDocument();
     expect(screen.getByText("account_role_root")).toBeInTheDocument();
     expect(screen.queryByText("bruno@example.com")).not.toBeInTheDocument();
+  });
+
+  it("conta via GitHub/Google mostra avatar e e-mail", async () => {
+    await renderContaTab({
+      id: "u1",
+      username: "bruno",
+      email: "bruno@example.com",
+      role: "root",
+      name: "Bruno",
+      avatar_url: "https://example.com/avatar.png",
+    });
+
+    expect(screen.getByText("bruno@example.com")).toBeInTheDocument();
+    expect(
+      document.querySelector('img[src="https://example.com/avatar.png"]'),
+    ).not.toBeNull();
   });
 
   it("par de erro: email vazio (modo local, sem conta) não afeta a exibição do username", async () => {

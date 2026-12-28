@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -52,7 +52,7 @@ def _mock_http_client(responses: list[MagicMock]) -> MagicMock:
 class TestGoogleDriveTools:
     @pytest.mark.asyncio
     async def test_list_sem_token(self) -> None:
-        from backend.tools.gdrive import google_drive_list
+        from backend.integrations.gdrive.tools.gdrive import google_drive_list
 
         with patch.dict("os.environ", {}, clear=True):
             result = await google_drive_list(folder_id="root")
@@ -60,7 +60,7 @@ class TestGoogleDriveTools:
 
     @pytest.mark.asyncio
     async def test_list_com_resultados(self) -> None:
-        from backend.tools.gdrive import google_drive_list
+        from backend.integrations.gdrive.tools.gdrive import google_drive_list
 
         files_response = _mock_http_response(
             json_data={
@@ -86,7 +86,7 @@ class TestGoogleDriveTools:
 
     @pytest.mark.asyncio
     async def test_list_vazia(self) -> None:
-        from backend.tools.gdrive import google_drive_list
+        from backend.integrations.gdrive.tools.gdrive import google_drive_list
 
         empty = _mock_http_response(json_data={"files": []})
         with (
@@ -98,7 +98,7 @@ class TestGoogleDriveTools:
 
     @pytest.mark.asyncio
     async def test_search_sem_resultados(self) -> None:
-        from backend.tools.gdrive import google_drive_search
+        from backend.integrations.gdrive.tools.gdrive import google_drive_search
 
         empty = _mock_http_response(json_data={"files": []})
         with (
@@ -117,7 +117,7 @@ class TestGoogleDriveTools:
 class TestGmailTools:
     @pytest.mark.asyncio
     async def test_list_sem_token(self) -> None:
-        from backend.tools.gmail import gmail_list
+        from backend.integrations.gmail.tools.gmail import gmail_list
 
         with patch.dict("os.environ", {}, clear=True):
             result = await gmail_list(query="")
@@ -125,7 +125,7 @@ class TestGmailTools:
 
     @pytest.mark.asyncio
     async def test_list_sem_mensagens(self) -> None:
-        from backend.tools.gmail import gmail_list
+        from backend.integrations.gmail.tools.gmail import gmail_list
 
         empty = _mock_http_response(json_data={"messages": []})
         with (
@@ -137,7 +137,7 @@ class TestGmailTools:
 
     @pytest.mark.asyncio
     async def test_read_sem_token(self) -> None:
-        from backend.tools.gmail import gmail_read
+        from backend.integrations.gmail.tools.gmail import gmail_read
 
         with patch.dict("os.environ", {}, clear=True):
             result = await gmail_read(message_id="123")
@@ -152,7 +152,7 @@ class TestGmailTools:
 class TestSlackTools:
     @pytest.mark.asyncio
     async def test_send_sem_token(self) -> None:
-        from backend.tools.slack import slack_send
+        from backend.integrations.slack.tools.slack import slack_send
 
         with patch.dict("os.environ", {}, clear=True):
             result = await slack_send(channel="#geral", message="oi")
@@ -160,7 +160,7 @@ class TestSlackTools:
 
     @pytest.mark.asyncio
     async def test_send_sucesso(self) -> None:
-        from backend.tools.slack import slack_send
+        from backend.integrations.slack.tools.slack import slack_send
 
         ok = _mock_http_response(json_data={"ok": True})
         ctx = AsyncMock()
@@ -176,7 +176,7 @@ class TestSlackTools:
 
     @pytest.mark.asyncio
     async def test_send_erro_slack(self) -> None:
-        from backend.tools.slack import slack_send
+        from backend.integrations.slack.tools.slack import slack_send
 
         err = _mock_http_response(json_data={"ok": False, "error": "channel_not_found"})
         ctx = AsyncMock()
@@ -192,7 +192,7 @@ class TestSlackTools:
 
     @pytest.mark.asyncio
     async def test_list_channels_sem_token(self) -> None:
-        from backend.tools.slack import slack_list_channels
+        from backend.integrations.slack.tools.slack import slack_list_channels
 
         with patch.dict("os.environ", {}, clear=True):
             result = await slack_list_channels()
@@ -200,7 +200,7 @@ class TestSlackTools:
 
     @pytest.mark.asyncio
     async def test_read_sem_token(self) -> None:
-        from backend.tools.slack import slack_read
+        from backend.integrations.slack.tools.slack import slack_read
 
         with patch.dict("os.environ", {}, clear=True):
             result = await slack_read(channel="C123")
@@ -215,7 +215,7 @@ class TestSlackTools:
 class TestLinearTools:
     @pytest.mark.asyncio
     async def test_list_sem_key(self) -> None:
-        from backend.tools.linear import linear_list_issues
+        from backend.integrations.linear.tools.linear import linear_list_issues
 
         with patch.dict("os.environ", {}, clear=True):
             result = await linear_list_issues()
@@ -223,7 +223,7 @@ class TestLinearTools:
 
     @pytest.mark.asyncio
     async def test_list_com_resultados(self) -> None:
-        from backend.tools.linear import linear_list_issues
+        from backend.integrations.linear.tools.linear import linear_list_issues
 
         issues_resp = _mock_http_response(
             json_data={
@@ -256,7 +256,7 @@ class TestLinearTools:
 
     @pytest.mark.asyncio
     async def test_create_sem_key(self) -> None:
-        from backend.tools.linear import linear_create_issue
+        from backend.integrations.linear.tools.linear import linear_create_issue
 
         with patch.dict("os.environ", {}, clear=True):
             result = await linear_create_issue(title="teste", team_key="ENG")
@@ -277,7 +277,7 @@ class TestJiraTools:
 
     @pytest.mark.asyncio
     async def test_list_sem_config(self) -> None:
-        from backend.tools.jira import jira_list_issues
+        from backend.integrations.jira.tools.jira import jira_list_issues
 
         with patch.dict("os.environ", {}, clear=True):
             result = await jira_list_issues()
@@ -285,7 +285,7 @@ class TestJiraTools:
 
     @pytest.mark.asyncio
     async def test_list_com_resultados(self) -> None:
-        from backend.tools.jira import jira_list_issues
+        from backend.integrations.jira.tools.jira import jira_list_issues
 
         resp = _mock_http_response(
             json_data={
@@ -311,7 +311,7 @@ class TestJiraTools:
 
     @pytest.mark.asyncio
     async def test_create_sem_config(self) -> None:
-        from backend.tools.jira import jira_create_issue
+        from backend.integrations.jira.tools.jira import jira_create_issue
 
         with patch.dict("os.environ", {}, clear=True):
             result = await jira_create_issue(project_key="PROJ", summary="x")
@@ -326,7 +326,7 @@ class TestJiraTools:
 class TestNotionTools:
     @pytest.mark.asyncio
     async def test_search_sem_key(self) -> None:
-        from backend.tools.notion import notion_search
+        from backend.integrations.notion.tools.notion import notion_search
 
         with patch.dict("os.environ", {}, clear=True):
             result = await notion_search(query="teste")
@@ -334,7 +334,7 @@ class TestNotionTools:
 
     @pytest.mark.asyncio
     async def test_search_com_resultados(self) -> None:
-        from backend.tools.notion import notion_search
+        from backend.integrations.notion.tools.notion import notion_search
 
         resp = _mock_http_response(
             json_data={
@@ -362,7 +362,7 @@ class TestNotionTools:
 
     @pytest.mark.asyncio
     async def test_read_sem_key(self) -> None:
-        from backend.tools.notion import notion_read_page
+        from backend.integrations.notion.tools.notion import notion_read_page
 
         with patch.dict("os.environ", {}, clear=True):
             result = await notion_read_page(page_id="abc")
@@ -370,7 +370,7 @@ class TestNotionTools:
 
     @pytest.mark.asyncio
     async def test_create_sem_key(self) -> None:
-        from backend.tools.notion import notion_create_page
+        from backend.integrations.notion.tools.notion import notion_create_page
 
         with patch.dict("os.environ", {}, clear=True):
             result = await notion_create_page(parent_id="db", title="x")

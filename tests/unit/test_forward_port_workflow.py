@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 WORKFLOW: Path = (
     Path(__file__).resolve().parents[2]
@@ -776,7 +776,7 @@ def test_release_build_does_not_inject_an_application_secret() -> None:
     content = (WORKFLOW.parent / "vectora.yml").read_text(encoding="utf-8")
 
     assert "VECTORA_APP_SECRET" not in content
-    assert ">> backend/defaults.env" not in content
+    assert ">> backend/core/config/defaults.env" not in content
 
 
 def test_gitleaks_runs_on_every_pull_request_with_a_pinned_version() -> None:
@@ -889,7 +889,7 @@ def test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_event
     assert code.count("actions/checkout@v7") == 1
     for step in (
         "pre-commit",
-        "backend.contracts check",
+        "backend.core.contracts check",
         "utils/test_release.py",
         "gitleaks dir",
     ):

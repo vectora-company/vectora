@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from backend.api.handlers.oauth import _verify_apikey
-from backend.tools import asana
+from backend.auth.http.handlers.oauth import _verify_apikey
+from backend.integrations.asana.tools import asana
 from backend.tools.context import ToolContext
 
 

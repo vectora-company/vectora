@@ -69,8 +69,12 @@ async def test_llamacpp_real_exposes_model_and_generates_completion() -> None:
 )
 async def test_llamacpp_systemone_endpoint_or_clef_adapter() -> None:
     """Exercita o adapter ClefLocalAdapter e o endpoint /v1/systemone no llama.cpp local."""
-    from backend.llm.systemone.clef_local import ClefLocalAdapter
-    from backend.llm.systemone.types import NoulAnswer, NoulQuestion, SystemOneRequest
+    from backend.models.decision.systemone.clef_local import ClefLocalAdapter
+    from backend.models.decision.systemone.types import (
+        NoulAnswer,
+        NoulQuestion,
+        SystemOneRequest,
+    )
 
     server_base = _BASE_URL.removesuffix("/v1")
     adapter = ClefLocalAdapter(base_url=server_base, timeout=30.0)

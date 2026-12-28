@@ -17,11 +17,15 @@ from typing import NoReturn
 
 import pytest
 
-from backend.services.connect import discord, email, manager, slack, telegram
-from backend.services.connect.email import EmailConfig
-from backend.services.gateway.messaging import IncomingMessage
-from backend.vtypes.connect import ConnectHandle
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.integrations.connect import manager
+from backend.integrations.discord.connect import discord
+from backend.integrations.email.connect import email
+from backend.integrations.email.connect.email import EmailConfig
+from backend.integrations.gateway.messaging import IncomingMessage
+from backend.integrations.slack.connect import slack
+from backend.integrations.telegram.connect import telegram
+from backend.integrations.types.connect import ConnectHandle
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 # ---------------------------------------------------------------------------
 # Telegram
@@ -289,7 +293,9 @@ def test_configured_platforms_vazio_sem_tier_pro(
     for var in ("SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "EMAIL_IMAP_HOST"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.delenv("VECTORA_LICENSE_BYPASS", raising=False)
-    monkeypatch.setattr("backend.rbac.subscription.read_cached_status", lambda: None)
+    monkeypatch.setattr(
+        "backend.onboarding.subscription.read_cached_status", lambda: None
+    )
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:abc")
     monkeypatch.setenv("DISCORD_BOT_TOKEN", "abc")
 
@@ -332,7 +338,9 @@ async def test_sync_adapters_desliga_tudo_no_downgrade_de_tier(
     assert manager.running_platforms() == {"telegram"}
 
     monkeypatch.setenv("VECTORA_LICENSE_BYPASS", "0")
-    monkeypatch.setattr("backend.rbac.subscription.read_cached_status", lambda: None)
+    monkeypatch.setattr(
+        "backend.onboarding.subscription.read_cached_status", lambda: None
+    )
     status = await manager.sync_adapters()
     assert status["telegram"] == "stopped"
     assert manager.running_platforms() == set()
@@ -351,8 +359,8 @@ def _isolated_runtime_settings(
     """Isola cada teste com um RuntimeSettings próprio — sem isso, o
     override de `connect_enabled_platforms` de um teste vazaria pros
     seguintes (é um singleton de processo)."""
-    from backend.workspace import runtime_settings as rs_module
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.settings.workspace import runtime_settings as rs_module
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
     fresh = RuntimeSettings(path=tmp_path / "settings.json")
     monkeypatch.setattr(rs_module, "runtime_settings", fresh)
@@ -522,7 +530,7 @@ def _db_isolado(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 async def test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(
     _db_isolado: None,
 ) -> None:
-    from backend.services.connect import store
+    from backend.integrations.connect import store
 
     # Primeira mensagem: não existe mapeamento ainda.
     assert await store.lookup_thread("telegram", "42") is None

@@ -112,6 +112,7 @@ dependencies = [
     "psutil>=7.2.2",
     # Métrica NVIDIA por processo do Evaluation Lab; NVML indisponível é reportado como tal.
     "nvidia-ml-py>=13.615.71",
+    "vectora-engine==0.1.0",
 ]
 
 [project.scripts]
@@ -125,8 +126,8 @@ exclude = ["chat"]
 exclude = ["chat"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"backend/defaults.env" = "backend/defaults.env"
-"backend/assets" = "backend/assets"
+"backend/core/config/defaults.env" = "backend/core/config/defaults.env"
+"backend/host/assets" = "backend/host/assets"
 
 [tool.ruff]
 line-length = 88
@@ -244,9 +245,16 @@ ignore = [
 "check_coverage.py" = ["S603", "PLW1510", "PLW2901", "B007"]
 "run_coverage.py" = ["S603", "PLW1510", "RUF005"]
 "backend/tools/*.py" = ["PLR0911", "S602"]
+"backend/integrations/computer_use/tools/computer_use.py" = ["PLR0911", "S602"]
+"backend/integrations/godot/tools/godot.py" = ["PLR0911", "S602"]
+"backend/mcp/tools/*.py" = ["PLR0911", "S602"]
+"backend/memory/tools/*.py" = ["PLR0911", "S602"]
+"backend/workbenches/browser/tools/*.py" = ["PLR0911", "S602"]
+"backend/workbenches/files/tools/*.py" = ["PLR0911", "S602"]
+"backend/workbenches/git/tools/*.py" = ["PLR0911", "S602"]
 # context_graph: código portado do graphify (MIT) — usa convenção networkx (G maiúsculo),
 # tem código XML real (S314), hashes do graphify (S324), e anotações incompletas herdadas.
-"backend/context_graph/*.py" = [
+"backend/memory/context_graph/*.py" = [
     "N803",
     "N806",    # G é convenção networkx para grafos
     "B023",    # loop variable binding — padrão em closures networkx
@@ -292,7 +300,7 @@ ignore = [
 # correto (nada mais roda no loop durante o prompt). S603 cobre o teste de
 # conexão que carrega o LLM; RUF006 o create_task do streaming de status.
 "backend/cli/keys.py" = ["S603", "RUF006", "ASYNC250"]
-"backend/cli/storage.py" = ["ASYNC250"]
+"backend/host/cli/storage.py" = ["ASYNC250"]
 # Nomes de tabela vêm de _SQLITE_TABLES hardcoded (não user input); asserts de
 # narrowing de tipo em script de migração. SIM118/SIM401: as linhas operam
 # sobre sqlite3.Row (não dict) — `.keys()` é obrigatório e `.get()` não existe.
@@ -305,9 +313,9 @@ ignore = [
 # get_text_at_path: parser recursivo de dot-path (token de path, não segredo —
 # S105 é falso positivo do nome da variável); muitos returns é inerente a um
 # parser de sintaxe com vários formatos de token (campo/índice/wildcard/seleção).
-"backend/persistence/native/store.py" = ["S105", "PLR0911"]
+"backend/storage/persistence/native/store.py" = ["S105", "PLR0911"]
 # Contratos de schema JSON e TypeScript de settings.json usam camelCase canônico.
-"backend/contracts/models.py" = ["N815"]
+"backend/core/contracts/models.py" = ["N815"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -336,7 +344,7 @@ missing-attribute = "ignore"
 
 [[tool.ty.overrides]]
 # Integrações opcionais do context graph: cada uso trata o ImportError.
-include = ["backend/context_graph/*.py"]
+include = ["backend/memory/context_graph/*.py"]
 
 [tool.ty.overrides.analysis]
 allowed-unresolved-imports = [
@@ -504,3 +512,6 @@ constraint-dependencies = [
     "pyasn1>=0.6.5",
     "setuptools>=84.1.0",
 ]
+
+[tool.uv.sources]
+vectora-engine = { git = "https://github.com/vectora-company/engine", rev = "31d66eb", subdirectory = "bindings/python" }

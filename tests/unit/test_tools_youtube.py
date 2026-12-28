@@ -18,14 +18,14 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.tools.context import ToolContext
-from backend.tools.youtube import (
+from backend.core.types.contracts import JsonObject
+from backend.integrations.youtube.tools.youtube import (
     _extract_video_id,
     _format_transcript,
     get_transcript,
     youtube_frame_at,
 )
-from backend.vtypes.contracts import JsonObject
+from backend.tools.context import ToolContext
 
 # ---------------------------------------------------------------------------
 # _extract_video_id — parsing puro
@@ -89,7 +89,7 @@ class TestGetTranscript:
     async def test_fallback_preserva_extensao_aceita_pelo_stt(
         self, mime_type: str, expected_suffix: str
     ) -> None:
-        import backend.tools.youtube as mod
+        import backend.integrations.youtube.tools.youtube as mod
 
         assert mod._audio_suffix(mime_type) == expected_suffix
 
@@ -101,7 +101,7 @@ class TestGetTranscript:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Caminho feliz: legendas existem — nunca baixa áudio nenhum."""
-        import backend.tools.youtube as mod
+        import backend.integrations.youtube.tools.youtube as mod
 
         monkeypatch.setattr(
             mod,
@@ -133,7 +133,7 @@ class TestGetTranscript:
         """Erro/borda: vídeo sem legendas (exceção da lib) — cai pro
         fallback de áudio, chamando transcribe_audio (LLM), não algum
         download de vídeo."""
-        import backend.tools.youtube as mod
+        import backend.integrations.youtube.tools.youtube as mod
 
         def _sem_captions(video_id: str, languages: list[str]) -> NoReturn:
             raise RuntimeError("TranscriptsDisabled")
@@ -144,7 +144,7 @@ class TestGetTranscript:
         )
 
         with patch(
-            "backend.llm.transcription.transcribe_audio",
+            "backend.models.transcription.transcription.transcribe_audio",
             AsyncMock(return_value="transcrito via LLM"),
         ) as mock_transcribe:
             result = json.loads(
@@ -164,7 +164,7 @@ class TestGetTranscript:
     ) -> None:
         """Erro/borda: sem legendas E sem conseguir baixar áudio (ex.: vídeo
         indisponível/geobloqueado) — erro legível, nunca traceback cru."""
-        import backend.tools.youtube as mod
+        import backend.integrations.youtube.tools.youtube as mod
 
         monkeypatch.setattr(
             mod,
@@ -216,7 +216,7 @@ class TestYoutubeFrameAt:
     ) -> None:
         """Prova que o fluxo é: baixar CLIPE curto (nunca o vídeo inteiro)
         → extrair frame do clipe → persistir → devolver url servível."""
-        import backend.tools.youtube as mod
+        import backend.integrations.youtube.tools.youtube as mod
 
         clip_path = tmp_path / "clip.mp4"
         clip_path.write_bytes(b"fake-clip")
@@ -235,7 +235,8 @@ class TestYoutubeFrameAt:
             "backend.tools.media_native.extract_frame_to", _fake_extract
         )
         monkeypatch.setattr(
-            "backend.services.ffmpeg_binary.resolve_ffmpeg", lambda: "/usr/bin/ffmpeg"
+            "backend.files.media.ffmpeg_binary.resolve_ffmpeg",
+            lambda: "/usr/bin/ffmpeg",
         )
 
         persisted = {}
@@ -271,7 +272,7 @@ class TestYoutubeFrameAt:
         funciona com qualquer extrator do yt-dlp. Prova com uma URL do
         Vimeo (nunca bate com `_extract_video_id`) que o fluxo completa,
         em vez de rejeitar cedo achando que só YouTube é suportado."""
-        import backend.tools.youtube as mod
+        import backend.integrations.youtube.tools.youtube as mod
 
         clip_path = tmp_path / "clip.mp4"
         clip_path.write_bytes(b"fake-clip")
@@ -288,7 +289,8 @@ class TestYoutubeFrameAt:
             "backend.tools.media_native.extract_frame_to", _fake_extract
         )
         monkeypatch.setattr(
-            "backend.services.ffmpeg_binary.resolve_ffmpeg", lambda: "/usr/bin/ffmpeg"
+            "backend.files.media.ffmpeg_binary.resolve_ffmpeg",
+            lambda: "/usr/bin/ffmpeg",
         )
         monkeypatch.setattr(
             "backend.tools.media._persist",
@@ -310,14 +312,15 @@ class TestYoutubeFrameAt:
     ) -> None:
         """Erro/borda: vídeo indisponível/geobloqueado — erro legível, nunca
         traceback cru."""
-        import backend.tools.youtube as mod
+        import backend.integrations.youtube.tools.youtube as mod
 
         def _falha(*_a: float | str) -> NoReturn:
             raise RuntimeError("vídeo indisponível")
 
         monkeypatch.setattr(mod, "_download_clip_sync", _falha)
         monkeypatch.setattr(
-            "backend.services.ffmpeg_binary.resolve_ffmpeg", lambda: "/usr/bin/ffmpeg"
+            "backend.files.media.ffmpeg_binary.resolve_ffmpeg",
+            lambda: "/usr/bin/ffmpeg",
         )
 
         result = json.loads(

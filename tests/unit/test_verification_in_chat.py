@@ -9,19 +9,24 @@ from types import SimpleNamespace
 
 import pytest
 
-from backend.engine.conversation_loop import LoopConfig, run_conversation
-from backend.engine.stream_events import EngineEvent, VerificationFinished
-from backend.persistence.native.session_store import SessionStore
-from backend.services.verification.engine import VerificationResult
+from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
+from backend.chat.streaming.stream_events import EngineEvent, VerificationFinished
+from backend.chat.verification.engine import VerificationResult
+from backend.conversations.types.message import (
+    MessageRole,
+    VMessage,
+    VMessageChunk,
+    text_message,
+)
+from backend.core.types.contracts import JsonObject
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.message import MessageRole, VMessage, VMessageChunk, text_message
 
 
 def test_verification_event_becomes_sse_event() -> None:
-    from backend.engine.sse_adapter import to_sse_line
+    from backend.chat.streaming.sse_adapter import to_sse_line
 
     line = to_sse_line(
         VerificationFinished(status="degraded", outcome="not_run", detail="sem gates")
@@ -80,7 +85,7 @@ async def _run_with_verification(
         return result
 
     monkeypatch.setattr(
-        "backend.services.verification.run_verification", fake_run_verification
+        "backend.chat.verification.run_verification", fake_run_verification
     )
     await session_store.append_message(
         "thread-v", text_message(MessageRole.USER, "faça")
@@ -127,7 +132,7 @@ async def test_loop_stays_quiet_for_a_plain_chat_turn(
 
 
 async def test_history_verification_goes_on_the_turns_last_answer() -> None:
-    from backend.services.agent_factory import _history_verifications
+    from backend.chat.agent_factory import _history_verifications
 
     run = SimpleNamespace(
         run_id="r1",
@@ -172,7 +177,7 @@ def _not_run_evidence() -> list[JsonObject]:
 
 async def test_history_hides_not_verified_on_a_plain_chat_turn() -> None:
     """Conversa sem edição e sem gate não ganha "Não verificado" ao recarregar."""
-    from backend.services.agent_factory import _history_verifications
+    from backend.chat.agent_factory import _history_verifications
 
     chat_run = SimpleNamespace(
         run_id="r1",
@@ -194,7 +199,7 @@ async def test_history_hides_not_verified_on_a_plain_chat_turn() -> None:
 
 
 async def test_history_keeps_not_verified_when_the_turn_touched_files() -> None:
-    from backend.services.agent_factory import _history_verifications
+    from backend.chat.agent_factory import _history_verifications
 
     edit_run = SimpleNamespace(
         run_id="r1",

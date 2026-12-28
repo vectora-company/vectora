@@ -20,9 +20,9 @@ from datetime import UTC, datetime, timedelta
 
 import aiosqlite
 
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.dag import DagPlanRecord
-from backend.vtypes.sql import optional_text
+from backend.core.types.contracts import JsonObject
+from backend.scheduling.types.dag import DagPlanRecord
+from backend.storage.types.sql import optional_text
 
 
 class DAGValidationError(ValueError):

@@ -4,10 +4,14 @@ from __future__ import annotations
 
 from typing import get_type_hints
 
-from backend.vtypes.browser import BrowserTab, BrowserTarget, NetworkProfile
-from backend.vtypes.plan import DecompositionNode, KanbanCard
-from backend.vtypes.shell import TerminalCommand, TerminalResult
-from backend.vtypes.storage import HealthResult, QueueTask
+from backend.storage.types.storage import HealthResult, QueueTask
+from backend.workbenches.browser.types.browser import (
+    BrowserTab,
+    BrowserTarget,
+    NetworkProfile,
+)
+from backend.workbenches.plan.types.plan import DecompositionNode, KanbanCard
+from backend.workbenches.terminal.types.shell import TerminalCommand, TerminalResult
 
 
 def test_plan_contracts_require_agent_facing_fields() -> None:

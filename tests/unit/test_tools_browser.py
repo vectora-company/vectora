@@ -20,16 +20,16 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from backend.api.handlers.workspaces import (
+from backend.files.http.handlers.workspaces import (
     BrowserStartRequest,
     BrowserStopRequest,
     LaunchJsonModel,
     StatusResponse,
 )
-from backend.services.egress_policy import EgressPolicy
-from backend.services.policy_compiler import PolicySnapshot
-from backend.tools import browser as browser_tools
+from backend.sandbox.egress_policy import EgressPolicy
 from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot
+from backend.workbenches.browser.tools import browser as browser_tools
 
 type _RouteHandler = Callable[..., Awaitable[None]]
 
@@ -325,12 +325,12 @@ async def test_browser_screenshot_salva_imagem_e_pede_envio_ao_modelo(
     base64 no texto."""
     import json
 
-    from backend.services.assets import AssetStore
-    from backend.services.tool_media import tool_image_blocks
+    from backend.files.assets import AssetStore
     from backend.settings import settings
+    from backend.tools.tool_media import tool_image_blocks
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
-    monkeypatch.setattr("backend.services.assets.asset_store", AssetStore())
+    monkeypatch.setattr("backend.files.assets.asset_store", AssetStore())
     monkeypatch.setattr(
         browser_tools,
         "resolve_dev_server_url",
@@ -588,7 +588,7 @@ async def test_browser_scroll_accepts_down_up_and_rejects_invalid_direction(
 
 
 def _launch_json(names: list[str]) -> LaunchJsonModel:
-    import backend.api.handlers.workspaces as ws_mod
+    import backend.files.http.handlers.workspaces as ws_mod
 
     return ws_mod.LaunchJsonModel(
         configurations=[
@@ -605,7 +605,7 @@ class TestResolvePreviewName:
     async def test_single_config_auto_resolves_when_name_omitted(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod, "get_launch_json", AsyncMock(return_value=_launch_json(["web"]))
@@ -620,7 +620,7 @@ class TestResolvePreviewName:
     async def test_multiple_configs_without_name_returns_error(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod,
@@ -637,7 +637,7 @@ class TestResolvePreviewName:
     async def test_unknown_name_returns_error(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod, "get_launch_json", AsyncMock(return_value=_launch_json(["web"]))
@@ -652,7 +652,7 @@ class TestResolvePreviewName:
     async def test_empty_launch_json_returns_clear_error(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod, "get_launch_json", AsyncMock(return_value=_launch_json([]))
@@ -669,7 +669,7 @@ class TestPreviewStartStopRestartTools:
     async def test_preview_start_delegates_to_http_handler(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod, "get_launch_json", AsyncMock(return_value=_launch_json(["web"]))
@@ -691,7 +691,7 @@ class TestPreviewStartStopRestartTools:
     async def test_preview_start_with_ambiguous_name_returns_error_without_calling_http(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod,
@@ -710,7 +710,7 @@ class TestPreviewStartStopRestartTools:
     async def test_preview_stop_delegates_to_http_handler(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod, "get_launch_json", AsyncMock(return_value=_launch_json(["web"]))
@@ -732,7 +732,7 @@ class TestPreviewStartStopRestartTools:
     async def test_preview_restart_stops_then_starts(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod, "get_launch_json", AsyncMock(return_value=_launch_json(["web"]))
@@ -766,7 +766,7 @@ class TestPreviewLogsTool:
     async def test_returns_joined_lines_from_buffer(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod, "get_launch_json", AsyncMock(return_value=_launch_json(["web"]))
@@ -787,7 +787,7 @@ class TestPreviewLogsTool:
     async def test_never_started_returns_clear_message_not_empty_string(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.api.handlers.workspaces as ws_mod
+        import backend.files.http.handlers.workspaces as ws_mod
 
         monkeypatch.setattr(
             ws_mod, "get_launch_json", AsyncMock(return_value=_launch_json(["web"]))

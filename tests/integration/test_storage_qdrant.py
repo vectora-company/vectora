@@ -272,7 +272,7 @@ class TestVectorStoreRoutingRealStack:
         from backend.storage.vectorstore.qdrant_backend import QdrantBackend
 
         monkeypatch.setattr(
-            "backend.services.license.get_effective_storage_mode", lambda: "complete"
+            "backend.onboarding.license.get_effective_storage_mode", lambda: "complete"
         )
         factory._reset_singletons()
         try:
@@ -290,7 +290,7 @@ class TestVectorStoreRoutingRealStack:
         from backend.storage.vectorstore.lancedb_backend import LanceDBBackend
 
         monkeypatch.setattr(
-            "backend.services.license.get_effective_storage_mode", lambda: "lite"
+            "backend.onboarding.license.get_effective_storage_mode", lambda: "lite"
         )
         factory._reset_singletons()
         try:

@@ -12,7 +12,7 @@ import pytest
 from aiosqlite import Connection
 from fastapi import HTTPException
 
-from backend.api.handlers.agent_profiles import (
+from backend.identity.http.handlers.agent_profiles import (
     CreateAgentProfileRequest,
     UpdateAgentProfileRequest,
     delete_agent_profile,
@@ -35,7 +35,7 @@ async def db(
 
     import aiosqlite
 
-    from backend.services import agent_profiles as ap
+    from backend.identity import agent_profiles as ap
 
     caminho = tmp_path / "agent_profiles.db"
     conn = await aiosqlite.connect(caminho)

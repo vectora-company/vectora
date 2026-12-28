@@ -13,7 +13,7 @@ import pytest
 
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY
-from backend.tools.workspace import get_workbench_context
+from backend.workbenches.files.tools.workspace import get_workbench_context
 
 
 def _ctx(workspace_id: str = "ws1", thread_id: str = "t1") -> ToolContext:
@@ -28,7 +28,7 @@ def _ctx(workspace_id: str = "ws1", thread_id: str = "t1") -> ToolContext:
 @pytest.mark.asyncio
 async def test_no_context_retorna_status_vazio() -> None:
     """Sem entrada no KV → status: no_context."""
-    with patch("backend.tools.workspace.get_kv") as mock_get_kv:
+    with patch("backend.workbenches.files.tools.workspace.get_kv") as mock_get_kv:
         kv = AsyncMock()
         kv.get.return_value = None
         mock_get_kv.return_value = kv
@@ -49,7 +49,7 @@ async def test_com_open_file_retorna_contexto() -> None:
     """KV tem open_file → retorna contexto com arquivo."""
     ctx_data = {"open_file": "src/auth.py", "open_files": ["src/auth.py", "README.md"]}
 
-    with patch("backend.tools.workspace.get_kv") as mock_get_kv:
+    with patch("backend.workbenches.files.tools.workspace.get_kv") as mock_get_kv:
         kv = AsyncMock()
         kv.get.return_value = json.dumps(ctx_data)
         mock_get_kv.return_value = kv
@@ -69,7 +69,7 @@ async def test_com_open_file_retorna_contexto() -> None:
 @pytest.mark.asyncio
 async def test_workspace_id_lido_do_ctx() -> None:
     """workspace_id do ToolContext é usado como chave no KV."""
-    with patch("backend.tools.workspace.get_kv") as mock_get_kv:
+    with patch("backend.workbenches.files.tools.workspace.get_kv") as mock_get_kv:
         kv = AsyncMock()
         kv.get.return_value = None
         mock_get_kv.return_value = kv
@@ -89,7 +89,7 @@ async def test_workspace_id_lido_do_ctx() -> None:
 @pytest.mark.asyncio
 async def test_kv_corrompido_retorna_erro_tipado() -> None:
     """JSON inválido no KV → resposta de erro em vez de exception."""
-    with patch("backend.tools.workspace.get_kv") as mock_get_kv:
+    with patch("backend.workbenches.files.tools.workspace.get_kv") as mock_get_kv:
         kv = AsyncMock()
         kv.get.return_value = "not-valid-json{{{"
         mock_get_kv.return_value = kv

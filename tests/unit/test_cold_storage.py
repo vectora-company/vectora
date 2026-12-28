@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.services.cold_storage import (
+from backend.storage.cold_storage import (
     ColdArchive,
     export_cold_archive,
     read_cold_archive,

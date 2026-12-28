@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.vtypes.contracts import (
+from backend.core.types.contracts import (
     JsonValue,
     float_vector,
     int_or_zero,

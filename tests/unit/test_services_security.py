@@ -7,7 +7,7 @@ from typing import NoReturn
 
 import pytest
 
-from backend.services.security import (
+from backend.auth.security import (
     is_safe_file_path,
     is_safe_regex_pattern,
     is_sensitive_path,

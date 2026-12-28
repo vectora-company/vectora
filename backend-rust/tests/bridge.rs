@@ -1,9 +1,79 @@
 use axum::{Router, http::StatusCode, response::IntoResponse, routing::get};
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use hmac::{Hmac, Mac};
+use serde_json::json;
+use sha2::Sha256;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,
 };
 use vectora_backend::Host;
+
+fn signed_token(user_id: &str) -> String {
+    let header = URL_SAFE_NO_PAD.encode(br#"{"alg":"HS256","typ":"JWT"}"#);
+    let payload =
+        URL_SAFE_NO_PAD.encode(json!({"sub": user_id, "exp": 4_102_444_800_i64}).to_string());
+    let message = format!("{header}.{payload}");
+    let mut mac = Hmac::<Sha256>::new_from_slice(b"test-secret").unwrap();
+    mac.update(message.as_bytes());
+    format!(
+        "{message}.{}",
+        URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes())
+    )
+}
+
+#[tokio::test]
+async fn native_settings_reject_unauthenticated_and_non_admin_requests() {
+    // Identidade nativa: nenhum upstream de auth é consultado.
+    let home = tempfile::tempdir().unwrap();
+    std::fs::write(home.path().join("auth.key"), "test-secret").unwrap();
+    let conn = rusqlite::Connection::open(home.path().join("checkpoints.db")).unwrap();
+    conn.execute_batch(
+        "CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);\
+         CREATE TABLE users (id TEXT PRIMARY KEY, role TEXT NOT NULL);\
+         INSERT INTO users VALUES ('member', 'member'), ('admin', 'admin');",
+    )
+    .unwrap();
+    drop(conn);
+    let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_address = proxy.local_addr().unwrap();
+    let home_path = home.path().to_owned();
+    let proxy_task = tokio::spawn(async move {
+        axum::serve(
+            proxy,
+            Host::new("127.0.0.1:1".parse().unwrap())
+                .unwrap()
+                .with_home(home_path)
+                .router(),
+        )
+        .await
+        .unwrap()
+    });
+    for (authorization, expected) in [
+        (String::new(), "401"),
+        (
+            format!("Authorization: Bearer {}\r\n", signed_token("member")),
+            "403",
+        ),
+        (
+            format!("Authorization: Bearer {}\r\n", signed_token("admin")),
+            "200",
+        ),
+    ] {
+        let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
+        let request = format!(
+            "PATCH /admin/timezone HTTP/1.1\r\nHost: localhost\r\n{authorization}Content-Type: application/json\r\nContent-Length: 18\r\nConnection: close\r\n\r\n{{\"timezone\":\"UTC\"}}"
+        );
+        connection.write_all(request.as_bytes()).await.unwrap();
+        let mut response = String::new();
+        connection.read_to_string(&mut response).await.unwrap();
+        assert!(
+            response.starts_with(&format!("HTTP/1.1 {expected}")),
+            "{response}"
+        );
+    }
+    proxy_task.abort();
+}
 
 #[test]
 fn rejects_non_loopback_bridge() {

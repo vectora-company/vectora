@@ -13,13 +13,13 @@ import json
 import logging
 from typing import TYPE_CHECKING
 
+from backend.core.types.contracts import JsonObject
 from backend.scheduling import background_tasks
 from backend.scheduling.nl_schedule import parse_natural_schedule, parse_one_shot_delay
 from backend.scheduling.subagent_runner import SUBAGENT_TYPES
+from backend.storage.types.sql import SqlRow
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.sql import SqlRow
 
 if TYPE_CHECKING:
     from backend.scheduling.background_tasks import BackgroundTask
@@ -34,7 +34,7 @@ def _capability_token(task_id: str) -> str:
     por `backend/rbac/auth.py` (auto-gerada por instalação, sempre
     disponível mesmo sem VECTORA_TOKEN/Pro configurado — nunca introduz
     segredo novo)."""
-    from backend.rbac.auth import _get_secret
+    from backend.auth.rbac.auth import _get_secret
 
     return hmac.new(
         _get_secret().encode(), task_id.encode(), hashlib.sha256

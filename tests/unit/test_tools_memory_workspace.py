@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
+from backend.core.types.contracts import JsonObject
+from backend.memory.tools.memory import _user_id_from_ctx
 from backend.tools.context import ToolContext
-from backend.tools.memory import _user_id_from_ctx
-from backend.vtypes.contracts import JsonObject
 
 # ---------------------------------------------------------------------------
 # _user_id_from_ctx
@@ -42,8 +42,8 @@ async def test_expiring_scoped_memory_preserves_legacy_in_other_workspace() -> N
     """Expiry only cleans the expired record, preserving shared legacy context."""
     import json
 
-    from backend.testing.mocks import NativeInMemoryStore
-    from backend.tools.memory import _memory_namespace, get_memory
+    from backend.core.testing.mocks import NativeInMemoryStore
+    from backend.memory.tools.memory import _memory_namespace, get_memory
 
     store = NativeInMemoryStore()
     first = ToolContext(user_id="alice", workspace_id="first", store=store)
@@ -68,8 +68,8 @@ async def test_explicit_delete_removes_legacy_but_preserves_other_workspace() ->
     """Deletion removes shared fallback without touching another scoped record."""
     import json
 
-    from backend.testing.mocks import NativeInMemoryStore
-    from backend.tools.memory import _memory_namespace, delete_memory, get_memory
+    from backend.core.testing.mocks import NativeInMemoryStore
+    from backend.memory.tools.memory import _memory_namespace, delete_memory, get_memory
 
     store = NativeInMemoryStore()
     first = ToolContext(user_id="alice", workspace_id="first", store=store)
@@ -95,8 +95,8 @@ async def test_listing_skips_expired_scoped_copy_before_deduplicating() -> None:
     """An expired scoped copy cannot hide the valid legacy copy of the same key."""
     import json
 
-    from backend.testing.mocks import NativeInMemoryStore
-    from backend.tools.memory import _memory_namespace, get_memory
+    from backend.core.testing.mocks import NativeInMemoryStore
+    from backend.memory.tools.memory import _memory_namespace, get_memory
 
     store = NativeInMemoryStore()
     ctx = ToolContext(user_id="alice", workspace_id="first", store=store)

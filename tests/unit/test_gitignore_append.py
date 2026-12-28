@@ -8,7 +8,10 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.api.handlers.workspaces import GitignoreAppendRequest, append_gitignore
+from backend.files.http.handlers.workspaces import (
+    GitignoreAppendRequest,
+    append_gitignore,
+)
 
 
 @pytest.mark.asyncio
@@ -25,7 +28,7 @@ async def test_append_gitignore_is_idempotent_and_preserves_existing_content(
 
     registry = SimpleNamespace(get=get_workspace)
 
-    with patch("backend.workspace.workspace.workspace_registry", registry):
+    with patch("backend.files.workspace.workspace.workspace_registry", registry):
         request = GitignoreAppendRequest(path="build\\cache")
         first = await append_gitignore("ws1", request)
         second = await append_gitignore("ws1", request)
@@ -45,7 +48,7 @@ async def test_append_gitignore_rejects_path_traversal(tmp_path: Path) -> None:
 
     registry = SimpleNamespace(get=get_workspace)
 
-    with patch("backend.workspace.workspace.workspace_registry", registry):
+    with patch("backend.files.workspace.workspace.workspace_registry", registry):
         result = await append_gitignore(
             "ws1", GitignoreAppendRequest(path="../outside")
         )
@@ -69,7 +72,7 @@ async def test_append_gitignore_does_not_rewrite_invalid_utf8(
 
     registry = SimpleNamespace(get=get_workspace)
 
-    with patch("backend.workspace.workspace.workspace_registry", registry):
+    with patch("backend.files.workspace.workspace.workspace_registry", registry):
         result = await append_gitignore(
             "ws1", GitignoreAppendRequest(path="build/cache")
         )
@@ -98,7 +101,7 @@ async def test_append_gitignore_rejects_external_symlink_destination(
 
     registry = SimpleNamespace(get=get_workspace)
 
-    with patch("backend.workspace.workspace.workspace_registry", registry):
+    with patch("backend.files.workspace.workspace.workspace_registry", registry):
         result = await append_gitignore(
             "ws1", GitignoreAppendRequest(path="build/cache")
         )

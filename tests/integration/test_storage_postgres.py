@@ -14,7 +14,7 @@ from uuid import uuid4
 import pytest
 from asyncpg.pool import PoolConnectionProxy
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 if TYPE_CHECKING:
     import asyncpg
@@ -103,7 +103,7 @@ class TestMediaQuotaPostgres:
         monkeypatch: pytest.MonkeyPatch,
         previous_state: str,
     ) -> None:
-        from backend.services.media_quota import MediaQuota
+        from backend.models.media.media_quota import MediaQuota
 
         user_id = f"quota-{uuid4().hex}"
         key = f"retry-{uuid4().hex}"
@@ -332,7 +332,7 @@ class TestPostgresPool:
 
         import backend.settings as _s
         import backend.storage.factory as _fac
-        from backend.services import license as lic
+        from backend.onboarding import license as lic
 
         monkeypatch.delenv("VECTORA_LICENSE_BYPASS", raising=False)
         cache_path = tmp_path / "license_cache.json"

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
 
 CLAUDE_ID = "11111111-2222-3333-4444-555555555555"
 CODEX_ID = "019a0000-0000-7000-8000-000000000001"

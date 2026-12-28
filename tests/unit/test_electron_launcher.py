@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.services import electron_launcher
+from backend.host.desktop import electron_launcher
 
 _ELECTRON_DEV_UNAVAILABLE_REASON = (
     "build de dev do Electron ausente — rode `pnpm --dir frontend "

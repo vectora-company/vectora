@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.context_graph.extract import (
+from backend.memory.context_graph.extract import (
     ExtractionResult,
     extract_astro,
     extract_dart,

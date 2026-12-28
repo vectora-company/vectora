@@ -21,14 +21,14 @@ import pytest
 
 class TestTokenEvent:
     def test_defaults(self) -> None:
-        from backend.api.schemas import TokenEvent
+        from backend.host.http.schemas import TokenEvent
 
         e = TokenEvent(content="hello")
         assert e.content == "hello"
         assert e.node == ""
 
     def test_with_node(self) -> None:
-        from backend.api.schemas import TokenEvent
+        from backend.host.http.schemas import TokenEvent
 
         e = TokenEvent(content="world", node="invoke_llm")
         assert e.node == "invoke_llm"
@@ -36,7 +36,7 @@ class TestTokenEvent:
 
 class TestToolCallEvent:
     def test_defaults(self) -> None:
-        from backend.api.schemas import ToolCallEvent
+        from backend.host.http.schemas import ToolCallEvent
 
         e = ToolCallEvent(
             tool_name="web_search",
@@ -49,7 +49,7 @@ class TestToolCallEvent:
         assert e.icon == "tool"
 
     def test_destructive_flag(self) -> None:
-        from backend.api.schemas import ToolCallEvent
+        from backend.host.http.schemas import ToolCallEvent
 
         e = ToolCallEvent(
             tool_name="file_delete",
@@ -64,13 +64,13 @@ class TestToolCallEvent:
 
 class TestToolResultEvent:
     def test_success(self) -> None:
-        from backend.api.schemas import ToolResultEvent
+        from backend.host.http.schemas import ToolResultEvent
 
         e = ToolResultEvent(tool_call_id="tc-1", content_json='"ok"')
         assert e.is_error is False
 
     def test_error(self) -> None:
-        from backend.api.schemas import ToolResultEvent
+        from backend.host.http.schemas import ToolResultEvent
 
         e = ToolResultEvent(tool_call_id="tc-1", content_json='"err"', is_error=True)
         assert e.is_error is True
@@ -78,13 +78,13 @@ class TestToolResultEvent:
 
 class TestNodeEvent:
     def test_started(self) -> None:
-        from backend.api.schemas import NodeEvent
+        from backend.host.http.schemas import NodeEvent
 
         e = NodeEvent(node="orchestrator", status="started")
         assert e.duration_ms == 0
 
     def test_finished_with_duration(self) -> None:
-        from backend.api.schemas import NodeEvent
+        from backend.host.http.schemas import NodeEvent
 
         e = NodeEvent(node="search_agent", status="finished", duration_ms=1234)
         assert e.duration_ms == 1234
@@ -92,7 +92,7 @@ class TestNodeEvent:
 
 class TestDoneEvent:
     def test_basic(self) -> None:
-        from backend.api.schemas import DoneEvent
+        from backend.host.http.schemas import DoneEvent
 
         e = DoneEvent(thread_id="t-1", run_id="run-1", message_id=42)
         assert e.thread_id == "t-1"
@@ -102,19 +102,19 @@ class TestDoneEvent:
 
 class TestErrorEvent:
     def test_default_code(self) -> None:
-        from backend.api.schemas import ErrorEvent
+        from backend.host.http.schemas import ErrorEvent
 
         e = ErrorEvent(message="algo falhou")
         assert e.code == "INTERNAL"
 
     def test_custom_code(self) -> None:
-        from backend.api.schemas import ErrorEvent
+        from backend.host.http.schemas import ErrorEvent
 
         e = ErrorEvent(message="timeout", code="TIMEOUT")
         assert e.code == "TIMEOUT"
 
     def test_severity_default_is_terminal_error(self) -> None:
-        from backend.api.schemas import ErrorEvent, encode_event
+        from backend.host.http.schemas import ErrorEvent, encode_event
 
         assert ErrorEvent(message="x").severity == "error"
         payload = encode_event(ErrorEvent(message="x", severity="warning"))
@@ -123,7 +123,7 @@ class TestErrorEvent:
 
 class TestHITLEvent:
     def test_fields(self) -> None:
-        from backend.api.schemas import HITLEvent
+        from backend.host.http.schemas import HITLEvent
 
         e = HITLEvent(
             tool_name="file_write",
@@ -140,7 +140,7 @@ class TestHITLEvent:
 
 class TestMessageBreakEvent:
     def test_encode_type_discriminator(self) -> None:
-        from backend.api.schemas import MessageBreakEvent, encode_event
+        from backend.host.http.schemas import MessageBreakEvent, encode_event
 
         line = encode_event(MessageBreakEvent())
         import json
@@ -149,12 +149,12 @@ class TestMessageBreakEvent:
         assert data["type"] == "message_break"
 
     def test_no_extra_fields(self) -> None:
-        from backend.api.schemas import MessageBreakEvent
+        from backend.host.http.schemas import MessageBreakEvent
 
         assert MessageBreakEvent().model_dump() == {}
 
     def test_in_serializable_list(self) -> None:
-        from backend.api.schemas import MessageBreakEvent, encode_event
+        from backend.host.http.schemas import MessageBreakEvent, encode_event
 
         line = encode_event(MessageBreakEvent())
         assert line.startswith("data: ")
@@ -163,7 +163,7 @@ class TestMessageBreakEvent:
 
 class TestUIMetricsEvent:
     def test_defaults(self) -> None:
-        from backend.api.schemas import UIMetricsEvent
+        from backend.host.http.schemas import UIMetricsEvent
 
         e = UIMetricsEvent()
         assert e.last_node == ""
@@ -178,19 +178,19 @@ class TestUIMetricsEvent:
 
 class TestEncodeEvent:
     def test_format_starts_with_data_prefix(self) -> None:
-        from backend.api.schemas import TokenEvent, encode_event
+        from backend.host.http.schemas import TokenEvent, encode_event
 
         line = encode_event(TokenEvent(content="hi"))
         assert line.startswith("data: ")
 
     def test_format_ends_with_double_newline(self) -> None:
-        from backend.api.schemas import DoneEvent, encode_event
+        from backend.host.http.schemas import DoneEvent, encode_event
 
         line = encode_event(DoneEvent(thread_id="t-1"))
         assert line.endswith("\n\n")
 
     def test_type_discriminator_token(self) -> None:
-        from backend.api.schemas import TokenEvent, encode_event
+        from backend.host.http.schemas import TokenEvent, encode_event
 
         line = encode_event(TokenEvent(content="x"))
         data = json.loads(line.removeprefix("data: ").strip())
@@ -198,7 +198,7 @@ class TestEncodeEvent:
         assert data["content"] == "x"
 
     def test_type_discriminator_tool_call(self) -> None:
-        from backend.api.schemas import ToolCallEvent, encode_event
+        from backend.host.http.schemas import ToolCallEvent, encode_event
 
         e = ToolCallEvent(tool_name="search", tool_call_id="1", args_json="{}")
         data = json.loads(encode_event(e).removeprefix("data: ").strip())
@@ -206,7 +206,7 @@ class TestEncodeEvent:
         assert data["tool_name"] == "search"
 
     def test_type_discriminator_done(self) -> None:
-        from backend.api.schemas import DoneEvent, encode_event
+        from backend.host.http.schemas import DoneEvent, encode_event
 
         data = json.loads(
             encode_event(DoneEvent(thread_id="t-99")).removeprefix("data: ").strip()
@@ -215,7 +215,7 @@ class TestEncodeEvent:
         assert data["thread_id"] == "t-99"
 
     def test_type_discriminator_error(self) -> None:
-        from backend.api.schemas import ErrorEvent, encode_event
+        from backend.host.http.schemas import ErrorEvent, encode_event
 
         data = json.loads(
             encode_event(ErrorEvent(message="boom")).removeprefix("data: ").strip()
@@ -224,7 +224,7 @@ class TestEncodeEvent:
         assert data["message"] == "boom"
 
     def test_type_discriminator_node(self) -> None:
-        from backend.api.schemas import NodeEvent, encode_event
+        from backend.host.http.schemas import NodeEvent, encode_event
 
         data = json.loads(
             encode_event(NodeEvent(node="rag_agent", status="started"))
@@ -235,7 +235,7 @@ class TestEncodeEvent:
         assert data["node"] == "rag_agent"
 
     def test_all_event_types_are_serializable(self) -> None:
-        from backend.api.schemas import (
+        from backend.host.http.schemas import (
             DoneEvent,
             ErrorEvent,
             HITLEvent,
@@ -272,21 +272,21 @@ class TestEncodeEvent:
 
 class TestChatModels:
     def test_stream_chat_request_defaults(self) -> None:
-        from backend.api.schemas import StreamChatRequest
+        from backend.host.http.schemas import StreamChatRequest
 
         r = StreamChatRequest(content="oi")
         assert r.thread_id == ""
         assert r.config.recursion_limit == 50
 
     def test_chat_config_defaults(self) -> None:
-        from backend.api.schemas import ChatConfig
+        from backend.host.http.schemas import ChatConfig
 
         c = ChatConfig()
         assert c.model == ""
         assert c.llm_provider == ""
 
     def test_thread_model(self) -> None:
-        from backend.api.schemas import Thread
+        from backend.host.http.schemas import Thread
 
         t = Thread(id="t-1", created_at="2024-01-01", updated_at="2024-01-02")
         assert t.title == ""
@@ -294,7 +294,7 @@ class TestChatModels:
 
 class TestToolSchema:
     def test_defaults(self) -> None:
-        from backend.api.schemas import ToolSchema
+        from backend.host.http.schemas import ToolSchema
 
         ts = ToolSchema(name="my_tool", description="does stuff")
         assert ts.render_hint == "json"
@@ -306,14 +306,14 @@ class TestToolSchema:
 
 class TestAuthSchemas:
     def test_signup_request(self) -> None:
-        from backend.api.schemas import SignupRequest
+        from backend.host.http.schemas import SignupRequest
 
         r = SignupRequest(email="a@b.com", password="pass")
         assert r.email == "a@b.com"
 
     def test_user_response_from_user(self) -> None:
-        from backend.api.schemas import UserResponse
-        from backend.rbac.auth import User
+        from backend.auth.rbac.auth import User
+        from backend.host.http.schemas import UserResponse
 
         user = User(
             id="u-1",
@@ -327,7 +327,7 @@ class TestAuthSchemas:
         assert ur.last_login_at is None
 
     def test_token_response_fields(self) -> None:
-        from backend.api.schemas import TokenResponse, UserResponse
+        from backend.host.http.schemas import TokenResponse, UserResponse
 
         tr = TokenResponse(
             access_token="acc",
@@ -338,13 +338,13 @@ class TestAuthSchemas:
         assert tr.access_token == "acc"
 
     def test_has_users_response(self) -> None:
-        from backend.api.schemas import HasUsersResponse
+        from backend.host.http.schemas import HasUsersResponse
 
         assert HasUsersResponse(exists=True).exists is True
         assert HasUsersResponse(exists=False).exists is False
 
     def test_audit_entry(self) -> None:
-        from backend.api.schemas import AuditEntry
+        from backend.host.http.schemas import AuditEntry
 
         e = AuditEntry(id="a-1", action="signin", timestamp="2024-01-01")
         assert e.success is True

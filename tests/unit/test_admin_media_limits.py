@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from fastapi import HTTPException
 
-from backend.api.handlers import admin
-from backend.services import media_limits as limits
+from backend.host.http.handlers import admin
+from backend.models.media import media_limits as limits
 
 if TYPE_CHECKING:
     from fastapi import Request
@@ -33,7 +33,7 @@ def store(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
         def set(self, value: str) -> None:
             values[self.name] = value
 
-    monkeypatch.setattr("backend.config.registry.get_field", _Field)
+    monkeypatch.setattr("backend.settings.config.registry.get_field", _Field)
     return values
 
 

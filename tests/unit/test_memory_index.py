@@ -13,9 +13,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend.services.memory_index import _search_facts, search_unified_memory
-from backend.testing.mocks import NativeInMemoryStore
-from backend.vtypes.contracts import JsonObject
+from backend.core.testing.mocks import NativeInMemoryStore
+from backend.core.types.contracts import JsonObject
+from backend.memory.memory_index import _search_facts, search_unified_memory
 
 
 @pytest.fixture
@@ -35,10 +35,10 @@ class TestSearchUnifiedMemoryHappyPath:
             {"content": "Godot usa GDScript por padrão", "metadata": {}},
         )
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
+            "backend.chat.agent_factory.get_store", AsyncMock(return_value=store)
         )
         monkeypatch.setattr(
-            "backend.tools.rag.vector_search",
+            "backend.memory.tools.rag.vector_search",
             AsyncMock(
                 return_value=json.dumps(
                     {
@@ -73,10 +73,10 @@ class TestSearchUnifiedMemoryEmptyUser:
         self, store: NativeInMemoryStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
+            "backend.chat.agent_factory.get_store", AsyncMock(return_value=store)
         )
         monkeypatch.setattr(
-            "backend.tools.rag.vector_search",
+            "backend.memory.tools.rag.vector_search",
             AsyncMock(return_value=json.dumps({"results": []})),
         )
 
@@ -90,10 +90,10 @@ class TestSearchUnifiedMemoryEmptyUser:
         self, store: NativeInMemoryStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
+            "backend.chat.agent_factory.get_store", AsyncMock(return_value=store)
         )
         vector_search = AsyncMock(return_value=json.dumps({"results": []}))
-        monkeypatch.setattr("backend.tools.rag.vector_search", vector_search)
+        monkeypatch.setattr("backend.memory.tools.rag.vector_search", vector_search)
 
         hits = await search_unified_memory(
             "qualquer coisa", user_id="user-1", workspace_id=None
@@ -115,11 +115,11 @@ class TestSearchUnifiedMemoryIsolatesFailures:
             {"content": "fato sobrevive à falha de skills", "metadata": {}},
         )
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
+            "backend.chat.agent_factory.get_store", AsyncMock(return_value=store)
         )
 
         monkeypatch.setattr(
-            "backend.tools.rag.vector_search",
+            "backend.memory.tools.rag.vector_search",
             AsyncMock(side_effect=RuntimeError("índice RAG indisponível")),
         )
 
@@ -135,11 +135,11 @@ class TestSearchUnifiedMemoryIsolatesFailures:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store",
+            "backend.chat.agent_factory.get_store",
             AsyncMock(side_effect=RuntimeError("store indisponível")),
         )
         monkeypatch.setattr(
-            "backend.tools.rag.vector_search",
+            "backend.memory.tools.rag.vector_search",
             AsyncMock(
                 return_value=json.dumps(
                     {
@@ -177,10 +177,10 @@ class TestSearchUnifiedMemoryTypesFilter:
             {"content": "conteúdo", "metadata": {}},
         )
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
+            "backend.chat.agent_factory.get_store", AsyncMock(return_value=store)
         )
         vector_search = AsyncMock(return_value=json.dumps({"results": []}))
-        monkeypatch.setattr("backend.tools.rag.vector_search", vector_search)
+        monkeypatch.setattr("backend.memory.tools.rag.vector_search", vector_search)
 
         hits = await search_unified_memory(
             "conteúdo",
@@ -200,7 +200,7 @@ class TestSearchFactsSubstringFallback:
         self, store: NativeInMemoryStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
+            "backend.chat.agent_factory.get_store", AsyncMock(return_value=store)
         )
         await store.aput(
             ("user", "user-1", "memories"),
@@ -241,7 +241,7 @@ class TestSearchFactsSubstringFallback:
                 ]
 
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store",
+            "backend.chat.agent_factory.get_store",
             AsyncMock(return_value=_FakeScoredStore()),
         )
 
@@ -255,7 +255,7 @@ class TestSearchFactsSubstringFallback:
         self, store: NativeInMemoryStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
+            "backend.chat.agent_factory.get_store", AsyncMock(return_value=store)
         )
         await store.aput(
             ("user", "user-1", "memories"),

@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.services import agent_factory
+from backend.chat import agent_factory
 
 
 @pytest.fixture(autouse=True)
@@ -50,15 +50,15 @@ async def test_ensure_infra_uses_postgres_store_in_complete_mode(
     with (
         patch("backend.settings.settings", fake_settings),
         patch(
-            "backend.services.license.get_effective_storage_mode",
+            "backend.onboarding.license.get_effective_storage_mode",
             return_value="complete",
         ),
         patch("asyncpg.create_pool", new=AsyncMock(return_value=fake_pool)),
         patch(
-            "backend.persistence.native.postgres_store.VectoraPostgresStore",
+            "backend.storage.persistence.native.postgres_store.VectoraPostgresStore",
             return_value=fake_store,
         ),
-        patch("backend.llm.backends._build_index", return_value=None),
+        patch("backend.providers.backends._build_index", return_value=None),
     ):
         await agent_factory._ensure_infra()
 
@@ -81,7 +81,7 @@ async def test_ensure_infra_falls_back_to_sqlite_when_postgres_fails(
     with (
         patch("backend.settings.settings", fake_settings),
         patch(
-            "backend.services.license.get_effective_storage_mode",
+            "backend.onboarding.license.get_effective_storage_mode",
             return_value="complete",
         ),
         patch(
@@ -89,7 +89,8 @@ async def test_ensure_infra_falls_back_to_sqlite_when_postgres_fails(
             new=AsyncMock(side_effect=RuntimeError("connection refused")),
         ),
         patch(
-            "backend.llm.backends.build_store", new=AsyncMock(return_value=fake_store)
+            "backend.providers.backends.build_store",
+            new=AsyncMock(return_value=fake_store),
         ),
     ):
         await agent_factory._ensure_infra()
@@ -112,7 +113,8 @@ async def test_ensure_infra_uses_sqlite_in_lite_mode(tmp_path: Path) -> None:
     with (
         patch("backend.settings.settings", fake_settings),
         patch(
-            "backend.llm.backends.build_store", new=AsyncMock(return_value=fake_store)
+            "backend.providers.backends.build_store",
+            new=AsyncMock(return_value=fake_store),
         ),
     ):
         await agent_factory._ensure_infra()
@@ -140,7 +142,7 @@ async def test_concurrent_ensure_infra_calls_share_session_store(
     build_store = AsyncMock(side_effect=build_store_slowly)
     with (
         patch("backend.settings.settings", fake_settings),
-        patch("backend.llm.backends.build_store", new=build_store),
+        patch("backend.providers.backends.build_store", new=build_store),
     ):
         await asyncio.gather(*(agent_factory._ensure_infra() for _ in range(8)))
 

@@ -9,7 +9,9 @@
 **/build/
 **/.vectora/
 graphify-out/
-backend/contracts/
+backend/core/contracts/
+frontend/lib/contracts/index.ts
+frontend/lib/contracts/protocol-v1.ts
 
 # Gerados por utils/generate_transfer_contracts.py
 protocol/transfer/*.schema.json

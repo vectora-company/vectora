@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from backend.cli.eval import _handle_study_validate
-from backend.evaluation.studies import TechnicalStudy
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.core.evaluation.studies import TechnicalStudy
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.host.cli.eval import _handle_study_validate
 
 
 def _study(**updates: JsonValue) -> JsonObject:
@@ -109,7 +109,7 @@ def test_cli_validates_a_study_without_claiming_it_was_executed(
 
 
 def test_template_is_valid_as_a_plan() -> None:
-    path = Path("backend/evaluation/studies/v1/template.json")
+    path = Path("backend/core/evaluation/studies/v1/template.json")
 
     study = TechnicalStudy.model_validate_json(path.read_text(encoding="utf-8"))
 

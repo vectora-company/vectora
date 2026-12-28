@@ -83,13 +83,11 @@ class TestGetStore:
     async def test_lite_store_setup(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.settings as _settings_mod
+        from backend.settings import settings as _settings
         from backend.storage.factory import get_store
 
-        monkeypatch.setattr(_settings_mod.settings, "storage_mode", "lite")
-        monkeypatch.setattr(
-            _settings_mod.settings, "db_dsn", str(tmp_path / "store.db")
-        )
+        monkeypatch.setattr(_settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "db_dsn", str(tmp_path / "store.db"))
 
         store = await get_store()
         assert store is not None
@@ -99,13 +97,11 @@ class TestGetStore:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Duas chamadas consecutivas retornam o mesmo objeto."""
-        import backend.settings as _settings_mod
+        from backend.settings import settings as _settings
         from backend.storage.factory import get_store
 
-        monkeypatch.setattr(_settings_mod.settings, "storage_mode", "lite")
-        monkeypatch.setattr(
-            _settings_mod.settings, "db_dsn", str(tmp_path / "store.db")
-        )
+        monkeypatch.setattr(_settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "db_dsn", str(tmp_path / "store.db"))
 
         s1 = await get_store()
         s2 = await get_store()

@@ -129,7 +129,7 @@ class TestNatsKVResilience:
     @pytest.mark.asyncio
     async def test_connect_usa_max_reconnect_attempts(self) -> None:
         """nats.connect() deve ser chamado com max_reconnect_attempts=5."""
-        from backend.persistence.kv import NatsKV
+        from backend.storage.persistence.kv import NatsKV
 
         mock_kv_bucket = AsyncMock()
         # mock_js é síncrono (jetstream() não é async na API do nats-py)
@@ -154,8 +154,8 @@ class TestNatsKVResilience:
     @pytest.mark.asyncio
     async def test_closed_cb_marca_failed_e_reseta_singleton(self) -> None:
         """Quando closed_cb é chamado, _failed=True e reset_kv() é invocado."""
-        from backend.persistence import kv as kv_module
-        from backend.persistence.kv import NatsKV
+        from backend.storage.persistence import kv as kv_module
+        from backend.storage.persistence.kv import NatsKV
 
         mock_kv_bucket = AsyncMock()
         mock_js = MagicMock()
@@ -191,7 +191,7 @@ class TestNatsKVResilience:
     @pytest.mark.asyncio
     async def test_operacoes_falham_apos_failed(self) -> None:
         """Após _failed=True, _connect() deve lançar RuntimeError imediatamente."""
-        from backend.persistence.kv import NatsKV
+        from backend.storage.persistence.kv import NatsKV
 
         kv = NatsKV("nats://127.0.0.1:4222")
         kv._failed = True
@@ -222,7 +222,7 @@ class TestNatsReconnectDoesNotCrashBackend:
                 new_callable=AsyncMock,
                 return_value=None,
             ),
-            patch("backend.persistence.kv.redis_reachable", return_value=False),
+            patch("backend.storage.persistence.kv.redis_reachable", return_value=False),
         ):
             result = await mq_module.get_mq()
 

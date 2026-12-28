@@ -20,7 +20,13 @@ from pathlib import Path
 
 import pytest
 
-from backend.persistence.native.ledger import (
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    text_message,
+)
+from backend.storage.persistence.native.ledger import (
     ThreadLedgerEvent,
     ensure_thread_backfilled,
     make_agent_turn_started_key,
@@ -32,9 +38,8 @@ from backend.persistence.native.ledger import (
     make_tool_finished_key,
     make_tool_started_key,
 )
-from backend.persistence.native.session_store import SessionStore
+from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage, text_message
 
 
 @pytest.fixture

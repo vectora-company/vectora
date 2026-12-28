@@ -152,8 +152,8 @@ async def test_get_mq_default_memoria(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.asyncio
 async def test_get_mq_lite_ignora_redis(monkeypatch: pytest.MonkeyPatch) -> None:
     """Em modo lite, redis_url é ignorado — sem consultar a rede."""
-    from backend.persistence import kv as kv_mod
     from backend.settings import settings
+    from backend.storage.persistence import kv as kv_mod
 
     monkeypatch.setattr(settings, "storage_mode", "lite")
     monkeypatch.setattr(settings, "redis_url", "redis://localhost:6379/0")
@@ -172,9 +172,9 @@ async def test_get_mq_complete_redis_inacessivel_tenta_nats_e_cai_em_memoria(
     """Em modo complete com Redis inacessível, tenta NATS e cai em MemoryMQ sem o sidecar."""
     from unittest.mock import AsyncMock
 
-    from backend.persistence import kv as kv_mod
     from backend.scheduling import nats_sidecar
     from backend.settings import settings
+    from backend.storage.persistence import kv as kv_mod
 
     monkeypatch.setattr(settings, "storage_mode", "complete")
     monkeypatch.setattr(settings, "redis_url", "redis://localhost:6379/0")

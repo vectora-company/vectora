@@ -18,7 +18,8 @@ import httpx
 import pytest
 from httpx import URL, Response
 
-from backend.services.memory_buckets import (
+from backend.core.types.contracts import JsonObject
+from backend.memory.memory_buckets import (
     DEFAULT_MEMORY_BUCKETS_URL,
     MemoryBucketsError,
     MemoryBucketsUnavailableError,
@@ -27,7 +28,6 @@ from backend.services.memory_buckets import (
     list_catalog,
     publish_memory_bucket,
 )
-from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -36,7 +36,7 @@ def _bucket_owned_by_ws1(monkeypatch: pytest.MonkeyPatch) -> None:
     from types import SimpleNamespace
 
     monkeypatch.setattr(
-        "backend.services.rag_buckets.get_bucket",
+        "backend.memory.rag_buckets.get_bucket",
         lambda runtime_settings, bucket_id: SimpleNamespace(workspace_id="ws1"),
     )
 
@@ -863,7 +863,7 @@ async def test_list_catalog_network_error_returns_unavailable_error(
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
 
-    from backend.services.memory_buckets import list_catalog
+    from backend.memory.memory_buckets import list_catalog
 
     with pytest.raises(MemoryBucketsUnavailableError, match="indisponível"):
         await list_catalog()
@@ -995,7 +995,7 @@ async def test_publish_exige_bucket_do_workspace_antes_de_empacotar(
     monkeypatch.setattr(httpx.AsyncClient, "post", _fake_post)
     owners = {"b1": SimpleNamespace(workspace_id="other")}
     monkeypatch.setattr(
-        "backend.services.rag_buckets.get_bucket",
+        "backend.memory.rag_buckets.get_bucket",
         lambda runtime_settings, bucket_id: owners.get(bucket_id),
     )
 
@@ -1078,7 +1078,7 @@ async def test_publish_recusa_bucket_acima_do_limite_sem_chamar_o_servico(
     bucket_dir = tmp_path / "bucket_b1.lance"
     bucket_dir.mkdir()
     (bucket_dir / "table.lance").write_bytes(b"x")
-    monkeypatch.setattr("backend.services.memory_buckets.MAX_PUBLISH_BYTES", 1)
+    monkeypatch.setattr("backend.memory.memory_buckets.MAX_PUBLISH_BYTES", 1)
 
     async def _fake_post[**P](
         self: httpx.AsyncClient, url: URL | str, *_args: P.args, **kwargs: P.kwargs

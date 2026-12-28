@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from backend.services.context_compaction import (
+from backend.chat.context.context_compaction import (
     _IMAGE_TOKEN_ESTIMATE,
     _message_tokens,
     count_previews_for,
     pending_preview_assets,
 )
-from backend.services.context_planner import plan_context
-from backend.vtypes.message import ContentBlock, MessageRole, VMessage
+from backend.chat.context.context_planner import plan_context
+from backend.conversations.types.message import ContentBlock, MessageRole, VMessage
 
 
 def _attachment(asset_id: str, previews: int) -> VMessage:

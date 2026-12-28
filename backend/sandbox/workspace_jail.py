@@ -39,7 +39,7 @@ from backend.sandbox.windows import (
 )
 
 if TYPE_CHECKING:
-    from backend.vtypes.contracts import JsonObject, JsonValue
+    from backend.core.types.contracts import JsonObject, JsonValue
 
 logger = logging.getLogger(__name__)
 

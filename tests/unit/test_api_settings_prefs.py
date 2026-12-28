@@ -13,9 +13,9 @@ from typing import (
 import pytest
 from fastapi import Request
 
-from backend.api.handlers.flags import get_prefs, update_prefs
-from backend.vtypes.contracts import JsonValue
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.core.types.contracts import JsonValue
+from backend.settings.http.handlers.flags import get_prefs, update_prefs
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 class _FakeRequest:
@@ -51,8 +51,8 @@ def _isolated_runtime_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[RuntimeSettings]:
     """Isola cada teste com um RuntimeSettings próprio (nunca toca o real)."""
-    from backend.api.handlers import flags as handler
-    from backend.workspace import runtime_settings as rs_module
+    from backend.settings.http.handlers import flags as handler
+    from backend.settings.workspace import runtime_settings as rs_module
 
     fresh = RuntimeSettings(path=tmp_path / "settings.json")
     monkeypatch.setattr(rs_module, "runtime_settings", fresh)
@@ -80,11 +80,13 @@ def test_update_merge_parcial() -> None:
     assert out == {"theme": "dark", "language": "pt"}
 
 
-def test_update_ignora_campo_desconhecido() -> None:
-    result = asyncio.run(
-        update_prefs(_req("u1", {"theme": "dark", "campo_esquisito": 1}))
-    )
-    assert result == {"theme": "dark"}
+def test_update_rejeita_campo_desconhecido_sem_gravar() -> None:
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(update_prefs(_req("u1", {"theme": "dark", "campo_esquisito": 1})))
+    assert exc.value.status_code == 422
+    assert asyncio.run(get_prefs(_req("u1"))) == {}
 
 
 def test_isola_por_usuario() -> None:
@@ -119,7 +121,11 @@ def test_transcription_mode_persists_only_supported_values() -> None:
     assert asyncio.run(get_prefs(_req("u1"))) == {"transcriptionMode": "local"}
 
     # Negative regression: unknown modes must not silently become a route.
-    asyncio.run(update_prefs(_req("u1", {"transcriptionMode": "mystery"})))
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(update_prefs(_req("u1", {"transcriptionMode": "mystery"})))
+    assert exc.value.status_code == 422
     assert asyncio.run(get_prefs(_req("u1"))) == {"transcriptionMode": "local"}
 
 
@@ -128,7 +134,7 @@ def test_decision_model_workspace_preferences_reject_foreign_workspace(
 ) -> None:
     from fastapi import HTTPException
 
-    from backend.workspace.workspace import workspace_registry
+    from backend.files.workspace.workspace import workspace_registry
 
     monkeypatch.setattr(
         workspace_registry,
@@ -172,10 +178,9 @@ def test_auto_update_enabled_persiste_e_convive_com_outras_prefs() -> None:
     out = asyncio.run(get_prefs(_req("u1")))
     assert out == {"theme": "dark", "autoUpdateEnabled": False}
 
-    # Par de erro/borda: o backend não valida tipo (só a allowlist de chave);
-    # o Electron trata qualquer valor != False como "ligado" (fail-open) —
-    # documentado aqui pra não haver surpresa se alguém adicionar validação
-    # de tipo depois sem revisar esse contrato.
-    asyncio.run(update_prefs(_req("u1", {"autoUpdateEnabled": "nao-eh-bool"})))
-    out = asyncio.run(get_prefs(_req("u1")))
-    assert out["autoUpdateEnabled"] == "nao-eh-bool"
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(update_prefs(_req("u1", {"autoUpdateEnabled": "nao-eh-bool"})))
+    assert exc.value.status_code == 422
+    assert asyncio.run(get_prefs(_req("u1"))) == out

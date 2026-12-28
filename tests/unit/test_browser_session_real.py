@@ -15,7 +15,7 @@ from collections.abc import AsyncIterator, Iterator
 import httpx
 import pytest
 
-from backend.browser import session as browser_session
+from backend.workbenches.browser import session as browser_session
 
 
 class _EchoHandler(http.server.BaseHTTPRequestHandler):

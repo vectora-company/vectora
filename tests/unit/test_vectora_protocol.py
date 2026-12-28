@@ -8,8 +8,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from backend.api.handlers.protocol import router
-from backend.contracts.protocol_v1 import Capabilities, EngineContracts
+from backend.core.contracts.protocol_v1 import Capabilities, EngineContracts
+from backend.core.http.handlers.protocol import router
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,7 +57,7 @@ def test_python_reports_no_native_engine() -> None:
 
 
 def test_stream_cursor_rejects_negative_sequence() -> None:
-    from backend.contracts.protocol_v1 import StreamCursor
+    from backend.core.contracts.protocol_v1 import StreamCursor
 
     with pytest.raises(ValidationError):
         StreamCursor(seq=-1, event_id="run:-1")

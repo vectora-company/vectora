@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from backend.engine.conversation_loop import _output_tokens_per_second
-from backend.evaluation.metrics import (
+from backend.chat.loop.conversation_loop import _output_tokens_per_second
+from backend.core.evaluation.metrics import (
     BenchmarkMetric,
     EvaluationRecorder,
     RunProvenance,

@@ -338,9 +338,9 @@ class TestWsl2Spawn:
         assert manager.has_effective_isolation("ws-1") is False
         from types import SimpleNamespace
 
-        from backend.engine.hitl import should_require_approval
+        from backend.chat.hitl.hitl import should_require_approval
+        from backend.files.workspace.workspace import workspace_registry
         from backend.tools.context import ToolContext
-        from backend.workspace.workspace import workspace_registry
 
         monkeypatch.setattr(
             workspace_registry, "get", lambda _wid: SimpleNamespace(cwd=str(tmp_path))

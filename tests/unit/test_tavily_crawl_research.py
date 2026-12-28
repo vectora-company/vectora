@@ -17,9 +17,12 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.tools.tavily.client import TavilyClient, TavilyResponseError
-from backend.tools.tavily.research import ResearchTimeoutError, run_research
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
+from backend.integrations.tavily.tools.client import TavilyClient, TavilyResponseError
+from backend.integrations.tavily.tools.research import (
+    ResearchTimeoutError,
+    run_research,
+)
 from tests.json_values import as_list, as_object
 
 
@@ -89,7 +92,7 @@ class TestCrawlEMapExigemAprovacao:
     def test_estao_em_require_approval(self) -> None:
         """Varrer um site inteiro gasta créditos por página e bate no alvo —
         é caro o suficiente pra pedir confirmação."""
-        from backend.engine.hitl import REQUIRE_APPROVAL
+        from backend.chat.hitl.hitl import REQUIRE_APPROVAL
 
         assert "web_crawl" in REQUIRE_APPROVAL
         assert "web_map" in REQUIRE_APPROVAL
@@ -97,7 +100,7 @@ class TestCrawlEMapExigemAprovacao:
     def test_busca_simples_continua_sem_hitl(self) -> None:
         """Erro/borda: HITL em `web_search`/`fetch_url` seria fricção sem
         ganho — são baratas e o agente as usa o tempo todo."""
-        from backend.engine.hitl import REQUIRE_APPROVAL
+        from backend.chat.hitl.hitl import REQUIRE_APPROVAL
 
         assert "web_search" not in REQUIRE_APPROVAL
         assert "fetch_url" not in REQUIRE_APPROVAL

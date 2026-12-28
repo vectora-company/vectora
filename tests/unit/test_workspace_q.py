@@ -15,7 +15,7 @@ import git
 import pytest
 from git import Repo
 
-from backend.workspace.workspace import WorkspaceRegistry
+from backend.files.workspace.workspace import WorkspaceRegistry
 from tests.fake_requests import fake_request
 from tests.json_values import as_list, as_object
 
@@ -30,7 +30,7 @@ def reg(monkeypatch: pytest.MonkeyPatch) -> WorkspaceRegistry:
     r = WorkspaceRegistry()
     r._loaded = True
     monkeypatch.setattr(r, "_save", lambda: None)
-    monkeypatch.setattr("backend.workspace.workspace.workspace_registry", r)
+    monkeypatch.setattr("backend.files.workspace.workspace.workspace_registry", r)
     return r
 
 
@@ -80,9 +80,9 @@ class TestSessionWorkspace:
     def test_session_and_builtin_roots_use_the_configured_documents_directory(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        from backend.rbac.safe_roots import _default_builtin_root
+        from backend.files.workspace.workspace import _session_workspaces_root
         from backend.settings import settings
-        from backend.workspace.workspace import _session_workspaces_root
+        from backend.settings.safe_roots import _default_builtin_root
 
         home = tmp_path / "home"
         config = tmp_path / "xdg-config"
@@ -110,7 +110,7 @@ class TestSessionWorkspace:
     def test_session_root_can_be_configured_independently_from_runtime_home(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        from backend.workspace.workspace import _session_workspaces_root
+        from backend.files.workspace.workspace import _session_workspaces_root
 
         configured = tmp_path / "user-documents" / "vectora"
         monkeypatch.setenv("VECTORA_WORKSPACES_ROOT", str(configured))
@@ -120,7 +120,7 @@ class TestSessionWorkspace:
         self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.workspace.workspace._session_workspaces_root",
+            "backend.files.workspace.workspace._session_workspaces_root",
             lambda: tmp_path / "docs",
         )
         ws = reg.get_or_create_session_workspace("thread123", "u")
@@ -133,7 +133,7 @@ class TestSessionWorkspace:
         assert (workspace_path / ".vectora" / "vectora.toml").is_file()
         assert (workspace_path / ".vectora").is_dir()
 
-        from backend.api.handlers.workspaces import _resolve_project_directory
+        from backend.files.http.handlers.workspaces import _resolve_project_directory
 
         assert (
             _resolve_project_directory(
@@ -151,7 +151,7 @@ class TestSessionWorkspace:
         thread_id: str,
     ) -> None:
         monkeypatch.setattr(
-            "backend.workspace.workspace._session_workspaces_root",
+            "backend.files.workspace.workspace._session_workspaces_root",
             lambda: tmp_path / "docs",
         )
 
@@ -164,7 +164,7 @@ class TestSessionWorkspace:
         self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.workspace.workspace._session_workspaces_root",
+            "backend.files.workspace.workspace._session_workspaces_root",
             lambda: tmp_path / "docs",
         )
         ws = reg.get_or_create_session_workspace("thread123", "u")
@@ -174,7 +174,7 @@ class TestSessionWorkspace:
         self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.workspace.workspace._session_workspaces_root",
+            "backend.files.workspace.workspace._session_workspaces_root",
             lambda: tmp_path / "docs",
         )
         a = reg.get_or_create_session_workspace("thread123")
@@ -186,11 +186,11 @@ class TestSessionWorkspace:
         self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "backend.workspace.workspace._session_workspaces_root",
+            "backend.files.workspace.workspace._session_workspaces_root",
             lambda: tmp_path / "docs",
         )
         monkeypatch.setattr(
-            "backend.tools.git.git_init_repo",
+            "backend.workbenches.git.tools.git.git_init_repo",
             lambda _cwd: {"status": "error", "message": "git indisponível"},
         )
 
@@ -210,21 +210,21 @@ class TestSessionWorkspace:
 
 class TestGitInit:
     def test_init_empty_dir(self, tmp_path: Path) -> None:
-        from backend.tools.git import git_init_repo
+        from backend.workbenches.git.tools.git import git_init_repo
 
         result = git_init_repo(str(tmp_path))
         assert result["status"] == "ok"
         assert (tmp_path / ".git").exists()
 
     def test_init_is_idempotent(self, tmp_path: Path) -> None:
-        from backend.tools.git import git_init_repo
+        from backend.workbenches.git.tools.git import git_init_repo
 
         git_init_repo(str(tmp_path))
         again = git_init_repo(str(tmp_path))
         assert again["status"] == "already"
 
     def test_detect_reflects_init(self, tmp_path: Path) -> None:
-        from backend.tools.git import detect_git_info, git_init_repo
+        from backend.workbenches.git.tools.git import detect_git_info, git_init_repo
 
         assert detect_git_info(str(tmp_path)).get("is_git_repo") is False
         git_init_repo(str(tmp_path))
@@ -249,7 +249,7 @@ def repo_with_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
     repo.index.commit("init")
 
     monkeypatch.setattr(
-        "backend.tools.git._worktrees_root",
+        "backend.workbenches.git.tools.git._worktrees_root",
         lambda wid: tmp_path / "_wt" / wid,
     )
     return repo
@@ -257,7 +257,7 @@ def repo_with_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
 
 class TestWorktree:
     def test_add_creates_worktree(self, repo_with_commit: Repo) -> None:
-        from backend.tools.git import _git_worktree_impl
+        from backend.workbenches.git.tools.git import _git_worktree_impl
 
         result = _git_worktree_impl(
             repo_with_commit, "ws1", action="add", name="feat-x", branch="feat-x"
@@ -266,7 +266,7 @@ class TestWorktree:
         assert result["name"] == "feat-x"
 
     def test_list_includes_added_worktree(self, repo_with_commit: Repo) -> None:
-        from backend.tools.git import _git_worktree_impl
+        from backend.workbenches.git.tools.git import _git_worktree_impl
 
         _git_worktree_impl(
             repo_with_commit, "ws1", action="add", name="feat-y", branch="feat-y"
@@ -279,13 +279,13 @@ class TestWorktree:
         assert "feat-y" in paths
 
     def test_add_without_name_errors(self, repo_with_commit: Repo) -> None:
-        from backend.tools.git import _git_worktree_impl
+        from backend.workbenches.git.tools.git import _git_worktree_impl
 
         result = _git_worktree_impl(repo_with_commit, "ws1", action="add")
         assert result["status"] == "error"
 
     def test_unknown_action_errors(self, repo_with_commit: Repo) -> None:
-        from backend.tools.git import _git_worktree_impl
+        from backend.workbenches.git.tools.git import _git_worktree_impl
 
         result = _git_worktree_impl(repo_with_commit, "ws1", action="bogus")
         assert result["status"] == "error"
@@ -301,7 +301,7 @@ class TestWorkspaceHandlers:
     async def test_create_then_list(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import (
+        from backend.files.http.handlers.workspaces import (
             CreateWorkspaceRequest,
             create_workspace,
             list_workspaces,
@@ -322,7 +322,7 @@ class TestWorkspaceHandlers:
     async def test_create_nonexistent_path(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import (
+        from backend.files.http.handlers.workspaces import (
             CreateWorkspaceRequest,
             create_workspace,
         )
@@ -333,10 +333,7 @@ class TestWorkspaceHandlers:
 
     @pytest.mark.asyncio
     async def test_trust_handler(self, reg: WorkspaceRegistry, tmp_path: Path) -> None:
-        from backend.api.handlers.workspaces import (
-            TrustRequest,
-            trust_workspace,
-        )
+        from backend.files.http.handlers.workspaces import TrustRequest, trust_workspace
 
         ws = reg.get_or_create(str(tmp_path))
         result = await trust_workspace(_req(), TrustRequest(workspace_id=ws.id))
@@ -346,7 +343,7 @@ class TestWorkspaceHandlers:
 
     @pytest.mark.asyncio
     async def test_set_active_unknown(self, reg: WorkspaceRegistry) -> None:
-        from backend.api.handlers.workspaces import (
+        from backend.files.http.handlers.workspaces import (
             SetActiveRequest,
             set_active_workspace,
         )
@@ -363,7 +360,7 @@ class TestWorkspaceHandlers:
 
         from fastapi import Request
 
-        from backend.api.handlers.workspaces import browse_dir
+        from backend.files.http.handlers.workspaces import browse_dir
 
         (tmp_path / "alpha").mkdir()
         (tmp_path / "beta").mkdir()
@@ -391,7 +388,7 @@ class TestWorkspaceHandlers:
 
         from fastapi import Request
 
-        from backend.api.handlers.workspaces import browse_file
+        from backend.files.http.handlers.workspaces import browse_file
 
         selected = tmp_path / "note.txt"
         selected.write_text("Vectora file manager", encoding="utf-8")
@@ -406,7 +403,7 @@ class TestWorkspaceHandlers:
 
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import browse_file
+        from backend.files.http.handlers.workspaces import browse_file
 
         fake_request = SimpleNamespace(state=SimpleNamespace(user=None))
         with pytest.raises(HTTPException) as error:
@@ -422,7 +419,7 @@ class TestWorkspaceHandlers:
 
         from fastapi import HTTPException, Request
 
-        from backend.api.handlers.workspaces import browse_file
+        from backend.files.http.handlers.workspaces import browse_file
 
         selected_dir = tmp_path / "selected"
         selected_dir.mkdir()
@@ -444,7 +441,7 @@ class TestWorkspaceHandlers:
 
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import browse_file
+        from backend.files.http.handlers.workspaces import browse_file
 
         selected = tmp_path / "private.pem"
         selected.write_text("private", encoding="utf-8")
@@ -453,7 +450,9 @@ class TestWorkspaceHandlers:
             def is_under_safe_root(self, _path: str) -> None:
                 return None
 
-        monkeypatch.setattr("backend.rbac.safe_roots.get_safe_root_registry", Registry)
+        monkeypatch.setattr(
+            "backend.settings.safe_roots.get_safe_root_registry", Registry
+        )
         fake_request = SimpleNamespace(
             state=SimpleNamespace(user=SimpleNamespace(id="member", role="member"))
         )
@@ -469,8 +468,8 @@ class TestWorkspaceHandlers:
 
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import _resolve_and_authorize_dir
-        from backend.rbac.safe_roots import SafeRootRegistry
+        from backend.files.http.handlers.workspaces import _resolve_and_authorize_dir
+        from backend.settings.safe_roots import SafeRootRegistry
 
         class Registry:
             def is_under_safe_root(self, _path: str) -> None:
@@ -483,7 +482,7 @@ class TestWorkspaceHandlers:
             raise AssertionError("caminho não autorizado não deve ser consultado")
 
         monkeypatch.setattr(
-            "backend.api.handlers.workspaces.os.path.isdir", unexpected_isdir
+            "backend.files.http.handlers.workspaces.os.path.isdir", unexpected_isdir
         )
 
         with pytest.raises(HTTPException) as error:
@@ -502,8 +501,8 @@ class TestWorkspaceHandlers:
     ) -> None:
         from typing import cast
 
-        from backend.api.handlers.workspaces import _resolve_and_authorize_dir
-        from backend.rbac.safe_roots import SafeRootRegistry
+        from backend.files.http.handlers.workspaces import _resolve_and_authorize_dir
+        from backend.settings.safe_roots import SafeRootRegistry
 
         class Registry:
             def is_under_safe_root(self, _path: str) -> SimpleNamespace:
@@ -521,7 +520,7 @@ class TestWorkspaceHandlers:
 
     @pytest.mark.asyncio
     async def test_mkdir_creates_subdir_then_relists(self, tmp_path: Path) -> None:
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         fake_request = SimpleNamespace(state=SimpleNamespace(user=None))
 
@@ -537,7 +536,7 @@ class TestWorkspaceHandlers:
     async def test_mkdir_rejeita_traversal(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         fake_request = SimpleNamespace(state=SimpleNamespace(user=None))
         with pytest.raises(HTTPException) as exc_traversal:
@@ -551,7 +550,7 @@ class TestWorkspaceHandlers:
     async def test_mkdir_rejeita_conflito(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         fake_request = SimpleNamespace(state=SimpleNamespace(user=None))
         (tmp_path / "minha-pasta").mkdir()
@@ -566,7 +565,7 @@ class TestWorkspaceHandlers:
     async def test_mkdir_rejeita_nome_vazio(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         fake_request = SimpleNamespace(state=SimpleNamespace(user=None))
         with pytest.raises(HTTPException) as exc:
@@ -581,7 +580,7 @@ class TestWorkspaceHandlers:
     async def test_mkdir_rejeita_caminho_vazio(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         fake_request = SimpleNamespace(state=SimpleNamespace(user=None))
         with pytest.raises(HTTPException) as exc:
@@ -597,7 +596,7 @@ class TestWorkspaceHandlers:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         fake_request = SimpleNamespace(state=SimpleNamespace(user=None))
         missing_parent = tmp_path / "renomeada-ou-removida"
@@ -615,7 +614,7 @@ class TestWorkspaceHandlers:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         # user não-None e sem role privilegiado → usuário comum, capado
         # pelos safe-roots configurados; tmp_path arbitrário fica fora.
@@ -633,7 +632,7 @@ class TestWorkspaceHandlers:
     async def test_mkdir_rejects_empty_name(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         with pytest.raises(HTTPException) as exc:
             await mkdir_dir(
@@ -647,7 +646,7 @@ class TestWorkspaceHandlers:
     async def test_mkdir_rejects_empty_path(self, tmp_path: Path) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import MkdirRequest, mkdir_dir
+        from backend.files.http.handlers.workspaces import MkdirRequest, mkdir_dir
 
         with pytest.raises(HTTPException) as exc:
             await mkdir_dir(_req(), MkdirRequest(path="", name="nova"))
@@ -685,7 +684,7 @@ class TestWorkspaceOwnership:
     def test_can_access_workspace_owner_allowed(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import can_access_workspace
+        from backend.files.http.handlers.workspaces import can_access_workspace
 
         ws = reg.create(str(tmp_path), user_id="alice")
         req = _req(SimpleNamespace(id="alice", role="member"))
@@ -694,7 +693,7 @@ class TestWorkspaceOwnership:
     def test_can_access_workspace_other_user_denied(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import can_access_workspace
+        from backend.files.http.handlers.workspaces import can_access_workspace
 
         ws = reg.create(str(tmp_path), user_id="alice")
         req = _req(SimpleNamespace(id="bob", role="member"))
@@ -703,7 +702,7 @@ class TestWorkspaceOwnership:
     def test_can_access_workspace_root_bypasses_ownership(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import can_access_workspace
+        from backend.files.http.handlers.workspaces import can_access_workspace
 
         ws = reg.create(str(tmp_path), user_id="alice")
         req = _req(SimpleNamespace(id="bob", role="root"))
@@ -712,7 +711,7 @@ class TestWorkspaceOwnership:
     def test_can_access_workspace_no_owner_open_to_anyone(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import can_access_workspace
+        from backend.files.http.handlers.workspaces import can_access_workspace
 
         ws = reg.get_or_create(str(tmp_path))
         req = _req(SimpleNamespace(id="whoever", role="member"))
@@ -721,7 +720,7 @@ class TestWorkspaceOwnership:
     def test_can_access_workspace_no_authenticated_user_treated_as_local_root(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import can_access_workspace
+        from backend.files.http.handlers.workspaces import can_access_workspace
 
         ws = reg.create(str(tmp_path), user_id="alice")
         # request.state.user None = CLI local sem auth → _is_privileged=True
@@ -732,7 +731,7 @@ class TestWorkspaceOwnership:
     ) -> None:
         from fastapi import HTTPException
 
-        from backend.api.handlers.workspaces import require_workspace_access
+        from backend.files.http.handlers.workspaces import require_workspace_access
 
         ws = reg.create(str(tmp_path), user_id="alice")
         req = _req(SimpleNamespace(id="bob", role="member"))
@@ -743,14 +742,14 @@ class TestWorkspaceOwnership:
     def test_require_workspace_access_returns_none_for_unknown_workspace(
         self, reg: WorkspaceRegistry
     ) -> None:
-        from backend.api.handlers.workspaces import require_workspace_access
+        from backend.files.http.handlers.workspaces import require_workspace_access
 
         assert require_workspace_access("naoexiste", _req(None)) is None
 
     def test_require_workspace_access_allows_owner(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import require_workspace_access
+        from backend.files.http.handlers.workspaces import require_workspace_access
 
         ws = reg.create(str(tmp_path), user_id="alice")
         req = _req(SimpleNamespace(id="alice", role="member"))
@@ -762,7 +761,7 @@ class TestWorkspaceOwnership:
     async def test_list_workspaces_filters_out_other_users_workspaces(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import list_workspaces
+        from backend.files.http.handlers.workspaces import list_workspaces
 
         sub_a = tmp_path / "a"
         sub_a.mkdir()
@@ -782,7 +781,7 @@ class TestWorkspaceOwnership:
     async def test_set_active_workspace_forbidden_for_other_user(
         self, reg: WorkspaceRegistry, tmp_path: Path
     ) -> None:
-        from backend.api.handlers.workspaces import (
+        from backend.files.http.handlers.workspaces import (
             SetActiveRequest,
             set_active_workspace,
         )

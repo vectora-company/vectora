@@ -8,9 +8,12 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException, Request
 
-from backend.api.handlers import gateway, oauth, provider_routing, workspaces
+from backend.auth.http.handlers import oauth
+from backend.files.http.handlers import workspaces
+from backend.files.workspace.workspace import workspace_registry
+from backend.integrations.http.handlers import gateway
+from backend.providers.http.handlers import provider_routing
 from backend.sandbox.policy import is_valid_host_pattern
-from backend.workspace.workspace import workspace_registry
 
 _RELEASES = "https://github.com/ggml-org/llama.cpp/releases/download/"
 

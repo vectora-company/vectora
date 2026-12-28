@@ -21,14 +21,14 @@ import pytest
 from pydantic import ValidationError
 from starlette.responses import StreamingResponse
 
-from backend.api.schemas import (
+from backend.host.http.schemas import (
     Attachment,
     AttachmentKind,
     ChatConfig,
     StreamChatRequest,
 )
-from backend.services.speech_to_text import SpeechToTextError
-from backend.settings import CapabilityState
+from backend.models.transcription.speech_to_text import SpeechToTextError
+from backend.settings.settings import CapabilityState
 
 # ===========================================================================
 # Helpers
@@ -251,7 +251,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_no_attachments_returns_single_text_block(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         msg = await _build_user_vmessage("olá", [], "t1")
         assert len(msg.content) == 1
@@ -260,7 +260,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_empty_list_returns_single_text_block(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         msg = await _build_user_vmessage("teste", [], "t1")
         assert len(msg.content) == 1
@@ -269,7 +269,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_image_attachment_produces_multimodal(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         raw = _b64_bytes(b"\x89PNG\r\n\x1a\nfake_image_bytes")
         att = Attachment(
@@ -296,7 +296,7 @@ class TestBuildUserVMessage:
         pra sobreviver a um restart do backend — o VMessage não carrega
         metadados de anexo (o ``additional_kwargs`` do antigo ``BaseMessage`` foi
         removido), mas o arquivo continua salvo em ``chat-attachments/``."""
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         raw_bytes = b"\x89PNG\r\n\x1a\nfake-image-content"
         att = Attachment(
@@ -318,8 +318,8 @@ class TestBuildUserVMessage:
     async def test_falha_ao_criar_asset_remove_arquivo_persistido(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
-        from backend.services.assets import asset_store
+        from backend.chat.http.handlers.chat import _build_user_vmessage
+        from backend.files.assets import asset_store
 
         called = False
 
@@ -352,7 +352,7 @@ class TestBuildUserVMessage:
     async def test_mime_invalido_nao_grava_arquivo(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.chat import _persist_image_file
+        from backend.chat.http.handlers.chat import _persist_image_file
 
         att = Attachment(
             kind=AttachmentKind.IMAGE,
@@ -360,14 +360,14 @@ class TestBuildUserVMessage:
             mime_type="image/png",
             base64_data=_b64_bytes(b"image"),
         )
-        from backend.services import assets
+        from backend.files import assets
 
         monkeypatch.setattr(assets, "ALLOWED_MIME", {"audio/mpeg"})
         assert _persist_image_file("thread-invalid", att) is None
 
     @pytest.mark.asyncio
     async def test_assinatura_invalida_nao_grava_asset(self) -> None:
-        from backend.api.handlers.chat import _persist_image_file
+        from backend.chat.http.handlers.chat import _persist_image_file
 
         att = Attachment(
             kind=AttachmentKind.IMAGE,
@@ -380,7 +380,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_base64_invalido_nao_gera_bloco_de_imagem(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         att = Attachment.model_construct(
             kind=AttachmentKind.IMAGE,
@@ -404,7 +404,7 @@ class TestBuildUserVMessage:
         contorna."""
         from pathlib import Path as PathCls
 
-        from backend.api.handlers.chat import _persist_image_attachment
+        from backend.chat.http.handlers.chat import _persist_image_attachment
 
         def _boom[**P](self: PathCls, *_a: P.args, **_kw: P.kwargs) -> NoReturn:
             raise OSError("disco cheio")
@@ -424,7 +424,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_code_attachment_injects_code_block(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         code = "def hello():\n    print('hi')"
         att = Attachment(
@@ -442,7 +442,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_pdf_attachment_injects_decoded_text(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         content = "Este é o conteúdo do PDF"
         att = Attachment(
@@ -459,7 +459,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_text_attachment_decoded_utf8(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         content = "Olá, Mundo! \U0001f30d"
         att = Attachment(
@@ -475,7 +475,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_mixed_attachments_correct_parts_count(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         img_att = Attachment(
             kind=AttachmentKind.IMAGE,
@@ -498,7 +498,7 @@ class TestBuildUserVMessage:
 
     @pytest.mark.asyncio
     async def test_multiple_images(self) -> None:
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         att1 = Attachment(
             kind=AttachmentKind.IMAGE,
@@ -524,7 +524,7 @@ class TestBuildUserVMessage:
     async def test_audio_attachment_transcribed_and_injected(self) -> None:
         from unittest.mock import AsyncMock, patch
 
-        from backend.api.handlers.chat import _build_user_vmessage
+        from backend.chat.http.handlers.chat import _build_user_vmessage
 
         att = Attachment(
             kind=AttachmentKind.AUDIO,
@@ -535,11 +535,11 @@ class TestBuildUserVMessage:
         # Sem motor local, o anexo cai no provider ativo.
         with (
             patch(
-                "backend.services.speech_to_text.transcribe_local",
+                "backend.models.transcription.speech_to_text.transcribe_local",
                 AsyncMock(side_effect=SpeechToTextError("sem motor local")),
             ),
             patch(
-                "backend.llm.transcription.transcribe_audio",
+                "backend.models.transcription.transcription.transcribe_audio",
                 AsyncMock(return_value="fale sobre o projeto"),
             ),
         ):
@@ -555,8 +555,8 @@ class TestBuildUserVMessage:
     ) -> None:
         from unittest.mock import AsyncMock, patch
 
-        from backend.api.handlers.chat import _build_user_vmessage
-        from backend.llm.transcription import TranscriptionError
+        from backend.chat.http.handlers.chat import _build_user_vmessage
+        from backend.models.transcription.transcription import TranscriptionError
 
         att = Attachment(
             kind=AttachmentKind.AUDIO,
@@ -566,11 +566,11 @@ class TestBuildUserVMessage:
         )
         with (
             patch(
-                "backend.services.speech_to_text.transcribe_local",
+                "backend.models.transcription.speech_to_text.transcribe_local",
                 AsyncMock(side_effect=SpeechToTextError("sem motor local")),
             ),
             patch(
-                "backend.llm.transcription.transcribe_audio",
+                "backend.models.transcription.transcription.transcribe_audio",
                 AsyncMock(side_effect=TranscriptionError("sem chave configurada")),
             ),
         ):
@@ -587,37 +587,37 @@ class TestBuildUserVMessage:
 
 class TestMimeToLang:
     def test_python_by_extension(self) -> None:
-        from backend.api.handlers.chat import _mime_to_lang
+        from backend.chat.http.handlers.chat import _mime_to_lang
 
         assert _mime_to_lang("script.py") == "python"
 
     def test_typescript_by_extension(self) -> None:
-        from backend.api.handlers.chat import _mime_to_lang
+        from backend.chat.http.handlers.chat import _mime_to_lang
 
         assert _mime_to_lang("app.ts") == "typescript"
 
     def test_tsx_by_extension(self) -> None:
-        from backend.api.handlers.chat import _mime_to_lang
+        from backend.chat.http.handlers.chat import _mime_to_lang
 
         assert _mime_to_lang("component.tsx") == "typescript"
 
     def test_json_by_extension(self) -> None:
-        from backend.api.handlers.chat import _mime_to_lang
+        from backend.chat.http.handlers.chat import _mime_to_lang
 
         assert _mime_to_lang("config.json") == "json"
 
     def test_pdf_returns_empty_string(self) -> None:
-        from backend.api.handlers.chat import _mime_to_lang
+        from backend.chat.http.handlers.chat import _mime_to_lang
 
         assert _mime_to_lang("doc.pdf") == ""
 
     def test_unknown_extension_returns_empty(self) -> None:
-        from backend.api.handlers.chat import _mime_to_lang
+        from backend.chat.http.handlers.chat import _mime_to_lang
 
         assert _mime_to_lang("file.xyz") == ""
 
     def test_shell_script(self) -> None:
-        from backend.api.handlers.chat import _mime_to_lang
+        from backend.chat.http.handlers.chat import _mime_to_lang
 
         assert _mime_to_lang("run.sh") == "bash"
 
@@ -649,8 +649,8 @@ def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
     dentro de `backend.api.handlers.chat`) — usados pelos testes que
     precisam que `stream_chat` alcance o dispatch de verdade (fluxo "não
     bloqueado") sem rodar o loop de conversa real."""
-    from backend.engine.conversation_loop import LoopResult
-    from backend.services.agent_factory import NativeAgent
+    from backend.chat.agent_factory import NativeAgent
+    from backend.chat.loop.conversation_loop import LoopResult
     from backend.tools.registry import ToolRegistry
 
     fake_agent = NativeAgent(
@@ -664,23 +664,23 @@ def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
 
     return [
         patch(
-            "backend.services.agent_factory.get_native_agent",
+            "backend.chat.agent_factory.get_native_agent",
             new=AsyncMock(return_value=fake_agent),
         ),
         patch(
-            "backend.services.agent_factory.get_session_store",
+            "backend.chat.agent_factory.get_session_store",
             new=AsyncMock(return_value=session_store),
         ),
         patch(
-            "backend.services.agent_factory.get_approval_gate",
+            "backend.chat.agent_factory.get_approval_gate",
             new=AsyncMock(return_value=AsyncMock()),
         ),
         patch(
-            "backend.services.agent_factory.get_store",
+            "backend.chat.agent_factory.get_store",
             new=AsyncMock(return_value=None),
         ),
         patch(
-            "backend.api.handlers.chat.run_conversation",
+            "backend.chat.http.handlers.chat.run_conversation",
             new=AsyncMock(return_value=LoopResult(stopped_reason="stop")),
         ),
     ]
@@ -706,11 +706,11 @@ class TestStreamChatBlocksImageForNonVisionProvider:
     async def test_cohere_with_image_returns_model_no_vision_without_calling_provider(
         self,
     ) -> None:
-        from backend.api.handlers import chat as chat_mod
+        from backend.chat.http.handlers import chat as chat_mod
 
         mock_get_native_agent = AsyncMock()
         with patch(
-            "backend.services.agent_factory.get_native_agent", mock_get_native_agent
+            "backend.chat.agent_factory.get_native_agent", mock_get_native_agent
         ):
             request = StreamChatRequest(
                 content="o que tem nessa imagem?",
@@ -731,14 +731,14 @@ class TestStreamChatBlocksImageForNonVisionProvider:
     async def test_gemini_with_image_is_not_blocked(self) -> None:
         """Provider com suporte a visão (google_genai) não é bloqueado —
         confirma que a checagem é por provider, não um bloqueio geral."""
-        from backend.api.handlers import chat as chat_mod
+        from backend.chat.http.handlers import chat as chat_mod
 
         with ExitStack() as stack:
             for p in _native_dispatch_patches():
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     new=AsyncMock(),
                 )
             )
@@ -759,15 +759,13 @@ class TestStreamChatBlocksImageForNonVisionProvider:
     async def test_openrouter_model_without_vision_is_blocked(self) -> None:
         """Modelo OpenRouter real sem `input_modalities: [..., "image"]` no
         catálogo é bloqueado — igual a um provider direto sem visão."""
-        from backend.api.handlers import chat as chat_mod
+        from backend.chat.http.handlers import chat as chat_mod
 
         mock_get_native_agent = AsyncMock()
         with (
+            patch("backend.chat.agent_factory.get_native_agent", mock_get_native_agent),
             patch(
-                "backend.services.agent_factory.get_native_agent", mock_get_native_agent
-            ),
-            patch(
-                "backend.api.handlers.provider_routing.openrouter_model_image_state",
+                "backend.providers.http.handlers.provider_routing.openrouter_model_image_state",
                 new=AsyncMock(return_value=CapabilityState.UNSUPPORTED),
             ),
         ):
@@ -790,20 +788,20 @@ class TestStreamChatBlocksImageForNonVisionProvider:
         """Erro/borda central do bug original: nem todo modelo servido via
         OpenRouter é igual — um com `input_modalities` incluindo "image" no
         catálogo não pode ser bloqueado só por o provider ser "openrouter"."""
-        from backend.api.handlers import chat as chat_mod
+        from backend.chat.http.handlers import chat as chat_mod
 
         with ExitStack() as stack:
             for p in _native_dispatch_patches():
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     new=AsyncMock(),
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.provider_routing.openrouter_model_image_state",
+                    "backend.providers.http.handlers.provider_routing.openrouter_model_image_state",
                     new=AsyncMock(return_value=CapabilityState.SUPPORTED),
                 )
             )
@@ -825,7 +823,7 @@ class TestStreamChatBlocksImageForNonVisionProvider:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Catálogo indisponível não deve bloquear o envio preventivamente."""
-        from backend.api.handlers import chat as chat_mod
+        from backend.chat.http.handlers import chat as chat_mod
 
         native_agent = None
         with ExitStack() as stack:
@@ -835,7 +833,7 @@ class TestStreamChatBlocksImageForNonVisionProvider:
                     native_agent = entered
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.provider_routing.openrouter_model_image_state",
+                    "backend.providers.http.handlers.provider_routing.openrouter_model_image_state",
                     new=AsyncMock(return_value=CapabilityState.UNKNOWN),
                 )
             )
@@ -858,15 +856,15 @@ class TestStreamChatBlocksImageForNonVisionProvider:
     async def test_ignora_fallback_persistido_apos_remover_credencial(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import chat as chat_mod
-        from backend.settings import CapabilityState
+        from backend.chat.http.handlers import chat as chat_mod
+        from backend.settings.settings import CapabilityState
 
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings.get",
+            "backend.settings.workspace.runtime_settings.runtime_settings.get",
             lambda key: "openai:gpt-4o" if key == "image_fallback_model" else None,
         )
         monkeypatch.setattr(
-            "backend.llm.provider_fallback._provider_has_key",
+            "backend.providers.provider_fallback._provider_has_key",
             lambda _provider: False,
         )
         monkeypatch.setattr(
@@ -881,17 +879,17 @@ class TestStreamChatBlocksImageForNonVisionProvider:
     async def test_ignora_fallback_persistido_sem_modelo(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers import chat as chat_mod
-        from backend.settings import CapabilityState
+        from backend.chat.http.handlers import chat as chat_mod
+        from backend.settings.settings import CapabilityState
 
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings.get",
+            "backend.settings.workspace.runtime_settings.runtime_settings.get",
             lambda key, default=None: (
                 "openai:" if key == "image_fallback_model" else default
             ),
         )
         monkeypatch.setattr(
-            "backend.llm.provider_fallback._provider_has_key",
+            "backend.providers.provider_fallback._provider_has_key",
             lambda _provider: True,
         )
         monkeypatch.setattr(
@@ -912,11 +910,11 @@ class TestStreamChatBlocksToolIncompatibleModelInCodeMode:
     async def test_code_mode_returns_model_no_tool_calling_without_calling_provider(
         self,
     ) -> None:
-        from backend.api.handlers import chat as chat_mod
+        from backend.chat.http.handlers import chat as chat_mod
 
         mock_get_native_agent = AsyncMock()
         with patch(
-            "backend.services.agent_factory.get_native_agent", mock_get_native_agent
+            "backend.chat.agent_factory.get_native_agent", mock_get_native_agent
         ):
             request = StreamChatRequest(
                 content="cria um jogo da cobrinha em godot",
@@ -937,14 +935,14 @@ class TestStreamChatBlocksToolIncompatibleModelInCodeMode:
     async def test_chat_mode_is_not_blocked(self) -> None:
         """Mesmo modelo, chat_mode=True — não é bloqueado (o risco é aceito
         pelo produto no modo conversacional)."""
-        from backend.api.handlers import chat as chat_mod
+        from backend.chat.http.handlers import chat as chat_mod
 
         with ExitStack() as stack:
             for p in _native_dispatch_patches():
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     new=AsyncMock(),
                 )
             )
@@ -971,25 +969,26 @@ class TestStreamChatEnforcesAllowedModels:
     async def test_model_outside_allowed_models_is_rejected_without_calling_provider(
         self,
     ) -> None:
-        from backend.api.handlers import chat as chat_mod
-        from backend.workspace.workspace_config import AgentSection, WorkspaceConfig
+        from backend.chat.http.handlers import chat as chat_mod
+        from backend.files.workspace.workspace_config import (
+            AgentSection,
+            WorkspaceConfig,
+        )
 
         fake_ws = MagicMock(cwd="/fake/workspace")
         mock_get_native_agent = AsyncMock()
         with (
             patch(
-                "backend.workspace.workspace.workspace_registry.get",
+                "backend.files.workspace.workspace.workspace_registry.get",
                 return_value=fake_ws,
             ),
             patch(
-                "backend.workspace.workspace_config.load_workspace_config",
+                "backend.files.workspace.workspace_config.load_workspace_config",
                 return_value=WorkspaceConfig(
                     agent=AgentSection(allowed_models=["anthropic:claude-sonnet-4-6"])
                 ),
             ),
-            patch(
-                "backend.services.agent_factory.get_native_agent", mock_get_native_agent
-            ),
+            patch("backend.chat.agent_factory.get_native_agent", mock_get_native_agent),
         ):
             request = StreamChatRequest(
                 content="oi",
@@ -1009,8 +1008,11 @@ class TestStreamChatEnforcesAllowedModels:
 
     @pytest.mark.asyncio
     async def test_model_inside_allowed_models_is_accepted(self) -> None:
-        from backend.api.handlers import chat as chat_mod
-        from backend.workspace.workspace_config import AgentSection, WorkspaceConfig
+        from backend.chat.http.handlers import chat as chat_mod
+        from backend.files.workspace.workspace_config import (
+            AgentSection,
+            WorkspaceConfig,
+        )
 
         fake_ws = MagicMock(cwd="/fake/workspace")
 
@@ -1019,13 +1021,13 @@ class TestStreamChatEnforcesAllowedModels:
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace.workspace_registry.get",
+                    "backend.files.workspace.workspace.workspace_registry.get",
                     return_value=fake_ws,
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace_config.load_workspace_config",
+                    "backend.files.workspace.workspace_config.load_workspace_config",
                     return_value=WorkspaceConfig(
                         agent=AgentSection(
                             allowed_models=["google-genai:gemini-3-flash-preview"]
@@ -1035,7 +1037,7 @@ class TestStreamChatEnforcesAllowedModels:
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     new=AsyncMock(),
                 )
             )
@@ -1058,7 +1060,7 @@ class TestStreamChatEnforcesAllowedModels:
     async def test_workspace_without_allowed_models_accepts_any_model(self) -> None:
         """Sem `vectora.toml` (ou sem `allowed_models` nele), comportamento
         atual é preservado — nenhum modelo é bloqueado por essa checagem."""
-        from backend.api.handlers import chat as chat_mod
+        from backend.chat.http.handlers import chat as chat_mod
 
         fake_ws = MagicMock(cwd="/fake/workspace")
 
@@ -1067,19 +1069,19 @@ class TestStreamChatEnforcesAllowedModels:
                 stack.enter_context(p)
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace.workspace_registry.get",
+                    "backend.files.workspace.workspace.workspace_registry.get",
                     return_value=fake_ws,
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.workspace.workspace_config.load_workspace_config",
+                    "backend.files.workspace.workspace_config.load_workspace_config",
                     return_value=None,
                 )
             )
             stack.enter_context(
                 patch(
-                    "backend.api.handlers.threads._upsert_session",
+                    "backend.conversations.http.handlers.threads._upsert_session",
                     new=AsyncMock(),
                 )
             )

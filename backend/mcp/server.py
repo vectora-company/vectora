@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from mcp.server.mcpserver import MCPServer
 
-from backend.services.media_adapter import invoke_media, media_specs
+from backend.models.media.media_adapter import invoke_media, media_specs
 from backend.tools.context import ToolContext
 
 

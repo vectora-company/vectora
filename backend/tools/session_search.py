@@ -36,7 +36,7 @@ async def search_sessions(ctx: ToolContext, query: str, limit: int = 5) -> str:
     Returns:
         JSON com a lista de resultados (thread_id, role, snippet, created_at).
     """
-    from backend.services.agent_factory import get_session_store
+    from backend.chat.agent_factory import get_session_store
 
     store = await get_session_store()
     search = getattr(store, "search_messages", None)

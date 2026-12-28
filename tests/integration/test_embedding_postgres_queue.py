@@ -7,7 +7,7 @@ from uuid import uuid4
 import asyncpg
 import pytest
 
-from backend.embedding.queue import EmbeddingQueue, PostgresQueueDB
+from backend.models.embedding.queue import EmbeddingQueue, PostgresQueueDB
 
 
 @pytest.mark.asyncio
@@ -349,7 +349,7 @@ async def test_sealed_source_rejects_other_destination_or_missing_items(
 async def test_resolver_requires_offline_cutover_and_reuses_sealed_source(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from backend.embedding.queue import resolve_embedding_queue
+    from backend.models.embedding.queue import resolve_embedding_queue
 
     dsn = os.environ.get("VECTORA_TEST_PG_DSN")
     if not dsn:
@@ -365,7 +365,9 @@ async def test_resolver_requires_offline_cutover_and_reuses_sealed_source(
     async def get_source(_dsn: str | None) -> EmbeddingQueue:
         return source
 
-    monkeypatch.setattr("backend.embedding.queue.get_embedding_queue", get_source)
+    monkeypatch.setattr(
+        "backend.models.embedding.queue.get_embedding_queue", get_source
+    )
     job_id = str(uuid4())
     try:
         await source.enqueue("documento", job_id=job_id)
@@ -409,10 +411,10 @@ async def test_complete_mode_ingestion_worker_and_progress_use_same_queue(
 ) -> None:
     from unittest.mock import AsyncMock
 
-    import backend.embedding.queue as queue_module
-    from backend.embedding import rag_ingest
-    from backend.embedding.background import BackgroundEmbeddingWorker
-    from backend.embedding.queue import (
+    import backend.models.embedding.queue as queue_module
+    from backend.models.embedding import rag_ingest
+    from backend.models.embedding.background import BackgroundEmbeddingWorker
+    from backend.models.embedding.queue import (
         get_configured_embedding_queue,
         resolve_embedding_queue,
     )
@@ -435,7 +437,7 @@ async def test_complete_mode_ingestion_worker_and_progress_use_same_queue(
     monkeypatch.setattr(queue_module, "get_embedding_queue", get_source)
     monkeypatch.setattr(queue_module, "_configured_pg_queue", None)
     monkeypatch.setattr(
-        "backend.services.license.get_effective_storage_mode", lambda: "complete"
+        "backend.onboarding.license.get_effective_storage_mode", lambda: "complete"
     )
     monkeypatch.setattr(settings, "postgres_dsn", dsn)
     monkeypatch.setattr(rag_ingest, "is_safe_file_path", lambda _path: True)

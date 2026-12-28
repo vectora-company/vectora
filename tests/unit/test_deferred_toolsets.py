@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import BaseModel
 
-from backend.nodes.tools import ALL_TOOL_NAMES
+from backend.tools.nodes.tools import ALL_TOOL_NAMES
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec
 from backend.tools.toolsets import (
     DESCRIBE_TOOL,
@@ -96,8 +96,8 @@ def test_without_deferral_everything_is_active() -> None:
 
 
 def test_code_mode_schema_shrinks() -> None:
-    from backend.engine.conversation_loop import _default_context_tokens
-    from backend.services.context_budget import estimate_tools_tokens
+    from backend.chat.context.context_budget import estimate_tools_tokens
+    from backend.chat.loop.conversation_loop import _default_context_tokens
 
     specs = [TOOL_REGISTRY.get(n) for n in ALL_TOOL_NAMES]
     specs = [s for s in specs if s is not None]
@@ -116,7 +116,7 @@ def test_code_mode_schema_shrinks() -> None:
 
 
 def test_initial_code_registry_keeps_only_core_workbench_tools() -> None:
-    from backend.services.agent_factory import _native_tool_registry
+    from backend.chat.agent_factory import _native_tool_registry
 
     registry = _native_tool_registry(chat_mode=False, user_id=None)
     active_names = {spec.name for spec in registry.all()}
@@ -126,7 +126,7 @@ def test_initial_code_registry_keeps_only_core_workbench_tools() -> None:
     assert "file_delete" not in active_names
     assert "git_commit" not in active_names
     assert "browser_lighthouse_audit" not in active_names
-    from backend.services.context_budget import estimate_tools_tokens
+    from backend.chat.context.context_budget import estimate_tools_tokens
 
     assert (
         estimate_tools_tokens([spec.openai_schema() for spec in registry.all()]) < 3_000

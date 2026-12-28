@@ -4,13 +4,13 @@ from types import TracebackType
 
 import pytest
 
-from backend.llm.systemone import catalog as catalog_module
-from backend.llm.systemone.catalog import (
+from backend.core.types.contracts import JsonObject
+from backend.models.decision.systemone import catalog as catalog_module
+from backend.models.decision.systemone.catalog import (
     DECISION_MODEL_CATALOG,
     decision_catalog,
     live_decision_catalog,
 )
-from backend.vtypes.contracts import JsonObject
 
 
 def test_todas_as_familias_pedidas_estao_no_catalogo() -> None:

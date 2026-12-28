@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.core.types.contracts import JsonObject, JsonValue
 
 
 def as_object(value: JsonValue) -> JsonObject:

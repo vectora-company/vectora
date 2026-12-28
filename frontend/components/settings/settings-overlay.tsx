@@ -104,7 +104,6 @@ export function SettingsOverlay() {
       {open && (
         <ResizableDialogContent
           storageKey="settings"
-          persistPosition
           defaultWidth={1152}
           defaultHeight={760}
           minWidth={720}

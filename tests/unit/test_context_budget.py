@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.services.context_budget import (
+from backend.chat.context.context_budget import (
     HISTORY_BUDGET_CAP,
     estimate_tools_tokens,
     model_context_window,
@@ -62,7 +62,7 @@ def test_tools_token_estimate() -> None:
 
 
 def test_calibration_shrinks_budget_when_provider_counts_more() -> None:
-    from backend.services.context_budget import calibrated_budget, calibration_ratio
+    from backend.chat.context.context_budget import calibrated_budget, calibration_ratio
 
     ratio = calibration_ratio(real_prompt_tokens=13_000, estimated_prompt_tokens=10_000)
     assert ratio == pytest.approx(1.3)
@@ -71,7 +71,7 @@ def test_calibration_shrinks_budget_when_provider_counts_more() -> None:
 
 
 def test_calibration_ignores_invalid_data_and_clamps_extremes() -> None:
-    from backend.services.context_budget import calibration_ratio
+    from backend.chat.context.context_budget import calibration_ratio
 
     assert calibration_ratio(0, 100) == 1.0
     assert calibration_ratio(100, 0) == 1.0

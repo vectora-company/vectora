@@ -16,10 +16,10 @@ from pathlib import Path
 import pytest
 from aiosqlite import Connection
 
-from backend.config import collections as collections_mod
-from backend.config import registry as registry_mod
-from backend.config.adapters import RegisteredModelsTableAdapter
-from backend.config.collections import (
+from backend.settings.config import collections as collections_mod
+from backend.settings.config import registry as registry_mod
+from backend.settings.config.adapters import RegisteredModelsTableAdapter
+from backend.settings.config.collections import (
     CollectionSettingField,
     DuplicateCollectionFieldError,
 )
@@ -46,7 +46,7 @@ def clean_registry() -> Iterator[None]:
 
 class TestCollectionRegistry:
     def test_registra_e_recupera(self, clean_registry: None) -> None:
-        from backend.config.collections import collection_field
+        from backend.settings.config.collections import collection_field
 
         collection_field(
             "openrouter_registered_models",
@@ -60,7 +60,7 @@ class TestCollectionRegistry:
         assert isinstance(field, CollectionSettingField)
 
     def test_chave_duplicada_levanta_erro(self, clean_registry: None) -> None:
-        from backend.config.collections import collection_field
+        from backend.settings.config.collections import collection_field
 
         collection_field(
             "ollama_registered_models",
@@ -77,7 +77,7 @@ class TestCollectionRegistry:
             )
 
     def test_lista_por_categoria(self, clean_registry: None) -> None:
-        from backend.config.collections import collection_field
+        from backend.settings.config.collections import collection_field
 
         collection_field(
             "ollama_registered_models",
@@ -115,7 +115,7 @@ class TestRegisteredModelsTableAdapter:
 
         import aiosqlite
 
-        from backend.api.handlers.provider_routing import _get_db
+        from backend.providers.http.handlers.provider_routing import _get_db
 
         db_path = tmp_path / "provider.db"
 
@@ -123,7 +123,7 @@ class TestRegisteredModelsTableAdapter:
             return await aiosqlite.connect(db_path)
 
         monkeypatch.setattr(
-            "backend.api.handlers.provider_routing._get_db", _fake_get_db
+            "backend.providers.http.handlers.provider_routing._get_db", _fake_get_db
         )
 
         adapter = RegisteredModelsTableAdapter("ollama_registered_models")
@@ -150,7 +150,7 @@ class TestRegisteredModelsTableAdapter:
             return await aiosqlite.connect(db_path)
 
         monkeypatch.setattr(
-            "backend.api.handlers.provider_routing._get_db", _fake_get_db
+            "backend.providers.http.handlers.provider_routing._get_db", _fake_get_db
         )
 
         adapter = RegisteredModelsTableAdapter("ollama_registered_models")
@@ -176,8 +176,8 @@ class TestUserRowAdapter:
     async def test_get_set_delete_por_usuario(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.rbac.auth as auth_svc
-        from backend.config.adapters import UserRowAdapter
+        import backend.auth.rbac.auth as auth_svc
+        from backend.settings.config.adapters import UserRowAdapter
 
         store: dict[str, dict[str, str]] = {}
 
@@ -207,8 +207,8 @@ class TestUserRowAdapter:
     async def test_user_local_delega_ao_rbac_auth(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.rbac.auth as auth_svc
-        from backend.config.adapters import UserRowAdapter
+        import backend.auth.rbac.auth as auth_svc
+        from backend.settings.config.adapters import UserRowAdapter
 
         async def fake_local_get(user_id: str) -> dict[str, str]:
             return {"COHERE_API_KEY": "local-val"}

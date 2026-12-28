@@ -3,7 +3,7 @@ from typing import NoReturn
 
 import pytest
 
-from backend.embedding.queue import EmbeddingQueue
+from backend.models.embedding.queue import EmbeddingQueue
 
 
 @pytest.mark.asyncio
@@ -62,7 +62,7 @@ async def test_worker_does_not_invoke_provider_when_queue_rejects_claim(
 
     from sqlalchemy import text
 
-    from backend.embedding.background import BackgroundEmbeddingWorker
+    from backend.models.embedding.background import BackgroundEmbeddingWorker
 
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{tmp_path / 'queue.db'}")
     await queue.init()
@@ -94,8 +94,8 @@ async def test_worker_failure_remains_retryable_when_dlq_write_fails(
 ) -> None:
     from unittest.mock import AsyncMock
 
-    from backend.embedding import background
-    from backend.embedding.background import BackgroundEmbeddingWorker
+    from backend.models.embedding import background
+    from backend.models.embedding.background import BackgroundEmbeddingWorker
 
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{tmp_path / 'queue.db'}")
     await queue.init()

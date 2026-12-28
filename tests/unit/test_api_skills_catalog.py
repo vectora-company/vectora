@@ -12,8 +12,8 @@ import pytest
 from fastapi import Request
 from pydantic import ValidationError
 
-from backend.api.handlers import skills as skills_handler
-from backend.workspace.skills import SkillScope, list_wellknown_catalog
+from backend.mcp.http.handlers import skills as skills_handler
+from backend.mcp.skills.skills import SkillScope, list_wellknown_catalog
 
 
 @pytest.mark.asyncio

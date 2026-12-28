@@ -9,11 +9,11 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from backend.api.handlers import chat_transfer, threads
-from backend.services.chat_transfer.exporters import export_conversation
-from backend.services.chat_transfer.model import Conversation, TransferSource
-from backend.services.chat_transfer.parsers import parse_transcript
-from backend.vtypes.message import VMessage
+from backend.conversations.http.handlers import chat_transfer, threads
+from backend.conversations.transfer.exporters import export_conversation
+from backend.conversations.transfer.model import Conversation, TransferSource
+from backend.conversations.transfer.parsers import parse_transcript
+from backend.conversations.types.message import VMessage
 from tests.chat_transfer_fixtures import codex_transcript
 
 

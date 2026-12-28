@@ -20,7 +20,7 @@ from typing import NoReturn
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 @pytest.fixture
@@ -28,8 +28,8 @@ def _isolated_runtime_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> RuntimeSettings:
     """Isola local_user_name de cada teste (nunca lê/escreve o ~/.vectora real)."""
-    from backend.workspace import runtime_settings as rs_module
-    from backend.workspace.runtime_settings import RuntimeSettings
+    from backend.settings.workspace import runtime_settings as rs_module
+    from backend.settings.workspace.runtime_settings import RuntimeSettings
 
     fresh = RuntimeSettings(path=tmp_path / "checkpoints.db")
     monkeypatch.setattr(rs_module, "runtime_settings", fresh)
@@ -41,7 +41,7 @@ def client(
     monkeypatch: pytest.MonkeyPatch, _isolated_runtime_settings: RuntimeSettings
 ) -> TestClient:
     monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "false")
-    from backend.api.server import create_app
+    from backend.host.http.server import create_app
 
     app = create_app(serve_static=False)
     return TestClient(app, raise_server_exceptions=False)
@@ -75,9 +75,8 @@ class TestGetFlags:
         response = client.patch(
             "/settings/prefs", json={"decisionModelProvider": [], "theme": "dark"}
         )
-        assert response.status_code == 200
-        assert response.json() == {"theme": "dark"}
-        assert client.get("/settings/prefs").json() == {"theme": "dark"}
+        assert response.status_code == 422
+        assert client.get("/settings/prefs").json() == {}
 
     def test_always_enabled_by_default(
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch

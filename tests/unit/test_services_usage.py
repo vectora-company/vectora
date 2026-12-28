@@ -7,7 +7,7 @@ medidor de uso do plano (GET /auth/usage).
 
 from __future__ import annotations
 
-from backend.services.usage import UsageTracker
+from backend.models.usage import UsageTracker
 
 # ---------------------------------------------------------------------------
 # Contagem básica

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.services.assets import Asset, AssetStore
+from backend.files.assets import Asset, AssetStore
 
 
 def test_asset_store_returns_only_owned_non_symlink_assets(tmp_path: Path) -> None:
@@ -187,7 +187,7 @@ def test_asset_store_no_windows_reposiciona_descritor_antes_do_lock(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """O caminho msvcrt bloqueia sempre o byte zero, nunca o fim do arquivo."""
-    import backend.services.assets as assets_module
+    import backend.files.assets as assets_module
 
     class FakeMsvcrt:
         LK_LOCK = 1

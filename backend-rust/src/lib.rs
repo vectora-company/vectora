@@ -1,6 +1,6 @@
 //! Vectora's product host for the shared Engine and the Python compatibility bridge.
 
-use std::{net::SocketAddr, sync::Arc, time::Duration};
+use std::{net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 use tokio::sync::Semaphore;
 
 use axum::{
@@ -20,8 +20,11 @@ use vectora_protocol::{
     Capabilities, CapabilitiesBackend, Capability, EngineContract, EngineContracts,
 };
 
-/// The product uses the same public Rust contracts as other Engine consumers.
-pub use vectora_engine as engine;
+/// A Engine entra no produto só pelo núcleo.
+pub use vectora_core::engine;
+
+mod safe_roots;
+mod settings;
 
 #[derive(Clone)]
 pub struct Host {
@@ -30,6 +33,7 @@ pub struct Host {
     provider: Option<Arc<Provider>>,
     streams: Arc<Semaphore>,
     bridge_token: Option<Arc<str>>,
+    home: Option<PathBuf>,
 }
 
 // Credentials belong to one host-configured destination and model.
@@ -52,7 +56,21 @@ impl Host {
             provider: None,
             streams: Arc::new(Semaphore::new(4)),
             bridge_token: None,
+            home: None,
         })
+    }
+
+    /// Fixa a home do produto; sem isto o núcleo resolve pelo ambiente.
+    pub fn with_home(mut self, home: PathBuf) -> Self {
+        self.home = Some(home);
+        self
+    }
+
+    pub(crate) fn home(&self) -> Result<PathBuf, StatusCode> {
+        match &self.home {
+            Some(home) => Ok(home.clone()),
+            None => vectora_core::product_home().map_err(|_| StatusCode::SERVICE_UNAVAILABLE),
+        }
     }
 
     /// Authenticate calls to the private Python bridge in packaged desktop mode.
@@ -83,9 +101,36 @@ impl Host {
         Ok(self)
     }
 
+    /// Registro de módulos e capacidades com dono Rust ou Python.
+    ///
+    /// Cada crate de módulo entra aqui no seu PR; capacidade com dono
+    /// Python continua terceirizada pela ponte até a crate amadurecer.
+    pub fn module_registry() -> vectora_core::Registry {
+        vectora_core::Registry::new(vec![
+            vectora_core::registry::MODULE,
+            vectora_settings::MODULE,
+            vectora_auth::MODULE,
+            vectora_identity::MODULE,
+            vectora_models::MODULE,
+            vectora_storage::MODULE,
+            vectora_conversations::MODULE,
+            vectora_chat::MODULE,
+            vectora_tools::MODULE,
+            vectora_mcp::MODULE,
+            vectora_memory::MODULE,
+            vectora_files::MODULE,
+            vectora_scheduling::MODULE,
+            vectora_sandbox::MODULE,
+            vectora_onboarding::MODULE,
+            vectora_integrations::MODULE,
+        ])
+        .expect("registro de módulos sem duplicatas")
+    }
+
     pub fn router(self) -> Router {
         Router::new()
             .route("/health/live", get(liveness))
+            .route("/protocol/modules", get(modules))
             .route("/protocol/engine/contracts", get(engine_contracts))
             .route(
                 "/protocol/engine/context/project-byte-bounded",
@@ -354,6 +399,21 @@ fn correlation_id(value: Option<&axum::http::HeaderValue>) -> String {
         .unwrap_or_else(|| uuid::Uuid::new_v4().to_string())
 }
 
+async fn modules() -> Response {
+    let registry = Host::module_registry();
+    axum::Json(serde_json::json!({
+        "modules": registry.modules(),
+        "outsourced": registry.outsourced().iter()
+            .map(|(module, capability)| serde_json::json!({
+                "module": module,
+                "capability": capability,
+                "owner": "python",
+            }))
+            .collect::<Vec<_>>(),
+    }))
+    .into_response()
+}
+
 async fn liveness(headers: HeaderMap) -> Response {
     let mut response = axum::Json(serde_json::json!({
         "status": "live",
@@ -425,6 +485,9 @@ async fn transfer(State(host): State<Host>, request: Request) -> Response {
     if let Err(response) = authenticate(&host, request.headers(), &capability).await {
         return response;
     }
+    if kind == Kind::Config {
+        return settings::transfer_config(host, request, parts[4]).await;
+    }
     let (head, body) = request.into_parts();
     let bytes = match axum::body::to_bytes(body, 45 * 1024 * 1024).await {
         Ok(bytes) => bytes,
@@ -491,6 +554,12 @@ async fn transfer(State(host): State<Host>, request: Request) -> Response {
 }
 
 async fn forward(State(host): State<Host>, mut request: Request) -> Response {
+    if safe_roots::handles(request.uri().path(), request.method().as_str()) {
+        return safe_roots::handle(host, request).await;
+    }
+    if settings::handles(request.uri().path(), request.method().as_str()) {
+        return settings::handle(host, request).await;
+    }
     let discovery = request.method() == "GET" && request.uri().path() == "/protocol/capabilities";
     let upgrading = request.headers().contains_key(header::UPGRADE);
     let incoming_upgrade = upgrading.then(|| hyper::upgrade::on(&mut request));
@@ -572,6 +641,21 @@ async fn forward(State(host): State<Host>, mut request: Request) -> Response {
                 implemented: true,
                 installed: Some(true),
                 configured: Some(configured),
+                authorized,
+            });
+        }
+        for &id in settings::CAPABILITIES {
+            let authorized = capabilities
+                .capabilities
+                .iter()
+                .find(|entry| entry.id == id)
+                .and_then(|entry| entry.authorized);
+            capabilities.capabilities.retain(|entry| entry.id != id);
+            capabilities.capabilities.push(Capability {
+                id: id.to_owned(),
+                implemented: true,
+                installed: Some(true),
+                configured: Some(settings::configured(id)),
                 authorized,
             });
         }

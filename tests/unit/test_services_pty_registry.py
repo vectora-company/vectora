@@ -6,7 +6,7 @@ backend de PTY (que requer pywinpty/ptyprocess + shell real).
 
 from __future__ import annotations
 
-from backend.services.pty_registry import PtyRegistry
+from backend.workbenches.terminal.pty_registry import PtyRegistry
 
 
 class _FakeSession:

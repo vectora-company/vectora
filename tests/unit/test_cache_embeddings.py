@@ -6,8 +6,8 @@ from collections.abc import Iterator
 
 import pytest
 
-from backend.embedding import cache_embeddings
-from backend.persistence.kv import reset_kv
+from backend.models.embedding import cache_embeddings
+from backend.storage.persistence.kv import reset_kv
 
 
 @pytest.fixture(autouse=True)

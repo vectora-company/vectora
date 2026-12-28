@@ -207,7 +207,12 @@ function UsersTransferTab() {
   );
 }
 function DataTransferTab() {
-  return <TransferPanel kind="data" />;
+  return (
+    <div className="space-y-6">
+      <TransferPanel kind="config" />
+      <TransferPanel kind="data" />
+    </div>
+  );
 }
 
 /** Monta as categorias visíveis, respeitando feature flag (Connect) e role. */

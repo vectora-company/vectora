@@ -5,6 +5,7 @@ Uso (PowerShell / cmd, a partir da raiz do repositório):
     scons               → exibe ajuda
     scons release       → build completo + instalador para o SO atual
     scons smoke         → builda o binário híbrido e confirma que /health sobe de verdade
+    scons web backend=rust → serve o app no navegador, sem janela desktop
     scons tests         → frontend + backend (sem cobertura)
     scons coverage      → scons tests com relatório de cobertura
     scons lint          → ruff+ty+bandit (backend) + tsc+oxlint (frontend)
@@ -1036,6 +1037,11 @@ def _action_help(target, source, env):
     scons smoke            roda o backend empacotado (PyInstaller) e confirma
                            que `/health` responde de dentro dele — não só `--version`
 
+  Desenvolvimento
+    scons dev backend=rust   abre o app desktop Electron com backend Rust
+    scons web backend=rust   serve pelo navegador; Electron oculto opcional
+    scons web backend=python serve pelo navegador; Electron oculto opcional
+
   Build
     scons frontend         só o build do frontend (frontend/dist/)
     scons build-python     gera o bundle executável Python → Electron
@@ -1135,10 +1141,10 @@ def _action_fetch_ffmpeg(target, source, env):
 
 
 def _action_build_macos_speech(target, source, env):
-    """Compila ``backend/speech/macos/main.swift`` em ``resources/vectora-speech``.
+    """Compila ``backend/models/speech/macos/main.swift`` em ``resources/vectora-speech``.
 
     Helper de reconhecimento de fala nativo do macOS (framework Speech),
-    usado por ``backend/services/speech_to_text.py``. Em outros sistemas não
+    usado por ``backend/models/transcription/speech_to_text.py``. Em outros sistemas não
     faz nada. Exige o swiftc das Command Line Tools do Xcode.
     """
     import platform as _plat
@@ -1154,7 +1160,9 @@ def _action_build_macos_speech(target, source, env):
             "swiftc não encontrado; instale as Command Line Tools com "
             "`xcode-select --install`"
         )
-    source_file = os.path.join(VECTORA, "backend", "speech", "macos", "main.swift")
+    source_file = os.path.join(
+        VECTORA, "backend", "models", "speech", "macos", "main.swift"
+    )
     dest_dir = os.path.join(VECTORA, "resources")
     os.makedirs(dest_dir, exist_ok=True)
     dest = os.path.join(dest_dir, "vectora-speech")
@@ -1302,7 +1310,6 @@ def _action_build_chat_and_electron(target, source, env):
     _action_build_desktop(target, source, env)
 
 
-
 def _action_build_rust(target, source, env):
     """Compila o host usando o checkout irmão da Engine."""
     _run(
@@ -1313,6 +1320,24 @@ def _action_build_rust(target, source, env):
                 "CARGO_TARGET_DIR", os.path.join(ROOT, "..", "engine", "target")
             ),
         },
+    )
+
+
+def _action_web_backend(target, source, env):
+    """Sobe o backend web e o Electron oculto quando disponível."""
+    backend = ARGUMENTS.get("backend", "rust")
+    port = ARGUMENTS.get("port", "8080")
+    if backend not in ("python", "rust"):
+        raise ValueError("backend deve ser python ou rust")
+    if backend == "rust":
+        _action_build_rust(target, source, env)
+    cargo_target = os.environ.get(
+        "CARGO_TARGET_DIR", os.path.join(ROOT, "..", "engine", "target")
+    )
+    _run(
+        ["uv", "run", "--no-sync", "python", "utils/dev_backend.py",
+         "--backend", backend, "--port", port, "--web"],
+        env={"CARGO_TARGET_DIR": cargo_target} if backend == "rust" else None,
     )
 
 
@@ -1375,6 +1400,7 @@ _build_desktop = _node(
     _action_build_desktop,
     deps=[_build_chat, _inst_desktop, _fetch_nats, _fetch_ffmpeg],
 )
+_cmd("web", _action_web_backend, deps=[_build_chat])
 
 _build_rust = _node("build-rust-host", _action_build_rust)
 # Development builds use the Rust host. The Python distribution remains an

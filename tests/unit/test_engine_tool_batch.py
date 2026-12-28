@@ -21,14 +21,17 @@ import git
 import pytest
 from pydantic import create_model
 
-from backend.api import turn_files
-from backend.engine import tool_batch
-from backend.engine.guardrails import LoopCapConfig, TurnBudget
-from backend.engine.tool_batch import _redact_secrets, execute_tool_batch
-from backend.llm.systemone.harness import SystemOneHarness
-from backend.services.egress_policy import EgressPolicy
-from backend.services.policy_compiler import PolicySnapshot
+from backend.chat.http import turn_files
+from backend.chat.loop import tool_batch
+from backend.chat.loop.guardrails import LoopCapConfig, TurnBudget
+from backend.chat.loop.tool_batch import _redact_secrets, execute_tool_batch
+from backend.conversations.types.message import ToolCall
+from backend.core.types import VectoraContext
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.models.decision.systemone.harness import SystemOneHarness
+from backend.sandbox.egress_policy import EgressPolicy
 from backend.tools.context import ToolContext
+from backend.tools.policy_compiler import PolicySnapshot
 from backend.tools.registry import (
     TOOL_REGISTRY,
     ToolExtras,
@@ -37,9 +40,6 @@ from backend.tools.registry import (
     _result_is_error,
     vtool,
 )
-from backend.vtypes import VectoraContext
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import ToolCall
 
 
 @pytest.fixture(autouse=True)
@@ -104,9 +104,7 @@ class TestDespachoParaleloSequencial:
             "_authorize_call",
             AsyncMock(return_value=(True, "")),
         )
-        monkeypatch.setattr(
-            "backend.services.tool_usage.record_tool_usage", AsyncMock()
-        )
+        monkeypatch.setattr("backend.tools.tool_usage.record_tool_usage", AsyncMock())
         snapshot = turn_files.capture("workspace", "thread", "run-tool-effects")
         assert snapshot is not None
 
@@ -154,7 +152,7 @@ class TestDespachoParaleloSequencial:
     async def test_unavailable_shared_policy_prevents_tool_effect(
         self, ctx: ToolContext, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.rbac import tool_policy
+        from backend.tools import tool_policy
 
         store = SimpleNamespace(
             get_tool_policy_versions=AsyncMock(side_effect=OSError("offline"))
@@ -187,7 +185,7 @@ class TestDespachoParaleloSequencial:
         """The risk model sees the destination while credential values stay hidden."""
         import json
 
-        from backend.engine.hitl import _decision_args_summary
+        from backend.chat.hitl.hitl import _decision_args_summary
 
         summary = json.loads(
             _decision_args_summary(
@@ -224,13 +222,13 @@ class TestDespachoParaleloSequencial:
         self, failure: str, reason: str, blocked: bool
     ) -> None:
         """A started decision fails closed; an absent provider follows auto policy."""
-        from backend.engine.hitl import (
+        from backend.chat.hitl.hitl import (
             _risk_assessment_key,
             precompute_tool_risk_assessment,
             should_require_approval,
         )
-        from backend.llm.systemone.errors import SystemOneRateLimitError
-        from backend.llm.systemone.types import (
+        from backend.models.decision.systemone.errors import SystemOneRateLimitError
+        from backend.models.decision.systemone.types import (
             ScoreAnswer,
             SystemOneMetadata,
             SystemOneResponse,
@@ -346,7 +344,7 @@ class TestDespachoParaleloSequencial:
     async def test_disabled_surface_is_recorded_but_does_not_claim_model_protection(
         self,
     ) -> None:
-        from backend.engine.hitl import (
+        from backend.chat.hitl.hitl import (
             _risk_assessment_key,
             precompute_tool_risk_assessment,
             should_require_approval,
@@ -419,14 +417,14 @@ class TestDespachoParaleloSequencial:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """A preference change while the provider runs invalidates its allow."""
-        from backend.engine.hitl import (
+        from backend.chat.hitl.hitl import (
             _risk_assessment_key,
             precompute_tool_risk_assessment,
             should_require_approval,
         )
-        from backend.llm.systemone.settings import SystemOneSettings
-        from backend.services.policy_compiler import compile_policy_snapshot
+        from backend.models.decision.systemone.settings import SystemOneSettings
         from backend.settings import settings
+        from backend.tools.policy_compiler import compile_policy_snapshot
 
         preferences: JsonObject = {
             "decisionModelsEnabled": True,
@@ -441,7 +439,8 @@ class TestDespachoParaleloSequencial:
                 return dict(preferences)
 
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings", PreferenceStore()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            PreferenceStore(),
         )
         invoked = False
 
@@ -494,7 +493,7 @@ class TestDespachoParaleloSequencial:
                 },
             },
         )
-        from backend.llm.systemone.settings import SystemOneSettings
+        from backend.models.decision.systemone.settings import SystemOneSettings
 
         ctx._extra["decision_model_snapshot"] = {
             "run_id": ctx.run_id,
@@ -543,15 +542,17 @@ class TestDespachoParaleloSequencial:
     async def test_provider_configuration_change_revokes_decision_snapshot(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.engine.hitl import (
+        from backend.chat.hitl.hitl import (
             _risk_assessment_key,
             precompute_tool_risk_assessment,
             should_require_approval,
         )
-        from backend.llm.systemone.preferences import decision_model_runtime_fingerprint
-        from backend.llm.systemone.settings import SystemOneSettings
-        from backend.services.policy_compiler import compile_policy_snapshot
+        from backend.models.decision.systemone.preferences import (
+            decision_model_runtime_fingerprint,
+        )
+        from backend.models.decision.systemone.settings import SystemOneSettings
         from backend.settings import settings
+        from backend.tools.policy_compiler import compile_policy_snapshot
 
         preferences = {
             "decisionModelsEnabled": True,
@@ -566,7 +567,8 @@ class TestDespachoParaleloSequencial:
                 return dict(preferences)
 
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings", PreferenceStore()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            PreferenceStore(),
         )
         monkeypatch.setenv("LLAMACPP_API_KEY", "credential-before-decision")
         provider_called = False
@@ -639,14 +641,14 @@ class TestDespachoParaleloSequencial:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Disabling a model after run start still requires human approval."""
-        from backend.engine.hitl import (
+        from backend.chat.hitl.hitl import (
             _risk_assessment_key,
             precompute_tool_risk_assessment,
             should_require_approval,
         )
-        from backend.llm.systemone.settings import SystemOneSettings
-        from backend.services.policy_compiler import compile_policy_snapshot
+        from backend.models.decision.systemone.settings import SystemOneSettings
         from backend.settings import settings
+        from backend.tools.policy_compiler import compile_policy_snapshot
 
         class PreferenceStore:
             def get_frontend_prefs(
@@ -659,7 +661,8 @@ class TestDespachoParaleloSequencial:
                 }
 
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings", PreferenceStore()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            PreferenceStore(),
         )
         ctx = ToolContext(
             user_id="u1",
@@ -733,7 +736,7 @@ class TestDespachoParaleloSequencial:
                 needs_ctx=True,
             )
         )
-        from backend.engine.hitl import _risk_assessment_key
+        from backend.chat.hitl.hitl import _risk_assessment_key
 
         call = ToolCall(id="deny-1", name="mutating_tool", args={"value": "x"})
         ctx._extra["systemone_decisions"] = {
@@ -754,11 +757,13 @@ class TestDespachoParaleloSequencial:
         self, monkeypatch: pytest.MonkeyPatch, phase: str
     ) -> None:
         """A preferência atual é revalidada no gate imediatamente anterior à tool."""
-        from backend.engine.hitl import _risk_assessment_key
-        from backend.llm.systemone.preferences import decision_model_runtime_fingerprint
-        from backend.llm.systemone.settings import SystemOneSettings
-        from backend.services.policy_compiler import compile_policy_snapshot
+        from backend.chat.hitl.hitl import _risk_assessment_key
+        from backend.models.decision.systemone.preferences import (
+            decision_model_runtime_fingerprint,
+        )
+        from backend.models.decision.systemone.settings import SystemOneSettings
         from backend.settings import settings
+        from backend.tools.policy_compiler import compile_policy_snapshot
 
         current_preferences: JsonObject = {
             "decisionModelsEnabled": True,
@@ -773,7 +778,8 @@ class TestDespachoParaleloSequencial:
                 return dict(current_preferences)
 
         monkeypatch.setattr(
-            "backend.workspace.runtime_settings.runtime_settings", PreferenceStore()
+            "backend.settings.workspace.runtime_settings.runtime_settings",
+            PreferenceStore(),
         )
         monkeypatch.setenv("LLAMACPP_API_KEY", "credential-before-tool")
         invoked = False
@@ -855,7 +861,7 @@ class TestDespachoParaleloSequencial:
             return context
 
         monkeypatch.setattr(
-            "backend.services.media_billing.apply_media_billing_source", billing
+            "backend.models.media.media_billing.apply_media_billing_source", billing
         )
 
         result = await execute_tool_batch(
@@ -909,7 +915,7 @@ class TestDespachoParaleloSequencial:
         self, ctx: ToolContext, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Envelopes JSON de browser bloqueado preservam ``is_error``."""
-        from backend.tools import browser_devtools
+        from backend.workbenches.browser.tools import browser_devtools
 
         monkeypatch.setattr(
             browser_devtools, "new_tab", AsyncMock(return_value="tab-1")
@@ -1281,7 +1287,7 @@ class TestRedacaoDeSegredosPosExecucao:
 def test_envelopes_git_sem_sucesso_contam_como_erro(status: str) -> None:
     """Par de erro: conflito de merge e workspace sem Git não são resultados
     bem-sucedidos; o lote precisa marcá-los como erro."""
-    from backend.engine.tool_batch import _is_tool_error
+    from backend.chat.loop.tool_batch import _is_tool_error
 
     assert _is_tool_error(f'{{"status":"{status}"}}', structured=True) is True
     assert _is_tool_error('{"status":"ok"}', structured=True) is False
@@ -1291,8 +1297,8 @@ def test_envelopes_git_sem_sucesso_contam_como_erro(status: str) -> None:
 async def test_policy_is_rechecked_after_last_pre_execute_hook(
     ctx: ToolContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from backend.engine import tool_batch
-    from backend.services.policy_compiler import compile_policy_snapshot
+    from backend.chat.loop import tool_batch
+    from backend.tools.policy_compiler import compile_policy_snapshot
 
     calls = []
 
@@ -1345,7 +1351,7 @@ async def test_policy_is_rechecked_after_last_pre_execute_hook(
 async def test_invalid_decision_contract_blocks_handler(
     ctx: ToolContext, record: JsonObject
 ) -> None:
-    from backend.engine.hitl import _risk_assessment_key
+    from backend.chat.hitl.hitl import _risk_assessment_key
 
     ctx._extra["systemone_decisions"] = {_risk_assessment_key("probe", {}): record}
     handler = AsyncMock(return_value="must not execute")

@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 import { m } from "@/lib/paraglide/messages";
 import { useDialogSizeStore } from "@/lib/stores/dialog-size-store";
 import {
-  fitRectToViewport,
   moveRect,
   resizeRect,
   snapRect,
@@ -38,10 +37,8 @@ interface ResizableDialogContentProps extends React.ComponentProps<
   maxWidth?: number;
   maxHeight?: number;
   showCloseButton?: boolean;
-  /** Chave para persistir o tamanho e, opcionalmente, posição no Zustand. */
+  /** Chave para persistir o tamanho no Zustand. */
   storageKey?: string;
-  /** Também restaura a posição salva para janelas cujo local é significativo. */
-  persistPosition?: boolean;
   /**
    * `false` para confirmações curtas: mesma moldura, centralizado, largura
    * `defaultWidth` e altura pelo conteúdo, sem alças de redimensionar.
@@ -95,19 +92,17 @@ export function ResizableDialogContent({
   maxHeight = Number.POSITIVE_INFINITY,
   showCloseButton = true,
   storageKey,
-  persistPosition = false,
   resizable = true,
   onMinimize,
   minimized = false,
   onEscapeKeyDown,
+  onOpenAutoFocus,
   onInteractOutside,
   style,
   ...props
 }: ResizableDialogContentProps) {
   const getSize = useDialogSizeStore((s) => s.getSize);
   const saveSize = useDialogSizeStore((s) => s.setSize);
-  const getPosition = useDialogSizeStore((s) => s.getPosition);
-  const savePosition = useDialogSizeStore((s) => s.setPosition);
   const limits = {
     minW: minWidth,
     minH: minHeight,
@@ -122,15 +117,7 @@ export function ResizableDialogContent({
         : { w: defaultWidth, h: defaultHeight },
       limits,
     );
-    const position =
-      storageKey && persistPosition ? getPosition(storageKey) : undefined;
-    return position
-      ? fitRectToViewport(
-          { ...initial, ...position },
-          { w: minWidth, h: minHeight },
-          viewport(),
-        )
-      : initial;
+    return initial;
   });
   const [gesturing, setGesturing] = React.useState(false);
   const [maximized, setMaximized] = React.useState(false);
@@ -147,6 +134,20 @@ export function ResizableDialogContent({
     el.style.top = `${next.y}px`;
     el.style.width = `${next.w}px`;
     el.style.height = `${next.h}px`;
+  };
+
+  const handleOpenAutoFocus: NonNullable<
+    React.ComponentProps<typeof DialogPrimitive.Content>["onOpenAutoFocus"]
+  > = (event) => {
+    // A janela pode ter sido redimensionada/maximizada desde que o componente
+    // montou. Recalcule no instante da abertura para sempre centralizar usando
+    // a viewport atual, sem restaurar coordenadas antigas.
+    const next = centeredRect(liveRef.current, limits);
+    liveRef.current = next;
+    setRect(next);
+    setMaximized(false);
+    paint(next);
+    onOpenAutoFocus?.(event);
   };
 
   /** Mover/redimensionar: um gesto com ponteiro capturado, quadro a quadro. */
@@ -193,8 +194,6 @@ export function ResizableDialogContent({
       setGesturing(false);
       if (storageKey) {
         saveSize(storageKey, { w: final.w, h: final.h });
-        if (persistPosition)
-          savePosition(storageKey, { x: final.x, y: final.y });
       }
     };
 
@@ -251,7 +250,6 @@ export function ResizableDialogContent({
     setRect(next);
     if (storageKey) {
       saveSize(storageKey, { w: next.w, h: next.h });
-      if (persistPosition) savePosition(storageKey, { x: next.x, y: next.y });
     }
   };
 
@@ -298,6 +296,7 @@ export function ResizableDialogContent({
             maxHeight: `calc(100vh - var(--titlebar-h, 0px) - 2rem)`,
             ...style,
           }}
+          onOpenAutoFocus={onOpenAutoFocus}
           {...props}
         >
           {children}
@@ -350,6 +349,7 @@ export function ResizableDialogContent({
           if (minimized) event.preventDefault();
           onEscapeKeyDown?.(event);
         }}
+        onOpenAutoFocus={handleOpenAutoFocus}
         onInteractOutside={(event) => {
           if (minimized) event.preventDefault();
           keepTitleBarUsable(event);

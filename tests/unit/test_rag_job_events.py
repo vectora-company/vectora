@@ -10,8 +10,8 @@ from typing import (
 
 import pytest
 
-from backend.api.handlers import workspaces
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
+from backend.files.http.handlers import workspaces
 
 
 class _FakeQueue:
@@ -36,7 +36,7 @@ def _patch_queue(monkeypatch: pytest.MonkeyPatch, stats: dict[str, int]) -> None
         return _FakeQueue(stats)
 
     monkeypatch.setattr(
-        "backend.embedding.queue.get_configured_embedding_queue", _get_queue
+        "backend.models.embedding.queue.get_configured_embedding_queue", _get_queue
     )
 
 
@@ -48,7 +48,9 @@ def _capture_emitted(
     def _fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
         calls.append((provider, event_type, data))
 
-    monkeypatch.setattr("backend.api.handlers.webhooks._emit_sse_event", _fake_emit)
+    monkeypatch.setattr(
+        "backend.integrations.http.handlers.webhooks._emit_sse_event", _fake_emit
+    )
     return calls
 
 
@@ -160,7 +162,9 @@ async def test_erro_ao_buscar_stats_nao_propaga(
     async def _boom(_dsn: str | None) -> NoReturn:
         raise RuntimeError("fila indisponível")
 
-    monkeypatch.setattr("backend.embedding.queue.get_configured_embedding_queue", _boom)
+    monkeypatch.setattr(
+        "backend.models.embedding.queue.get_configured_embedding_queue", _boom
+    )
     calls = _capture_emitted(monkeypatch)
 
     await workspaces._maybe_emit_job_event("j5")
@@ -176,13 +180,13 @@ async def test_job_endpoints_report_queue_unavailable(
 
     from fastapi import HTTPException
 
-    from backend.api.handlers.workspaces import rag_job_status, rag_jobs
+    from backend.files.http.handlers.workspaces import rag_job_status, rag_jobs
 
     async def unavailable(_dsn: str | None) -> NoReturn:
         raise RuntimeError("database unavailable")
 
     monkeypatch.setattr(
-        "backend.embedding.queue.get_configured_embedding_queue", unavailable
+        "backend.models.embedding.queue.get_configured_embedding_queue", unavailable
     )
     workspaces._RAG_JOBS["job"] = {"workspace_id": "workspace"}
     with pytest.raises(HTTPException) as status_error:
@@ -207,7 +211,7 @@ async def test_enqueue_failure_is_visible_even_when_queue_is_unavailable(
         raise RuntimeError("database unavailable")
 
     monkeypatch.setattr(
-        "backend.embedding.queue.get_configured_embedding_queue", unavailable
+        "backend.models.embedding.queue.get_configured_embedding_queue", unavailable
     )
     calls = _capture_emitted(monkeypatch)
     await workspaces._maybe_emit_job_event("job")
@@ -234,7 +238,7 @@ async def test_retry_only_allows_own_workspace(monkeypatch: pytest.MonkeyPatch) 
     retry_job = AsyncMock(return_value=2)
     worker = SimpleNamespace(retry_job=retry_job)
     monkeypatch.setattr(
-        "backend.embedding.background.get_background_worker",
+        "backend.models.embedding.background.get_background_worker",
         AsyncMock(return_value=worker),
     )
     monkeypatch.setattr(workspaces, "_maybe_emit_job_event", AsyncMock())
@@ -252,7 +256,7 @@ async def test_job_status_recovers_metadata_after_restart_with_workspace_isolati
 ) -> None:
     from fastapi import HTTPException
 
-    from backend.embedding.queue import EmbeddingQueue
+    from backend.models.embedding.queue import EmbeddingQueue
 
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{tmp_path / 'queue.db'}")
     await queue.init()
@@ -260,9 +264,9 @@ async def test_job_status_recovers_metadata_after_restart_with_workspace_isolati
     async def get_queue(_dsn: str | None) -> EmbeddingQueue:
         return queue
 
-    monkeypatch.setattr("backend.embedding.queue.get_embedding_queue", get_queue)
+    monkeypatch.setattr("backend.models.embedding.queue.get_embedding_queue", get_queue)
     monkeypatch.setattr(
-        "backend.embedding.queue.get_configured_embedding_queue", get_queue
+        "backend.models.embedding.queue.get_configured_embedding_queue", get_queue
     )
     try:
         await queue.save_ingestion_job(
@@ -286,7 +290,7 @@ async def test_job_status_recovers_metadata_after_restart_with_workspace_isolati
 async def test_unconfirmed_preparation_is_unknown_until_persisted_completion(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from backend.embedding.queue import EmbeddingQueue
+    from backend.models.embedding.queue import EmbeddingQueue
 
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{tmp_path / 'queue.db'}")
     await queue.init()
@@ -294,9 +298,9 @@ async def test_unconfirmed_preparation_is_unknown_until_persisted_completion(
     async def get_queue(_dsn: str | None) -> EmbeddingQueue:
         return queue
 
-    monkeypatch.setattr("backend.embedding.queue.get_embedding_queue", get_queue)
+    monkeypatch.setattr("backend.models.embedding.queue.get_embedding_queue", get_queue)
     monkeypatch.setattr(
-        "backend.embedding.queue.get_configured_embedding_queue", get_queue
+        "backend.models.embedding.queue.get_configured_embedding_queue", get_queue
     )
     try:
         await queue.save_ingestion_job("job", "ws-1", "/project")

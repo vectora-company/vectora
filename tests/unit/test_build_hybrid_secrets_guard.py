@@ -37,7 +37,9 @@ def test_raises_when_env_file_planted_in_backend(
     """.env plantado em backend/ trava o build; defaults.env (isento) não conta."""
     fake_backend = tmp_path / "backend"
     fake_backend.mkdir()
-    (fake_backend / "defaults.env").write_text("SAFE=1")
+    defaults = fake_backend / "core" / "config" / "defaults.env"
+    defaults.parent.mkdir(parents=True)
+    defaults.write_text("SAFE=1")
     monkeypatch.setattr(build_hybrid, "VECTORA", tmp_path)
 
     build_hybrid._assert_no_secrets_inside_backend()  # só defaults.env — não dispara
@@ -91,8 +93,10 @@ def test_build_fails_if_uv_is_unavailable(
 def _fake_installed(dist_dir: Path, *, defaults: str, schema: bool = True) -> None:
     """Pasta `_internal/backend` como o PyInstaller a deixa."""
     backend = dist_dir / "_internal" / "backend"
-    (backend / "assets").mkdir(parents=True)
-    (backend / "defaults.env").write_text(defaults, encoding="utf-8")
+    (backend / "host" / "assets").mkdir(parents=True)
+    defaults_path = backend / "core" / "config" / "defaults.env"
+    defaults_path.parent.mkdir(parents=True)
+    defaults_path.write_text(defaults, encoding="utf-8")
     if schema:
         sqlite = backend / "storage" / "migrations" / "sqlite"
         sqlite.mkdir(parents=True)
@@ -100,8 +104,9 @@ def _fake_installed(dist_dir: Path, *, defaults: str, schema: bool = True) -> No
 
 
 def _fake_source(project: Path, defaults: str) -> None:
-    (project / "backend").mkdir(parents=True)
-    (project / "backend" / "defaults.env").write_text(defaults, encoding="utf-8")
+    defaults_path = project / "backend" / "core" / "config" / "defaults.env"
+    defaults_path.parent.mkdir(parents=True)
+    defaults_path.write_text(defaults, encoding="utf-8")
 
 
 def test_defaults_env_do_instalador_e_o_do_build(

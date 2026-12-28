@@ -37,7 +37,6 @@ function renderDialog(
   storageKey?: string,
   maxWidth?: number,
   maxHeight?: number,
-  persistPosition = false,
 ) {
   return render(
     <Dialog open>
@@ -49,7 +48,6 @@ function renderDialog(
         minHeight={200}
         maxWidth={maxWidth}
         maxHeight={maxHeight}
-        persistPosition={persistPosition}
         aria-describedby={undefined}
       >
         <DialogHeader>
@@ -159,10 +157,10 @@ describe("ResizableDialogContent", () => {
     expect(content().style.height).toBe("450px");
   });
 
-  it("quando solicitado, mantém a posição arrastada na próxima abertura", async () => {
+  it("abre centralizado mesmo quando existe uma posição antiga salva", () => {
     vi.stubGlobal("innerWidth", 1600);
     vi.stubGlobal("innerHeight", 900);
-    const first = renderDialog("settings", undefined, undefined, true);
+    const first = renderDialog("settings");
     const header = content().querySelector('[data-slot="dialog-header"]');
     if (!header) throw new Error("dialog header was not rendered");
     const initialLeft = Number.parseFloat(content().style.left);
@@ -181,19 +179,15 @@ describe("ResizableDialogContent", () => {
     const savedLeft = content().style.left;
     expect(savedLeft).toBe(`${initialLeft + 60}px`);
     first.unmount();
-    const persistedState = window.localStorage.getItem("vectora-dialog-sizes");
-    expect(persistedState).toContain('"positions"');
+    useDialogSizeStore.getState().setPosition("settings", {
+      x: initialLeft + 60,
+      y: 290,
+    });
 
-    useDialogSizeStore.setState({ sizes: {}, positions: {} });
-    if (persistedState) {
-      window.localStorage.setItem("vectora-dialog-sizes", persistedState);
-      await useDialogSizeStore.persist.rehydrate();
-    }
+    renderDialog("settings");
 
-    renderDialog("settings", undefined, undefined, true);
-
-    expect(content().style.left).toBe(savedLeft);
-    expect(content().style.top).toBe("290px");
+    expect(content().style.left).toBe("550px");
+    expect(content().style.top).toBe("250px");
     vi.unstubAllGlobals();
   });
 
@@ -366,7 +360,7 @@ describe("ResizableDialogContent", () => {
   it("centralizar mantém o tamanho e escolher um encaixe sai do modo maximizado", () => {
     vi.stubGlobal("innerWidth", 1600);
     vi.stubGlobal("innerHeight", 900);
-    renderDialog("settings-center", undefined, undefined, true);
+    renderDialog("settings-center");
 
     fireEvent.click(screen.getByRole("button", { name: "Maximizar" }));
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
@@ -376,9 +370,6 @@ describe("ResizableDialogContent", () => {
     expect(content().style.width).toBe("500px");
     expect(content().style.left).toBe("550px");
     expect(content().style.top).toBe("250px");
-    expect(
-      useDialogSizeStore.getState().getPosition("settings-center"),
-    ).toEqual({ x: 550, y: 250 });
     vi.unstubAllGlobals();
   });
 });

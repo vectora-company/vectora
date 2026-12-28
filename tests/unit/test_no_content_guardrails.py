@@ -16,36 +16,36 @@ from pathlib import Path
 
 import pytest
 
-from backend.llm.fallback_chat_client import load_chat_client
+from backend.providers.fallback_chat_client import load_chat_client
 
 
 class TestGeminiSafetySettings:
     def test_gemini_usa_client_nativo_com_safety_settings_permissivos(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """``load_chat_client("google_genai:...")`` produz ``GoogleChatClient``
-        — o comportamento em si (``safetySettings`` com ``BLOCK_NONE`` em todas
-        as categorias) é testado em ``test_google_chat_client.py``."""
-        from backend.llm.google.chat_client import GoogleChatClient
+        """O protocolo nativo Google é encaminhado pela Engine sem camada
+        adicional de safety settings mantida pelo host."""
+        from backend.engine_binding.llm import EngineChatClient
 
         monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
 
         modelo = load_chat_client("google_genai:gemini-2.5-flash")
 
-        assert isinstance(modelo, GoogleChatClient)
+        assert isinstance(modelo, EngineChatClient)
+        assert modelo.native is True
 
     def test_provider_sem_suporte_nao_recebe_safety_settings(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Erro/borda: o client nativo do OpenRouter nem aceita
+        """Erro/borda: o adapter da Engine não aceita
         ``safety_settings`` — diferentemente do SDK do Google."""
-        from backend.llm.openrouter.chat_client import OpenRouterChatClient
+        from backend.engine_binding.llm import EngineChatClient
 
         monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
 
         modelo = load_chat_client("openrouter:openrouter/auto")
 
-        assert isinstance(modelo, OpenRouterChatClient)
+        assert isinstance(modelo, EngineChatClient)
         assert not hasattr(modelo, "safety_settings")
 
 
@@ -69,9 +69,9 @@ class TestPromptsSemRecusaDeConteudo:
     def _arquivos_de_prompt() -> list[Path]:
         raiz = Path(__file__).resolve().parents[2] / "backend"
         return [
-            raiz / "agents" / "_identity.py",
-            raiz / "agents" / "souls.py",
-            raiz / "services" / "agent_factory.py",
+            raiz / "identity" / "agents" / "_identity.py",
+            raiz / "chat" / "agents" / "souls.py",
+            raiz / "chat" / "agent_factory.py",
         ]
 
     def test_nenhum_prompt_instrui_recusa_de_conteudo(self) -> None:

@@ -14,17 +14,17 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.llm.cohere.chat_client import CohereChatClient
-from backend.llm.cohere.client import CohereClient, CohereResponseError
-from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import (
+from backend.conversations.types.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
     VMessage,
     text_message,
 )
+from backend.core.types.contracts import JsonObject, JsonValue
+from backend.providers.cohere.chat_client import CohereChatClient
+from backend.providers.cohere.client import CohereClient, CohereResponseError
+from backend.tools.registry import ToolExtras, vtool
 from tests.json_values import as_container, as_list, dig
 
 

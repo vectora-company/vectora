@@ -19,8 +19,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.services.desktop_terminal_bridge import DesktopTerminalWebSocketGate
-from backend.vtypes.contracts import JsonObject
+from backend.core.types.contracts import JsonObject
+from backend.workbenches.terminal.desktop_terminal_bridge import (
+    DesktopTerminalWebSocketGate,
+)
 
 # ---------------------------------------------------------------------------
 # ipc_pipe_win — pipe_name e PIPE_ENV_VAR
@@ -29,7 +31,7 @@ from backend.vtypes.contracts import JsonObject
 
 def test_pipe_name_contains_pid() -> None:
     """pipe_name() inclui PID do processo — garante unicidade por execução."""
-    from backend.services.ipc_pipe_win import pipe_name
+    from backend.host.desktop.ipc_pipe_win import pipe_name
 
     name = pipe_name()
     assert str(os.getpid()) in name
@@ -37,7 +39,7 @@ def test_pipe_name_contains_pid() -> None:
 
 def test_pipe_name_windows_format() -> None:
     """pipe_name() retorna caminho no formato UNC do Windows."""
-    from backend.services.ipc_pipe_win import pipe_name
+    from backend.host.desktop.ipc_pipe_win import pipe_name
 
     name = pipe_name()
     assert name.startswith("\\\\.\\pipe\\vectora-")
@@ -45,7 +47,7 @@ def test_pipe_name_windows_format() -> None:
 
 def test_pipe_env_var_constant() -> None:
     """PIPE_ENV_VAR é o valor que o Electron procura em stdout."""
-    from backend.services.ipc_pipe_win import PIPE_ENV_VAR
+    from backend.host.desktop.ipc_pipe_win import PIPE_ENV_VAR
 
     assert PIPE_ENV_VAR == "VECTORA_IPC_PIPE"
 
@@ -88,10 +90,10 @@ def test_desktop_uds_config_not_tcp() -> None:
         patch.dict(os.environ, {"VECTORA_DESKTOP": "1"}, clear=False),
         patch("uvicorn.Config", side_effect=_FakeConfig),
         patch("uvicorn.Server", return_value=_FakeServer()),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
         patch("backend.main._kill_vite", create=True),
-        patch("backend.services.tray.run_server_with_tray", return_value=None),
+        patch("backend.host.desktop.tray.run_server_with_tray", return_value=None),
         patch("os._exit"),
     ):
         from backend.main import _run_start
@@ -109,7 +111,7 @@ def test_desktop_uds_path_under_home_vectora() -> None:
     quando ``VECTORA_HOME`` não está setado; a suíte inteira roda com
     ``VECTORA_HOME`` isolado num diretório temp (`tests/conftest.py`), então
     o caminho esperado precisa refletir isso, não o home real do usuário."""
-    from backend.settings import _default_vectora_home
+    from backend.settings.settings import _default_vectora_home
 
     expected = str(_default_vectora_home() / "vectora.sock")
 
@@ -137,10 +139,10 @@ def test_desktop_uds_path_under_home_vectora() -> None:
         patch.dict(os.environ, {"VECTORA_DESKTOP": "1"}, clear=False),
         patch("uvicorn.Config", side_effect=_FakeConfig),
         patch("uvicorn.Server", return_value=MagicMock()),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
         patch("backend.main._kill_vite", create=True),
-        patch("backend.services.tray.run_server_with_tray"),
+        patch("backend.host.desktop.tray.run_server_with_tray"),
         patch("os._exit"),
     ):
         from backend.main import _run_start
@@ -176,10 +178,10 @@ def test_non_desktop_uses_tcp_host() -> None:
         patch.dict(os.environ, env, clear=True),
         patch("uvicorn.Config", side_effect=_FakeConfig),
         patch("uvicorn.Server", return_value=MagicMock()),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
         patch("backend.main._kill_vite", create=True),
-        patch("backend.services.tray.run_server_with_tray"),
+        patch("backend.host.desktop.tray.run_server_with_tray"),
         patch("os._exit"),
         # Neutraliza a auto-eleição do modo backend-primário — este teste
         # cobre especificamente o caminho servidor/VPS sem Electron; não deve
@@ -187,18 +189,18 @@ def test_non_desktop_uses_tcp_host() -> None:
         # disco de quem roda o teste (padrão: nunca contar com ausência de
         # binário/config opcional, sempre neutralizar explicitamente).
         patch(
-            "backend.services.electron_launcher.resolve_electron_launch",
+            "backend.host.desktop.electron_launcher.resolve_electron_launch",
             return_value=None,
         ),
         # `_run_start` decide o modo pelo sidecar: com um build de dev do
         # Electron no disco de quem roda o teste, ele liga o transporte
         # desktop (socket Unix) e `host` nunca chega ao uvicorn.
         patch(
-            "backend.services.electron_sidecar.should_spawn_electron",
+            "backend.host.desktop.electron_sidecar.should_spawn_electron",
             return_value=False,
         ),
         patch(
-            "backend.services.electron_sidecar.desktop_build_missing",
+            "backend.host.desktop.electron_sidecar.desktop_build_missing",
             return_value=False,
         ),
     ):
@@ -233,10 +235,10 @@ def test_desktop_windows_sets_pipe_env(capsys: pytest.CaptureFixture[str]) -> No
 
     with (
         patch.dict(os.environ, {"VECTORA_DESKTOP": "1"}, clear=False),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
         patch(
-            "backend.services.ipc_pipe_win.serve_pipe",
+            "backend.host.desktop.ipc_pipe_win.serve_pipe",
             AsyncMock(side_effect=asyncio.CancelledError),
         ),
         patch("uvicorn.Config", return_value=MagicMock()),
@@ -283,9 +285,9 @@ def test_desktop_windows_no_tcp_host() -> None:
 
     with (
         patch.dict(os.environ, {"VECTORA_DESKTOP": "1"}, clear=False),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
-        patch("backend.services.ipc_pipe_win.serve_pipe", AsyncMock()),
+        patch("backend.host.desktop.ipc_pipe_win.serve_pipe", AsyncMock()),
         patch("uvicorn.Config", side_effect=_FakeConfig),
         patch(
             "uvicorn.Server",
@@ -322,9 +324,9 @@ def test_desktop_windows_shutdown_calls_os_exit() -> None:
 
     with (
         patch.dict(os.environ, {"VECTORA_DESKTOP": "1"}, clear=False),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
-        patch("backend.services.ipc_pipe_win.serve_pipe", AsyncMock()),
+        patch("backend.host.desktop.ipc_pipe_win.serve_pipe", AsyncMock()),
         patch("uvicorn.Config", return_value=MagicMock()),
         patch(
             "uvicorn.Server",
@@ -376,12 +378,12 @@ def test_autoeleicao_sinaliza_env_vars_pro_sidecar_quando_deve_spawnar() -> None
     with (
         patch.dict(os.environ, env, clear=True),
         patch(
-            "backend.services.electron_sidecar.should_spawn_electron",
+            "backend.host.desktop.electron_sidecar.should_spawn_electron",
             return_value=True,
         ),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
-        patch("backend.services.ipc_pipe_win.serve_pipe", AsyncMock()),
+        patch("backend.host.desktop.ipc_pipe_win.serve_pipe", AsyncMock()),
         patch("uvicorn.Config", return_value=MagicMock()),
         patch(
             "uvicorn.Server", return_value=MagicMock(serve=AsyncMock(return_value=None))
@@ -408,16 +410,16 @@ def test_autoeleicao_nao_sinaliza_quando_should_spawn_electron_diz_nao() -> None
     with (
         patch.dict(os.environ, env, clear=True),
         patch(
-            "backend.services.electron_sidecar.should_spawn_electron",
+            "backend.host.desktop.electron_sidecar.should_spawn_electron",
             return_value=False,
         ) as mock_should_spawn,
         patch(
-            "backend.services.electron_sidecar.desktop_build_missing",
+            "backend.host.desktop.electron_sidecar.desktop_build_missing",
             return_value=False,
         ),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("backend.main._start_vite_dev", return_value=None, create=True),
-        patch("backend.services.tray.run_server_with_tray"),
+        patch("backend.host.desktop.tray.run_server_with_tray"),
         patch("uvicorn.Config", return_value=MagicMock()),
         patch("uvicorn.Server", return_value=MagicMock()),
         patch("os._exit"),
@@ -443,14 +445,14 @@ def test_start_sem_build_do_electron_falha_antes_de_abrir_porta(
     }
     with (
         patch.dict(os.environ, env, clear=True),
-        patch("backend.services.electron_sidecar.has_display", return_value=True),
+        patch("backend.host.desktop.electron_sidecar.has_display", return_value=True),
         patch(
-            "backend.services.electron_sidecar.resolve_electron_launch",
+            "backend.host.desktop.electron_sidecar.resolve_electron_launch",
             return_value=None,
         ),
         patch("uvicorn.Config") as config_mock,
-        patch("backend.services.tray.run_server_with_tray"),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
+        patch("backend.host.desktop.tray.run_server_with_tray"),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
         patch("os._exit"),
     ):
         from backend.main import _run_start
@@ -469,14 +471,16 @@ def test_start_sem_build_do_electron_falha_antes_de_abrir_porta(
 def test_janela_desktop_que_nao_abriu_encerra_com_codigo_1() -> None:
     with (
         patch.dict(os.environ, {"VECTORA_DESKTOP": "1"}, clear=False),
-        patch("backend.api.server.create_app", return_value=MagicMock()),
-        patch("backend.services.ipc_pipe_win.serve_pipe", AsyncMock()),
+        patch("backend.host.http.server.create_app", return_value=MagicMock()),
+        patch("backend.host.desktop.ipc_pipe_win.serve_pipe", AsyncMock()),
         patch("uvicorn.Config", return_value=MagicMock()),
         patch(
             "uvicorn.Server", return_value=MagicMock(serve=AsyncMock(return_value=None))
         ),
         patch("asyncio.run"),
-        patch("backend.services.electron_sidecar.startup_failed", return_value=True),
+        patch(
+            "backend.host.desktop.electron_sidecar.startup_failed", return_value=True
+        ),
         patch("os._exit") as mock_exit,
     ):
         from backend.main import _run_start

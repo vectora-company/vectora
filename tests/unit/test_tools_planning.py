@@ -11,8 +11,8 @@ import json
 import pytest
 
 from backend.tools.context import ToolContext
-from backend.tools.planning import write_todos
 from backend.tools.registry import TOOL_REGISTRY
+from backend.workbenches.plan.tools.planning import write_todos
 
 
 @pytest.fixture
@@ -77,7 +77,7 @@ class TestWriteTodosChamadaDireta:
     async def test_funcao_chamada_diretamente_devolve_o_mesmo_json(
         self, ctx: ToolContext
     ) -> None:
-        from backend.tools.planning import TodoItemArg
+        from backend.workbenches.plan.tools.planning import TodoItemArg
 
         resultado = await write_todos(
             todos=[TodoItemArg(content="a", status="pending")], ctx=ctx

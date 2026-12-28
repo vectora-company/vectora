@@ -16,7 +16,7 @@ import aiosqlite
 import pytest
 from aiosqlite import Connection
 
-from backend.rbac import token_auth
+from backend.auth.rbac import token_auth
 
 
 @pytest.fixture

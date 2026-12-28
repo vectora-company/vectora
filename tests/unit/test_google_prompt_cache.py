@@ -6,9 +6,9 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from backend.llm.google import prompt_cache as pc
-from backend.vtypes import VMessage
-from backend.vtypes.contracts import JsonObject
+from backend.core.types import VMessage
+from backend.core.types.contracts import JsonObject
+from backend.models.cache.google import prompt_cache as pc
 from tests.json_values import dig
 
 
@@ -117,7 +117,7 @@ class _GeminiFake:
         return {"name": "cachedContents/9"}
 
     async def generate_content(self, model: str, payload: JsonObject) -> JsonObject:
-        from backend.llm.google.client import GoogleGenAIResponseError
+        from backend.providers.google.client import GoogleGenAIResponseError
 
         self.calls.append(payload)
         if "cachedContent" in payload:
@@ -127,7 +127,7 @@ class _GeminiFake:
     async def stream_generate_content(
         self, model: str, payload: JsonObject
     ) -> AsyncIterator[JsonObject]:
-        from backend.llm.google.client import GoogleGenAIResponseError
+        from backend.providers.google.client import GoogleGenAIResponseError
 
         self.calls.append(payload)
         if "cachedContent" in payload:
@@ -136,7 +136,7 @@ class _GeminiFake:
 
 
 def _large_messages() -> list[VMessage]:
-    from backend.vtypes.message import MessageRole, text_message
+    from backend.conversations.types.message import MessageRole, text_message
 
     return [
         text_message(MessageRole.SYSTEM, "regra " * 4000),
@@ -146,7 +146,7 @@ def _large_messages() -> list[VMessage]:
 
 @pytest.mark.asyncio
 async def test_agenerate_retries_without_cache_when_api_rejects_it() -> None:
-    from backend.llm.google.chat_client import GoogleChatClient
+    from backend.providers.google.chat_client import GoogleChatClient
 
     fake = _GeminiFake()
     client = GoogleChatClient("gemini-2.5-pro", fake)  # ty: ignore[invalid-argument-type]
@@ -161,7 +161,7 @@ async def test_agenerate_retries_without_cache_when_api_rejects_it() -> None:
 
 @pytest.mark.asyncio
 async def test_astream_retries_without_cache_when_api_rejects_it() -> None:
-    from backend.llm.google.chat_client import GoogleChatClient
+    from backend.providers.google.chat_client import GoogleChatClient
 
     fake = _GeminiFake()
     client = GoogleChatClient("gemini-2.5-pro", fake)  # ty: ignore[invalid-argument-type]

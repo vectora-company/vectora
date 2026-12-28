@@ -14,20 +14,26 @@ import pytest
 from fastapi import Request
 from httpx import AsyncClient
 
-from backend.vtypes.contracts import JsonObject
-from backend.workspace.runtime_settings import RuntimeSettings
+from backend.core.types.contracts import JsonObject
+from backend.settings.workspace.runtime_settings import RuntimeSettings
 
 
 @pytest.fixture
 async def admin_client(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> AsyncIterator[AsyncClient]:
     """httpx.AsyncClient apontando para a app FastAPI em memória."""
     from httpx import ASGITransport
 
-    import backend.api.handlers.admin as admin_handlers
-    from backend.api.server import create_app
+    import backend.host.http.handlers.admin as admin_handlers
+    from backend.host.http.server import create_app
+    from backend.settings.workspace import runtime_settings as runtime_module
 
+    monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "false")
+    monkeypatch.setattr(
+        runtime_module, "runtime_settings", RuntimeSettings(tmp_path / "checkpoints.db")
+    )
     monkeypatch.setattr(admin_handlers, "require_admin", lambda _user: None)
 
     app = create_app()
@@ -134,7 +140,7 @@ class TestAdminStoragePatch:
         travava o loop inteiro quando outra tarefa segurava o lock."""
         import threading
 
-        from backend.workspace.runtime_settings import RuntimeSettings
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         loop_thread = threading.get_ident()
         writers: list[int] = []
@@ -168,15 +174,13 @@ class TestStorageHealthUnit:
     async def test_health_returns_dict(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.settings as _settings_mod
+        from backend.settings import settings as _settings
         from backend.storage.factory import storage_health
 
-        monkeypatch.setattr(_settings_mod.settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "db_dsn", str(tmp_path / "health.db"))
         monkeypatch.setattr(
-            _settings_mod.settings, "db_dsn", str(tmp_path / "health.db")
-        )
-        monkeypatch.setattr(
-            _settings_mod.settings,
+            _settings,
             "lancedb_dir",
             str(tmp_path / "lancedb"),
         )
@@ -195,15 +199,13 @@ class TestStorageHealthUnit:
     async def test_health_sqlite_ok_on_lite(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import backend.settings as _settings_mod
+        from backend.settings import settings as _settings
         from backend.storage.factory import storage_health
 
-        monkeypatch.setattr(_settings_mod.settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "storage_mode", "lite")
+        monkeypatch.setattr(_settings, "db_dsn", str(tmp_path / "health2.db"))
         monkeypatch.setattr(
-            _settings_mod.settings, "db_dsn", str(tmp_path / "health2.db")
-        )
-        monkeypatch.setattr(
-            _settings_mod.settings,
+            _settings,
             "lancedb_dir",
             str(tmp_path / "lancedb2"),
         )
@@ -227,8 +229,8 @@ class TestImageFallbackModelEndpoint:
     def _fresh_runtime(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> RuntimeSettings:
-        import backend.workspace.runtime_settings as rt_mod
-        from backend.workspace.runtime_settings import RuntimeSettings
+        import backend.settings.workspace.runtime_settings as rt_mod
+        from backend.settings.workspace.runtime_settings import RuntimeSettings
 
         fresh = RuntimeSettings(path=tmp_path / "settings.json")
         monkeypatch.setattr(rt_mod, "runtime_settings", fresh)
@@ -284,7 +286,7 @@ class TestImageFallbackModelEndpoint:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         self._fresh_runtime(tmp_path, monkeypatch)
-        from backend.settings import settings
+        from backend.settings.settings import settings
 
         monkeypatch.setattr(settings, "openai_api_key", "test-openai-key")
         resp = await admin_client.patch(
@@ -300,7 +302,7 @@ class TestImageFallbackModelEndpoint:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         self._fresh_runtime(tmp_path, monkeypatch)
-        from backend.settings import settings
+        from backend.settings.settings import settings
 
         monkeypatch.setattr(settings, "nine_router_api_key", "test-nine-key")
         monkeypatch.setattr(settings, "nine_router_base_url", None)
@@ -320,7 +322,7 @@ class TestPatchStorageFree:
         import json
         from datetime import UTC, datetime
 
-        from backend.services import license as lic
+        from backend.onboarding import license as lic
 
         cache_path = tmp_path / "license_cache.json"
         cache_path.write_text(
@@ -350,9 +352,9 @@ class TestPatchStorageFree:
     async def test_free_pode_ligar_modo_completo(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.admin import update_storage_config
-        from backend.settings import settings as _s
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.host.http.handlers.admin import update_storage_config
+        from backend.settings.settings import settings as _s
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         self._write_license(tmp_path, monkeypatch, "free")
         monkeypatch.setattr(_s, "storage_mode", "lite", raising=False)
@@ -370,9 +372,9 @@ class TestPatchStorageFree:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """As URLs e credenciais são do operador, sem gate de assinatura."""
-        import backend.api.handlers.admin as admin_handlers
-        from backend.api.handlers.admin import update_storage_config
-        from backend.settings import settings
+        import backend.host.http.handlers.admin as admin_handlers
+        from backend.host.http.handlers.admin import update_storage_config
+        from backend.settings.settings import settings
 
         self._write_license(tmp_path, monkeypatch, "free")
         env_file = tmp_path / "settings.env"
@@ -407,9 +409,9 @@ class TestPatchStorageFree:
     ) -> None:
         """`lite` nunca é bloqueado — gatear a volta prenderia um usuário que
         perdeu a licença no modo que ele não pode mais usar."""
-        from backend.api.handlers.admin import update_storage_config
-        from backend.settings import settings as _s
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.host.http.handlers.admin import update_storage_config
+        from backend.settings.settings import settings as _s
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         self._write_license(tmp_path, monkeypatch, "free")
         monkeypatch.setattr(_s, "storage_mode", "complete", raising=False)
@@ -423,9 +425,9 @@ class TestPatchStorageFree:
     async def test_pro_liga_modo_completo(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from backend.api.handlers.admin import update_storage_config
-        from backend.settings import settings as _s
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.host.http.handlers.admin import update_storage_config
+        from backend.settings.settings import settings as _s
+        from backend.settings.workspace.runtime_settings import runtime_settings
 
         self._write_license(tmp_path, monkeypatch, "pro")
         monkeypatch.setattr(_s, "storage_mode", "lite", raising=False)
