@@ -265,7 +265,7 @@ class TestPostgresPool:
         if not _storage_stack_ok:
             pytest.skip("Docker indisponível — Postgres não iniciado")
 
-        import backend.settings.settings as _s
+        import backend.settings as _s
         import backend.storage.factory as _fac
 
         # Postgres é feature Pro (backend/services/subscription.py::require_pro).
@@ -304,7 +304,7 @@ class TestPostgresPool:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """get_pg_pool() exige DSN, sem depender do plano da conta."""
-        import backend.settings.settings as _s
+        import backend.settings as _s
         import backend.storage.factory as _fac
 
         monkeypatch.setenv("VECTORA_LICENSE_BYPASS", "1")
@@ -330,7 +330,7 @@ class TestPostgresPool:
         import json
         from datetime import UTC, datetime
 
-        import backend.settings.settings as _s
+        import backend.settings as _s
         import backend.storage.factory as _fac
         from backend.onboarding import license as lic
 
