@@ -149,7 +149,7 @@ repos:
         # isolado com esse prettier exato (o mesmo do package.json), igual
         # para qualquer cliente git (terminal, GitHub Desktop, VS Code, CI).
         language: node
-        additional_dependencies: ["prettier@3.9.9"]
+        additional_dependencies: ["prettier@3.10.1"]
         files: \.(ts|tsx|js|jsx|mjs|mts|cjs|json|md|yaml|yml|css)$
         types_or: [text]
 
