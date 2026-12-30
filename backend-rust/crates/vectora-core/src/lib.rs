@@ -153,7 +153,8 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), IdentityError> {
 /// Schema SQLite de produto, embutido da fonte única do repositório. O
 /// arquivo continua sendo o contrato enquanto o Python existir; quem
 /// aplica no boot passa a ser o Rust.
-const PRODUCT_SCHEMA: &str = include_str!("../../../../backend/storage/migrations/sqlite/schema.sql");
+const PRODUCT_SCHEMA: &str =
+    include_str!("../../../../backend/storage/migrations/sqlite/schema.sql");
 
 fn schema_checksum() -> String {
     Sha256::digest(PRODUCT_SCHEMA.as_bytes())
@@ -280,6 +281,49 @@ pub fn apply_product_schema(home: &Path) -> Result<bool, IdentityError> {
     .map_err(|_| IdentityError::Unavailable)?;
     tx.commit().map_err(|_| IdentityError::Unavailable)?;
     Ok(true)
+}
+
+/// Destino de chat resolvido das configurações do produto: provider e
+/// modelo ativos gravados pelo usuário, com a chave vinda do ambiente do
+/// operador. Provider sem endpoint OpenAI-compatível conhecido não é
+/// inventado — retorna `None` e o fluxo segue pela ponte.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProviderConfig {
+    pub base_url: String,
+    pub model: String,
+    pub api_key: Option<String>,
+}
+
+pub fn provider_config(home: &Path) -> Option<ProviderConfig> {
+    let conn = open_product_db(home, true).ok()?;
+    let provider = app_setting(&conn, "active_provider")?
+        .as_str()?
+        .trim()
+        .to_owned();
+    let model = app_setting(&conn, "active_model")?
+        .as_str()?
+        .trim()
+        .to_owned();
+    if provider.is_empty() || model.is_empty() {
+        return None;
+    }
+    let (base_url, key_env) = match provider.as_str() {
+        "openai" => ("https://api.openai.com/v1", Some("OPENAI_API_KEY")),
+        "openrouter" => ("https://openrouter.ai/api/v1", Some("OPENROUTER_API_KEY")),
+        "ollama" => ("http://127.0.0.1:11434/v1", None),
+        _ => return None,
+    };
+    let api_key = key_env
+        .and_then(|name| env::var(name).ok())
+        .filter(|key| !key.is_empty());
+    if key_env.is_some() && api_key.is_none() {
+        return None;
+    }
+    Some(ProviderConfig {
+        base_url: base_url.to_owned(),
+        model,
+        api_key,
+    })
 }
 
 fn app_setting(conn: &Connection, key: &str) -> Option<serde_json::Value> {

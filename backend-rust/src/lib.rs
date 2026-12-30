@@ -22,7 +22,7 @@ use vectora_protocol::{
 
 /// A Engine entra no produto só pelo núcleo.
 pub use vectora_core::engine;
-pub use vectora_core::{apply_product_schema, product_home};
+pub use vectora_core::{apply_product_schema, product_home, provider_config};
 
 mod safe_roots;
 mod settings;
@@ -155,9 +155,9 @@ fn capability_min_role(capability: &str) -> Option<&'static str> {
         | "settings.rag" => "viewer",
         "engine.context.project_byte_bounded"
         | "transfer.config.export"
-        | "transfer.config.import" => "member",
-        "engine.chat.stream"
-        | "settings.timezone"
+        | "transfer.config.import"
+        | "engine.chat.stream" => "member",
+        "settings.timezone"
         | "settings.media_limits"
         | "settings.media_models"
         | "settings.transcription"
@@ -693,7 +693,7 @@ mod rbac_tests {
             capability_min_role("engine.context.project_byte_bounded"),
             Some("member")
         );
-        assert_eq!(capability_min_role("engine.chat.stream"), Some("admin"));
+        assert_eq!(capability_min_role("engine.chat.stream"), Some("member"));
         assert_eq!(capability_min_role("settings.server.write"), Some("root"));
         assert_eq!(
             capability_min_role("transfer.config.export"),

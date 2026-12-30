@@ -105,7 +105,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
             host =
                 host.with_provider(url, model, env::var("VECTORA_ENGINE_PROVIDER_API_KEY").ok())?;
         }
-        (None, None) => {}
+        (None, None) => {
+            // Sem override do operador, o destino vem das configurações
+            // do produto (provider/modelo ativos escolhidos pelo usuário).
+            if let Ok(home) = vectora_backend::product_home()
+                && let Some(config) = vectora_backend::provider_config(&home)
+            {
+                host = host.with_provider(config.base_url, config.model, config.api_key)?;
+            }
+        }
         _ => return Err("Configure both provider URL and model".into()),
     }
     let router = if desktop {
