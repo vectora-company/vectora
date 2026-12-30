@@ -150,6 +150,138 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), IdentityError> {
     Ok(())
 }
 
+/// Schema SQLite de produto, embutido da fonte única do repositório. O
+/// arquivo continua sendo o contrato enquanto o Python existir; quem
+/// aplica no boot passa a ser o Rust.
+const PRODUCT_SCHEMA: &str = include_str!("../../../../backend/storage/migrations/sqlite/schema.sql");
+
+fn schema_checksum() -> String {
+    Sha256::digest(PRODUCT_SCHEMA.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn split_statements(sql: &str) -> Vec<String> {
+    sql.lines()
+        .filter(|line| !line.trim_start().starts_with("--"))
+        .collect::<Vec<_>>()
+        .join("\n")
+        .split(';')
+        .map(str::trim)
+        .filter(|statement| !statement.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn alter_target(statement: &str) -> Option<(String, String)> {
+    let words: Vec<&str> = statement.split_whitespace().collect();
+    if words.len() >= 6
+        && words[0].eq_ignore_ascii_case("ALTER")
+        && words[1].eq_ignore_ascii_case("TABLE")
+        && words[3].eq_ignore_ascii_case("ADD")
+        && words[4].eq_ignore_ascii_case("COLUMN")
+    {
+        Some((
+            words[2].trim_matches('"').to_owned(),
+            words[5].trim_matches('"').to_owned(),
+        ))
+    } else {
+        None
+    }
+}
+
+/// Aplica o schema de produto em `data/backend.db` quando o checksum muda,
+/// com a mesma semântica idempotente do runner anterior: controle de uma
+/// linha, histórico de checksums e `ALTER ... ADD COLUMN` pulado quando a
+/// coluna já existe. Retorna `true` se reaplicou.
+pub fn apply_product_schema(home: &Path) -> Result<bool, IdentityError> {
+    let data = home.join("data");
+    fs::create_dir_all(&data).map_err(|_| IdentityError::Unavailable)?;
+    let mut conn =
+        Connection::open(data.join("backend.db")).map_err(|_| IdentityError::Unavailable)?;
+    conn.busy_timeout(Duration::from_secs(30))
+        .map_err(|_| IdentityError::Unavailable)?;
+    conn.execute_batch(
+        "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;
+         CREATE TABLE IF NOT EXISTS schema_migration_history (
+             id INTEGER PRIMARY KEY AUTOINCREMENT, checksum TEXT NOT NULL,
+             applied_at TEXT NOT NULL);
+         CREATE TABLE IF NOT EXISTS schema_migrations (
+             id INTEGER PRIMARY KEY CHECK (id = 1), checksum TEXT NOT NULL,
+             applied_at TEXT NOT NULL);",
+    )
+    .map_err(|_| IdentityError::Unavailable)?;
+    // Banco do sistema antigo de migrations não tem a coluna `id`: a tabela
+    // é só bookkeeping, recria vazia e o schema idempotente reaplica tudo.
+    let has_id: bool = conn
+        .prepare("PRAGMA table_info(schema_migrations)")
+        .and_then(|mut stmt| {
+            let rows = stmt.query_map([], |row| row.get::<_, String>(1))?;
+            Ok(rows.flatten().any(|name| name == "id"))
+        })
+        .map_err(|_| IdentityError::Unavailable)?;
+    if !has_id {
+        conn.execute_batch(
+            "INSERT INTO schema_migration_history (checksum, applied_at)
+             SELECT old.checksum, old.applied_at FROM schema_migrations old
+             WHERE NOT EXISTS (SELECT 1 FROM schema_migration_history h
+                 WHERE h.checksum = old.checksum AND h.applied_at = old.applied_at);
+             DROP TABLE schema_migrations;
+             CREATE TABLE schema_migrations (
+                 id INTEGER PRIMARY KEY CHECK (id = 1), checksum TEXT NOT NULL,
+                 applied_at TEXT NOT NULL);",
+        )
+        .map_err(|_| IdentityError::Unavailable)?;
+    }
+    let checksum = schema_checksum();
+    let stored: Option<String> = conn
+        .query_row(
+            "SELECT checksum FROM schema_migrations WHERE id = 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(|_| IdentityError::Unavailable)?;
+    if stored.as_deref() == Some(checksum.as_str()) {
+        return Ok(false);
+    }
+    let tx = conn.transaction().map_err(|_| IdentityError::Unavailable)?;
+    for statement in split_statements(PRODUCT_SCHEMA) {
+        if let Some((table, column)) = alter_target(&statement) {
+            let exists: bool = tx
+                .prepare(&format!("PRAGMA table_info({table})"))
+                .and_then(|mut stmt| {
+                    let rows = stmt.query_map([], |row| row.get::<_, String>(1))?;
+                    Ok(rows.flatten().any(|name| name == column))
+                })
+                .map_err(|_| IdentityError::Unavailable)?;
+            if exists {
+                continue;
+            }
+        }
+        tx.execute_batch(&statement)
+            .map_err(|_| IdentityError::Unavailable)?;
+    }
+    let applied_at = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs().to_string())
+        .unwrap_or_default();
+    tx.execute(
+        "INSERT INTO schema_migrations (id, checksum, applied_at) VALUES (1, ?1, ?2)
+         ON CONFLICT(id) DO UPDATE SET checksum = ?1, applied_at = ?2",
+        rusqlite::params![checksum, applied_at],
+    )
+    .map_err(|_| IdentityError::Unavailable)?;
+    tx.execute(
+        "INSERT INTO schema_migration_history (checksum, applied_at) VALUES (?1, ?2)",
+        rusqlite::params![checksum, applied_at],
+    )
+    .map_err(|_| IdentityError::Unavailable)?;
+    tx.commit().map_err(|_| IdentityError::Unavailable)?;
+    Ok(true)
+}
+
 fn app_setting(conn: &Connection, key: &str) -> Option<serde_json::Value> {
     let raw: Option<String> = conn
         .query_row(
@@ -348,6 +480,22 @@ mod tests {
             principal(dir.path(), Some("Bearer vst_service"), None),
             Err(IdentityError::Forbidden)
         );
+    }
+
+    #[test]
+    fn product_schema_applies_once_and_is_idempotent() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(apply_product_schema(dir.path()).unwrap());
+        assert!(!apply_product_schema(dir.path()).unwrap());
+        let conn = Connection::open(dir.path().join("data/backend.db")).unwrap();
+        let users: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='users'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(users, 1);
     }
 
     #[test]

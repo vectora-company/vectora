@@ -22,6 +22,7 @@ use vectora_protocol::{
 
 /// A Engine entra no produto só pelo núcleo.
 pub use vectora_core::engine;
+pub use vectora_core::{apply_product_schema, product_home};
 
 mod safe_roots;
 mod settings;
