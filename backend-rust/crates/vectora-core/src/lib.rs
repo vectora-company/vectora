@@ -443,6 +443,68 @@ pub fn tool_usage_7d(home: &Path, user_id: &str) -> std::collections::BTreeMap<S
     counts
 }
 
+/// Workspaces registrados e o ativo do usuário, lidos de
+/// `workspaces.json`. Acesso: root/admin veem todos; workspace sem dono
+/// não é restringido; com dono, só o dono.
+pub fn workspaces(
+    home: &Path,
+    user_id: &str,
+    role: &str,
+) -> (Vec<serde_json::Value>, Option<String>) {
+    let Ok(raw) = fs::read_to_string(home.join("workspaces.json")) else {
+        return (Vec::new(), None);
+    };
+    let Ok(data) = serde_json::from_str::<serde_json::Value>(&raw) else {
+        return (Vec::new(), None);
+    };
+    let privileged = matches!(role, "root" | "admin");
+    let list: Vec<serde_json::Value> = data
+        .get("workspaces")
+        .and_then(|items| items.as_array())
+        .map(|items| {
+            items
+                .iter()
+                .filter(|ws| {
+                    privileged
+                        || ws
+                            .get("owner_id")
+                            .and_then(|owner| owner.as_str())
+                            .is_none_or(|owner| owner == user_id)
+                })
+                .map(|ws| {
+                    serde_json::json!({
+                        "id": ws.get("id").cloned().unwrap_or_default(),
+                        "name": ws.get("name").cloned().unwrap_or_default(),
+                        "cwd": ws.get("cwd").cloned().unwrap_or_default(),
+                        "source_roots": ws.get("source_roots").cloned().unwrap_or_else(|| serde_json::json!([])),
+                        "trusted": ws.get("trusted").cloned().unwrap_or_else(|| serde_json::json!(false)),
+                        "hooks_approved": ws.get("hooks_approved").cloned().unwrap_or_else(|| serde_json::json!(false)),
+                        "hooks_rules_pending": false,
+                        "is_git_repo": ws.get("is_git_repo").cloned().unwrap_or_else(|| serde_json::json!(false)),
+                        "git_remote": ws.get("git_remote").cloned().unwrap_or(serde_json::Value::Null),
+                        "git_current_branch": ws.get("git_current_branch").cloned().unwrap_or(serde_json::Value::Null),
+                        "git_default_branch": ws.get("git_default_branch").cloned().unwrap_or(serde_json::Value::Null),
+                        "transport": ws.get("transport").cloned().unwrap_or_else(|| serde_json::json!("local")),
+                        "remote_host": ws.get("remote_host").cloned().unwrap_or(serde_json::Value::Null),
+                        "remote_path": ws.get("remote_path").cloned().unwrap_or(serde_json::Value::Null),
+                        "codespace_name": ws.get("codespace_name").cloned().unwrap_or(serde_json::Value::Null),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let active = data
+        .get("active")
+        .and_then(|active| active.get(user_id))
+        .and_then(|id| id.as_str())
+        .filter(|id| {
+            list.iter()
+                .any(|ws| ws.get("id").and_then(|value| value.as_str()) == Some(id))
+        })
+        .map(str::to_owned);
+    (list, active)
+}
+
 fn app_setting(conn: &Connection, key: &str) -> Option<serde_json::Value> {
     let raw: Option<String> = conn
         .query_row(

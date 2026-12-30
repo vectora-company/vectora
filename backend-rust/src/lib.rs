@@ -145,6 +145,14 @@ impl Host {
             )
             .route("/tools/usage", get(tool_usage))
             .route(
+                "/vectora.workspace.v1.WorkspaceService/ListWorkspaces",
+                get(list_workspaces),
+            )
+            .route(
+                "/vectora.workspace.v1.WorkspaceService/GetActiveWorkspace",
+                get(active_workspace),
+            )
+            .route(
                 "/vectora.chat.v1.ThreadService/SetThreadPins",
                 post(set_thread_pins),
             )
@@ -432,6 +440,45 @@ async fn tool_usage(State(host): State<Host>, request: Request) -> Response {
             .await
             .unwrap_or_default();
     axum::Json(serde_json::json!({"window_days": 7, "usage": usage})).into_response()
+}
+
+async fn workspaces_for(
+    host: &Host,
+    headers: &HeaderMap,
+) -> Result<(Vec<serde_json::Value>, Option<String>), Response> {
+    let principal = settings::identity(host, headers)
+        .await
+        .map_err(|status| status.into_response())?;
+    let home = host.home().map_err(|status| status.into_response())?;
+    tokio::task::spawn_blocking(move || {
+        vectora_core::workspaces(&home, &principal.id, &principal.role)
+    })
+    .await
+    .map_err(|_| StatusCode::SERVICE_UNAVAILABLE.into_response())
+}
+
+async fn list_workspaces(State(host): State<Host>, request: Request) -> Response {
+    match workspaces_for(&host, request.headers()).await {
+        Ok((workspaces, active_id)) => {
+            axum::Json(serde_json::json!({"workspaces": workspaces, "active_id": active_id}))
+                .into_response()
+        }
+        Err(response) => response,
+    }
+}
+
+async fn active_workspace(State(host): State<Host>, request: Request) -> Response {
+    match workspaces_for(&host, request.headers()).await {
+        Ok((workspaces, active_id)) => {
+            let workspace = active_id.and_then(|id| {
+                workspaces
+                    .into_iter()
+                    .find(|ws| ws.get("id").and_then(|value| value.as_str()) == Some(&id))
+            });
+            axum::Json(serde_json::json!({"workspace": workspace})).into_response()
+        }
+        Err(response) => response,
+    }
 }
 
 /// Report the versions of the Engine contracts linked into this host.
