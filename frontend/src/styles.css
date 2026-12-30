@@ -66,6 +66,7 @@
 }
 
 .dark {
+  --background: #1f1f1f;
   --foreground: #d4d4d4;
 
   --muted: #262626;
