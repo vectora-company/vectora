@@ -143,6 +143,7 @@ impl Host {
                 "/vectora.chat.v1.ThreadService/GetThreadPins",
                 post(thread_pins),
             )
+            .route("/tools/usage", get(tool_usage))
             .route(
                 "/vectora.chat.v1.ThreadService/SetThreadPins",
                 post(set_thread_pins),
@@ -416,6 +417,21 @@ async fn set_thread_pins(State(host): State<Host>, request: Request) -> Response
             .into_response(),
         _ => StatusCode::SERVICE_UNAVAILABLE.into_response(),
     }
+}
+
+async fn tool_usage(State(host): State<Host>, request: Request) -> Response {
+    let principal = match settings::identity(&host, request.headers()).await {
+        Ok(principal) => principal,
+        Err(status) => return status.into_response(),
+    };
+    let Ok(home) = host.home() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let usage =
+        tokio::task::spawn_blocking(move || vectora_core::tool_usage_7d(&home, &principal.id))
+            .await
+            .unwrap_or_default();
+    axum::Json(serde_json::json!({"window_days": 7, "usage": usage})).into_response()
 }
 
 /// Report the versions of the Engine contracts linked into this host.
