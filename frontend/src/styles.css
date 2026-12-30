@@ -39,12 +39,12 @@
 /* =============================================================================
    Tokens de design — Vectora
    Arquitetura:
-     :root         → valores do tema escuro (padrão)
-     .light        → overrides do tema claro
+     :root/.light  → valores do tema claro
+     .dark         → overrides do tema escuro (padrão do app)
      @theme inline → publica os vars como tokens Tailwind reativos
    ============================================================================= */
 
-/* ── Tema escuro (padrão) — "Dark" (baseado em miguelsolorio.min-theme, adaptado) ── */
+/* ── Base (sem cor de tema) + tema escuro — "Dark" (baseado em miguelsolorio.min-theme, adaptado) ── */
 :root {
   --app-header-height: 4rem;
   --font-family-editor: "JetBrains Mono", ui-monospace, monospace;
@@ -55,7 +55,9 @@
   --safe-area-right: env(safe-area-inset-right, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-left: env(safe-area-inset-left, 0px);
-  --background: #1f1f1f;
+}
+
+.dark {
   --foreground: #d4d4d4;
 
   --muted: #262626;
@@ -194,6 +196,7 @@
 }
 
 /* ── Tema claro — "Light" (baseado em miguelsolorio.min-theme, adaptado) ─────── */
+:root:not(.dark),
 .light {
   --background: #ffffff;
   --foreground: #2b2b2b;

@@ -27,13 +27,13 @@ function lightToken(name: string): string {
   return m[1];
 }
 
-/** Extrai o valor hex de um token dentro do bloco `:root` (tema escuro). */
+/** Extrai o valor hex de um token dentro do bloco `.dark` (tema escuro). */
 function darkToken(name: string): string {
-  const start = css.indexOf(":root {");
+  const start = css.indexOf(".dark {");
   const end = css.indexOf("}", start);
   const block = css.slice(start, end);
   const m = block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
-  if (!m) throw new Error(`token --${name} não encontrado no bloco :root`);
+  if (!m) throw new Error(`token --${name} não encontrado no bloco .dark`);
   return m[1];
 }
 
@@ -152,7 +152,7 @@ describe("tema escuro — legibilidade (Dark)", () => {
 // Um ratio >=1.05 já é detectável pelo olho humano numa tela calibrada.
 
 describe("--sidebar — contraste estrutural com --background", () => {
-  it("dark: --sidebar está definido no bloco :root", () => {
+  it("dark: --sidebar está definido no bloco .dark", () => {
     expect(() => darkToken("sidebar")).not.toThrow();
   });
 
