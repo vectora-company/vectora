@@ -15,10 +15,10 @@ def test_live_pull_request_target_uses_current_event_pr(
     event_path.write_text(
         json.dumps({"pull_request": {"number": 98}}), encoding="utf-8"
     )
-    monkeypatch.setenv("GITHUB_REPOSITORY", "vectora-company/vectora-new")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "vectora-workspace-ai/vectora-new")
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event_path))
 
-    assert live_pull_request_target() == ("vectora-company", "vectora-new", 98)
+    assert live_pull_request_target() == ("vectora-workspace-ai", "vectora-new", 98)
 
 
 def test_live_pull_request_target_uses_small_same_repo_fallback(

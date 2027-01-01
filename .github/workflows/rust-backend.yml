@@ -51,7 +51,7 @@ jobs:
       # O host consome a Engine do checkout irmão; a CI reproduz esse layout.
       - uses: actions/checkout@v7
         with:
-          repository: vectora-company/engine
+          repository: vectora-workspace-ai/engine
           # Bruno Soares mantém este SHA ao atualizar a compatibilidade com a Engine.
           ref: 7f60c80db4fc116ccc910e66c418e25dcbe5ff74
           path: engine

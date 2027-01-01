@@ -514,4 +514,4 @@ constraint-dependencies = [
 ]
 
 [tool.uv.sources]
-vectora-engine = { git = "https://github.com/vectora-company/engine", rev = "31d66eb", subdirectory = "bindings/python" }
+vectora-engine = { git = "https://github.com/vectora-workspace-ai/engine", rev = "31d66eb", subdirectory = "bindings/python" }

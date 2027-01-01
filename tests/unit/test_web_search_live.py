@@ -137,7 +137,7 @@ async def test_fetch_url_github_publico_real(
 
     monkeypatch.setattr(web_tools, "_invoke_backend", raise_attribute_error)
     content = await fetch_url(
-        url="https://github.com/vectora-company/vectora/issues/146"
+        url="https://github.com/vectora-workspace-ai/vectora/issues/146"
     )
     assert content.strip()
     assert not content.startswith("Error:")

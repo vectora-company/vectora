@@ -16,7 +16,7 @@
       "authorAssociation": "MEMBER",
       "body": "Implementada por #803 (`feat/git-actions-tab`, empilhado sobre a branch `feat/git-pr-issue-documents`). O PR tem `Closes #802`: a issue fecha quando o PR chega à `master`; em stack o merge segue a ordem, e cada PR é retargeteado para a `master` quando o anterior é mergeado.",
       "createdAt": "2026-11-20T02:20:07Z",
-      "url": "https://github.com/vectora-company/vectora/issues/802#issuecomment-7028318291"
+      "url": "https://github.com/vectora-workspace-ai/vectora/issues/802#issuecomment-7028318291"
     }
   ],
   "createdAt": "2026-11-20T02:19:59Z",
@@ -56,5 +56,5 @@
   "state": "OPEN",
   "title": "feat: aba Actions na workbench Git, somente leitura",
   "updatedAt": "2026-11-20T02:20:07Z",
-  "url": "https://github.com/vectora-company/vectora/issues/802"
+  "url": "https://github.com/vectora-workspace-ai/vectora/issues/802"
 }

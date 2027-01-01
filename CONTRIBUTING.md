@@ -17,7 +17,7 @@ No Linux, `dotfiles.sh` é opcional e detecta a distribuição, instala dependê
 O script seleciona Node e Python para seu próprio processo, sem trocar as versões padrão existentes do NVM ou do pyenv. Ele pode instalar pacotes de sistema e ferramentas globais; antes de rodar `scons install` em outro shell, confirme que os pré-requisitos estão no `PATH`.
 
 ```bash
-git clone https://github.com/vectora-company/vectora.git
+git clone https://github.com/vectora-workspace-ai/vectora.git
 cd vectora
 # ./dotfiles.sh               # Linux; toolchain e dependências Vulkan
 # ./dotfiles.sh --gpu-tools   # inclui ferramentas gráficas opcionais

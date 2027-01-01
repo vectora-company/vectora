@@ -677,7 +677,7 @@ jobs:
           set -euo pipefail
           # O Cargo resolve a Engine no checkout irmão.
           git init ../engine
-          git -C ../engine remote add origin https://github.com/vectora-company/engine.git
+          git -C ../engine remote add origin https://github.com/vectora-workspace-ai/engine.git
           git -C ../engine fetch --depth=1 origin 7f60c80db4fc116ccc910e66c418e25dcbe5ff74
           git -C ../engine checkout --detach FETCH_HEAD
           rustup toolchain install 1.95 --profile minimal
@@ -1525,7 +1525,7 @@ jobs:
       - name: Check out Services Wrangler configuration
         uses: actions/checkout@v7
         with:
-          repository: vectora-company/services
+          repository: vectora-workspace-ai/services
           ref: master
           token: ${{ github.token }}
           path: release-worker

@@ -12,7 +12,7 @@
     "startedAt": "2026-11-20T02:20:04Z",
     "status": "completed",
     "updatedAt": "2026-11-20T02:20:51Z",
-    "url": "https://github.com/vectora-company/vectora/actions/runs/44660022585",
+    "url": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660022585",
     "workflowName": "PR Gate"
   },
   {
@@ -28,7 +28,7 @@
     "startedAt": "2026-11-20T02:20:03Z",
     "status": "completed",
     "updatedAt": "2026-11-20T02:24:03Z",
-    "url": "https://github.com/vectora-company/vectora/actions/runs/44660020996",
+    "url": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660020996",
     "workflowName": "PR Gate"
   },
   {
@@ -44,7 +44,7 @@
     "startedAt": "2026-11-20T02:20:03Z",
     "status": "in_progress",
     "updatedAt": "2026-11-20T02:29:15Z",
-    "url": "https://github.com/vectora-company/vectora/actions/runs/44660020896",
+    "url": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660020896",
     "workflowName": "Vectora (app)"
   }
 ]

@@ -255,7 +255,7 @@ def test_pr_gate_retries_gitleaks_install_and_stops_after_three_failures(
                     "base": {"ref": "master"},
                     "head": {
                         "ref": "feat/exemplo",
-                        "repo": {"full_name": "vectora-company/vectora-new"},
+                        "repo": {"full_name": "vectora-workspace-ai/vectora-new"},
                     },
                     "milestone": {"title": "0.1.x"},
                     "body": "",
