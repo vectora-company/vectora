@@ -2,7 +2,7 @@
 
 Este documento descreve o contrato que a Vectora implementa hoje. Ela não
 define o SDK, o manifesto nem o formato de pacote do Vext: esses contratos
-pertencem ao repositório `vectora-company/vext` e precisam ser compatibilizados
+pertencem ao repositório `vectora-workspace-ai/vext` e precisam ser compatibilizados
 antes de integrar um catálogo ou instalador remoto.
 
 ## Limite entre os produtos

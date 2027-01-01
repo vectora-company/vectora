@@ -552,7 +552,7 @@ def _pr(version: str) -> ReleasePullRequest:
             "baseRefName": "master",
             "headRefName": f"release/{suffix}",
             "headRefOid": "a" * 40,
-            "headRepository": {"nameWithOwner": "vectora-company/vectora"},
+            "headRepository": {"nameWithOwner": "vectora-workspace-ai/vectora"},
             "labels": [{"name": "autorelease: pending"}],
             "title": f"chore(master): release {version}",
         }
@@ -568,7 +568,7 @@ def test_parallel_lines_are_isolated(minor: bool) -> None:
     ]
     result = select_release_pr(
         prs,
-        repository="vectora-company/vectora",
+        repository="vectora-workspace-ai/vectora",
         source="release/0.2" if minor else "master",
         target="master",
         milestone="0.2" if minor else "0.1.x",
@@ -595,7 +595,7 @@ def test_untrusted_pr_is_ignored(field: str, value: JsonValue) -> None:
     assert (
         select_release_pr(
             [pr],
-            repository="vectora-company/vectora",
+            repository="vectora-workspace-ai/vectora",
             source="release/0.2",
             target="master",
             milestone="0.2",
@@ -609,7 +609,7 @@ def test_duplicate_release_prs_fail_closed() -> None:
     with pytest.raises(ValueError, match="ambiguous"):
         select_release_pr(
             [_pr("0.2.1"), _pr("0.2.2")],
-            repository="vectora-company/vectora",
+            repository="vectora-workspace-ai/vectora",
             source="master",
             target="master",
             milestone="0.2.x",
@@ -622,7 +622,7 @@ def test_noncanonical_release_head_is_not_a_versioned_release_pr() -> None:
     assert (
         select_release_pr(
             [pr],
-            repository="vectora-company/vectora",
+            repository="vectora-workspace-ai/vectora",
             source="release/0.2",
             target="master",
             milestone="0.2",
@@ -641,7 +641,7 @@ def test_cli_rejects_malformed_json(
         [
             "release.py select-pr",
             "--repository",
-            "vectora-company/vectora",
+            "vectora-workspace-ai/vectora",
             "--source",
             "master",
             "--target",
@@ -846,12 +846,12 @@ def _event(
     milestone: str | None,
     head: str = "feature/example",
     labels: list[str] | None = None,
-    head_repo: str | None = "vectora-company/vectora",
+    head_repo: str | None = "vectora-workspace-ai/vectora",
     title: str = "fix: routine maintenance",
 ) -> JsonObject:
     """Monta um evento mínimo de pull request para os testes do validador."""
     return {
-        "repository": {"full_name": "vectora-company/vectora"},
+        "repository": {"full_name": "vectora-workspace-ai/vectora"},
         "pull_request": {
             "base": {"ref": base},
             "head": {"ref": head, "repo": {"full_name": head_repo}},
@@ -951,9 +951,9 @@ def test_main_uses_github_repository_when_event_repository_is_missing(
         encoding="utf-8",
     )
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event_path))
-    monkeypatch.setenv("GITHUB_REPOSITORY", "vectora-company/vectora")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "vectora-workspace-ai/vectora")
     monkeypatch.setenv("CURRENT_PR_HEAD_REF", "feat/llm-workbench-integration-review")
-    monkeypatch.setenv("CURRENT_PR_HEAD_REPO", "vectora-company/vectora")
+    monkeypatch.setenv("CURRENT_PR_HEAD_REPO", "vectora-workspace-ai/vectora")
 
     assert release.validate_milestone_main() == 0
 
@@ -1022,7 +1022,7 @@ def test_stack_head_from_same_owner_different_repository_does_not_bypass() -> No
         _event(
             base="stack/base-contracts",
             milestone=None,
-            head_repo="vectora-company/other-repository",
+            head_repo="vectora-workspace-ai/other-repository",
         )
     )
     assert errors and "base declarada" in errors[0]

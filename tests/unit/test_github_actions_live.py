@@ -2,7 +2,7 @@
 
 Fica fora da suíte padrão pelo marker ``live`` (como ``test_tools_github_live``).
 Roda quando o ``gh`` está instalado e autenticado e o repositório do checkout é
-``vectora-company/vectora``; fora disso o teste é pulado, nunca falha por falta
+``vectora-workspace-ai/vectora``; fora disso o teste é pulado, nunca falha por falta
 de ambiente.
 
 Restrições, aplicadas por um guarda em ``_gh_run`` (não por convenção):
@@ -32,7 +32,7 @@ from tests.fake_requests import fake_request
 pytestmark = [pytest.mark.live, pytest.mark.asyncio]
 
 ROOT = Path(__file__).resolve().parents[2]
-EXPECTED_REPO = "vectora-company/vectora"
+EXPECTED_REPO = "vectora-workspace-ai/vectora"
 READ_ONLY = {
     ("run", "list"),
     ("run", "view"),

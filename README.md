@@ -97,7 +97,7 @@ Os artefatos do Context Graph e o cache ficam em `.vectora/context-graph/` dentr
 ## Início rápido (a partir do código fonte)
 
 ```bash
-git clone https://github.com/vectora-company/vectora.git
+git clone https://github.com/vectora-workspace-ai/vectora.git
 cd vectora
 
 # Linux: prepara toolchains e dependências do sistema (opcional)

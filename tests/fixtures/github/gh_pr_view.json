@@ -19,7 +19,7 @@
       "authorAssociation": "MEMBER",
       "body": "@coderabbitai full review",
       "createdAt": "2026-11-20T02:20:03Z",
-      "url": "https://github.com/vectora-company/vectora/pull/803#issuecomment-7028317165"
+      "url": "https://github.com/vectora-workspace-ai/vectora/pull/803#issuecomment-7028317165"
     }
   ],
   "commits": [
@@ -109,7 +109,7 @@
       "__typename": "CheckRun",
       "completedAt": "2026-11-20T02:20:00Z",
       "conclusion": "SKIPPED",
-      "detailsUrl": "https://github.com/vectora-company/vectora/actions/runs/44660013625/job/136035721160",
+      "detailsUrl": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660013625/job/136035721160",
       "name": "Ollama Qwen + llama.cpp Jev + Laya SystemOne",
       "startedAt": "2026-11-20T02:20:09Z",
       "status": "COMPLETED",
@@ -119,7 +119,7 @@
       "__typename": "CheckRun",
       "completedAt": "2026-11-20T02:20:12Z",
       "conclusion": "SUCCESS",
-      "detailsUrl": "https://github.com/vectora-company/vectora/actions/runs/44660020996/job/136035682536",
+      "detailsUrl": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660020996/job/136035682536",
       "name": "Título e descrição do PR sem proveniência de processo",
       "startedAt": "2026-11-20T02:20:06Z",
       "status": "COMPLETED",
@@ -129,7 +129,7 @@
       "__typename": "CheckRun",
       "completedAt": "2026-11-20T02:20:13Z",
       "conclusion": "SUCCESS",
-      "detailsUrl": "https://github.com/vectora-company/vectora/actions/runs/44660022585/job/136035686810",
+      "detailsUrl": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660022585/job/136035686810",
       "name": "Título e descrição do PR sem proveniência de processo",
       "startedAt": "2026-11-20T02:20:07Z",
       "status": "COMPLETED",
@@ -139,7 +139,7 @@
       "__typename": "CheckRun",
       "completedAt": "2026-11-20T02:20:33Z",
       "conclusion": "SUCCESS",
-      "detailsUrl": "https://github.com/vectora-company/vectora/actions/runs/44660020896/job/136035683058",
+      "detailsUrl": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660020896/job/136035683058",
       "name": "Lint & Format Check",
       "startedAt": "2026-11-20T02:20:07Z",
       "status": "COMPLETED",
@@ -149,7 +149,7 @@
       "__typename": "CheckRun",
       "completedAt": "2026-11-20T02:20:04Z",
       "conclusion": "SKIPPED",
-      "detailsUrl": "https://github.com/vectora-company/vectora/actions/runs/44660020996/job/136035684812",
+      "detailsUrl": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660020996/job/136035684812",
       "name": "Varredura de segredos dos commits enviados",
       "startedAt": "2026-11-20T02:20:04Z",
       "status": "COMPLETED",
@@ -159,7 +159,7 @@
       "__typename": "CheckRun",
       "completedAt": "2026-11-20T02:20:04Z",
       "conclusion": "SKIPPED",
-      "detailsUrl": "https://github.com/vectora-company/vectora/actions/runs/44660022585/job/136035688440",
+      "detailsUrl": "https://github.com/vectora-workspace-ai/vectora/actions/runs/44660022585/job/136035688440",
       "name": "Varredura de segredos dos commits enviados",
       "startedAt": "2026-11-20T02:20:05Z",
       "status": "COMPLETED",
@@ -168,5 +168,5 @@
   ],
   "title": "feat: aba Actions na workbench Git, somente leitura",
   "updatedAt": "2026-11-20T02:20:34Z",
-  "url": "https://github.com/vectora-company/vectora/pull/803"
+  "url": "https://github.com/vectora-workspace-ai/vectora/pull/803"
 }

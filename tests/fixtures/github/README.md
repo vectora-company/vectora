@@ -1,7 +1,7 @@
 # Fixtures do GitHub (saídas reais do `gh`)
 
 Os arquivos `gh_*` desta pasta são saídas **reais** do `gh`, capturadas neste
-repositório (`vectora-company/vectora`) só com comandos de leitura, e usadas
+repositório (`vectora-workspace-ai/vectora`) só com comandos de leitura, e usadas
 como base das simulações dos testes do backend, do frontend e do e2e. Nenhum
 teste inventa um formato do GitHub: ele parte do que o `gh` devolveu.
 

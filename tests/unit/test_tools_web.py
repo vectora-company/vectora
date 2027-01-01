@@ -271,7 +271,7 @@ class TestFetchUrlSsrfGuard:
         ):
             ms.tavily_api_key = "real-key"
             result = await fetch_url(
-                url="https://github.com/vectora-company/vectora/issues/146"
+                url="https://github.com/vectora-workspace-ai/vectora/issues/146"
             )
 
         direct.assert_awaited_once()
