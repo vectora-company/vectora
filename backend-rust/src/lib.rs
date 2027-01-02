@@ -139,6 +139,14 @@ impl Host {
             )
             .route("/protocol/engine/chat/stream", post(engine_chat_stream))
             .route("/settings/transfer/{kind}/{operation}", post(transfer))
+            .route(
+                "/vectora.chat.v1.ThreadService/GetThreadPins",
+                post(thread_pins),
+            )
+            .route(
+                "/vectora.chat.v1.ThreadService/SetThreadPins",
+                post(set_thread_pins),
+            )
             .fallback(any(forward))
             .with_state(self)
     }
@@ -355,6 +363,59 @@ async fn engine_chat_stream(State(host): State<Host>, request: Request) -> Respo
             Ok::<_, Infallible>(event.unwrap_or_else(|_| Event::default().event("encoding_error")))
         });
     Sse::new(events).into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct ThreadPinsRequest {
+    thread_id: String,
+    #[serde(default)]
+    pins: Vec<String>,
+}
+
+async fn thread_pins(State(host): State<Host>, request: Request) -> Response {
+    if let Err(response) = authenticate(&host, request.headers(), "threads.pins").await {
+        return response;
+    }
+    let Ok(bytes) = axum::body::to_bytes(request.into_body(), 256 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let Ok(input) = serde_json::from_slice::<ThreadPinsRequest>(&bytes) else {
+        return StatusCode::BAD_REQUEST.into_response();
+    };
+    let Ok(home) = host.home() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let thread_id = input.thread_id.clone();
+    let pins = tokio::task::spawn_blocking(move || vectora_core::thread_pins(&home, &thread_id))
+        .await
+        .unwrap_or_default();
+    axum::Json(serde_json::json!({"thread_id": input.thread_id, "pins": pins})).into_response()
+}
+
+async fn set_thread_pins(State(host): State<Host>, request: Request) -> Response {
+    if let Err(response) = authenticate(&host, request.headers(), "threads.pins").await {
+        return response;
+    }
+    let Ok(bytes) = axum::body::to_bytes(request.into_body(), 256 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let Ok(input) = serde_json::from_slice::<ThreadPinsRequest>(&bytes) else {
+        return StatusCode::BAD_REQUEST.into_response();
+    };
+    let Ok(home) = host.home() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let thread_id = input.thread_id.clone();
+    let pins = input.pins.clone();
+    let result = tokio::task::spawn_blocking(move || {
+        vectora_core::set_thread_pins(&home, &thread_id, &pins)
+    })
+    .await;
+    match result {
+        Ok(Ok(pins)) => axum::Json(serde_json::json!({"thread_id": input.thread_id, "pins": pins}))
+            .into_response(),
+        _ => StatusCode::SERVICE_UNAVAILABLE.into_response(),
+    }
 }
 
 /// Report the versions of the Engine contracts linked into this host.

@@ -326,6 +326,91 @@ pub fn provider_config(home: &Path) -> Option<ProviderConfig> {
     })
 }
 
+/// Arquivos fixados de uma thread, persistidos no `extra` da sessão.
+/// Thread inexistente ou extra inválido devolve lista vazia.
+pub fn thread_pins(home: &Path, thread_id: &str) -> Vec<String> {
+    let Ok(conn) = open_product_db(home, true) else {
+        return Vec::new();
+    };
+    let extra: Option<String> = conn
+        .query_row(
+            "SELECT extra FROM vectora_sessions WHERE thread_id = ?1",
+            [thread_id],
+            |row| row.get(0),
+        )
+        .optional()
+        .ok()
+        .flatten();
+    let Some(extra) = extra else {
+        return Vec::new();
+    };
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(&extra) else {
+        return Vec::new();
+    };
+    value
+        .get("pins")
+        .and_then(|pins| pins.as_array())
+        .map(|pins| {
+            pins.iter()
+                .filter_map(|pin| pin.as_str().map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Grava os arquivos fixados mesclando com o `extra` existente e devolve a
+/// lista normalizada persistida (trim, separador POSIX, sem duplicatas).
+pub fn set_thread_pins(
+    home: &Path,
+    thread_id: &str,
+    pins: &[String],
+) -> Result<Vec<String>, IdentityError> {
+    let mut clean: Vec<String> = Vec::new();
+    for raw in pins {
+        let path = raw.trim().replace('\\', "/");
+        if !path.is_empty() && !clean.contains(&path) {
+            clean.push(path);
+        }
+    }
+    let conn = open_product_db(home, false)?;
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS vectora_sessions (
+             thread_id TEXT PRIMARY KEY, user_type TEXT NOT NULL DEFAULT 'human',
+             created_at TEXT NOT NULL, last_activity TEXT NOT NULL,
+             message_count INTEGER NOT NULL DEFAULT 0,
+             extra TEXT NOT NULL DEFAULT '{}', mode TEXT NOT NULL DEFAULT 'code',
+             pinned INTEGER NOT NULL DEFAULT 0);",
+    )
+    .map_err(|_| IdentityError::Unavailable)?;
+    let existing: Option<String> = conn
+        .query_row(
+            "SELECT extra FROM vectora_sessions WHERE thread_id = ?1",
+            [thread_id],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(|_| IdentityError::Unavailable)?;
+    let mut extra = existing
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+        .filter(|value| value.is_object())
+        .unwrap_or_else(|| serde_json::json!({}));
+    extra["pins"] = serde_json::json!(clean);
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs().to_string())
+        .unwrap_or_default();
+    conn.execute(
+        "INSERT INTO vectora_sessions
+             (thread_id, created_at, last_activity, message_count, extra)
+         VALUES (?1, ?2, ?2, 0, ?3)
+         ON CONFLICT(thread_id) DO UPDATE SET
+             last_activity = excluded.last_activity, extra = excluded.extra",
+        rusqlite::params![thread_id, now, extra.to_string()],
+    )
+    .map_err(|_| IdentityError::Unavailable)?;
+    Ok(clean)
+}
+
 fn app_setting(conn: &Connection, key: &str) -> Option<serde_json::Value> {
     let raw: Option<String> = conn
         .query_row(
