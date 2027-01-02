@@ -44,6 +44,10 @@ async fn shutdown() {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     let desktop = env::args().any(|arg| arg == "--desktop");
+    // O schema de produto é aplicado pelo Rust no boot, antes da ponte.
+    if let Ok(home) = vectora_backend::product_home() {
+        let _ = vectora_backend::apply_product_schema(&home);
+    }
     let mut bridge = None;
     let (listen, upstream, token) = if desktop {
         let port: u16 = env::var("VECTORA_PORT")?.parse()?;

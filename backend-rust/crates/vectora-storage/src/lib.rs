@@ -20,7 +20,7 @@ pub const MODULE: ModuleDescriptor = ModuleDescriptor {
         Capability::rust("storage.kv", 1),
         Capability::rust("storage.queue", 1),
         Capability::rust("storage.pubsub", 1),
-        Capability::python("storage.product-schema", 1),
+        Capability::rust("storage.product-schema", 1),
         Capability::python("storage.backup-manifest", 1),
     ],
 };
