@@ -22,6 +22,19 @@ fn signed_token(user_id: &str) -> String {
     )
 }
 
+fn home_with_admin() -> tempfile::TempDir {
+    let home = tempfile::tempdir().unwrap();
+    std::fs::write(home.path().join("auth.key"), "test-secret").unwrap();
+    let conn = rusqlite::Connection::open(home.path().join("checkpoints.db")).unwrap();
+    conn.execute_batch(
+        "CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);\
+         CREATE TABLE users (id TEXT PRIMARY KEY, role TEXT NOT NULL);\
+         INSERT INTO users VALUES ('admin', 'admin'), ('member', 'member');",
+    )
+    .unwrap();
+    home
+}
+
 #[tokio::test]
 async fn native_settings_reject_unauthenticated_and_non_admin_requests() {
     // Identidade nativa: nenhum upstream de auth é consultado.
@@ -271,13 +284,22 @@ async fn engine_inventory_uses_linked_contract_versions() {
     });
     let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address_proxy = proxy.local_addr().unwrap();
+    let home = home_with_admin();
+    let home_path = home.path().to_owned();
     let proxy_task = tokio::spawn(async move {
-        axum::serve(proxy, Host::new(address).unwrap().router())
-            .await
-            .unwrap();
+        axum::serve(
+            proxy,
+            Host::new(address).unwrap().with_home(home_path).router(),
+        )
+        .await
+        .unwrap();
     });
     let mut connection = tokio::net::TcpStream::connect(address_proxy).await.unwrap();
-    connection.write_all(b"GET /protocol/engine/contracts HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n").await.unwrap();
+    let request = format!(
+        "GET /protocol/engine/contracts HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {}\r\nConnection: close\r\n\r\n",
+        signed_token("admin")
+    );
+    connection.write_all(request.as_bytes()).await.unwrap();
     let mut response = String::new();
     connection.read_to_string(&mut response).await.unwrap();
     assert!(response.starts_with("HTTP/1.1 200"));
@@ -313,18 +335,23 @@ async fn engine_projection_requires_auth_and_uses_native_engine() {
     });
     let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let proxy_address = proxy.local_addr().unwrap();
+    let home = home_with_admin();
+    let home_path = home.path().to_owned();
     let proxy_task = tokio::spawn(async move {
-        axum::serve(proxy, Host::new(address).unwrap().router())
-            .await
-            .unwrap();
+        axum::serve(
+            proxy,
+            Host::new(address).unwrap().with_home(home_path).router(),
+        )
+        .await
+        .unwrap();
     });
     let body = r#"{"chat":{"contract_version":1,"model":"test","messages":[{"role":"user","content":"oi"}]},"budget":{"window_tokens":1024,"reserved_output_tokens":128}}"#;
     for (authorized, expected) in [(false, "HTTP/1.1 401"), (true, "HTTP/1.1 200")] {
         let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
         let authorization = if authorized {
-            "Authorization: Bearer test\r\n"
+            format!("Authorization: Bearer {}\r\n", signed_token("member"))
         } else {
-            ""
+            String::new()
         };
         let request = format!(
             "POST /protocol/engine/context/project-byte-bounded HTTP/1.1\r\nHost: localhost\r\n{authorization}Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -363,11 +390,14 @@ async fn engine_chat_stream_translates_provider_deltas() {
     });
     let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let proxy_address = proxy.local_addr().unwrap();
+    let home = home_with_admin();
+    let home_path = home.path().to_owned();
     let proxy_task = tokio::spawn(async move {
         axum::serve(
             proxy,
             Host::new(upstream_address)
                 .unwrap()
+                .with_home(home_path)
                 .with_provider(
                     format!("http://{upstream_address}/v1"),
                     "test".into(),
@@ -397,7 +427,8 @@ async fn engine_chat_stream_translates_provider_deltas() {
     ] {
         let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
         let request = format!(
-            "POST /protocol/engine/chat/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{mutated}",
+            "POST /protocol/engine/chat/stream HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{mutated}",
+            signed_token("admin"),
             mutated.len()
         );
         connection.write_all(request.as_bytes()).await.unwrap();
@@ -407,7 +438,8 @@ async fn engine_chat_stream_translates_provider_deltas() {
     }
     let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
     let request = format!(
-        "POST /protocol/engine/chat/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        "POST /protocol/engine/chat/stream HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        signed_token("admin"),
         body.len()
     );
     connection.write_all(request.as_bytes()).await.unwrap();

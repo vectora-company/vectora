@@ -15,8 +15,8 @@ pub const MODULE: ModuleDescriptor = ModuleDescriptor {
     crate_name: Some("vectora-auth"),
     capabilities: &[
         Capability::python("auth.oauth-states", 1),
-        Capability::python("auth.session", 1),
-        Capability::python("auth.rbac", 1),
+        Capability::rust("auth.session", 1),
+        Capability::rust("auth.rbac", 1),
         Capability::python("auth.secrets", 1),
     ],
 };

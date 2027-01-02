@@ -143,41 +143,57 @@ impl Host {
     }
 }
 
+/// Papel mínimo de cada operação nativa do host. É a política de RBAC do
+/// produto aplicada no próprio Rust: identidade e autorização não passam
+/// mais pela ponte Python.
+fn capability_min_role(capability: &str) -> Option<&'static str> {
+    Some(match capability {
+        "engine.contracts"
+        | "settings.preferences.read"
+        | "settings.preferences.write"
+        | "settings.rag" => "viewer",
+        "engine.context.project_byte_bounded"
+        | "transfer.config.export"
+        | "transfer.config.import" => "member",
+        "engine.chat.stream"
+        | "settings.timezone"
+        | "settings.media_limits"
+        | "settings.media_models"
+        | "settings.transcription"
+        | "settings.image_fallback"
+        | "settings.server.read"
+        | "settings.safe_roots"
+        | "settings.storage.preferences"
+        | "transfer.users.export"
+        | "transfer.users.import"
+        | "transfer.data.export"
+        | "transfer.data.import" => "admin",
+        "settings.server.write" => "root",
+        _ => return None,
+    })
+}
+
+fn role_level(role: &str) -> i32 {
+    match role {
+        "viewer" => 0,
+        "member" => 1,
+        "admin" => 2,
+        "root" => 3,
+        _ => -1,
+    }
+}
+
+/// Autentica e autoriza uma operação nativa sem sair do host: o principal
+/// vem do núcleo (JWT HS256 + role atual no SQLite, ou usuário local
+/// virtual com auth desligada) e o RBAC é conferido aqui.
 async fn authenticate(host: &Host, headers: &HeaderMap, capability: &str) -> Result<(), Response> {
-    // The Python product owns identity and role policy for native operations.
-    let mut auth = Request::builder()
-        .method("GET")
-        .uri(format!("http://{}/protocol/capabilities", host.upstream));
-    if let Some(token) = &host.bridge_token {
-        auth = auth.header("x-vectora-rust-bridge", token.as_ref());
-    }
-    for name in [header::AUTHORIZATION, header::COOKIE] {
-        if let Some(value) = headers.get(&name) {
-            auth = auth.header(name, value);
-        }
-    }
-    let auth = auth
-        .body(Body::empty())
-        .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
-    let response = tokio::time::timeout(Duration::from_secs(10), host.client.request(auth))
+    let Some(min_role) = capability_min_role(capability) else {
+        return Err(StatusCode::FORBIDDEN.into_response());
+    };
+    let principal = settings::identity(host, headers)
         .await
-        .map_err(|_| StatusCode::BAD_GATEWAY.into_response())?
-        .map_err(|_| StatusCode::BAD_GATEWAY.into_response())?;
-    if !response.status().is_success() {
-        return Err(response.status().into_response());
-    }
-    let bytes = http_body_util::Limited::new(response.into_body(), 64 * 1024)
-        .collect()
-        .await
-        .map_err(|_| StatusCode::BAD_GATEWAY.into_response())?
-        .to_bytes();
-    let capabilities: Capabilities =
-        serde_json::from_slice(&bytes).map_err(|_| StatusCode::BAD_GATEWAY.into_response())?;
-    if !capabilities
-        .capabilities
-        .iter()
-        .any(|entry| entry.id == capability && entry.authorized == Some(true))
-    {
+        .map_err(|status| status.into_response())?;
+    if role_level(&principal.role) < role_level(min_role) {
         return Err(StatusCode::FORBIDDEN.into_response());
     }
     Ok(())
@@ -341,12 +357,9 @@ async fn engine_chat_stream(State(host): State<Host>, request: Request) -> Respo
 }
 
 /// Report the versions of the Engine contracts linked into this host.
-async fn engine_contracts(State(host): State<Host>, mut request: Request) -> Response {
-    // Reuse the upstream authentication boundary before exposing the inventory.
-    *request.uri_mut() = "/protocol/capabilities".parse().unwrap();
-    let authenticated = forward(State(host), request).await;
-    if !authenticated.status().is_success() {
-        return authenticated;
+async fn engine_contracts(State(host): State<Host>, request: Request) -> Response {
+    if let Err(response) = authenticate(&host, request.headers(), "engine.contracts").await {
+        return response;
     }
     let versions = [
         ("chat", engine::chat::CHAT_CONTRACT_VERSION.to_string()),
@@ -376,13 +389,7 @@ async fn engine_contracts(State(host): State<Host>, mut request: Request) -> Res
             })
             .collect(),
     };
-    let (mut parts, _) = authenticated.into_parts();
-    parts.headers.remove(header::CONTENT_LENGTH);
-    parts.headers.remove(header::CONTENT_ENCODING);
-    match serde_json::to_vec(&inventory) {
-        Ok(bytes) => Response::from_parts(parts, Body::from(bytes)),
-        Err(_) => StatusCode::BAD_GATEWAY.into_response(),
-    }
+    axum::Json(inventory).into_response()
 }
 
 fn correlation_id(value: Option<&axum::http::HeaderValue>) -> String {
@@ -672,4 +679,29 @@ async fn forward(State(host): State<Host>, mut request: Request) -> Response {
     }
     let (parts, body) = response.into_parts();
     Response::from_parts(parts, Body::new(body))
+}
+
+#[cfg(test)]
+mod rbac_tests {
+    use super::*;
+
+    #[test]
+    fn native_capabilities_have_local_roles() {
+        assert_eq!(capability_min_role("engine.contracts"), Some("viewer"));
+        assert_eq!(
+            capability_min_role("engine.context.project_byte_bounded"),
+            Some("member")
+        );
+        assert_eq!(capability_min_role("engine.chat.stream"), Some("admin"));
+        assert_eq!(capability_min_role("settings.server.write"), Some("root"));
+        assert_eq!(
+            capability_min_role("transfer.config.export"),
+            Some("member")
+        );
+        assert_eq!(capability_min_role("transfer.users.import"), Some("admin"));
+        assert_eq!(capability_min_role("desconhecida"), None);
+        assert!(role_level("root") > role_level("admin"));
+        assert!(role_level("member") > role_level("viewer"));
+        assert_eq!(role_level("qualquer"), -1);
+    }
 }
