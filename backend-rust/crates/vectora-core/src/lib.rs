@@ -411,6 +411,38 @@ pub fn set_thread_pins(
     Ok(clean)
 }
 
+/// Contagens de uso de tools do usuário na janela de 7 dias, lidas do
+/// banco de produto. Sem tabela ou sem eventos, mapa vazio.
+pub fn tool_usage_7d(home: &Path, user_id: &str) -> std::collections::BTreeMap<String, i64> {
+    let mut counts = std::collections::BTreeMap::new();
+    let Ok(conn) = Connection::open_with_flags(
+        home.join("data/backend.db"),
+        OpenFlags::SQLITE_OPEN_READ_ONLY,
+    ) else {
+        return counts;
+    };
+    let cutoff = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs().saturating_sub(7 * 24 * 3600))
+        .unwrap_or(0);
+    // created_at é ISO-8601 UTC; comparar o prefixo de data basta pra janela.
+    let Ok(mut stmt) = conn.prepare(
+        "SELECT tool_name, COUNT(*) FROM tool_usage_events
+         WHERE user_id = ?1 AND created_at >= datetime(?2, 'unixepoch')
+         GROUP BY tool_name",
+    ) else {
+        return counts;
+    };
+    if let Ok(rows) = stmt.query_map(rusqlite::params![user_id, cutoff as i64], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+    }) {
+        for (name, count) in rows.flatten() {
+            counts.insert(name, count);
+        }
+    }
+    counts
+}
+
 fn app_setting(conn: &Connection, key: &str) -> Option<serde_json::Value> {
     let raw: Option<String> = conn
         .query_row(
