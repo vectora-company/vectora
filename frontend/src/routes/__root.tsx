@@ -299,9 +299,9 @@ function RootComponent() {
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
-    // `:root` já é o tema escuro (default); `.light` sobrescreve as
-    // variáveis para o tema claro (ver styles.css). Por isso alternamos
-    // as duas classes — não basta remover `.dark`.
+    // `.dark` carrega os tokens escuros e `:root:not(.dark)`/`.light`
+    // os claros (ver styles.css). Alternamos as duas classes pra
+    // qualquer ferramenta externa ler o tema só pela classe.
     const apply = (dark: boolean) => {
       root.classList.toggle("dark", dark);
       root.classList.toggle("light", !dark);

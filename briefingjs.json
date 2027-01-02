@@ -1,0 +1,11 @@
+{
+  "output": "export",
+  "sites": [
+    {
+      "builder": "vite",
+      "name": "vectora",
+      "root": "frontend"
+    }
+  ],
+  "version": 1
+}
